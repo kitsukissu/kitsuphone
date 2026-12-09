@@ -8,9 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="小手機文遊機">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%238b6bb8'/%3E%3Cpath d='M64 18a34 34 0 1 0 18 44A27 27 0 0 1 64 18z' fill='%23ffe9a8'/%3E%3C/svg%3E">
+<title>小手機文遊機</title>
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>小手機文遊機</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
@@ -19,18 +20,8 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 input,textarea,select{font-family:inherit}
 ::-webkit-scrollbar{width:0;height:0}
 
-/* ===== download bar (outside the phone) ===== */
-#dlbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#2e2138;color:#f3eafd;z-index:50}
-#dlbar .dl-note{font-size:13px;line-height:1.35;opacity:.92;flex:1;min-width:0}
-#dlbar .dl-note b{color:#ffd9ec}
-.dl-btn{flex:0 0 auto;min-height:40px;padding:0 16px;border-radius:999px;background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(179,136,232,.45)}
-.dl-btn:active{transform:scale(.97)}
-.dl-ghost{flex:0 0 auto;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);color:#f3eafd;font-size:13px}
-#howto{display:none;flex:0 0 auto;background:#38294a;color:#efe6fb;padding:12px 16px 14px;font-size:13.5px;line-height:1.75;z-index:50}
-#howto.open{display:block}
-#howto b{color:#ffd9ec}
 #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 600px at 50% 0%,#46335c,#241a2e 70%);padding:14px}
-@media(max-width:560px){#stage{padding:0}#dlbar .dl-note{display:none}}
+@media(max-width:560px){#stage{padding:0}}
 
 /* ===== phone frame ===== */
 #phone{position:relative;width:min(430px,100%);height:min(900px,100%);border-radius:52px;background:#17101f;padding:11px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 2px #3a2c4a}
@@ -105,7 +96,7 @@ body[data-icon-shape="square"] .app-icon .tile,body[data-icon-shape="square"] .t
    widgets and icons) swipes sideways as one sheet and snaps to a
    page; it never scrolls or drifts vertically. Only the page dots
    and the dock stay put, and icons that don't fit live on page 2. */
-#home{z-index:20;display:flex;flex-direction:column;padding:58px 20px calc(14px + env(safe-area-inset-bottom,0px));color:#fff;touch-action:none;overscroll-behavior:none}
+#home{z-index:20;display:flex;flex-direction:column;padding:58px 20px calc(92px + env(safe-area-inset-bottom,0px));color:#fff;touch-action:none;overscroll-behavior:none}
 #lock,#boot{touch-action:none;overscroll-behavior:none}
 #home .greet{font-size:12.5px;letter-spacing:.3em;opacity:.95;text-shadow:0 1px 6px rgba(60,30,90,.4)}
 #home .home-clockrow{display:flex;align-items:flex-end;gap:14px;margin-top:2px}
@@ -348,8 +339,124 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .tab-item:active{transform:scale(.96)}
 .tab-badge{position:absolute;top:-5px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;
   background:#ff4d6d;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
-.app-body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-.chat-inputbar{margin-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+.app-body{overflow-x:hidden;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.chat-inputbar{margin-bottom:0}
+
+/* ===== 微信 ===== */
+.wx-head{display:flex;align-items:center;justify-content:space-between;background:#ededed;margin:-16px -18px 0;padding:14px 18px 10px;border-bottom:1px solid #ddd}
+.wx-head b{font-size:17px;color:#111}
+.wx-head .wx-head-act{color:#111;font-size:13px;font-weight:700;min-height:36px;padding:0 6px}
+.wx-search{margin:12px 0;background:#fff;border-radius:10px;padding:9px 12px;color:#999;font-size:14px;text-align:center}
+.wx-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;padding:12px 14px;border-bottom:1px solid #f0f0f0;min-height:64px}
+.wx-row .avatar{width:46px;height:46px;border-radius:8px;font-size:18px}
+.wx-row .cr-main{flex:1;min-width:0}
+.wx-row .cr-name{font-weight:600;font-size:16px;color:#111;display:flex;gap:7px;align-items:center}
+.wx-row .cr-last{font-size:13px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.wx-list{margin:0 -18px}
+.wx-cell{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;padding:15px 18px;border-bottom:1px solid #f0f0f0;font-size:16px;color:#111;min-height:56px;flex-wrap:nowrap;white-space:nowrap}
+.wx-cell .wx-cell-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto}
+.wx-cell .wx-cell-val{margin-left:auto;color:#999;font-size:15px;display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;max-width:62%;overflow:hidden;text-overflow:ellipsis}
+.wx-cell .wx-arrow{color:#c7c7cc;font-size:18px;flex:0 0 auto}
+.wx-cell .wx-cell-val-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.wx-profile-head{display:flex;gap:15px;align-items:center;background:#fff;margin:-16px -18px 12px;padding:22px 18px 18px}
+.wx-profile-head .avatar{width:64px;height:64px;border-radius:10px;font-size:26px}
+.wx-avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.wx-me-name{font-size:21px;font-weight:800;color:#111}
+.wx-me-sub{font-size:13px;color:#999;margin-top:3px;line-height:1.5}
+.wx-cover{position:relative;margin:-16px -18px 0;height:250px;background:linear-gradient(160deg,#8f7cc4,#e3c8ee 60%,#f7d9e8);background-size:cover;background-position:center}
+.wx-cover .wx-cover-btn{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.38);color:#fff;font-size:12.5px;font-weight:700;border-radius:999px;padding:7px 13px;min-height:34px}
+.wx-cover-user{position:absolute;right:16px;bottom:-26px;display:flex;align-items:flex-end;gap:12px}
+.wx-cover-user .wx-cover-name{color:#fff;font-size:18px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.45);padding-bottom:30px}
+.wx-cover-user .avatar{width:66px;height:66px;border-radius:10px;border:2px solid #fff;font-size:26px;background:linear-gradient(150deg,#fff3e2,#ffd9b8)}
+.moment{display:flex;gap:11px;padding:16px 0 6px;border-bottom:1px solid #f0f0f0}
+.moment .avatar{width:42px;height:42px;border-radius:7px;font-size:17px}
+.moment-main{flex:1;min-width:0}
+.moment-name{color:#576b95;font-weight:700;font-size:15.5px}
+.moment-text{font-size:15.5px;line-height:1.65;color:#111;margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.moment-meta{display:flex;align-items:center;gap:10px;margin-top:8px;color:#999;font-size:12.5px}
+.moment-act{color:#576b95;font-size:13px;font-weight:700;min-height:32px;padding:0 4px}
+.moment-act.liked{color:#fa5151}
+.moment-social{background:#f7f7f7;border-radius:6px;padding:8px 11px;margin-top:8px;font-size:13.5px;line-height:1.65;color:#333}
+.moment-social .ms-like{color:#576b95}
+.moment-social .ms-comment b{color:#576b95}
+.wx-bubble-me{background:#95ec69!important;color:#111!important;border:0!important}
+.app-tabbar{display:grid;background:#f7f7f7;border-top:1px solid #ddd;padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+.app-tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:#888;min-height:50px;justify-content:center;border-radius:12px;position:relative}
+.app-tabbar button.on{color:#07c160;font-weight:800}
+.app-tabbar.wb button.on{color:#ff8200}
+.app-tabbar .tab-badge{top:0;right:calc(50% - 22px)}
+.wx-green-btn{background:#07c160;color:#fff;border-radius:8px;min-height:46px;padding:0 20px;font-size:15.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.wx-green-btn:active{transform:scale(.97)}
+.profile-form .wx-cell{cursor:default}
+.profile-form input[type=text],.profile-form select{border:0;text-align:right;font-size:15.5px;color:#333;padding:6px 0;width:auto;flex:1;min-width:0;background:transparent;outline:none}
+.profile-form select{direction:rtl}
+
+/* ===== 微博 ===== */
+.wb-searchbar{display:flex;gap:9px;align-items:center;margin-bottom:12px}
+.wb-searchbar .wb-search{flex:1;display:flex;align-items:center;gap:7px;border:1.5px solid #ff9a3d;border-radius:999px;padding:4px 5px 4px 15px;background:#fff;min-width:0}
+.wb-searchbar input{border:0;outline:none;flex:1;min-width:0;font-size:14.5px;padding:7px 0;background:transparent}
+.wb-search-btn{flex:0 0 auto;background:linear-gradient(135deg,#ffb03d,#ff8200);color:#fff;font-weight:800;border-radius:999px;min-height:38px;padding:0 18px;font-size:14.5px}
+.wb-tabs{display:flex;gap:20px;border-bottom:1px solid #f0f0f0;margin-bottom:4px}
+.wb-tabs button{font-size:16px;color:#666;padding:9px 2px;min-height:44px;position:relative}
+.wb-tabs button.on{color:#111;font-weight:800}
+.wb-tabs button.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-1px;width:26px;height:3.5px;border-radius:99px;background:#ff8200}
+.wb-post{padding:15px 0 8px;border-bottom:8px solid #f5f5f5}
+.wb-post-head{display:flex;gap:11px;align-items:center}
+.wb-post-head .avatar{width:44px;height:44px;border-radius:50%;font-size:17px}
+.wb-post-name{font-weight:800;font-size:15.5px;color:#111}
+.wb-post-sub{font-size:12px;color:#999;margin-top:1px}
+.wb-post-text{font-size:15.5px;line-height:1.7;color:#222;margin-top:9px;white-space:pre-wrap;word-break:break-word}
+.wb-post-text .wb-topic{color:#eb7350}
+.wb-post-acts{display:flex;gap:8px;margin-top:9px}
+.wb-post-acts button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;color:#666;font-size:13.5px;min-height:38px;border-radius:10px}
+.wb-post-acts button.liked{color:#ff8200;font-weight:800}
+.wb-comments{background:#fafafa;border-radius:12px;padding:9px 12px;margin-top:6px;font-size:13.5px;line-height:1.7;color:#333}
+.wb-comments b{color:#eb7350}
+.hot-head{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+.hot-head .hot-logo{color:#e6162d;display:flex}
+.hot-head b{font-size:18px;color:#111}
+.hot-head .hot-from{margin-left:auto;font-size:12px;color:#eb7350;background:#fff4ec;border-radius:999px;padding:4px 11px;font-weight:700}
+.hot-row{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 2px;border-bottom:1px solid #f5f5f5;min-height:46px}
+.hot-rank{flex:0 0 auto;width:22px;text-align:center;font-weight:900;font-size:16px;color:#999;font-style:italic}
+.hot-rank.top{color:#e6162d}
+.hot-topic{flex:1;min-width:0;font-size:15.5px;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.hot-tag{flex:0 0 auto;font-size:11px;font-weight:800;color:#fff;background:#ff9406;border-radius:4px;padding:1.5px 4.5px;line-height:1.2}
+.hot-tag.new{background:#ff3852}
+.hot-tag.ent{background:#ff9406}
+.hot-tag.boom{background:#e6162d}
+.hot-heat{flex:0 0 auto;font-size:12px;color:#aaa}
+.wb-compose-btn{position:relative}
+.wb-plus{width:44px;height:32px;border-radius:10px;background:linear-gradient(135deg,#ffb03d,#ff8200);color:#fff;display:flex;align-items:center;justify-content:center}
+.wb-orange-btn{background:linear-gradient(135deg,#ffb03d,#ff8200);color:#fff;border-radius:999px;min-height:46px;padding:0 22px;font-size:15.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 5px 14px rgba(255,130,0,.32)}
+.wb-orange-btn:active{transform:scale(.97)}
+
+/* ===== 新建劇本 ===== */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.mode-card{position:relative;text-align:left;background:#fff;border:2px solid #eee2f8;border-radius:18px;padding:14px 14px 12px;min-height:96px;color:#43304f}
+.mode-card b{font-size:15.5px;display:block;margin:7px 0 4px}
+.mode-card span{font-size:12.5px;color:#93839f;line-height:1.55;display:block}
+.mode-card .mode-ic{color:#8b6bb8;display:flex}
+.mode-card.on{border-color:#e88bb8;background:#fff7fb}
+.mode-card.on::after{content:"✓";position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:#f4a9c8;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.mode-card.wide{grid-column:1/-1;min-height:0}
+.orient-row{display:flex;gap:9px;margin:9px 0 4px}
+.orient-btn{flex:1;min-height:46px;border-radius:999px;border:1.5px solid #e2d2f2;background:#fff;font-size:14.5px;font-weight:700;color:#6d5a7d;display:flex;align-items:center;justify-content:center;gap:7px}
+.orient-btn i{width:17px;height:17px;border-radius:50%;border:2px solid #cbb3e6;display:block;position:relative;flex:0 0 auto}
+.orient-btn.on{border-color:#e88bb8;background:#fff0f6;color:#a13d6e}
+.orient-btn.on i{border-color:#e88bb8}
+.orient-btn.on i::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:#e88bb8}
+.field-label{font-size:14px;font-weight:800;margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.field-label .muted{font-weight:600}
+.scene-editor{background:#fff;border:1px solid #eee2f8;border-radius:18px;padding:14px;margin-bottom:12px}
+.scene-editor textarea,.scene-editor input[type=text]{margin-bottom:9px}
+.choice-editor{display:flex;gap:8px;align-items:flex-start;margin-bottom:9px}
+.choice-editor .ce-main{flex:1;min-width:0}
+.choice-editor input{margin-bottom:7px}
+.create-entry{display:flex;gap:13px;align-items:center;width:100%;text-align:left;background:linear-gradient(135deg,#fff0f6,#f3eafd);border:2px dashed #e8b8d9;border-radius:20px;padding:16px;margin-bottom:13px;color:#43304f}
+.create-entry .ce-ic{flex:0 0 auto;width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;display:flex;align-items:center;justify-content:center}
+.create-entry b{font-size:16.5px;display:block}
+.create-entry span{font-size:13px;color:#93839f;line-height:1.55;display:block;margin-top:2px}
+
 /* preview / no-JS fallback: file previews (iOS Files, cloud drives) render
    the page without running scripts, which used to trap the user on the
    boot screen. CSS alone now dismisses boot, reveals the lock screen and
@@ -369,24 +476,11 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 #preview-help p{font-size:14px;line-height:1.75;margin:0 0 10px}
 body.ready #boot,body.ready #lock,body.ready #preview-help{animation:none}
 body.ready #preview-help{opacity:0;visibility:hidden;pointer-events:none}
-body.local-file #dlbar,body.local-file #howto{display:none!important}
 body.local-file #stage{padding:0}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
-<style>#dlbar{display:none!important}</style>
 </head>
 <body data-theme="lilac">
-
-<div id="dlbar">
-  <div class="dl-note">這是<b>單檔離線版</b>：下載成一個 HTML 檔存到手機，沒網路也能開，進度存在手機本機。</div>
-  <button class="dl-btn" id="dl-btn" type="button">⬇ 下載到手機</button>
-  <button class="dl-ghost" id="howto-btn" type="button">怎麼用？</button>
-</div>
-<div id="howto">
-  <b>iPhone：</b>點「下載到手機」存檔後，<b>不要停在「檔案」App 的預覽畫面玩</b>——預覽只會顯示畫面、點不動。請點預覽畫面下方建議的 App（例如夸克网盘），或點分享按鈕，改用能開啟網頁的瀏覽器 / App 開啟 <b>小手機文遊機.html</b>。想像 App 一樣放在桌面：用 Safari 開啟這一頁，點分享按鈕 →「加入主畫面」，之後從桌面圖示打開就能玩。<br>
-  <b>Android：</b>點「下載到手機」存檔後，用瀏覽器開啟該檔案即可（同樣不要停在檔案預覽畫面）；也可以在瀏覽器選單選「加到主畫面」。<br>
-  進度、訊息和你導入的劇本都存在這台裝置的瀏覽器裡（localStorage），換裝置不會跟著走，重要存檔可在手機內的「存檔」App 匯出備份。
-</div>
 
 <div id="stage">
 <div id="phone">
@@ -477,7 +571,6 @@ body.local-file #stage{padding:0}
     #boot{display:none!important}
     #lock{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;animation:none!important}
     #preview-help{display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;animation:none!important}
-    #dlbar,#howto{display:none!important}
     #stage{padding:0!important}
   </style></noscript>
 </div>
@@ -571,7 +664,13 @@ var ICONS = {
   coffee:'<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a3 3 0 0 1 0 6H17"/><path d="M8 3.5c0 1.2-1 1.6-1 2.8M12.5 3.5c0 1.2-1 1.6-1 2.8"/>',
   moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
   key:'<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7L20 3M16.5 6.5l3 3M13.8 9.2l2.4 2.4"/>',
-  edit:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>'
+  edit:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
+  wechat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',
+  weibo:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  flame:'<path d="M12 3c1 3.5-3.5 5-3.5 8.5a3.5 3.5 0 0 0 7 0c0-1.5-.8-2.6-1.6-3.8C15.6 9.4 17 11 17 13.5A5.5 5.5 0 0 1 6.5 13C6.5 8.5 11 6.5 12 3z"/>',
+  find:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',
+  camera:'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
 };
 function icon(name, size){
   return '<svg width="'+(size||26)+'" height="'+(size||26)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.sparkles)+'</svg>';
@@ -602,6 +701,10 @@ function defaultState(){
     gacha:[], saves:[],
     memory:{ scripts:{}, notes:[] },
     free:{ turn:0, place:"月台邊的小站", affinity:10, log:[], choices:[] },
+    extraContacts:[],
+    wechat:{ profile:{ name:"kitsu", gender:"未設定", region:"未設定", signature:"", wxid:"kitsu_phone", avatar:null },
+             momentsBg:null, moments:[], seeded:false },
+    weibo:{ posts:[], pushed:[], seeded:false },
     musicTrack:null, charStatusIdx:0
   };
 }
@@ -653,6 +756,59 @@ function normalizeThemeState(){
   if(typeof S.iconShape!=="string" || !/^[a-z]+$/.test(S.iconShape)) S.iconShape="squircle";
 }
 normalizeThemeState();
+/* dynamic contacts / wechat / weibo can also arrive via an imported
+   backup, so keep only the shapes our own flows produce */
+var CONTACT_COLORS=["linear-gradient(135deg,#ffd9ec,#ffb7d9)","linear-gradient(135deg,#d9c8ff,#b388e8)",
+"linear-gradient(135deg,#b8ecd9,#2ea8a0)","linear-gradient(135deg,#ffe3b8,#f0a84a)",
+"linear-gradient(135deg,#b8d9f5,#4a90d9)","linear-gradient(135deg,#f5c8c8,#d94a6a)",
+"linear-gradient(135deg,#d8ecc8,#6aa84f)","linear-gradient(135deg,#e8d8f5,#9a6ad7)"];
+function cleanStr(v,max){ return typeof v==="string"?v.slice(0,max||500):""; }
+function normalizeExtraState(){
+  if(!Array.isArray(S.extraContacts)) S.extraContacts=[];
+  S.extraContacts=S.extraContacts.filter(function(c){
+    return c && typeof c==="object" && cleanStr(c.name,40).trim() && typeof c.id==="string" && /^[A-Za-z0-9_-]+$/.test(c.id);
+  }).map(function(c){
+    return { id:c.id, name:cleanStr(c.name,40).trim(),
+      color:CONTACT_COLORS.indexOf(c.color)>=0?c.color:CONTACT_COLORS[0],
+      replies:Array.isArray(c.replies)?c.replies.filter(function(r){ return typeof r==="string"; }).slice(0,8):[],
+      fromScript:cleanStr(c.fromScript,80) };
+  });
+  if(!S.wechat || typeof S.wechat!=="object") S.wechat=defaultState().wechat;
+  var pr=(S.wechat.profile&&typeof S.wechat.profile==="object")?S.wechat.profile:{};
+  S.wechat.profile={ name:cleanStr(pr.name,40)||"kitsu", gender:cleanStr(pr.gender,10)||"未設定",
+    region:cleanStr(pr.region,40)||"未設定", signature:cleanStr(pr.signature,80),
+    wxid:cleanStr(pr.wxid,40)||"kitsu_phone", avatar:isSafeImgData(pr.avatar)?pr.avatar:null };
+  if(!isSafeImgData(S.wechat.momentsBg)) S.wechat.momentsBg=null;
+  if(!Array.isArray(S.wechat.moments)) S.wechat.moments=[];
+  S.wechat.moments=S.wechat.moments.filter(function(m){ return m&&typeof m==="object"&&cleanStr(m.text,1000); }).map(function(m){
+    return { id:cleanStr(m.id,40)||("m"+Math.random()), name:cleanStr(m.name,40)||"朋友", text:cleanStr(m.text,1000),
+      ts:typeof m.ts==="number"?m.ts:Date.now(), mine:!!m.mine,
+      likes:Array.isArray(m.likes)?m.likes.filter(function(x){ return typeof x==="string"; }).slice(0,30):[],
+      comments:Array.isArray(m.comments)?m.comments.filter(function(c){ return c&&cleanStr(c.text,300); })
+        .map(function(c){ return {name:cleanStr(c.name,40)||"朋友", text:cleanStr(c.text,300), ts:typeof c.ts==="number"?c.ts:Date.now()}; }).slice(0,30):[] };
+  }).slice(0,80);
+  S.wechat.seeded=!!S.wechat.seeded;
+  if(!S.weibo || typeof S.weibo!=="object") S.weibo=defaultState().weibo;
+  if(!Array.isArray(S.weibo.posts)) S.weibo.posts=[];
+  S.weibo.posts=S.weibo.posts.filter(function(m){ return m&&typeof m==="object"&&cleanStr(m.text,1000); }).map(function(m){
+    return { id:cleanStr(m.id,40)||("w"+Math.random()), name:cleanStr(m.name,40)||"朋友", text:cleanStr(m.text,1000),
+      ts:typeof m.ts==="number"?m.ts:Date.now(), mine:!!m.mine,
+      likes:Array.isArray(m.likes)?m.likes.filter(function(x){ return typeof x==="string"; }).slice(0,60):[],
+      likeBase:typeof m.likeBase==="number"?Math.max(0,Math.floor(m.likeBase)):0,
+      comments:Array.isArray(m.comments)?m.comments.filter(function(c){ return c&&cleanStr(c.text,300); })
+        .map(function(c){ return {name:cleanStr(c.name,40)||"朋友", text:cleanStr(c.text,300), ts:typeof c.ts==="number"?c.ts:Date.now()}; }).slice(0,40):[] };
+  }).slice(0,100);
+  if(!Array.isArray(S.weibo.pushed)) S.weibo.pushed=[];
+  S.weibo.pushed=S.weibo.pushed.filter(function(t){ return t&&cleanStr(t.topic,80); }).map(function(t){
+    return { topic:cleanStr(t.topic,80), tag:cleanStr(t.tag,4), heat:cleanStr(t.heat,20),
+      scriptKey:cleanStr(t.scriptKey,80), ts:typeof t.ts==="number"?t.ts:Date.now() };
+  }).slice(0,40);
+  S.weibo.seeded=!!S.weibo.seeded;
+  if(!S.messages||typeof S.messages!=="object") S.messages={};
+  if(!S.unread||typeof S.unread!=="object") S.unread={};
+  if(!Array.isArray(S.imported)) S.imported=[];
+}
+normalizeExtraState();
 function save(){
   try{ window.localStorage.setItem(LS_KEY, JSON.stringify(S)); return true; }catch(e){ return false; }
 }
@@ -682,6 +838,11 @@ var SCRIPT_TEMPLATE = `{
   "description": "一句話介紹這個劇本",
   "icon": "store",
   "variables": { "金幣": 100, "心情": 50, "人氣": 10 },
+  "characters": ["小葵", "新角色"],
+  "hotsearch": [
+    { "topic": "小店開幕第一天", "tag": "新", "heat": "86萬" },
+    { "topic": "丁香拿鐵到底有多好喝", "tag": "娛", "heat": "64萬" }
+  ],
   "start": "start",
   "nodes": {
     "start": {
@@ -710,7 +871,8 @@ var SCRIPT_TEMPLATE = `{
           "goto": "ending_good",
           "effects": { "人氣": 10 },
           "actions": [
-            { "type": "message", "sender": "小葵", "body": "今天的新品好好喝，我幫你發限動了！" }
+            { "type": "message", "sender": "小葵", "body": "今天的新品好好喝，我幫你發限動了！" },
+            { "type": "hot", "topic": "小店新品上熱搜", "tag": "熱", "heat": "212萬" }
           ]
         },
         { "text": "照常營業", "goto": "ending_normal" }
@@ -740,10 +902,38 @@ var BUILTIN_SCRIPTS = [
     description: "經營一家巷口小店：進貨、招呼客人、應付房東，把人氣衝上去。",
     icon: "store",
     variables: { 金幣: 120, 人氣: 10, 心情: 50 },
+    characters: ["小葵", "市場阿姨", "房東"],
+    hotsearch: {
+      default: [
+        { topic: "巷口小店試營運最後一天", tag: "新", heat: "86萬" },
+        { topic: "丁香拿鐵到底有多好喝", tag: "娛", heat: "64萬" },
+        { topic: "老巷子的店還剩幾家", tag: "", heat: "52萬" },
+        { topic: "扭蛋機裡的貼紙", tag: "", heat: "31萬" }
+      ],
+      byNode: {
+        noon: [
+          { topic: "巷口小店中午坐滿了", tag: "熱", heat: "212萬" },
+          { topic: "第二杯半價衝不衝", tag: "娛", heat: "143萬" },
+          { topic: "房東下午要親自來店裡", tag: "新", heat: "98萬" },
+          { topic: "丁香拿鐵到底有多好喝", tag: "娛", heat: "87萬" }
+        ],
+        judge: [
+          { topic: "房東親自來店裡了", tag: "熱", heat: "326萬" },
+          { topic: "巷口小店能不能續約", tag: "熱", heat: "274萬" },
+          { topic: "老巷子的人氣回來了", tag: "", heat: "159萬" },
+          { topic: "夕陽下的蜂蜜色小店", tag: "娛", heat: "92萬" }
+        ],
+        ending_star: [
+          { topic: "巷口名店誕生", tag: "熱", heat: "481萬" },
+          { topic: "租金照舊續約三年", tag: "熱", heat: "355萬" },
+          { topic: "這條巷子好久沒這麼熱鬧", tag: "", heat: "208萬" }
+        ]
+      }
+    },
     start: "start",
     nodes: {
       start: {
-        text: "清晨七點，巷口小店的鐵捲門緩緩升起。櫃檯上放著昨天的帳本，窗外有麻雀在電線桿上吵架。今天是試營運的最後一天，房東說人氣不夠就要漲租。",
+        text: "清晨七點，巷口小店的鐵捲門緩緩升起，嘩啦啦的聲音驚飛了電線桿上吵架的麻雀。晨光斜斜地照進來，落在櫃檯那本攤開的帳本上，昨天的數字看起來比昨晚順眼了一點——也只有一點。\n\n今天是試營運的最後一天。房東昨天在電話裡說得很明白：「人氣不夠，租金就得漲。」你把圍裙的帶子在腰後打了個結，深吸一口氣，聞到空氣裡淡淡的咖啡香和巷口早餐店的蔥油餅味。\n\n門外已經有早起的鄰居探頭探腦。第一步該做什麼，會決定今天的走向。",
         place: "巷口小店",
         choices: [
           { text: "先整理貨架，把招牌擦亮", goto: "tidy", effects: { 人氣: 5, 心情: 3 } },
@@ -752,7 +942,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       tidy: {
-        text: "貨架整齊得像雜誌照片。第一位客人是常客小葵，她抱著一束向日葵走進來：「今天的店看起來特別亮欸。」",
+        text: "你把貨架上的瓶瓶罐罐按顏色排好，又踩著小凳子把招牌擦得發亮，連門口那盆快要垂頭的薄荷都澆了水。整間店像剛洗過臉一樣，乾淨得讓人想多看兩眼。\n\n門鈴輕響，第一位客人抱著一束向日葵走進來，是常客小葵。她把花插進櫃檯的花瓶，退後一步打量：「哇，今天的店看起來特別亮欸。你是不是偷偷施了什麼魔法？」\n\n「是試營運最後一天的魔法。」你笑著擦了擦手，「要不要當第一個試喝新品的人？」",
         speaker: "小葵",
         place: "店內",
         choices: [
@@ -762,7 +952,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       market: {
-        text: "市場阿姨看你年輕，多塞了一把薄荷葉給你：「開店不容易，拿去做飲料。」你抱著滿滿一袋食材回到店裡。",
+        text: "傳統市場才剛甦醒，攤販的吆喝聲和剁肉聲此起彼落。你在蔬菜攤前蹲下來挑薄荷，攤主阿姨一眼就認出你：「開店的那個年輕人喔？今天試營運最後一天對不對，我聽隔壁賣花的說了。」\n\n她手腳俐落地把食材裝袋，又多塞了一大把薄荷葉進去，壓低聲音像在傳授秘方：「拿去做飲料，客人喝了會記得你。開店不容易，阿姨挺你。」\n\n你抱著滿滿一袋食材走回巷子，袋子裡的檸檬和薄荷散發著清新的香氣，腳步都輕快了起來。",
         speaker: "市場阿姨",
         place: "傳統市場",
         choices: [
@@ -771,7 +961,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       gacha: {
-        text: "扭蛋機才放好，就有兩個小學生圍過來。扭蛋裡的貼紙讓他們開心地跑去跟同學炫耀，店門口慢慢熱鬧起來。",
+        text: "扭蛋機才在門口放穩，透明的圓球在陽光下閃閃發亮，兩個背著書包的小學生就圍了過來，鼻子幾乎貼在玻璃上。「裡面有月亮貼紙欸！」其中一個驚呼，掏出零錢的手都在抖。\n\n喀啦一聲，扭蛋滾出來，兩個人拆開一看，歡呼著跑去跟巷口的同學炫耀。不一會兒，店門口就聚了一小群孩子，連帶著接送的家長也好奇地往店裡張望。\n\n你站在門邊看著這一幕，忽然覺得這條安靜了很久的巷子，好像正在慢慢醒過來。",
         place: "店門口",
         choices: [
           { text: "趁熱打鐵，發試吃小餅乾", goto: "noon", effects: { 人氣: 10, 金幣: -10 } },
@@ -779,8 +969,9 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       noon: {
-        text: "中午，店裡坐了七成滿。手機震了一下，是房東傳來的訊息，說下午會親自過來看看。你的心跳快了一拍。",
+        text: "中午十二點，店裡坐了七成滿。靠窗的客人把丁香拿鐵拍了又拍，角落的大學生攤開筆記，吧檯邊的老先生照例點了最便宜的那杯，卻把零錢留在了小費罐裡。你在櫃檯和桌子之間穿梭，圍裙口袋裡的手機忽然震了一下。\n\n是房東傳來的訊息，短短一行：「下午三點我過去看看，試營運成績就看今天了。」你的心跳快了一拍，差點把手裡的杯子放歪。\n\n還有三個小時。店裡的笑聲和杯盤聲交織在一起，你告訴自己：先把眼前的每一位客人顧好，其他的，交給今天的努力。",
         place: "店內・中午",
+        actions: [{ type: "hot", topic: "巷口小店中午坐滿了", tag: "熱", heat: "212萬" }],
         choices: [
           { text: "深呼吸，繼續把每位客人顧好", goto: "afternoon", effects: { 心情: 5 },
             actions: [{ type: "message", sender: "房東", body: "下午三點我過去看看，試營運成績就看今天了。" }] },
@@ -790,7 +981,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       afternoon: {
-        text: "下午三點，房東準時推門進來。他環顧四周，眉頭先是皺著，然後慢慢鬆開：「嗯……比我想像中有人氣。」",
+        text: "下午三點整，門鈴響起的瞬間，店裡的聲音不約而同小了下來。房東站在門口，雙手背在身後，目光從擦得發亮的招牌，慢慢掃過坐了大半的座位、櫃檯上的向日葵，最後落在你身上。\n\n他的眉頭先是皺著，像在挑什麼毛病；然後，靠窗的客人笑出聲來，吧檯邊的老先生舉杯跟他打了個招呼。房東的眉頭一點一點鬆開，清了清喉嚨：「嗯……比我想像中有人氣。」\n\n你把手在圍裙上擦了擦，迎上去。這一刻，你等了整整一個試營運期。",
         speaker: "房東",
         place: "店內・下午",
         choices: [
@@ -799,8 +990,9 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       judge: {
-        text: "房東喝完最後一口，把杯子輕輕放下。窗外的夕陽把店裡染成蜂蜜色，所有人都在等他開口。",
+        text: "房東在靠窗的位置坐下，慢慢喝完那杯招牌飲品，連杯底的最後一口都沒有浪費。他把杯子輕輕放回碟子上，發出清脆的一聲響。窗外的夕陽正把整間店染成蜂蜜色，連空氣裡的灰塵都像金粉一樣漂浮著。\n\n店裡的客人假裝各忙各的，耳朵卻全都豎著。小葵在門口假裝整理花束，眼睛一直往這邊瞟。你的手心微微出汗，帳本的邊角被你捏出了一道摺痕。\n\n房東終於抬起頭，看著你，緩緩開口——",
         place: "店內・黃昏",
+        actions: [{ type: "hot", topic: "房東親自來店裡了", tag: "熱", heat: "326萬" }],
         choices: [
           { text: "屏息等待他的決定", goto: "ending_star", condition: "人氣>=30" },
           { text: "屏息等待他的決定", goto: "ending_ok", condition: "人氣>=18" },
@@ -808,15 +1000,15 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       ending_star: {
-        text: "「租金照舊，合約再續三年。」房東站起來拍拍你的肩，「這條巷子，好久沒這麼熱鬧了。」小葵在門口偷偷比了個讚。（結局：巷口名店）",
+        text: "「租金照舊，合約再續三年。」房東站起身，拍了拍你的肩，力道不輕，卻帶著一點長輩式的欣慰，「這條巷子，好久沒這麼熱鬧了。你這孩子，有本事。」\n\n話音剛落，店裡爆出一陣歡呼，靠窗的客人帶頭鼓掌，小葵在門口偷偷比了個大大的讚，向日葵在她身後開得正燦爛。你站在蜂蜜色的夕陽裡，忽然覺得眼眶有點熱。\n\n從今天起，這不只是一間試營運的小店了。它是這條巷子的一部分，而你，是它的店長。（結局：巷口名店）",
         ending: true,
       },
       ending_ok: {
-        text: "「先續一年，之後再看。」房東留下一句話就走了。雖然不算大獲全勝，但小店活下來了，明天繼續。（結局：穩穩落地）",
+        text: "「先續一年，之後再看。」房東把合約推到你面前，語氣算不上熱情，卻也沒有了最初的冷淡，「人氣是有一點了，別鬆懈。」\n\n他推門離開後，小葵湊過來小聲說：「一年欸，夠你把這裡變成名店了。」你看著帳本上今天的數字，雖然不算大獲全勝，但小店活下來了，而且活得比昨天好一點。\n\n明天早上七點，鐵捲門還會升起，麻雀還會在電線桿上吵架。而你會繼續站在櫃檯後面，一杯一杯地，把客人留下來。（結局：穩穩落地）",
         ending: true,
       },
       ending_hard: {
-        text: "房東嘆了口氣：「人氣還是不夠啊。」租金漲了一點，你看著帳本，決定明天換個打法再試一次。（結局：重新出發）",
+        text: "房東嘆了口氣，手指在桌面上敲了兩下：「人氣還是不夠啊。租金，下個月起漲一點。」他站起身，走到門口又停下來，回頭看了一眼店裡稀稀落落的座位，搖搖頭走了。\n\n夕陽把影子拉得很長。你獨自收著桌子，把帳本一頁一頁翻過去，想著今天哪裡可以做得更好：是招牌不夠亮？是新品推得太晚？還是你太緊張，忘了對進門的客人笑一笑？\n\n你把最後一張椅子靠好，在門口的看板上寫下明天的計畫。沒關係，店還在，明天換個打法，再試一次。（結局：重新出發）",
         ending: true,
       },
     },
@@ -827,10 +1019,36 @@ var BUILTIN_SCRIPTS = [
     description: "在只在雨夜開門的書店打工，每本書都藏著一個客人的秘密。",
     icon: "book",
     variables: { 線索: 0, 好感: 10, 膽量: 30 },
+    characters: ["風衣客人", "雨夜書店"],
+    hotsearch: {
+      default: [
+        { topic: "雨夜書店今晚開門嗎", tag: "新", heat: "118萬" },
+        { topic: "不存在的夏天這本書", tag: "熱", heat: "96萬" },
+        { topic: "只在雨夜開門的書店", tag: "", heat: "74萬" },
+        { topic: "借書期限是下一個雨季", tag: "娛", heat: "45萬" }
+      ],
+      byNode: {
+        search: [
+          { topic: "有人在找不存在的夏天", tag: "熱", heat: "187萬" },
+          { topic: "雨夜書店的神秘客人", tag: "新", heat: "132萬" },
+          { topic: "那個夏天發生了什麼", tag: "", heat: "88萬" }
+        ],
+        found: [
+          { topic: "不存在的夏天被找到了", tag: "熱", heat: "402萬" },
+          { topic: "給終於回來的人", tag: "熱", heat: "298萬" },
+          { topic: "雨夜書店的空書架", tag: "", heat: "154萬" }
+        ],
+        ending_book: [
+          { topic: "不存在的夏天被借走了", tag: "熱", heat: "516萬" },
+          { topic: "他放下了一整個夏天", tag: "娛", heat: "301萬" },
+          { topic: "雨停之後的清晨街道", tag: "", heat: "167萬" }
+        ]
+      }
+    },
     start: "start",
     nodes: {
       start: {
-        text: "雨下得正大，你推開「雨夜書店」的木門。老闆不在，只留下一張紙條：「今晚有位客人會來找一本不存在的書，不要讓他失望。」",
+        text: "雨下得正大，雨點敲在鐵皮屋簷上，像有人在樓上撒了一把豆子。你收起傘，推開「雨夜書店」那扇沉重的木門，門鈴發出一聲沙啞的輕響，舊紙和木頭的味道迎面而來。\n\n店裡只亮著櫃檯上一盞綠罩檯燈。老闆不在，檯燈下壓著一張紙條，字跡工整得像印刷的：「今晚有位客人會來找一本不存在的書，不要讓他失望。」\n\n你把紙條讀了三遍，抬頭看向一排排在昏暗中沉默的書架。窗外雨聲如瀑，今晚注定不會是普通的一晚。",
         place: "雨夜書店",
         choices: [
           { text: "先把櫃檯的燈打開，泡一壺茶", goto: "tea", effects: { 膽量: 5 } },
@@ -838,7 +1056,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       tea: {
-        text: "茶香漫開的時候，門鈴響了。一位穿深色風衣的客人站在門口，雨水從傘尖滴落：「請問……有賣《不存在的夏天》嗎？」",
+        text: "你把店裡的燈一盞盞點亮，又燒水泡了一壺老闆留下的焙茶。茶香慢慢漫開，混著雨聲和舊書的氣味，整間書店像一隻被喚醒的、溫馴的野獸。\n\n就在這時，門鈴響了。一位穿深色風衣的客人站在門口，雨水從傘尖一滴一滴落在門墊上。他沒有立刻進來，只是望著店裡，目光掃過書架，像在確認什麼。\n\n「請問……」他終於開口，聲音被雨聲襯得有些沙啞，「有賣《不存在的夏天》嗎？」",
         speaker: "風衣客人",
         place: "書店門口",
         choices: [
@@ -847,7 +1065,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       ledger: {
-        text: "登記簿最後一頁寫著同一句話，字跡一年比一年淡：「《不存在的夏天》，每年雨季的第一場雨，有人來借。」今年的日期旁邊，已經打了一個小小的勾。",
+        text: "櫃檯下最深的那個抽屜裡，躺著一本皮面登記簿，邊角已經磨得發亮。你小心地翻開，紙頁脆得像秋天的落葉，上面記錄著歷年雨夜借出的書，字跡換過好幾個人。\n\n最後一頁，同一句話年復一年地出現，字跡一年比一年淡：「《不存在的夏天》，每年雨季的第一場雨，有人來借。」而今年的日期旁邊，已經打了一個小小的勾——勾的墨跡還很新。\n\n你盯著那個勾，背脊微微發涼。今晚，就是雨季的第一場雨。",
         place: "櫃檯後",
         choices: [
           { text: "把登記簿收好，假裝什麼都不知道", goto: "tea", effects: { 膽量: 5 } },
@@ -855,16 +1073,17 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       shelf: {
-        text: "最裡面的書架有一格是空的，灰塵的形狀恰好是一本書。空位旁邊貼著一張泛黃的書籤，上面寫著：「借書的人，要留下一段夏天。」",
+        text: "書店最裡面的那排書架，燈光幾乎照不到。你舉著手機的手電筒走進去，腳步聲被地毯吞沒，兩側的書脊在光裡一閃一閃，像許多雙半睜的眼睛。\n\n最深處，有一格書架是空的。積灰的形狀恰好是一本書的輪廓，乾淨得彷彿那本書昨天還在。空位旁邊貼著一張泛黃的書籤，上面是一行娟秀的小字：「借書的人，要留下一段夏天。」\n\n你伸手碰了碰那個空位，指尖沾了一點灰。不知道為什麼，你覺得這間書店正在等你做決定。",
         place: "書架深處",
         choices: [
           { text: "記下這句話，回到櫃檯", goto: "tea", effects: { 線索: 1 } },
         ],
       },
       search: {
-        text: "你查了目錄，果然沒有這本書。客人卻不意外，只是望著窗外的雨：「她說過，如果哪天我來找這本書，就代表我終於敢想起那個夏天了。」",
+        text: "你把目錄從頭查到尾，又查了電腦裡的庫存，果然沒有《不存在的夏天》這本書。客人聽完並不意外，反而像是鬆了一口氣，在窗邊的座位坐下，雙手捧著茶杯，望著玻璃上蜿蜒的雨痕。\n\n「她說過，」他慢慢地說，「如果哪天我來找這本書，就代表我終於敢想起那個夏天了。」他笑了一下，那笑容裡有很久很久的疲憊，「我走了很多年，才走到這間書店門口。」\n\n雨聲填滿了沉默。你忽然明白，老闆紙條上那句「不要讓他失望」，是什麼意思。",
         speaker: "風衣客人",
         place: "窗邊座位",
+        actions: [{ type: "hot", topic: "有人在找不存在的夏天", tag: "熱", heat: "187萬" }],
         choices: [
           { text: "問他那個夏天發生了什麼", goto: "story", effects: { 好感: 5 } },
           { text: "去書架深處再找一次", goto: "found", condition: "線索>=2" },
@@ -872,7 +1091,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       story: {
-        text: "他慢慢說起很多年前的夏天、海邊的車站、和一個總是把書籤夾在同一頁的女孩。雨聲漸小，他說：「謝謝你聽我說完。」",
+        text: "他慢慢說起很多年前的夏天：海邊的小車站、汽水瓶蓋收集成的寶藏、和一個總是把書籤夾在同一頁的女孩。她說那一頁是她最喜歡的，等他讀懂了，就來還書。後來車站拆了，人也走散了，只剩下那句話，在心裡放了很多年。\n\n「我一直不敢來，」他說，「怕書不在了，也怕書還在。」窗外的雨聲不知何時小了下來，茶杯裡的熱氣筆直地上升。\n\n他抬起頭看你，眼睛裡有水光，卻是笑著的：「謝謝你聽我說完。光是這樣，今晚就沒有白來。」",
         speaker: "風衣客人",
         place: "窗邊座位",
         choices: [
@@ -882,23 +1101,24 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       found: {
-        text: "書架深處的空位裡，不知何時多了一本沒有書名的書。封面是夏天的海，翻開第一頁，只有一行字：「給終於回來的人。」",
+        text: "你再次走進書架深處，這一次，腳步沒有猶豫。手電筒的光掃過那個空位時，你停住了——空位裡，不知何時多了一本書。\n\n它沒有書名，封面是夏天的海，藍得讓人想起汽水的味道。你屏住呼吸翻開第一頁，整頁只有一行字，字跡和書籤上的一模一樣：「給終於回來的人。」\n\n書頁間還夾著那張泛黃的書籤，正好夾在他說的那一頁。你抱著書往回走，雨聲在身後漸漸遠了，像一個很長很長的夏天，終於走到了盡頭。",
         place: "書架深處",
+        actions: [{ type: "hot", topic: "不存在的夏天被找到了", tag: "熱", heat: "402萬" }],
         choices: [
           { text: "把書交給客人", goto: "ending_book", effects: { 好感: 10 },
             actions: [{ type: "notice", sender: "雨夜書店", body: "《不存在的夏天》已借出。歸還期限：下一個雨季。" }] },
         ],
       },
       ending_book: {
-        text: "他抱著書站在門口，雨剛好停了。「原來她真的留了一本書給我。」他笑著走進清晨的街道，背影輕得像放下了一整個夏天。（結局：不存在的夏天）",
+        text: "他雙手接過書，像接過一件失而復得的寶物，站在原地看了很久，久到窗外的雨完全停了。清晨的第一道光從雲層後透出來，街道濕漉漉地反著光。\n\n「原來她真的留了一本書給我。」他把書抱在胸前，笑得像個少年，「這次，我會把那一頁讀懂的。」\n\n你站在門口目送他走進清晨的街道，背影輕得像放下了一整個夏天。回到櫃檯，你在登記簿上寫下今晚的日期，旁邊打了一個小小的勾。（結局：不存在的夏天）",
         ending: true,
       },
       ending_warm: {
-        text: "他收下書籤，像收下一封遲到了很多年的信。「今晚的茶很好喝。」門鈴輕響，雨夜書店又安靜下來。（結局：雨停之前）",
+        text: "他收下那份心意，像收下一封遲到了很多年的信，小心地放進風衣內側的口袋，貼著心臟的位置。\n\n「今晚的茶很好喝。」他站在門口，雨已經小成細絲，「下一個雨季，我再來。說不定那時候，書就出現了。」門鈴輕響，他的身影消失在巷口的霧氣裡。\n\n你收拾著茶杯，忽然覺得這間只在雨夜開門的書店，守著的不只是書，而是每個人心裡那段還沒讀完的故事。（結局：雨停之前）",
         ending: true,
       },
       ending_quiet: {
-        text: "雨停了，客人道謝後離開。你在登記簿上寫下今晚的日期，旁邊打了一個小小的勾。（結局：登記簿上的一勾）",
+        text: "雨停了，屋簷還在滴水，一滴一滴，像書店在輕輕數著什麼。客人道了謝，撐起傘走進微亮的街道，腳步比來時輕快了許多。\n\n你關掉一盞盞燈，最後只剩下櫃檯的綠罩檯燈。在登記簿上，你寫下今晚的日期，停頓了一下，旁邊打了一個小小的勾。\n\n有些故事不需要結局，只要有人願意在雨夜走進來，把它說出口，就已經足夠了。（結局：登記簿上的一勾）",
         ending: true,
       },
     },
@@ -909,10 +1129,37 @@ var BUILTIN_SCRIPTS = [
     description: "轉學到魔法學院的第一週：上課、交朋友，準備星塵祭的演出。",
     icon: "sparkles",
     variables: { 魔力: 20, 學分: 0, 好感: 10 },
+    characters: ["諾諾"],
+    hotsearch: {
+      default: [
+        { topic: "星塵學院轉學生來了", tag: "新", heat: "92萬" },
+        { topic: "會自己移動的樓梯", tag: "娛", heat: "71萬" },
+        { topic: "貓頭鷹布丁點頭了", tag: "", heat: "58萬" },
+        { topic: "星塵祭排練花絮", tag: "娛", heat: "44萬" }
+      ],
+      byNode: {
+        festival: [
+          { topic: "星塵祭今晚開演", tag: "熱", heat: "388萬" },
+          { topic: "流星雨合唱壓軸登場", tag: "熱", heat: "296萬" },
+          { topic: "轉學生的第一次演出", tag: "新", heat: "174萬" },
+          { topic: "布丁也要上台表演", tag: "娛", heat: "121萬" }
+        ],
+        ending_star: [
+          { topic: "月亮燈照亮星塵祭", tag: "熱", heat: "602萬" },
+          { topic: "今年的新生不簡單", tag: "熱", heat: "433萬" },
+          { topic: "星塵凝成的巨大月亮", tag: "娛", heat: "287萬" }
+        ],
+        ending_friend: [
+          { topic: "流星雨合唱全場落淚", tag: "熱", heat: "547萬" },
+          { topic: "布丁跟著搖頭晃腦", tag: "娛", heat: "264萬" },
+          { topic: "轉學第一週交到朋友了", tag: "", heat: "198萬" }
+        ]
+      }
+    },
     start: "start",
     nodes: {
       start: {
-        text: "星塵學院的鐘樓敲了八下。你抱著課本站在走廊，看著會自己移動的樓梯發呆。第一堂課是「基礎星塵術」，教室在……哪一層來著？",
+        text: "星塵學院的鐘樓敲了八下，鐘聲在塔尖之間迴盪，驚起一群閃著微光的星塵鳥。你抱著比臉還大的課本站在走廊中央，看著面前那座會自己移動的樓梯發呆——它剛剛還通往三樓，現在慢悠悠地轉了個方向，指向一扇你從沒見過的門。\n\n第一堂課是「基礎星塵術」，課表上寫著教室在「星象塔」，可星象塔在哪一層？走廊兩側的畫像們假裝在睡覺，嘴角卻都帶著看好戲的笑。\n\n上課鐘就要響了。轉學生的第一天，可不能以迷路開場。",
         place: "學院走廊",
         choices: [
           { text: "跟著一群學生走", goto: "class", effects: { 好感: 5 } },
@@ -921,7 +1168,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       meet: {
-        text: "「新來的？跟我走，樓梯今天心情不錯。」她叫諾諾，貓頭鷹叫布丁。「對了，星塵祭我們班要表演，你要不要加入？」",
+        text: "「新來的？跟我走，樓梯今天心情不錯。」抱著貓頭鷹的女生回過頭，眼睛笑成兩彎月牙。她熟練地在樓梯轉向的瞬間踏上去，還回頭拉了你一把，「我叫諾諾，這是布丁。布丁，跟新同學打招呼。」\n\n貓頭鷹嚴肅地點了點頭，彷彿在說「幸會」。諾諾壓低聲音，神秘兮兮地湊過來：「對了，星塵祭我們班要表演流星雨合唱，正缺人。你要不要加入？布丁說它也要表演。」\n\n樓梯載著你們緩緩上升，窗外是整片灑滿星塵的學院屋頂。你忽然覺得，轉學到這裡，或許是個不錯的決定。",
         speaker: "諾諾",
         place: "移動樓梯上",
         choices: [
@@ -931,7 +1178,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       class: {
-        text: "星塵術教室的天花板是整片星空。老師讓大家把星塵凝成一盞小燈，你的星塵在指尖跳來跳去，就是不肯聚攏。",
+        text: "星塵術教室的天花板是整片緩緩旋轉的星空，銀河從講台上方流過，偶爾有流星拖著尾巴劃過，惹得全班小聲驚呼。老師站在星圖中央，袖子一揮，每個人的課桌上就浮起一小團閃爍的星塵。\n\n「今天的課題：把星塵凝成一盞小燈。」老師說，「記住，星塵聽得懂你的心情，你越急，它越散。」\n\n你屏住呼吸，伸出手指。星塵在你指尖跳來跳去，像一群不肯排隊的螢火蟲，聚攏一點，又散開一點。旁邊的諾諾已經凝出了一盞小小的月亮燈，還對你眨了眨眼。",
         place: "星塵術教室",
         choices: [
           { text: "專心練習，直到下課", goto: "lunch", effects: { 魔力: 10, 學分: 5 } },
@@ -940,7 +1187,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       lunch: {
-        text: "午餐時間，食堂的南瓜湯自己會冒泡泡。諾諾端著餐盤坐過來：「下午有魔藥課，聽說今天要調『好運汽水』，要不要一組？」",
+        text: "午餐時間，學院食堂熱鬧得像一場小型慶典：南瓜湯在碗裡自己冒泡泡，麵包會自動跳進盤子裡，布丁蹲在窗台上，嚴肅地監督著每一桌的甜點分配。\n\n諾諾端著餐盤擠到你對面，眼睛亮晶晶的：「下午有魔藥課，聽說今天要調『好運汽水』，調出漂亮顏色的人期末加分。要不要跟我一組？我負責攪拌，你負責不要讓它爆炸。」\n\n「為什麼是我負責不要爆炸？」你問。她咬了一口麵包，理直氣壯：「因為布丁說你看起來比較穩重。」",
         speaker: "諾諾",
         place: "學院食堂",
         choices: [
@@ -949,14 +1196,14 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       library: {
-        text: "圖書館的書會自己翻頁。你找到一本《星塵祭歷年演出集》，去年的壓軸是「流星雨合唱」，據說全校都哭了。",
+        text: "圖書館的書會自己翻頁，管理員是一隻戴著眼鏡的老貓頭鷹，據說是布丁的曾祖父。你在「校史」那一區找到一本厚厚的《星塵祭歷年演出集》，封面上的星塵還在緩緩流動。\n\n翻到去年那一頁，照片裡的穹頂下著流星雨，台上台下的人都仰著頭，有人笑著，有人哭著。旁邊的註解寫著：「壓軸：流星雨合唱。全校都哭了，包括校長。」\n\n你把靈感一字一句記在筆記本上。原來星塵祭不只是一場演出，它是這間學院一年一度，把所有人的心連在一起的魔法。",
         place: "圖書館",
         choices: [
           { text: "把靈感記下來，去上魔藥課", goto: "potion", effects: { 魔力: 5, 學分: 3 } },
         ],
       },
       potion: {
-        text: "魔藥教室裡五顏六色的汽水咕嘟咕嘟冒泡。你們的好運汽水變成了漂亮的丁香紫，老師挑眉：「有意思，這個顏色很少見。」",
+        text: "魔藥教室裡五顏六色的汽水在坩堝中咕嘟咕嘟冒泡，空氣裡混著薄荷、蜂蜜和一點點硫磺的味道。你按照課本一步步加入星塵粉，諾諾在旁邊小心翼翼地攪拌，布丁蹲在櫃子頂上，像個嚴格的監考官。\n\n忽然，坩堝裡的液體泛起一層柔和的光，顏色從透明慢慢變成漂亮的丁香紫，泡泡升起來，在半空中碎成細小的星星。\n\n老師走過來，挑了挑眉：「有意思。好運汽水調出丁香紫，十年難得一見。看來你們這一組，運氣是真的不錯。」諾諾偷偷在桌下跟你擊了個掌。",
         place: "魔藥教室",
         choices: [
           { text: "小心翼翼地裝瓶", goto: "festival", effects: { 學分: 8 } },
@@ -964,8 +1211,9 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       festival: {
-        text: "星塵祭當晚，大廳的穹頂灑滿星光。輪到你們班上場了，諾諾在旁邊小聲說：「別緊張，跟著星塵走就好。」",
+        text: "星塵祭當晚，大廳的穹頂灑滿星光，銀河在頭頂緩緩流淌，全校師生擠滿了座位，連畫像們都從走廊探出頭來。布丁脖子上繫著一個小小的蝴蝶結，蹲在後台的譜架上，神情莊重得像要上戰場。\n\n「下一組，流星雨合唱。」主持人的聲音落下，燈光暗了下來。諾諾站在你身邊，在黑暗中小聲說：「別緊張，跟著星塵走就好。你只要記得，我們是一起的。」\n\n音樂響起的第一個音符，穹頂的星星一顆一顆亮了起來。輪到你了。",
         place: "星塵祭大廳",
+        actions: [{ type: "hot", topic: "星塵祭今晚開演", tag: "熱", heat: "388萬" }],
         choices: [
           { text: "把所有魔力凝成一盞大燈", goto: "ending_star", condition: "魔力>=35" },
           { text: "和諾諾一起完成流星雨合唱", goto: "ending_friend", condition: "好感>=30" },
@@ -973,15 +1221,15 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       ending_star: {
-        text: "你指尖的星塵綻成一盞巨大的月亮燈，照亮整個大廳。老師在台下輕輕鼓掌：「今年的新生，不簡單。」（結局：月亮燈）",
+        text: "你閉上眼睛，把這一週學到的所有東西——走廊裡的樓梯、教室裡的星空、魔藥的丁香紫——全都凝聚在指尖。星塵先是跳動，然後匯聚，最後綻放成一盞巨大的月亮燈，緩緩升上穹頂，照亮了整個大廳，也照亮了每一個人仰起的臉。\n\n掌聲像潮水一樣湧來。老師在台下輕輕鼓掌，眼裡帶著笑意：「今年的新生，不簡單。」諾諾抱著布丁跳起來，蝴蝶結都歪了。\n\n你站在月亮燈的光裡，忽然明白：魔法從來不是一個人的事，它是把星塵，一點一點，聚成光。（結局：月亮燈）",
         ending: true,
       },
       ending_friend: {
-        text: "流星雨在穹頂落下，你和諾諾的合唱讓布丁都跟著搖頭晃腦。這一週，你不只學會了魔法，還交到了朋友。（結局：流星雨合唱）",
+        text: "你和諾諾的聲音在穹頂下交織，流星雨應聲落下，一顆接一顆，拖著金色的尾巴，照亮了全場。布丁站在譜架上跟著搖頭晃腦，蝴蝶結一顫一顫，台下有人笑出聲，又很快被歌聲帶進了眼淚裡。\n\n最後一個音符落下時，掌聲久久不息。諾諾轉過頭，眼睛亮得像盛滿了星塵：「你看，我就說我們是一起的。」\n\n這一週，你不只學會了魔法，還交到了朋友。星塵落在你們的肩上，像一句小小的、溫柔的歡迎。（結局：流星雨合唱）",
         ending: true,
       },
       ending_calm: {
-        text: "演出順利結束，掌聲溫暖而真誠。走出大廳時，星塵落在你的肩上，像一句小小的「歡迎來到星塵學院」。（結局：新的開始）",
+        text: "你穩穩地完成了自己的部分，沒有出錯，也沒有怯場。流星雨在穹頂落下，掌聲溫暖而真誠，諾諾在旁邊對你豎起大拇指，布丁莊重地點了點頭，像在頒發什麼勳章。\n\n走出大廳時，夜風帶著星塵的微光拂過臉頰，學院的塔尖在月色下閃閃發亮。你想起第一天站在走廊裡，看著移動樓梯發呆的自己，忍不住笑了。\n\n新的開始，原來是這種感覺。（結局：新的開始）",
         ending: true,
       },
     },
@@ -992,12 +1240,40 @@ var BUILTIN_SCRIPTS = [
 /* ---------- script engine ---------- */
 function isRecord(v){ return typeof v==="object" && v!==null && !Array.isArray(v); }
 function toVar(v){ return (typeof v==="number"&&isFinite(v))||typeof v==="string"||typeof v==="boolean" ? v : undefined; }
+function parseActions(arr){
+  var actions=[];
+  if(!Array.isArray(arr)) return actions;
+  arr.forEach(function(a){
+    if(!isRecord(a)||typeof a.type!=="string") return;
+    var sender=typeof a.sender==="string"?a.sender:typeof a.from==="string"?a.from:typeof a.name==="string"?a.name:"";
+    var body=typeof a.body==="string"?a.body:typeof a.text==="string"?a.text:"";
+    if(a.type==="message"||a.type==="notice") actions.push({type:a.type, sender:sender||"小手機", body:body});
+    else if(a.type==="music") actions.push({type:"music", track:typeof a.track==="string"?a.track:""});
+    else if(a.type==="openApp") actions.push({type:"openApp", app:typeof a.app==="string"?a.app:""});
+    else if(a.type==="contact"||a.type==="meet") actions.push({type:"contact", name:sender});
+    else if(a.type==="moment") actions.push({type:"moment", sender:sender, body:body});
+    else if(a.type==="weibo"||a.type==="post") actions.push({type:"weibo", sender:sender, body:body});
+    else if(a.type==="hot"||a.type==="hotsearch"||a.type==="trending")
+      actions.push({type:"hot", topic:typeof a.topic==="string"?a.topic:typeof a.title==="string"?a.title:body,
+        tag:typeof a.tag==="string"?a.tag:"熱", heat:typeof a.heat==="string"?a.heat:""});
+  });
+  return actions;
+}
 function parseScript(raw){
   var errors=[], data;
   try{ data=JSON.parse(raw); }catch(e){ return {errors:["不是有效的 JSON，請檢查逗號、引號和大括號是否配對"]}; }
   if(!isRecord(data)) return {errors:["最外層要是一個 JSON 物件 { ... }"]};
   var title = typeof data.title==="string" ? data.title.trim() : "";
   if(!title) errors.push("缺少 title（劇本名稱）");
+  if(data.kind==="prompt" || typeof data.prompt==="string" || typeof data.instruction==="string"){
+    var promptText=typeof data.prompt==="string"?data.prompt:typeof data.instruction==="string"?data.instruction:"";
+    if(!promptText.trim()) errors.push("指令劇本缺少 prompt（文遊指令）");
+    if(errors.length) return {errors:errors.slice(0,8)};
+    return {script:{title:title, description:typeof data.description==="string"?data.description:"",
+      icon:typeof data.icon==="string"?data.icon:"sparkles", kind:"prompt", prompt:promptText,
+      orientation:typeof data.orientation==="string"?data.orientation:"",
+      idea:typeof data.idea==="string"?data.idea:"", variables:{}}, errors:[]};
+  }
   var variables={};
   if(isRecord(data.variables)) Object.keys(data.variables).forEach(function(k){ var v=toVar(data.variables[k]); if(v!==undefined) variables[k]=v; });
   var nodes={}, entries=[];
@@ -1018,18 +1294,14 @@ function parseScript(raw){
       if(!go) errors.push("場景「"+id+"」選項「"+(ct||i+1)+"」缺少 goto（跳去哪個場景）");
       var effects={};
       if(isRecord(rc.effects)) Object.keys(rc.effects).forEach(function(k){ var v=toVar(rc.effects[k]); if(v!==undefined) effects[k]=v; });
-      var actions=[];
-      if(Array.isArray(rc.actions)) rc.actions.forEach(function(a){
-        if(!isRecord(a)||typeof a.type!=="string") return;
-        if(a.type==="message"||a.type==="notice") actions.push({type:a.type, sender:typeof a.sender==="string"?a.sender:typeof a.from==="string"?a.from:"小手機", body:typeof a.body==="string"?a.body:typeof a.text==="string"?a.text:""});
-        else if(a.type==="music") actions.push({type:"music", track:typeof a.track==="string"?a.track:""});
-        else if(a.type==="openApp") actions.push({type:"openApp", app:typeof a.app==="string"?a.app:""});
-      });
+      var actions=parseActions(rc.actions);
       choices.push({text:ct, goto:go, effects:Object.keys(effects).length?effects:undefined,
         condition:typeof rc.condition==="string"?rc.condition:undefined, actions:actions.length?actions:undefined});
     });
+    var nodeActions=parseActions(rn.actions);
     nodes[id]={text:text, speaker:typeof rn.speaker==="string"?rn.speaker:undefined,
-      place:typeof rn.place==="string"?rn.place:undefined, choices:choices.length?choices:undefined, ending:rn.ending===true};
+      place:typeof rn.place==="string"?rn.place:undefined, choices:choices.length?choices:undefined,
+      actions:nodeActions.length?nodeActions:undefined, ending:rn.ending===true};
   });
   var start = typeof data.start==="string" ? data.start : (entries[0]?entries[0][0]:"");
   if(start && !nodes[start]) errors.push("start 指向的場景「"+start+"」不存在");
@@ -1039,8 +1311,15 @@ function parseScript(raw){
     if(!node.ending && (!node.choices||!node.choices.length)) errors.push("場景「"+id+"」沒有選項也沒標 ending，玩家會卡住");
   });
   if(errors.length) return {errors:errors.slice(0,8)};
+  var characters=[];
+  if(Array.isArray(data.characters)) data.characters.forEach(function(c){
+    if(typeof c==="string"&&c.trim()) characters.push(c.trim());
+    else if(isRecord(c)&&typeof c.name==="string"&&c.name.trim()) characters.push(c.name.trim());
+  });
   return {script:{title:title, description:typeof data.description==="string"?data.description:"",
-    icon:typeof data.icon==="string"?data.icon:"book", variables:variables, start:start, nodes:nodes}, errors:[]};
+    icon:typeof data.icon==="string"?data.icon:"book", variables:variables, start:start, nodes:nodes,
+    characters:characters, hotsearch:(Array.isArray(data.hotsearch)||isRecord(data.hotsearch))?data.hotsearch:
+      (Array.isArray(data.trending)||isRecord(data.trending))?data.trending:undefined}, errors:[]};
 }
 function evalCondition(cond, vars){
   if(!cond) return true;
@@ -1097,16 +1376,155 @@ replies:["嗯，知道了。","店裡生意顧好，租金的事好說。","下�
 {id:"bookstore", name:"雨夜書店", color:"linear-gradient(135deg,#c9d8e8,#8fa8c8)",
 replies:["今晚下雨的話，書店會開門。","您預約的書到了，記得帶傘。","借書期限是下一個雨季。"]}
 ];
+/* contacts grow with the story: anyone the script introduces (a
+   speaker, a message sender, a characters list) is added to the
+   address book automatically, with a generated avatar + replies,
+   and shows up in 通訊 and 微信 at the same time */
+function allContacts(){ return CONTACTS.concat(S.extraContacts||[]); }
 function contactByName(name){
 var found=null;
-CONTACTS.forEach(function(c){ if(c.name===name) found=c;});
+allContacts().forEach(function(c){ if(c.name===name) found=c;});
 return found;
+}
+function contactById(id){
+var found=null;
+allContacts().forEach(function(c){ if(c.id===id) found=c;});
+return found;
+}
+var NON_CONTACT_NAMES={"旁白":1,"系統":1,"我":1,"你":1,"小手機":1,"敘事":1,"通知":1,"未知":1};
+function defaultReplies(name){
+return ["嗯，我在。剛剛那一幕我還記得。","你找我？說吧，我聽著。","下次見面再慢慢聊，記得把故事講完。",
+"哈哈，你果然會這樣問。","我這邊一切都好，你那邊呢？"];
+}
+function ensureContact(name, fromScript){
+name=String(name==null?"":name).trim().slice(0,40);
+if(!name || NON_CONTACT_NAMES[name]) return null;
+var existing=contactByName(name);
+if(existing) return existing;
+var hash=0;
+for(var i=0;i<name.length;i++) hash=(hash*31+name.charCodeAt(i))>>>0;
+var c={ id:"c"+hash.toString(36)+Date.now().toString(36),
+  name:name, color:CONTACT_COLORS[hash%CONTACT_COLORS.length],
+  replies:defaultReplies(name), fromScript:fromScript||"" };
+S.extraContacts.push(c);
+save(); refreshBadges();
+return c;
+}
+function contactAvatarHTML(c,size){
+if(c.bear) return bearSVG(size||40);
+return esc(c.name.charAt(0));
 }
 function pushMessage(contactId, from, text){
 if(!S.messages[contactId]) S.messages[contactId]=[];
 S.messages[contactId].push({from:from, text:text, ts:Date.now()});
-if(from==="them" && currentApp!=="messages") S.unread[contactId]=(S.unread[contactId]||0)+1;
+var reading = (currentApp==="messages" && typeof openContactId!=="undefined" && openContactId===contactId)
+  || (currentApp==="wechat" && typeof wechatChatId!=="undefined" && wechatChatId===contactId);
+if(from==="them" && !reading) S.unread[contactId]=(S.unread[contactId]||0)+1;
 save(); refreshBadges(); refreshCharWidget();
+}
+
+/* ---------- 朋友圈 / 微博 shared bits (script actions land here) ---------- */
+function seedSocial(){
+if(!S.wechat.seeded){
+S.wechat.seeded=true;
+var now=Date.now();
+S.wechat.moments=[
+{id:"seed-m1",name:"小葵",text:"新品丁香拿鐵試喝成功！下次來店裡請你喝一杯，記得帶著好心情來。",ts:now-2*3600e3,likes:["諾諾","慕斯"],comments:[{name:"諾諾",text:"布丁說它也要一杯（無咖啡因版）",ts:now-3600e3}]},
+{id:"seed-m2",name:"諾諾",text:"星塵祭排練第一天，布丁全程監工。流星雨合唱一定會成功的。",ts:now-26*3600e3,likes:["小葵"],comments:[]},
+{id:"seed-m3",name:"慕斯",text:"小手機充好電了。今晚的月亮很圓，適合開一本新劇本。",ts:now-50*3600e3,likes:["小葵","諾諾"],comments:[{name:"小葵",text:"我已經準備好零食了",ts:now-49*3600e3}]}
+];
+}
+if(!S.weibo.seeded){
+S.weibo.seeded=true;
+var now2=Date.now();
+S.weibo.posts=[
+{id:"seed-w1",name:"諾諾",text:"#星塵祭# 排練表出來了！今年的壓軸是流星雨合唱，布丁也要上台，大家記得來看。",ts:now2-3*3600e3,likeBase:128,likes:[],comments:[{name:"小葵",text:"已經把那天空下來了！",ts:now2-2*3600e3}]},
+{id:"seed-w2",name:"小葵",text:"巷口小店的新品丁香拿鐵真的好好喝，路過的人都給我去試試。#丁香拿鐵#",ts:now2-9*3600e3,likeBase:86,likes:[],comments:[]},
+{id:"seed-w3",name:"雨夜書店",text:"今晚有雨，書店照常開門。借書期限是下一個雨季，請帶傘。",ts:now2-30*3600e3,likeBase:342,likes:[],comments:[{name:"慕斯",text:"那本《不存在的夏天》還在嗎？",ts:now2-29*3600e3}]}
+];
+}
+save();
+}
+function postMoment(name,text,mine){
+seedSocial();
+var m={id:"m"+Date.now().toString(36)+Math.floor(Math.random()*999),name:name,text:text,ts:Date.now(),mine:!!mine,likes:[],comments:[]};
+S.wechat.moments.unshift(m);
+if(S.wechat.moments.length>80) S.wechat.moments=S.wechat.moments.slice(0,80);
+save();
+return m;
+}
+function postWeibo(name,text,mine){
+seedSocial();
+var m={id:"w"+Date.now().toString(36)+Math.floor(Math.random()*999),name:name,text:text,ts:Date.now(),mine:!!mine,likes:[],likeBase:mine?0:Math.floor(Math.random()*40)+3,comments:[]};
+S.weibo.posts.unshift(m);
+if(S.weibo.posts.length>100) S.weibo.posts=S.weibo.posts.slice(0,100);
+save();
+return m;
+}
+function pushHotTopic(topic,tag,heat){
+topic=String(topic||"").trim().replace(/^#|#$/g,"").slice(0,80);
+if(!topic) return null;
+seedSocial();
+var scriptKey=S.progress?S.progress.scriptKey:"";
+var existing=null;
+S.weibo.pushed.forEach(function(t){ if(t.topic===topic && t.scriptKey===scriptKey) existing=t; });
+if(existing){ existing.ts=Date.now(); if(tag) existing.tag=tag; if(heat) existing.heat=heat; }
+else S.weibo.pushed.unshift({topic:topic,tag:tag||"熱",heat:heat||(Math.floor(Math.random()*900)+120)+"萬",scriptKey:scriptKey,ts:Date.now()});
+if(S.weibo.pushed.length>40) S.weibo.pushed=S.weibo.pushed.slice(0,40);
+save();
+return topic;
+}
+var DEFAULT_HOT=[
+{topic:"小手機文遊機更新了",tag:"熱",heat:"512萬"},
+{topic:"今晚的月亮特別圓",tag:"",heat:"388萬"},
+{topic:"丁香拿鐵到底有多好喝",tag:"娛",heat:"296萬"},
+{topic:"雨夜書店今晚開門嗎",tag:"新",heat:"201萬"},
+{topic:"星塵祭排練花絮",tag:"娛",heat:"174萬"},
+{topic:"貓頭鷹布丁點頭了",tag:"",heat:"132萬"},
+{topic:"末班車前的熱玉米濃湯",tag:"",heat:"98萬"},
+{topic:"巷口小店試營運",tag:"新",heat:"76萬"}
+];
+function normalizeHotList(list){
+if(!Array.isArray(list)) return [];
+return list.map(function(t){
+if(typeof t==="string") return {topic:t.replace(/^#|#$/g,""),tag:"",heat:""};
+if(t&&typeof t==="object"&&t.topic) return {topic:String(t.topic).replace(/^#|#$/g,""),
+tag:typeof t.tag==="string"?t.tag:"",heat:typeof t.heat==="string"?t.heat:(typeof t.heat==="number"?t.heat+"萬":"")};
+return null;
+}).filter(Boolean);
+}
+/* the hot list follows the story: pushed topics for the running
+   script first, then that script's own list for the current node,
+   and only the default board when nothing is playing */
+function currentHotList(){
+seedSocial();
+var p=S.progress, base=null, fromTitle="";
+if(p){
+var found=findScript(p.scriptKey);
+if(found){
+fromTitle=found.script.title;
+var hs=found.script.hotsearch;
+if(Array.isArray(hs)) base=normalizeHotList(hs);
+else if(hs&&typeof hs==="object"){
+if(p.node&&Array.isArray(hs.byNode&&hs.byNode[p.node])) base=normalizeHotList(hs.byNode[p.node]);
+else if(Array.isArray(hs.default)) base=normalizeHotList(hs.default);
+}
+}
+}
+var pushed=S.weibo.pushed.filter(function(t){
+return p ? t.scriptKey===p.scriptKey : !t.scriptKey;
+}).map(function(t){ return {topic:t.topic,tag:t.tag||"熱",heat:t.heat||""}; });
+var list=pushed.concat(base&&base.length?base:DEFAULT_HOT);
+var seen={}, out=[];
+list.forEach(function(t){ if(t.topic&&!seen[t.topic]){ seen[t.topic]=1; out.push(t); } });
+return {list:out.slice(0,12), fromTitle:fromTitle};
+}
+function timeAgo(ts){
+var d=Date.now()-ts;
+if(d<60e3) return "剛剛";
+if(d<3600e3) return Math.floor(d/60e3)+"分鐘前";
+if(d<86400e3) return Math.floor(d/3600e3)+"小時前";
+return Math.floor(d/86400e3)+"天前";
 }
 function totalUnread(){
 var n=0; Object.keys(S.unread).forEach(function(k){ n+=S.unread[k]||0;}); return n;
@@ -1172,6 +1590,8 @@ if(bannerTarget) openApp(bannerTarget);
 var APPS = {
 mainline:{name:"主線", icon:"book", grad:"linear-gradient(145deg,#ff9ec7,#c86dd7)"},
 messages:{name:"通訊", icon:"message", grad:"linear-gradient(145deg,#7fd8a4,#3fb97f)"},
+wechat:{name:"微信", icon:"wechat", grad:"linear-gradient(145deg,#3ed97e,#07c160)"},
+weibo:{name:"微博", icon:"weibo", grad:"linear-gradient(145deg,#ffb03d,#f2762a)"},
 phone:{name:"電話", icon:"phone", grad:"linear-gradient(145deg,#8fd0f5,#4a90d9)"},
 games:{name:"遊戲大廳", icon:"game", grad:"linear-gradient(145deg,#ffb37f,#f2764a)"},
 outing:{name:"外出", icon:"compass", grad:"linear-gradient(145deg,#8fe3d4,#2ea8a0)"},
@@ -1186,8 +1606,8 @@ saves:{name:"存檔", icon:"save", grad:"linear-gradient(145deg,#a8d8f5,#4a7fd7)
 settings:{name:"設定", icon:"gear", grad:"linear-gradient(145deg,#c9c9d9,#7a7a99)"}
 };
 var HOME_PAGES = [
-["mainline","messages","phone","games","outing","checkphone","music","homeapp"],
-["free","memory","toolbox","themes","saves","settings"]
+["mainline","messages","wechat","weibo","phone","games","music","homeapp"],
+["free","outing","checkphone","memory","toolbox","themes","saves","settings"]
 ];
 var DOCK = ["messages","mainline","music","memory"];
 var TABBAR = [
@@ -1218,7 +1638,7 @@ var ICON_GRADS=[
 {id:"brown",css:"linear-gradient(145deg,#d9b894,#8a5a33)"},{id:"gray",css:"linear-gradient(145deg,#c9c9d9,#6e6e85)"},
 {id:"black",css:"linear-gradient(145deg,#4a4a55,#17171d)"},{id:"cream",css:"linear-gradient(145deg,#fff3e2,#f0c98f)",fg:"#8a5a2b"}
 ];
-var ICON_GLYPHS=["book","message","phone","game","compass","music","home","palette","sparkles","memory","heart","moon","sun","star","coffee","leaf","store","bell","key","search","wrench","save","gear","send"];
+var ICON_GLYPHS=["book","message","wechat","weibo","phone","game","compass","music","home","palette","sparkles","memory","heart","moon","sun","star","coffee","leaf","store","bell","key","search","find","flame","user","camera","wrench","save","gear","send"];
 ICONS.star='<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>';
 function iconConfig(id){ return (S.customIcons&&S.customIcons[id])||{}; }
 function iconPack(){ var f=null; ICON_PACKS.forEach(function(p){ if(p.id===S.iconPack) f=p; }); return f||ICON_PACKS[0]; }
@@ -1242,7 +1662,7 @@ return '<span class="tile-preview" style="'+iconTileStyle(id)+'">'+iconTileInner
 
 function appIconHTML(id){
 var a=APPS[id];
-var badge = id==="messages" && totalUnread()>0? '<span class="badge">'+totalUnread()+'</span>': "";
+var badge = (id==="messages"||id==="wechat") && totalUnread()>0? '<span class="badge">'+totalUnread()+'</span>': "";
 return '<button type="button" class="app-icon" data-open-app="'+id+'" aria-label="打開'+a.name+'">'
 +'<span class="tile" style="'+iconTileStyle(id)+'">'+iconTileInner(id,29)+badge+'</span><span>'+a.name+'</span></button>';
 }
@@ -1283,7 +1703,7 @@ Object.keys(S.messages).forEach(function(cid){
 (S.messages[cid]||[]).forEach(function(m){ if(m.from==="them" && (!last||m.ts>last.ts)) last={cid:cid,text:m.text,ts:m.ts};});
 });
 if(last && totalUnread()>0){
-var c=null; CONTACTS.forEach(function(x){ if(x.id===last.cid) c=x;});
+var c=contactById(last.cid);
 $("#char-status").textContent = (c?c.name:"")+"："+last.text;
 }else{
 $("#char-status").textContent = CHAR_STATUSES[S.charStatusIdx % CHAR_STATUSES.length];
@@ -1313,7 +1733,7 @@ var tabIc=(t.id!=="__home"&&APPS[t.id])?iconTileInner(t.id,24):icon(t.icon,24);
 return '<button type="button" class="tab-item'+(on?" on":"")+'" data-tab="'+t.id+'" aria-label="'+t.name+'">'
 +'<span class="tab-ic">'+tabIc+badge+'</span><span class="tab-label">'+t.name+'</span></button>';
 }).join("");
-bar.classList.toggle("show", unlocked &&!!currentApp);
+bar.classList.toggle("show", unlocked && !currentApp);
 }
 
 /* ---------- panels framework ---------- */
@@ -1383,7 +1803,7 @@ Object.keys(S.messages).forEach(function(cid){
 (S.messages[cid]||[]).forEach(function(m){ if(m.from==="them" && (!last||m.ts>last.ts)) last={cid:cid,text:m.text,ts:m.ts};});
 });
 if(last && totalUnread()>0){
-var c=null; CONTACTS.forEach(function(x){ if(x.id===last.cid) c=x;});
+var c=contactById(last.cid);
 $("#lock-notice-title").textContent=(c?c.name:"新訊息")+" · "+totalUnread()+" 則未讀";
 $("#lock-notice-body").textContent=last.text;
 }
@@ -1491,14 +1911,28 @@ $$("[data-icon]").forEach(function(el){ el.innerHTML=icon(el.getAttribute("data-
 /* ---------- script actions -> other apps ---------- */
 var APP_ALIASES = {"通訊":"messages","訊息":"messages","電話":"phone","音樂":"music","聽歌":"music","家園":"homeapp",
 "主線":"mainline","工具箱":"toolbox","設定":"settings","記憶":"memory","記憶宮殿":"memory","外出":"outing",
-"遊戲大廳":"games","查手機":"checkphone","主題工坊":"themes","存檔":"saves","自由文遊":"free"};
+"遊戲大廳":"games","查手機":"checkphone","主題工坊":"themes","存檔":"saves","自由文遊":"free",
+"微信":"wechat","朋友圈":"wechat","微博":"weibo","熱搜":"weibo"};
 function runActions(actions){
 (actions||[]).forEach(function(a, i){
 setTimeout(function(){
 if(a.type==="message"){
-var c=contactByName(a.sender);
+/* a sender who is not in the address book yet joins it on the spot */
+var c=ensureContact(a.sender, S.progress?S.progress.title:"")||contactByName(a.sender);
 if(c){ pushMessage(c.id,"them",a.body); banner(c.name, a.body, "messages");}
 else banner(a.sender||"新訊息", a.body, "messages");
+}else if(a.type==="contact"){
+var nc=ensureContact(a.name||a.sender, S.progress?S.progress.title:"");
+if(nc) banner("新聯絡人", nc.name+" 已加入通訊錄與微信好友", "messages");
+}else if(a.type==="moment"){
+var mc=ensureContact(a.sender, S.progress?S.progress.title:"");
+if(mc&&a.body){ postMoment(mc.name,a.body); banner(mc.name+" 發了朋友圈", a.body, "wechat"); }
+}else if(a.type==="weibo"){
+var wc=ensureContact(a.sender, S.progress?S.progress.title:"");
+if(wc&&a.body){ postWeibo(wc.name,a.body); banner(wc.name+" 發了微博", a.body, "weibo"); }
+}else if(a.type==="hot"){
+var topic=pushHotTopic(a.topic,a.tag,a.heat);
+if(topic) banner("微博熱搜", "#"+topic+"# 衝上熱搜了", "weibo");
 }else if(a.type==="notice"){
 banner(a.sender||"通知", a.body, null);
 }else if(a.type==="music"){
@@ -1512,21 +1946,222 @@ if(APPS[id]) openApp(id);
 });
 }
 
-/* ---------- 主線 app ---------- */
-var mainlineView="list"; /* list | play */
+/* ---------- 主線 app（含新建劇本） ---------- */
+var mainlineView="list"; /* list | play | create */
+var createMode="paste"; /* paste | write | json | text | form */
+var editingIndex=null, createMsg=null, createBusy=false;
+var createDraft={ pasteTitle:"", pastePrompt:"", orientation:"",
+writeTitle:"", writeIdea:"", writeGenerated:"",
+jsonText:"", textTitle:"", textBody:"", formTitle:"", formDesc:""};
+var formScenes=null;
+function defaultFormScenes(){
+return [
+{name:"start", place:"", speaker:"", text:"", ending:false,
+choices:[{text:"", goto:"ending", effects:""}]},
+{name:"ending", place:"", speaker:"", text:"", ending:true, choices:[]}
+];
+}
+formScenes=defaultFormScenes();
+var promptBusy=false, promptNotice="";
+
+function orientationLine(o){
+if(o==="GL") return "性向設定：GL（女女戀愛向），主要角色與感情線以女性角色之間的關係為主。";
+if(o==="BL") return "性向設定：BL（男男戀愛向），主要角色與感情線以男性角色之間的關係為主。";
+if(o==="全性向") return "性向設定：全性向，各種性別與關係組合都可以自然出現，不要預設限制。";
+return "";
+}
+function scriptExcerpt(sc){
+if(sc.description) return sc.description;
+if(sc.kind==="prompt"&&sc.prompt) return sc.prompt.replace(/\s+/g," ").slice(0,70)+"…";
+return "自製劇本";
+}
+function deleteImported(i){
+var sc=S.imported[i];
+S.imported.splice(i,1);
+if(S.progress&&S.progress.scriptKey&&S.progress.scriptKey.indexOf("imported:")===0){
+var pi=Number(S.progress.scriptKey.slice(9));
+if(pi===i) S.progress=null;
+else if(pi>i) S.progress.scriptKey="imported:"+(pi-1);
+}
+save(); refreshProgressWidget();
+toast("已刪除《"+(sc?sc.title:"")+"》");
+}
+function openCreator(mode, editIndex){
+editingIndex=(typeof editIndex==="number")?editIndex:null;
+createMsg=null;
+if(editingIndex!==null){
+var sc=S.imported[editingIndex];
+if(!sc){ editingIndex=null;}
+else if(sc.kind==="prompt"){
+createMode=(sc.sourceType==="write")?"write":"paste";
+createDraft.pasteTitle=sc.title; createDraft.pastePrompt=sc.prompt||"";
+createDraft.writeTitle=sc.title; createDraft.writeIdea=sc.idea||"";
+createDraft.writeGenerated=sc.prompt||"";
+createDraft.orientation=sc.orientation||"";
+}else if(sc.sourceType==="text"){
+createMode="text";
+createDraft.textTitle=sc.title; createDraft.textBody=sc.sourceText||"";
+}else if(sc.sourceType==="form"&&sc.formData){
+createMode="form";
+createDraft.formTitle=sc.formData.title||sc.title;
+createDraft.formDesc=sc.formData.desc||"";
+formScenes=JSON.parse(JSON.stringify(sc.formData.scenes||defaultFormScenes()));
+}else{
+createMode="json";
+var copy=JSON.parse(JSON.stringify(sc));
+delete copy.sourceType; delete copy.sourceText; delete copy.formData;
+createDraft.jsonText=JSON.stringify(copy,null,2);
+}
+}else if(mode){
+createMode=mode;
+}
+mainlineView="create";
+if(currentApp!=="mainline") openApp("mainline");
+else RENDERERS.mainline();
+}
+function collectDraft(body){
+function val(id){ var el=$(id,body); return el?el.value:"";}
+if($("#cp-title",body)){ createDraft.pasteTitle=val("#cp-title"); createDraft.pastePrompt=val("#cp-prompt");}
+if($("#cw-title",body)){ createDraft.writeTitle=val("#cw-title"); createDraft.writeIdea=val("#cw-idea"); createDraft.writeGenerated=val("#cw-generated");}
+if($("#cj-text",body)) createDraft.jsonText=val("#cj-text");
+if($("#ct-title",body)){ createDraft.textTitle=val("#ct-title"); createDraft.textBody=val("#ct-body");}
+if($("#cf-title",body)){ createDraft.formTitle=val("#cf-title"); createDraft.formDesc=val("#cf-desc"); collectForm(body);}
+}
+function collectForm(body){
+var scenes=[];
+$$(".scene-editor",body).forEach(function(el){
+function fv(sel){ var x=$(sel,el); return x?x.value:"";}
+var choices=[];
+$$(".choice-editor",el).forEach(function(ce){
+function cv(sel){ var x=$(sel,ce); return x?x.value:"";}
+choices.push({text:cv(".ce-text"), goto:cv(".ce-goto"), effects:cv(".ce-effects")});
+});
+scenes.push({ name:fv(".f-name"), place:fv(".f-place"), speaker:fv(".f-speaker"),
+text:fv(".f-text"), ending:el.getAttribute("data-ending")==="1", choices:choices});
+});
+if(scenes.length) formScenes=scenes;
+}
+function saveImportedScript(script, startNow){
+var idx;
+if(editingIndex!==null&&S.imported[editingIndex]){ idx=editingIndex; S.imported[idx]=script;}
+else{ S.imported.push(script); idx=S.imported.length-1;}
+editingIndex=null;
+save();
+rememberEvent("imported:"+idx, script.title, "保存了自己的劇本《"+script.title+"》", "", script.variables||{});
+toast("已保存《"+script.title+"》");
+if(startNow) startScript("imported:"+idx);
+else{ mainlineView="list"; RENDERERS.mainline();}
+refreshProgressWidget();
+return "imported:"+idx;
+}
+function parseEffectsText(text){
+var effects={};
+String(text||"").split(/[,，、]/).forEach(function(part){
+var m=part.trim().match(/^(.+?)\s*([+-]\d+(?:\.\d+)?)$/);
+if(m) effects[m[1].trim()]=Number(m[2]);
+});
+return effects;
+}
+function parseTextScript(title, raw){
+var errors=[], scenes=[], cur=null;
+String(raw||"").split("\n").forEach(function(line){
+var t=line.trim();
+var head=t.match(/^#\s*(?:場景\s*)?(.+)$/);
+if(head){
+cur={name:head[1].trim(), place:"", speaker:"", textLines:[], choices:[], ending:false};
+scenes.push(cur);
+return;
+}
+if(!cur){ if(t) errors.push("第一行要先寫「#場景 名稱」"); return;}
+if(/^@結局/.test(t)){ cur.ending=true; return;}
+var placeM=t.match(/^@(?:地點|place)[:：]\s*(.+)$/i);
+if(placeM){ cur.place=placeM[1].trim(); return;}
+var spkM=t.match(/^@(?:說話者|speaker)[:：]\s*(.+)$/i);
+if(spkM){ cur.speaker=spkM[1].trim(); return;}
+if(t.charAt(0)==="-"){
+var cm=t.slice(1).trim().match(/^(.+?)\s*(?:→|->|=>)\s*(.+)$/);
+if(!cm){ errors.push("選項「"+t+"」要寫成「- 選項文字 → 目標場景」"); return;}
+var choiceText=cm[1].trim(), effects={};
+var effM=choiceText.match(/[\[（(]效果\s*([^\]）)]+)[\]）)]\s*$/);
+if(effM){ effects=parseEffectsText(effM[1]); choiceText=choiceText.slice(0,effM.index).trim();}
+cur.choices.push({text:choiceText, goto:cm[2].trim(),
+effects:Object.keys(effects).length?effects:undefined});
+return;
+}
+if(t||cur.textLines.length) cur.textLines.push(line);
+});
+if(!scenes.length) errors.push("至少要有一個場景：用「#場景 名稱」開頭");
+var seen={};
+scenes.forEach(function(sc){
+if(seen[sc.name]) errors.push("場景名稱重複：「"+sc.name+"」");
+seen[sc.name]=1;
+if(!sc.textLines.join("").trim()) errors.push("場景「"+sc.name+"」還沒有內文");
+});
+if(errors.length) return {errors:errors.slice(0,8)};
+var nodes={};
+scenes.forEach(function(sc){
+nodes[sc.name]={ text:sc.textLines.join("\n").trim(),
+place:sc.place||undefined, speaker:sc.speaker||undefined,
+choices:sc.choices.length?sc.choices:undefined,
+ending:sc.ending||!sc.choices.length};
+});
+var result=parseScript(JSON.stringify({ title:title, description:"文字格式自製劇本",
+icon:"book", variables:{}, start:scenes[0].name, nodes:nodes}));
+return result;
+}
+function localExpandIdea(title, idea, orientation){
+var lines=[];
+lines.push("【劇本名稱】"+(title||"未命名劇本"));
+lines.push("");
+lines.push("【世界觀與設定】");
+lines.push(idea||"（在這裡補上想要的世界觀、人物與玩法）");
+lines.push("");
+lines.push("【玩法規則】");
+lines.push("1. 你是敘事者，用繁體中文推進劇情，每回合寫 250-450 字，有描寫、有對話、有氛圍，不要兩三句就跳選項。");
+lines.push("2. 不要替玩家做決定；玩家的行動是劇情的中心，世界要對行動做出真實的反應。");
+lines.push("3. 保持人物性格、地點與時間線一致，記得之前發生過的事。");
+lines.push("4. 重要角色第一次出場時，要讓玩家知道他的名字與特徵。");
+var ol=orientationLine(orientation);
+if(ol){ lines.push(""); lines.push("【性向】"); lines.push(ol);}
+lines.push("");
+lines.push("【輸出格式】");
+lines.push("先寫敘事正文，最後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭。");
+return lines.join("\n");
+}
+function callChatAPI(messages){
+return fetch(apiUrl("/chat/completions"), {
+method:"POST",
+headers:{"Content-Type":"application/json","Authorization":"Bearer "+activeApi().key},
+body:JSON.stringify({model:activeApi().model, messages:messages, temperature:0.85})
+}).then(function(res){
+if(!res.ok) throw new Error("API 回應錯誤（HTTP "+res.status+"）");
+return res.json();
+}).then(function(data){
+var content=data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+if(!content) throw new Error("API 回應裡沒有內容");
+return String(content);
+});
+}
+
+/* ----- playing a script ----- */
 function startScript(key){
 var found=findScript(key); if(!found) return;
 var sc=found.script;
+(sc.characters||[]).forEach(function(name){ ensureContact(name, sc.title);});
+if(sc.kind==="prompt"){ startPromptScript(key, sc); return;}
 var vars={}; Object.keys(sc.variables||{}).forEach(function(k){ vars[k]=sc.variables[k];});
+var first=sc.nodes[sc.start]||{};
 S.progress={scriptKey:key, title:sc.title, node:sc.start, vars:vars, round:1,
-place:(sc.nodes[sc.start]||{}).place||"", ended:!!(sc.nodes[sc.start]||{}).ending,
-log:[{text:(sc.nodes[sc.start]||{}).text||"", choice:""}]};
+place:first.place||"", ended:!!first.ending,
+log:[{text:first.text||"", choice:""}]};
 save();
-rememberEvent(key, sc.title, "開始劇本《"+sc.title+"》："+((sc.nodes[sc.start]||{}).text||""), "", vars);
+if(first.speaker) ensureContact(first.speaker, sc.title);
+rememberEvent(key, sc.title, "開始劇本《"+sc.title+"》："+(first.text||""), "", vars);
 mainlineView="play"; RENDERERS.mainline(); refreshProgressWidget();
+runActions(first.actions);
 }
 function chooseOption(idx){
-var p=S.progress; if(!p) return;
+var p=S.progress; if(!p||p.kind==="prompt") return;
 var found=findScript(p.scriptKey); if(!found) return;
 var node=found.script.nodes[p.node]; if(!node) return;
 var visible=visibleChoices(node,p.vars);
@@ -1538,21 +2173,200 @@ p.place=next.place||p.place; p.ended=!!next.ending;
 p.log.push({text:next.text, choice:choice.text});
 if(p.log.length>60) p.log=p.log.slice(-60);
 save();
+if(next.speaker) ensureContact(next.speaker, p.title);
 rememberEvent(p.scriptKey, p.title, next.text, choice.text, p.vars);
 RENDERERS.mainline(); refreshProgressWidget();
-runActions(choice.actions);
+runActions((choice.actions||[]).concat(next.actions||[]));
 }
 function visibleChoices(node, vars){
 var out=[], seen={};
 (node.choices||[]).forEach(function(c){
 if(!evalCondition(c.condition, vars)) return;
-if(seen[c.text]) return; /* conditional variants of same label: first passing wins */
+if(seen[c.text]) return;
 seen[c.text]=true; out.push(c);
 });
 return out;
 }
+
+/* ----- prompt （文遊指令） scripts ----- */
+function localPromptOpening(sc){
+var intro=(sc.description||"").trim();
+if(!intro&&sc.prompt) intro=sc.prompt.replace(/\s+/g," ").slice(0,160);
+return "《"+sc.title+"》開始了。\n\n"+(intro?intro+"\n\n":"")
++"你站在故事的起點，周圍的一切都還帶著新鮮的氣息——人物、地點、還沒說出口的秘密，都在等你踏出第一步。\n\n接下來，你想做什麼？";
+}
+function localPromptNarrate(action, sc){
+var templates=[
+"你決定「"+action+"」。這個決定像一顆小石子落進水裡，漣漪一圈圈擴散開來：有人抬起頭看你，有人的表情變了，空氣裡的氣氛也跟著微妙地轉了方向。故事沒有停下來等你猶豫，它順著你的選擇，往前走了一大步。",
+"「"+action+"」——你付諸行動的瞬間，周圍的細節忽然都清晰起來：光線的角度、遠處的聲音、身邊人欲言又止的神情。事情朝著意想不到的方向發展了一步，而你隱約感覺到，這一步會被記得很久。",
+"你做了「"+action+"」。短暫的安靜之後，回應來了，比你預想的更直接、也更真實。命運的齒輪咔噠轉了一格，新的局面在你面前展開，等你決定下一步要把故事帶去哪裡。"
+];
+var text=pick(templates);
+var meet=String(action).match(/認識(?:了)?\s*([^\s，。、！？]{2,6})/);
+if(meet){
+var c=ensureContact(meet[1], sc.title);
+if(c) text+="\n\n"+c.name+" 的名字被你記了下來——他已經加入你的通訊錄與微信好友，之後隨時可以找他聊天。";
+}
+return {text:text, choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"]};
+}
+function applyPromptDirectives(text, sc){
+var out=String(text||"");
+function grab(re, fn){
+out=out.replace(re, function(m, a, b){ fn((a||"").trim(), (b||"").trim()); return ""; });
+}
+grab(/【新角色[:：]\s*([^】]+)】/g, function(name){ ensureContact(name, sc.title); });
+grab(/【熱搜[:：]\s*([^】]+)】/g, function(topic){ pushHotTopic(topic,"熱",""); });
+grab(/【訊息[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
+var c=ensureContact(name, sc.title);
+if(c){ pushMessage(c.id,"them",body); banner(c.name, body, "messages"); }
+});
+grab(/【朋友圈[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
+var c=ensureContact(name, sc.title);
+if(c) postMoment(c.name, body);
+});
+grab(/【微博[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
+var c=ensureContact(name, sc.title);
+if(c) postWeibo(c.name, body);
+});
+return out.replace(/\n{3,}/g,"\n\n").trim();
+}
+function promptSystemPrompt(sc){
+var parts=[sc.prompt||""];
+var ol=orientationLine(sc.orientation);
+if(ol) parts.push(ol);
+parts.push("用繁體中文敘事，每回合 250-450 字，有描寫、有對話、有氛圍，不要替玩家做決定。");
+parts.push("敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
+parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】。這些標記不要出現在敘事正文裡。");
+return parts.join("\n\n");
+}
+function parsePromptReply(content, sc){
+var parts=String(content||"").split(/\n-{3,}\n?/);
+var text=applyPromptDirectives(parts[0], sc);
+var choices=[];
+if(parts[1]) choices=parts[1].split("\n").map(function(l){
+return l.replace(/^[▸\-*\d.、\s]+/,"").trim();
+}).filter(Boolean).slice(0,4);
+if(!choices.length) choices=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周"];
+return {text:text, choices:choices};
+}
+function startPromptScript(key, sc){
+S.progress={scriptKey:key, title:sc.title, kind:"prompt", node:"", vars:{}, round:1,
+place:"", ended:false, log:[], choices:[]};
+promptNotice="";
+save();
+rememberEvent(key, sc.title, "開始指令劇本《"+sc.title+"》", "", {});
+mainlineView="play"; RENDERERS.mainline(); refreshProgressWidget();
+if(apiConfigured()){
+promptBusy=true; RENDERERS.mainline();
+callChatAPI([
+{role:"system", content:promptSystemPrompt(sc)},
+{role:"user", content:"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
+]).then(function(content){
+var r=parsePromptReply(content, sc);
+S.progress.log.push({who:"story", text:r.text});
+S.progress.choices=r.choices;
+promptBusy=false; save();
+rememberEvent(key, sc.title, r.text, "", {});
+if(currentApp==="mainline") RENDERERS.mainline();
+}).catch(function(err){
+promptNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已改用本機敘事開場。可到「設定」檢查 API。";
+S.progress.log.push({who:"story", text:localPromptOpening(sc)});
+S.progress.choices=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"];
+promptBusy=false; save();
+if(currentApp==="mainline") RENDERERS.mainline();
+});
+}else{
+S.progress.log.push({who:"story", text:localPromptOpening(sc)});
+S.progress.choices=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"];
+save(); RENDERERS.mainline();
+}
+}
+function promptAct(action){
+action=(action||"").trim();
+var p=S.progress;
+if(!action||promptBusy||!p||p.kind!=="prompt") return;
+var found=findScript(p.scriptKey); if(!found) return;
+var sc=found.script;
+p.log.push({who:"me", text:action});
+p.round+=1;
+promptNotice="";
+function applyResult(r){
+p.log.push({who:"story", text:r.text});
+p.choices=r.choices;
+if(p.log.length>80) p.log=p.log.slice(-80);
+promptBusy=false; save();
+rememberEvent(p.scriptKey, p.title, r.text, action, {"回合":p.round});
+refreshProgressWidget();
+if(currentApp==="mainline") RENDERERS.mainline();
+}
+if(apiConfigured()){
+promptBusy=true; save(); RENDERERS.mainline();
+var mem=S.memory.scripts[p.scriptKey];
+var digest=mem&&mem.events.length?("【已發生的事】"+mem.events.slice(-8).join(" / ")+"\n\n"):"";
+var recent=p.log.slice(-10).map(function(l){
+return (l.who==="me"?"玩家：":"敘事：")+l.text;
+}).join("\n");
+callChatAPI([
+{role:"system", content:promptSystemPrompt(sc)},
+{role:"user", content:digest+"【最近劇情】\n"+recent+"\n\n【玩家行動】"+action+"\n請往下敘事。"}
+]).then(function(content){
+applyResult(parsePromptReply(content, sc));
+}).catch(function(err){
+promptNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），這一回合已改用本機敘事。";
+applyResult(localPromptNarrate(action, sc));
+});
+}else{
+applyResult(localPromptNarrate(action, sc));
+}
+}
+
+/* ----- mainline renderer ----- */
 RENDERERS.mainline=function(){
-var body=panelBody("mainline");
+var body=panelBody("mainline"), foot=panelFoot("mainline");
+if(mainlineView==="create"){ foot.innerHTML=""; renderCreator(body); return;}
+if(mainlineView==="play" && S.progress && S.progress.kind==="prompt"){
+var pp=S.progress;
+var logHTML=pp.log.map(function(l){
+return l.who==="me"
+? '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>'
+: '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div></div>';
+}).join("");
+var pchoices=(pp.choices&&pp.choices.length)?pp.choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周"];
+body.innerHTML=
+'<div class="row" style="justify-content:space-between;margin-bottom:12px">'
++'<button type="button" class="small-btn" data-ml="list">‹ 劇本列表</button>'
++'<span class="muted">第 '+pp.round+' 回合 · '+(apiConfigured()?"你的 API 敘事":"本機敘事")+'</span></div>'
++'<h3 style="margin:0 0 10px;font-size:20px">'+esc(pp.title)+'</h3>'
++(promptNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(promptNotice)+'</div>':"")
++(logHTML||'<div class="card"><span class="muted">正在請你的 API 寫開場……</span></div>')
++(promptBusy&&pp.log.length?'<div class="card"><span class="muted">正在請你的 API 往下寫……</span></div>':"")
++'<div style="margin-top:14px">'+pchoices.map(function(c){
+return '<button type="button" class="choice-btn" data-prompt-choice="'+esc(c)+'" '+(promptBusy?"disabled":"")+'>'+esc(c)+'</button>';
+}).join("")+'</div>'
++'<div class="row" style="margin-top:16px;flex-wrap:wrap">'
++'<button type="button" class="btn ghost" data-ml="restart">重新開始</button>'
++'<button type="button" class="btn soft" data-open-app="memory">看記憶宮殿</button></div>'
++'<p class="muted">存檔與記憶會自動存在這台手機裡；劇情中認識的角色會加入通訊錄與微信，大事可能登上微博熱搜。</p>';
+foot.innerHTML='<div class="chat-inputbar"><input type="text" id="prompt-input" placeholder="輸入你的行動……" aria-label="輸入你的行動">'
++'<button type="button" class="btn" id="prompt-send" '+(promptBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
+body.scrollTop=body.scrollHeight;
+$$("[data-prompt-choice]",body).forEach(function(btn){
+btn.addEventListener("click", function(){ promptAct(btn.getAttribute("data-prompt-choice"));});
+});
+$$("[data-ml]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+var act=btn.getAttribute("data-ml");
+if(act==="list"){ mainlineView="list"; RENDERERS.mainline();}
+if(act==="restart") startScript(pp.scriptKey);
+});
+});
+var pinput=$("#prompt-input",foot), psend=$("#prompt-send",foot);
+function psubmit(){ var v=pinput.value; pinput.value=""; promptAct(v);}
+if(psend) psend.addEventListener("click", psubmit);
+if(pinput) pinput.addEventListener("keydown", function(e){ if(e.key==="Enter") psubmit();});
+return;
+}
+foot.innerHTML="";
 if(mainlineView==="play" && S.progress){
 var p=S.progress, found=findScript(p.scriptKey);
 if(!found){ mainlineView="list";}
@@ -1568,7 +2382,7 @@ var choicesHTML = p.ended
 : choices.map(function(c,i){
 return '<button type="button" class="choice-btn" data-ml-choice="'+i+'">'+esc(c.text)+'</button>';
 }).join("");
-var logHTML=p.log.slice(0,-1).slice(-6).map(function(l){
+var logHTML2=p.log.slice(0,-1).slice(-6).map(function(l){
 return '<div class="log-item">'+(l.choice?'<b>▸ '+esc(l.choice)+'</b><br>':"")+esc(l.text)+'</div>';
 }).join("");
 body.innerHTML =
@@ -1584,7 +2398,7 @@ body.innerHTML =
 +'<div class="story-text">'+esc(node.text)+'</div>'
 +choicesHTML
 +'</div>'
-+(logHTML?'<div class="sec-title">先前劇情</div><div class="card" style="padding-top:6px;padding-bottom:6px">'+logHTML+'</div>':"")
++(logHTML2?'<div class="sec-title">先前劇情</div><div class="card" style="padding-top:6px;padding-bottom:6px">'+logHTML2+'</div>':"")
 +'<p class="muted">進度與記憶會自動存在這台手機裡，關掉再開可以接著玩；關鍵事件也寫進了「記憶宮殿」。</p>';
 body.scrollTop=body.scrollHeight;
 $$("[data-ml-choice]",body).forEach(function(btn){
@@ -1603,25 +2417,372 @@ return;
 var cards=allScripts().map(function(it){
 var sc=it.script;
 var isCurrent=S.progress && S.progress.scriptKey===it.key;
+var ic=sc.kind==="prompt"?"sparkles":(sc.icon==="store"?"store":sc.icon==="sparkles"?"sparkles":"book");
 return '<div class="card script-card">'
-+'<span class="sc-ic" style="background:'+(it.builtin?"linear-gradient(145deg,#ff9ec7,#c86dd7)":"linear-gradient(145deg,#8fe3d4,#2ea8a0)")+'">'+icon(sc.icon==="store"?"store":sc.icon==="sparkles"?"sparkles":"book",26)+'</span>'
-+'<span style="flex:1;min-width:0"><h3>'+esc(sc.title)+(isCurrent?' <span class="chip">進行中 · 第 '+S.progress.round+' 回合</span>':"")+'</h3>'
-+'<p>'+esc(sc.description||"")+'</p>'
++'<span class="sc-ic" style="background:'+(it.builtin?"linear-gradient(145deg,#ff9ec7,#c86dd7)":"linear-gradient(145deg,#8fe3d4,#2ea8a0)")+'">'+icon(ic,26)+'</span>'
++'<span style="flex:1;min-width:0"><h3>'+esc(sc.title)
++(sc.kind==="prompt"?' <span class="chip">文遊指令</span>':"")
++(isCurrent?' <span class="chip">進行中 · 第 '+S.progress.round+' 回合</span>':"")+'</h3>'
++'<p>'+esc(scriptExcerpt(sc))+'</p>'
 +'<span class="row" style="margin-top:11px;flex-wrap:wrap">'
 +(isCurrent
 ? '<button type="button" class="btn" data-ml-continue>繼續玩</button><button type="button" class="btn ghost" data-ml-start="'+esc(it.key)+'">重新開始</button>'
 : '<button type="button" class="btn" data-ml-start="'+esc(it.key)+'">開始</button>')
++(!it.builtin
+? '<button type="button" class="btn soft" data-ml-edit="'+it.index+'">編輯</button>'
++'<button type="button" class="btn danger" data-ml-del="'+it.index+'">刪除</button>'
+: "")
 +'</span></span></div>';
 }).join("");
-body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：數值、選項分支、條件與多結局。劇本還能傳訊息、發通知、放音樂，連結手機裡的其他 App。想跑自己的劇本，去「工具箱」導入 JSON。</p>'
+body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：數值、選項分支、條件與多結局。劇情中認識的角色會自動加入通訊錄與微信，大事還可能登上微博熱搜。</p>'
++'<button type="button" class="create-entry" id="ml-create">'
++'<span class="ce-ic">'+icon("plus",26)+'</span>'
++'<span><b>導入我的劇本／新建劇本</b>'
++'<span>粘貼文遊指令、自己寫一個、導入 JSON、文字格式、表單編輯器，五種方式都可以</span></span></button>'
 +cards
 +'<button type="button" class="btn soft block" data-open-app="free">自由文遊：自己輸入行動往下寫</button>';
+$("#ml-create",body).addEventListener("click", function(){ openCreator("paste", null);});
 $$("[data-ml-start]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ startScript(btn.getAttribute("data-ml-start"));});
 });
 var cont=$("[data-ml-continue]",body);
 if(cont) cont.addEventListener("click", function(){ mainlineView="play"; RENDERERS.mainline();});
+$$("[data-ml-edit]",body).forEach(function(btn){
+btn.addEventListener("click", function(){ openCreator(null, Number(btn.getAttribute("data-ml-edit")));});
+});
+$$("[data-ml-del]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+deleteImported(Number(btn.getAttribute("data-ml-del")));
+RENDERERS.mainline();
+});
+});
 };
+
+/* ----- 新建劇本 page ----- */
+function orientationHTML(){
+return '<div class="field-label">性向<span class="muted">不勾選則保持劇本原本的性向</span></div>'
++'<div class="orient-row">'+["GL","BL","全性向"].map(function(o){
+return '<button type="button" class="orient-btn'+(createDraft.orientation===o?" on":"")+'" data-orient="'+o+'"><i></i>'+o+'</button>';
+}).join("")+'</div>';
+}
+function renderCreator(body){
+var modes=[
+["paste","粘貼文遊指令","已經有別人寫好的指令，整段粘進來","edit"],
+["write","自己寫一個","寫下想要的世界觀、人物、玩法，AI 擴寫成完整劇本","sparkles"],
+["json","導入 JSON","節點式劇本 JSON，貼上或選檔案","download"],
+["text","簡易文字格式","用人話打字寫場景與選項，貼上就能玩","book"],
+["form","表單編輯器","照表單一格一格填，不用記格式","wrench"]
+];
+var html='<div class="row" style="justify-content:space-between;margin-bottom:12px">'
++'<button type="button" class="small-btn" id="create-back">‹ 劇本列表</button>'
++'<b style="font-size:17px">'+(editingIndex!==null?"編輯劇本":"新建劇本")+'</b>'
++'<span style="width:86px"></span></div>'
++'<div class="mode-grid">'+modes.map(function(m){
+return '<button type="button" class="mode-card'+(createMode===m[0]?" on":"")+(m[0]==="form"?" wide":"")+'" data-create-mode="'+m[0]+'">'
++'<span class="mode-ic">'+icon(m[3],24)+'</span><b>'+m[1]+'</b><span>'+m[2]+'</span></button>';
+}).join("")+'</div>'
++(createMsg?'<div class="'+(createMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(createMsg.text)+'</div>':"");
+
+if(createMode==="paste"){
+html+='<div class="field-label">劇本名稱</div>'
++'<input type="text" id="cp-title" placeholder="例：財閥繼承人模擬器" value="'+esc(createDraft.pasteTitle)+'" aria-label="劇本名稱">'
++'<div class="field-label">指令規則<span class="muted">把整段文遊指令粘貼在這裡</span></div>'
++'<textarea id="cp-prompt" rows="11" placeholder="世界觀、玩法規則、輸出格式、角色設定……AI 會按這段規則推進劇情" aria-label="指令規則">'+esc(createDraft.pastePrompt)+'</textarea>'
++orientationHTML()
++'<p class="muted">保存後就能開玩：用你在「設定」接的 API 照這段規則推進劇情，沒接 API 或呼叫失敗時退回本機敘事。劇情中認識的角色會連動通訊、微信與微博熱搜，並有自己的存檔與記憶區紀錄。</p>'
++'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">保存並開始玩</button>'
++'<button type="button" class="btn soft" data-create-save="only">只保存</button></div>';
+}else if(createMode==="write"){
+html+='<div class="field-label">劇本名稱</div>'
++'<input type="text" id="cw-title" placeholder="例：海邊小鎮的夏天" value="'+esc(createDraft.writeTitle)+'" aria-label="劇本名稱">'
++'<div class="field-label">你的想法<span class="muted">世界觀、人物、玩法，隨便寫</span></div>'
++'<textarea id="cw-idea" rows="6" placeholder="例：我想玩一個在海邊小鎮經營民宿的故事，客人都是有秘密的旅人，女主角是返鄉的青梅竹馬……" aria-label="你的想法">'+esc(createDraft.writeIdea)+'</textarea>'
++orientationHTML()
++'<button type="button" class="btn block" id="cw-ai" style="margin-top:14px" '+(createBusy?"disabled":"")+'>'
++icon("sparkles",18)+(createBusy?"AI 配置中……":"AI 一鍵配置")+'</button>'
++'<p class="muted">用你在「設定」接的 API 把想法擴寫整理成完整指令劇本；沒接 API 時退回本地簡易整理。生成後可以在下面再修改。</p>'
++'<div class="field-label">生成的指令規則</div>'
++'<textarea id="cw-generated" rows="10" placeholder="按「AI 一鍵配置」後，完整指令會出現在這裡，也可以自己改" aria-label="生成的指令規則">'+esc(createDraft.writeGenerated)+'</textarea>'
++'<div class="row" style="margin-top:13px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">保存並開始玩</button>'
++'<button type="button" class="btn soft" data-create-save="only">只保存</button></div>';
+}else if(createMode==="json"){
+html+='<div class="field-label">劇本 JSON</div>'
++'<textarea id="cj-text" rows="11" placeholder="把劇本 JSON 貼在這裡……" aria-label="劇本 JSON">'+esc(createDraft.jsonText)+'</textarea>'
++'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
++'<label class="btn soft" style="cursor:pointer">選檔案導入<input type="file" id="cj-file" accept=".json,application/json" style="display:none"></label>'
++'<button type="button" class="btn ghost" id="cj-template">填入範本</button></div>'
++'<div class="card" style="margin-top:14px"><p class="muted" style="margin:0;line-height:1.85">'
++'<b>title</b> 劇本名、<b>variables</b> 初始數值、<b>start</b> 起始場景、<b>nodes</b> 場景表、<b>characters</b> 角色名單（自動加入通訊錄）、<b>hotsearch</b> 這個劇本的微博熱搜。<br>'
++'每個場景有 <b>text</b>，可選 <b>speaker</b>（說話者，會自動加入通訊錄）、<b>place</b>、<b>choices</b>、<b>actions</b> 或 <b>ending:true</b>。<br>'
++'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>hot</b>（推上熱搜）、<b>notice</b>、<b>music</b>、<b>openApp</b>。</p></div>'
++'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">導入並開始玩</button>'
++'<button type="button" class="btn soft" data-create-save="only">只導入</button></div>';
+}else if(createMode==="text"){
+html+='<div class="field-label">劇本名稱</div>'
++'<input type="text" id="ct-title" placeholder="例：會移動的樓梯" value="'+esc(createDraft.textTitle)+'" aria-label="劇本名稱">'
++'<div class="field-label">文字劇本<span class="muted">貼上就轉成可玩劇本</span></div>'
++'<textarea id="ct-body" rows="12" placeholder="#場景 走廊&#10;你抱著課本站在走廊，看著會自己移動的樓梯發呆。&#10;- 跟著一群學生走 → 教室&#10;- 問旁邊的女生 → 諾諾" aria-label="文字劇本">'+esc(createDraft.textBody)+'</textarea>'
++'<div class="row" style="margin-top:11px;flex-wrap:wrap"><button type="button" class="btn soft" id="ct-example">填入範例</button></div>'
++'<div class="card" style="margin-top:14px"><p class="muted" style="margin:0;line-height:1.9">'
++'<b>#場景 名稱</b> 開一個新場景，下面寫內文（可以很多行）。<br>'
++'<b>- 選項文字 → 目標場景</b> 一行一個選項，箭頭後面是跳去的場景名。<br>'
++'可選：<b>@地點：走廊</b>、<b>@說話者：諾諾</b>（說話者會自動加入通訊錄）、<b>@結局</b>。<br>'
++'沒有選項的場景會自動當成結局。選項後面加 <b>[效果 人氣+5,心情-2]</b> 可以改數值。</p></div>'
++'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">保存並開始玩</button>'
++'<button type="button" class="btn soft" data-create-save="only">只保存</button></div>';
+}else{
+html+='<div class="field-label">劇本名稱</div>'
++'<input type="text" id="cf-title" placeholder="例：我的小店物語" value="'+esc(createDraft.formTitle)+'" aria-label="劇本名稱">'
++'<div class="field-label">一句話簡介</div>'
++'<input type="text" id="cf-desc" placeholder="例：經營小店，把人氣衝上去" value="'+esc(createDraft.formDesc)+'" aria-label="劇本簡介">'
++'<div class="field-label">場景<span class="muted">第一個場景是開場</span></div>'
++'<datalist id="scene-names">'+formScenes.map(function(sc){
+return '<option value="'+esc(sc.name)+'"></option>';
+}).join("")+'</datalist>'
++formScenes.map(function(sc,si){
+return '<div class="scene-editor" data-ending="'+(sc.ending?1:0)+'">'
++'<div class="row" style="justify-content:space-between;margin-bottom:9px"><b>場景 '+(si+1)+'</b>'
++'<span class="row"><button type="button" class="small-btn" data-form-ending="'+si+'">'+(sc.ending?"結局場景 ✓":"設為結局")+'</button>'
++(formScenes.length>1?'<button type="button" class="small-btn danger" data-form-del-scene="'+si+'">刪除場景</button>':"")
++'</span></div>'
++'<input type="text" class="f-name" placeholder="場景名稱（選項跳轉用）" value="'+esc(sc.name)+'" aria-label="場景名稱">'
++'<div class="row"><input type="text" class="f-place" placeholder="地點（可空）" value="'+esc(sc.place)+'" aria-label="地點" style="flex:1">'
++'<input type="text" class="f-speaker" placeholder="說話者（可空）" value="'+esc(sc.speaker)+'" aria-label="說話者" style="flex:1"></div>'
++'<textarea class="f-text" rows="4" placeholder="場景內文：寫長一點，有描寫、有對話更好看" aria-label="場景內文">'+esc(sc.text)+'</textarea>'
++(sc.ending?'<p class="muted" style="margin:0">結局場景不需要選項。</p>'
+: sc.choices.map(function(c,ci){
+return '<div class="choice-editor"><div class="ce-main">'
++'<input type="text" class="ce-text" placeholder="選項文字" value="'+esc(c.text)+'" aria-label="選項文字">'
++'<div class="row"><input type="text" class="ce-goto" list="scene-names" placeholder="跳去場景" value="'+esc(c.goto)+'" aria-label="跳去場景" style="flex:1">'
++'<input type="text" class="ce-effects" placeholder="效果 人氣+5,心情-2" value="'+esc(c.effects)+'" aria-label="效果" style="flex:1"></div>'
++'</div><button type="button" class="small-btn danger" data-form-del-choice="'+si+':'+ci+'">刪</button></div>';
+}).join("")
++'<button type="button" class="small-btn" data-form-add-choice="'+si+'">＋ 加一個選項</button>')
++'</div>';
+}).join("")
++'<button type="button" class="btn soft block" id="cf-add-scene">＋ 加一個場景</button>'
++'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">保存並開始玩</button>'
++'<button type="button" class="btn soft" data-create-save="only">只保存</button></div>';
+}
+body.innerHTML=html;
+
+$("#create-back",body).addEventListener("click", function(){
+collectDraft(body); editingIndex=null; createMsg=null;
+mainlineView="list"; RENDERERS.mainline();
+});
+$$("[data-create-mode]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+collectDraft(body);
+createMode=btn.getAttribute("data-create-mode");
+createMsg=null;
+RENDERERS.mainline();
+});
+});
+$$("[data-orient]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+collectDraft(body);
+var o=btn.getAttribute("data-orient");
+createDraft.orientation=(createDraft.orientation===o)?"":o;
+RENDERERS.mainline();
+});
+});
+$$("[data-create-save]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+collectDraft(body);
+saveCreator(btn.getAttribute("data-create-save")==="start");
+});
+});
+var aiBtn=$("#cw-ai",body);
+function showGenerated(){ setTimeout(function(){ var g=document.querySelector("#cw-generated"); if(g) g.scrollIntoView({block:"center"}); },60); }
+if(aiBtn) aiBtn.addEventListener("click", function(){
+collectDraft(body);
+if(!createDraft.writeIdea.trim()){
+createMsg={ok:false,text:"先寫下你想要的世界觀、人物或玩法，再按 AI 一鍵配置。"};
+RENDERERS.mainline(); return;
+}
+if(!apiConfigured()){
+createDraft.writeGenerated=localExpandIdea(createDraft.writeTitle, createDraft.writeIdea, createDraft.orientation);
+createMsg={ok:true,text:"尚未接 API，已用本地簡易整理把想法擴寫成指令；到「設定」接上自己的 API 後，可以再按一次 AI 一鍵配置。"};
+RENDERERS.mainline(); showGenerated(); return;
+}
+createBusy=true; createMsg=null; RENDERERS.mainline();
+var ol=orientationLine(createDraft.orientation);
+callChatAPI([
+{role:"system", content:"你是一位文遊（文字遊戲）劇本設計師。把玩家粗略的想法擴寫整理成一份完整、可直接使用的文遊指令，包含：世界觀、主要角色設定、玩法規則、數值或狀態（如果適用）、輸出格式（敘事長度、選項格式）。用繁體中文，只輸出指令本身，不要加說明或寒暄。"+(ol?"\n"+ol:"")},
+{role:"user", content:"劇本名稱："+(createDraft.writeTitle||"未命名")+"\n我的想法："+createDraft.writeIdea}
+]).then(function(content){
+createBusy=false;
+createDraft.writeGenerated=content.trim();
+createMsg={ok:true,text:"AI 已把想法擴寫成完整指令，可以在下面再修改，確認後保存就能開玩。"};
+if(currentApp==="mainline"){ RENDERERS.mainline(); showGenerated(); }
+}).catch(function(err){
+createBusy=false;
+createDraft.writeGenerated=localExpandIdea(createDraft.writeTitle, createDraft.writeIdea, createDraft.orientation);
+createMsg={ok:false,text:"API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已退回本地簡易整理，指令在下面，可以直接保存開玩。"};
+if(currentApp==="mainline"){ RENDERERS.mainline(); showGenerated(); }
+});
+});
+var cjFile=$("#cj-file",body);
+if(cjFile) cjFile.addEventListener("change", function(e){
+var file=e.target.files&&e.target.files[0]; if(!file) return;
+var reader=new FileReader();
+reader.onload=function(){
+createDraft.jsonText=String(reader.result||"");
+createMsg={ok:true,text:"檔案已讀入，按「導入並開始玩」或「只導入」完成。"};
+RENDERERS.mainline();
+};
+reader.onerror=function(){
+createMsg={ok:false,text:"讀取檔案失敗，請再試一次。"};
+RENDERERS.mainline();
+};
+reader.readAsText(file);
+});
+var cjTpl=$("#cj-template",body);
+if(cjTpl) cjTpl.addEventListener("click", function(){
+createDraft.jsonText=SCRIPT_TEMPLATE;
+createMsg=null;
+RENDERERS.mainline();
+});
+var ctEx=$("#ct-example",body);
+if(ctEx) ctEx.addEventListener("click", function(){
+if(!createDraft.textTitle) createDraft.textTitle="會移動的樓梯";
+createDraft.textBody=[
+"#場景 走廊",
+"@地點：學院走廊",
+"你抱著課本站在走廊，看著會自己移動的樓梯發呆。第一堂課的教室到底在哪一層？",
+"- 跟著一群學生走 → 教室",
+"- 問旁邊抱著貓頭鷹的女生 → 諾諾",
+"",
+"#場景 諾諾",
+"@說話者：諾諾",
+"「新來的？跟我走，樓梯今天心情不錯。」她抱著貓頭鷹，笑得眼睛彎彎的。",
+"- 跟她走 [效果 好感+5] → 教室",
+"",
+"#場景 教室",
+"@地點：星塵術教室",
+"教室的天花板是整片星空。你找到位置坐下，新的故事正要開始。",
+"- 專心上課 → 結局",
+"",
+"#場景 結局",
+"@結局",
+"下課鐘響起，星塵落在你的肩上。轉學的第一天，順利過關。"
+].join("\n");
+createMsg=null;
+RENDERERS.mainline();
+});
+var addScene=$("#cf-add-scene",body);
+if(addScene) addScene.addEventListener("click", function(){
+collectDraft(body);
+formScenes.push({name:"scene"+(formScenes.length+1), place:"", speaker:"", text:"",
+ending:false, choices:[{text:"", goto:"", effects:""}]});
+RENDERERS.mainline();
+});
+$$("[data-form-del-scene]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+collectDraft(body);
+formScenes.splice(Number(btn.getAttribute("data-form-del-scene")),1);
+RENDERERS.mainline();
+});
+});
+$$("[data-form-ending]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+collectDraft(body);
+var sc=formScenes[Number(btn.getAttribute("data-form-ending"))];
+if(sc){ sc.ending=!sc.ending; if(!sc.ending&&!sc.choices.length) sc.choices=[{text:"",goto:"",effects:""}];}
+RENDERERS.mainline();
+});
+});
+$$("[data-form-add-choice]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+collectDraft(body);
+var sc=formScenes[Number(btn.getAttribute("data-form-add-choice"))];
+if(sc) sc.choices.push({text:"", goto:"", effects:""});
+RENDERERS.mainline();
+});
+});
+$$("[data-form-del-choice]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+collectDraft(body);
+var parts=btn.getAttribute("data-form-del-choice").split(":");
+var sc=formScenes[Number(parts[0])];
+if(sc) sc.choices.splice(Number(parts[1]),1);
+RENDERERS.mainline();
+});
+});
+}
+function saveCreator(startNow){
+var script=null;
+if(createMode==="paste"){
+if(!createDraft.pasteTitle.trim()||!createDraft.pastePrompt.trim()){
+createMsg={ok:false,text:"劇本名稱和指令規則都要填，貼上整段文遊指令後再保存。"};
+RENDERERS.mainline(); return;
+}
+script={title:createDraft.pasteTitle.trim(), description:"", icon:"sparkles", kind:"prompt",
+prompt:createDraft.pastePrompt, orientation:createDraft.orientation, variables:{}, sourceType:"paste"};
+}else if(createMode==="write"){
+if(!createDraft.writeTitle.trim()||!createDraft.writeIdea.trim()){
+createMsg={ok:false,text:"劇本名稱和你的想法都要填。"};
+RENDERERS.mainline(); return;
+}
+var generated=createDraft.writeGenerated.trim()
+|| localExpandIdea(createDraft.writeTitle, createDraft.writeIdea, createDraft.orientation);
+script={title:createDraft.writeTitle.trim(), description:createDraft.writeIdea.replace(/\s+/g," ").slice(0,70),
+icon:"sparkles", kind:"prompt", prompt:generated, idea:createDraft.writeIdea,
+orientation:createDraft.orientation, variables:{}, sourceType:"write"};
+}else if(createMode==="json"){
+if(!createDraft.jsonText.trim()){
+createMsg={ok:false,text:"先把劇本 JSON 貼進框框，或選檔案導入。"};
+RENDERERS.mainline(); return;
+}
+var rj=parseScript(createDraft.jsonText);
+if(rj.errors.length){
+createMsg={ok:false,text:"導入失敗：\n· "+rj.errors.join("\n· ")};
+RENDERERS.mainline(); return;
+}
+script=rj.script; script.sourceType="json";
+}else if(createMode==="text"){
+if(!createDraft.textTitle.trim()||!createDraft.textBody.trim()){
+createMsg={ok:false,text:"劇本名稱和文字劇本都要填，可以先按「填入範例」照著改。"};
+RENDERERS.mainline(); return;
+}
+var rt=parseTextScript(createDraft.textTitle.trim(), createDraft.textBody);
+if(rt.errors.length){
+createMsg={ok:false,text:"轉換失敗：\n· "+rt.errors.join("\n· ")};
+RENDERERS.mainline(); return;
+}
+script=rt.script; script.sourceType="text"; script.sourceText=createDraft.textBody;
+}else{
+if(!createDraft.formTitle.trim()){
+createMsg={ok:false,text:"先填劇本名稱。"};
+RENDERERS.mainline(); return;
+}
+var nodes={}, variables={};
+formScenes.forEach(function(sc){
+var choices=sc.choices.filter(function(c){ return c.text.trim()||c.goto.trim();}).map(function(c){
+var eff=parseEffectsText(c.effects);
+Object.keys(eff).forEach(function(k){ if(variables[k]===undefined) variables[k]=0;});
+return {text:c.text.trim(), goto:c.goto.trim(),
+effects:Object.keys(eff).length?eff:undefined};
+});
+nodes[sc.name.trim()]={ text:sc.text, place:sc.place.trim()||undefined,
+speaker:sc.speaker.trim()||undefined,
+choices:sc.ending?undefined:(choices.length?choices:undefined),
+ending:!!sc.ending};
+});
+var rf=parseScript(JSON.stringify({ title:createDraft.formTitle.trim(),
+description:createDraft.formDesc.trim(), icon:"book", variables:variables,
+start:(formScenes[0]&&formScenes[0].name.trim())||"", nodes:nodes}));
+if(rf.errors.length){
+createMsg={ok:false,text:"保存失敗：\n· "+rf.errors.join("\n· ")};
+RENDERERS.mainline(); return;
+}
+script=rf.script; script.sourceType="form";
+script.formData={title:createDraft.formTitle, desc:createDraft.formDesc,
+scenes:JSON.parse(JSON.stringify(formScenes))};
+}
+createMsg=null;
+saveImportedScript(script, startNow);
+}
 
 /* ---------- 自由文遊 (own API first, local narrator fallback) ---------- */
 var FREE_SCENES=[
@@ -1788,7 +2949,7 @@ RENDERERS.messages=function(){
   var body=panelBody("messages"), foot=panelFoot("messages");
   seedMessages();
   if(openContactId){
-    var c=null; CONTACTS.forEach(function(x){ if(x.id===openContactId) c=x; });
+    var c=contactById(openContactId);
     var msgs=S.messages[openContactId]||[];
     body.innerHTML='<div class="row" style="margin-bottom:8px"><button type="button" class="small-btn" data-msg-back>‹ 所有對話</button>'
       +'<b style="font-size:16px">'+esc(c.name)+'</b><span class="online-tag">在線</span></div>'
@@ -1805,7 +2966,8 @@ RENDERERS.messages=function(){
       pushMessage(c.id,"me",v); RENDERERS.messages();
       setTimeout(function(){
         replyIdx[c.id]=((replyIdx[c.id]||0)+1);
-        pushMessage(c.id,"them", c.replies[(replyIdx[c.id]-1)%c.replies.length]);
+        var reps=(c.replies&&c.replies.length)?c.replies:defaultReplies(c.name);
+        pushMessage(c.id,"them", reps[(replyIdx[c.id]-1)%reps.length]);
         if(currentApp==="messages") RENDERERS.messages();
       }, 1100);
     }
@@ -1814,13 +2976,13 @@ RENDERERS.messages=function(){
     return;
   }
   foot.innerHTML="";
-  body.innerHTML='<p class="muted" style="margin-top:0">劇本裡發生的事會傳訊息到這裡；你也可以主動找他們聊天。</p>'
-    +CONTACTS.map(function(c){
+  body.innerHTML='<p class="muted" style="margin-top:0">劇本裡發生的事會傳訊息到這裡；劇情中認識的新角色會自動加入通訊錄，你也可以主動找他們聊天。</p>'
+    +allContacts().map(function(c){
       var msgs=S.messages[c.id]||[];
       var last=msgs[msgs.length-1];
       var unread=S.unread[c.id]||0;
       return '<button type="button" class="contact-row" data-contact="'+c.id+'">'
-        +'<span class="avatar" style="background:'+c.color+'">'+(c.bear?bearSVG(40):esc(c.name.charAt(0)))+'</span>'
+        +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
         +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+(unread?' <span class="unread-dot">'+unread+'</span>':"")+'</span>'
         +'<span class="cr-last">'+esc(last?(last.from==="me"?"你：":"")+last.text:"點開開始聊天")+'</span></span></button>';
     }).join("");
@@ -1829,6 +2991,571 @@ RENDERERS.messages=function(){
       openContactId=btn.getAttribute("data-contact");
       S.unread[openContactId]=0; save(); refreshBadges();
       RENDERERS.messages();
+    });
+  });
+};
+
+/* ---------- 微信 ---------- */
+var wechatView="chats"; /* chats | contacts | discover | me | moments | profile | chat */
+var wechatChatId=null, momentCommentId=null, wxSearch="";
+function wxProfile(){ return S.wechat.profile; }
+function wxAvatarHTML(){
+  var pr=wxProfile();
+  if(pr.avatar&&isSafeImgData(pr.avatar)) return '<img class="wx-avatar-img" src="'+esc(pr.avatar)+'" alt="">';
+  return esc((pr.name||"我").charAt(0));
+}
+function authorAvatarHTML(name){
+  if(name===wxProfile().name) return wxAvatarHTML();
+  var c=contactByName(name);
+  if(c) return contactAvatarHTML(c,38);
+  return esc(String(name||"朋").charAt(0));
+}
+function authorAvatarStyle(name){
+  if(name===wxProfile().name) return "background:linear-gradient(150deg,#fff3e2,#ffd9b8)";
+  var c=contactByName(name);
+  return "background:"+(c?c.color:CONTACT_COLORS[0]);
+}
+function wxNavHTML(){
+  var tabs=[["chats","微信","wechat"],["contacts","通訊錄","user"],["discover","發現","compass"],["me","我","user"]];
+  var unread=totalUnread();
+  return '<nav class="app-tabbar" style="grid-template-columns:repeat(4,1fr)" aria-label="微信底部導覽">'
+    +tabs.map(function(t){
+      var on=wechatView===t[0]||(t[0]==="discover"&&wechatView==="moments")||(t[0]==="me"&&wechatView==="profile");
+      return '<button type="button" class="'+(on?"on":"")+'" data-wx-view="'+t[0]+'">'
+        +icon(t[2],24)+'<span>'+t[1]+'</span>'
+        +(t[0]==="chats"&&unread>0?'<span class="tab-badge">'+unread+'</span>':"")
+        +'</button>';
+    }).join("")+'</nav>';
+}
+function bindWxNav(foot){
+  $$("[data-wx-view]",foot).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      wechatView=btn.getAttribute("data-wx-view");
+      wechatChatId=null;
+      RENDERERS.wechat();
+    });
+  });
+}
+function openWxChat(id){
+  wechatChatId=id; wechatView="chat";
+  S.unread[id]=0; save(); refreshBadges();
+  RENDERERS.wechat();
+}
+RENDERERS.wechat=function(){
+  seedSocial(); seedMessages();
+  var body=panelBody("wechat"), foot=panelFoot("wechat");
+  var pr=wxProfile();
+
+  if(wechatView==="chat"&&wechatChatId){
+    var c=contactById(wechatChatId);
+    if(!c){ wechatView="chats"; RENDERERS.wechat(); return; }
+    var msgs=S.messages[c.id]||[];
+    body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-back>‹ 微信</button>'
+      +'<b>'+esc(c.name)+'</b><span style="width:52px"></span></div>'
+      +'<div style="padding-top:12px">'
+      +(msgs.length?msgs.map(function(m){
+          return '<div class="bubble-row'+(m.from==="me"?" me":"")+'">'
+            +(m.from==="me"?"":'<span class="avatar" style="width:38px;height:38px;border-radius:7px;margin-right:8px;'+authorAvatarStyle(c.name)+'">'+authorAvatarHTML(c.name)+'</span>')
+            +'<div class="bubble'+(m.from==="me"?" wx-bubble-me":"")+'">'+esc(m.text)+'</div></div>';
+        }).join(""):'<p class="muted">還沒有訊息，傳一句打招呼吧。</p>')
+      +'</div>';
+    foot.innerHTML='<div class="chat-inputbar"><input type="text" id="wx-input" placeholder="傳訊息給 '+esc(c.name)+'" aria-label="訊息內容">'
+      +'<button type="button" class="wx-green-btn" id="wx-send">傳送</button></div>';
+    body.scrollTop=body.scrollHeight;
+    $("[data-wx-back]",body).addEventListener("click", function(){
+      wechatView="chats"; wechatChatId=null; RENDERERS.wechat();
+    });
+    var input=$("#wx-input",foot);
+    function send(){
+      var v=input.value.trim(); if(!v) return; input.value="";
+      pushMessage(c.id,"me",v); RENDERERS.wechat();
+      setTimeout(function(){
+        replyIdx[c.id]=((replyIdx[c.id]||0)+1);
+        var reps=(c.replies&&c.replies.length)?c.replies:defaultReplies(c.name);
+        pushMessage(c.id,"them", reps[(replyIdx[c.id]-1)%reps.length]);
+        if(currentApp==="wechat") RENDERERS.wechat();
+      },1100);
+    }
+    $("#wx-send",foot).addEventListener("click", send);
+    input.addEventListener("keydown", function(e){ if(e.key==="Enter") send(); });
+    return;
+  }
+
+  if(wechatView==="moments"){
+    var coverStyle=S.wechat.momentsBg&&isSafeImgData(S.wechat.momentsBg)
+      ? ' style="background-image:url('+S.wechat.momentsBg+')"' : "";
+    var momentsHTML=S.wechat.moments.map(function(m){
+      var liked=m.likes.indexOf(pr.name)>=0;
+      var social="";
+      if(m.likes.length||m.comments.length){
+        social='<div class="moment-social">'
+          +(m.likes.length?'<div class="ms-like">♥ '+esc(m.likes.join("、"))+'</div>':"")
+          +m.comments.map(function(cm){
+              return '<div class="ms-comment"><b>'+esc(cm.name)+'：</b>'+esc(cm.text)+'</div>';
+            }).join("")
+          +'</div>';
+      }
+      return '<div class="moment"><span class="avatar" style="'+authorAvatarStyle(m.name)+'">'+authorAvatarHTML(m.name)+'</span>'
+        +'<div class="moment-main"><div class="moment-name">'+esc(m.name)+'</div>'
+        +'<div class="moment-text">'+esc(m.text)+'</div>'
+        +social
+        +'<div class="moment-meta"><span>'+timeAgo(m.ts)+'</span>'
+        +'<button type="button" class="moment-act'+(liked?" liked":"")+'" data-moment-like="'+m.id+'">'+(liked?"♥ 已讚":"♡ 讚")+'</button>'
+        +'<button type="button" class="moment-act" data-moment-comment="'+m.id+'">評論</button>'
+        +(m.mine?'<button type="button" class="moment-act" data-moment-del="'+m.id+'" style="color:#c93a5e">刪除</button>':"")
+        +'</div>'
+        +(momentCommentId===m.id
+          ? '<div class="row" style="margin-top:6px"><input type="text" id="moment-comment-input" placeholder="寫評論……" aria-label="寫評論" style="flex:1;border-radius:8px;padding:9px 12px">'
+            +'<button type="button" class="wx-green-btn" data-moment-comment-send="'+m.id+'" style="min-height:40px">發送</button></div>'
+          : "")
+        +'</div></div>';
+    }).join("");
+    body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-back>‹ 發現</button>'
+      +'<b>朋友圈</b><span style="width:52px"></span></div>'
+      +'<div class="wx-cover"'+coverStyle+'>'
+      +'<label class="wx-cover-btn" style="cursor:pointer">更換背景<input type="file" id="wx-bg-file" accept="image/*" style="display:none"></label>'
+      +'<div class="wx-cover-user"><span class="wx-cover-name">'+esc(pr.name)+'</span>'
+      +'<span class="avatar">'+wxAvatarHTML()+'</span></div></div>'
+      +'<div style="padding-top:38px">'
+      +(S.wechat.momentsBg?'<div class="row" style="justify-content:flex-end"><button type="button" class="small-btn danger" id="wx-bg-remove">移除朋友圈背景</button></div>':"")
+      +'<div class="card" style="margin-top:10px"><textarea id="moment-new" rows="2" placeholder="分享新鮮事……" aria-label="發朋友圈"></textarea>'
+      +'<div class="row" style="margin-top:10px;justify-content:flex-end"><button type="button" class="wx-green-btn" id="moment-post">發表</button></div></div>'
+      +(momentsHTML||'<p class="muted">還沒有朋友圈動態，發第一條吧。</p>')
+      +'</div>';
+    foot.innerHTML="";
+    $("[data-wx-back]",body).addEventListener("click", function(){
+      wechatView="discover"; momentCommentId=null; RENDERERS.wechat();
+    });
+    var bgFile=$("#wx-bg-file",body);
+    if(bgFile) bgFile.addEventListener("change", function(e){
+      var file=e.target.files&&e.target.files[0]; if(!file) return;
+      toast("照片處理中……");
+      processImageFile(file,900,620,0.5,function(dataUrl){
+        if(!dataUrl){ toast("這張照片讀不進來，換一張試試"); return; }
+        var prev=S.wechat.momentsBg;
+        S.wechat.momentsBg=dataUrl;
+        if(!save()){ S.wechat.momentsBg=prev; toast("手機儲存空間不足，這張圖存不進去"); return; }
+        toast("朋友圈背景已更換");
+        RENDERERS.wechat();
+      });
+    });
+    var bgRemove=$("#wx-bg-remove",body);
+    if(bgRemove) bgRemove.addEventListener("click", function(){
+      S.wechat.momentsBg=null; save(); toast("已移除朋友圈背景"); RENDERERS.wechat();
+    });
+    $("#moment-post",body).addEventListener("click", function(){
+      var v=$("#moment-new",body).value.trim();
+      if(!v){ toast("先寫一點內容吧"); return; }
+      var m=postMoment(pr.name, v, true);
+      toast("已發表到朋友圈");
+      RENDERERS.wechat();
+      setTimeout(function(){
+        var friends=allContacts().filter(function(x){ return x.name!==pr.name; });
+        if(!friends.length) return;
+        var f=pick(friends);
+        if(m.likes.indexOf(f.name)<0) m.likes.push(f.name);
+        m.comments.push({name:f.name, text:pick(["好看！","這條我喜歡","下次帶我一起","拍得真好","哈哈哈真的"]), ts:Date.now()});
+        save();
+        if(currentApp==="wechat"&&wechatView==="moments") RENDERERS.wechat();
+      },1600);
+    });
+    $$("[data-moment-like]",body).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id=btn.getAttribute("data-moment-like");
+        S.wechat.moments.forEach(function(m){
+          if(m.id!==id) return;
+          var i=m.likes.indexOf(pr.name);
+          if(i>=0) m.likes.splice(i,1); else m.likes.push(pr.name);
+        });
+        save(); RENDERERS.wechat();
+      });
+    });
+    $$("[data-moment-comment]",body).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id=btn.getAttribute("data-moment-comment");
+        momentCommentId=(momentCommentId===id)?null:id;
+        RENDERERS.wechat();
+        var inp=$("#moment-comment-input",body);
+        if(inp) inp.focus();
+      });
+    });
+    $$("[data-moment-comment-send]",body).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id=btn.getAttribute("data-moment-comment-send");
+        var inp=$("#moment-comment-input",body);
+        var v=inp?inp.value.trim():"";
+        if(!v) return;
+        var target=null;
+        S.wechat.moments.forEach(function(m){
+          if(m.id===id){ target=m; m.comments.push({name:pr.name, text:v, ts:Date.now()}); }
+        });
+        momentCommentId=null; save(); RENDERERS.wechat();
+        if(target&&!target.mine){
+          setTimeout(function(){
+            target.comments.push({name:target.name, text:pick(["謝謝你！","哈哈被你發現了","下次一起","你懂我"]), ts:Date.now()});
+            save();
+            if(currentApp==="wechat"&&wechatView==="moments") RENDERERS.wechat();
+          },1400);
+        }
+      });
+    });
+    $$("[data-moment-del]",body).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id=btn.getAttribute("data-moment-del");
+        S.wechat.moments=S.wechat.moments.filter(function(m){ return m.id!==id; });
+        save(); toast("已刪除這條朋友圈"); RENDERERS.wechat();
+      });
+    });
+    return;
+  }
+
+  if(wechatView==="profile"){
+    body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-back>‹ 我</button>'
+      +'<b>個人資訊</b><span style="width:52px"></span></div>'
+      +'<div class="wx-list profile-form" style="margin-top:12px">'
+      +'<label class="wx-cell" style="cursor:pointer">大頭貼<span class="wx-cell-val">'
+      +'<span class="avatar" style="width:52px;height:52px;border-radius:8px;font-size:22px">'+wxAvatarHTML()+'</span>'
+      +'<span class="wx-arrow">›</span></span>'
+      +'<input type="file" id="wx-avatar-file" accept="image/*" style="display:none"></label>'
+      +'<div class="wx-cell">名字<input type="text" id="wx-p-name" value="'+esc(pr.name)+'" maxlength="20" aria-label="名字"><span class="wx-arrow">›</span></div>'
+      +'<div class="wx-cell">微信號<input type="text" id="wx-p-wxid" value="'+esc(pr.wxid)+'" maxlength="30" aria-label="微信號"><span class="wx-arrow">›</span></div>'
+      +'<div class="wx-cell">性別<select id="wx-p-gender" aria-label="性別">'
+      +["未設定","女","男","保密"].map(function(g){
+          return '<option value="'+g+'"'+(pr.gender===g?" selected":"")+'>'+g+'</option>';
+        }).join("")+'</select><span class="wx-arrow">›</span></div>'
+      +'<div class="wx-cell">地區<input type="text" id="wx-p-region" value="'+esc(pr.region)+'" maxlength="30" placeholder="未設定" aria-label="地區"><span class="wx-arrow">›</span></div>'
+      +'<div class="wx-cell">個性簽名<input type="text" id="wx-p-signature" value="'+esc(pr.signature)+'" maxlength="40" placeholder="未設定" aria-label="個性簽名"><span class="wx-arrow">›</span></div>'
+      +'</div>'
+      +'<button type="button" class="wx-green-btn block" id="wx-profile-save" style="width:100%;margin-top:18px">保存</button>'
+      +'<p class="muted">大頭貼可以從自己相簿選圖；名字、性別、地區改完按保存，會存在這台手機裡，朋友圈和微博都會用這份資料。</p>';
+    foot.innerHTML="";
+    $("[data-wx-back]",body).addEventListener("click", function(){
+      wechatView="me"; RENDERERS.wechat();
+    });
+    var avFile=$("#wx-avatar-file",body);
+    if(avFile) avFile.addEventListener("change", function(e){
+      var file=e.target.files&&e.target.files[0]; if(!file) return;
+      toast("圖片處理中……");
+      processImageFile(file,256,256,0.5,function(dataUrl){
+        if(!dataUrl){ toast("這張圖片讀不進來，換一張試試"); return; }
+        var prev=pr.avatar;
+        pr.avatar=dataUrl;
+        if(!save()){ pr.avatar=prev; toast("手機儲存空間不足，這張圖存不進去"); return; }
+        toast("大頭貼已更換");
+        RENDERERS.wechat();
+      });
+    });
+    $("#wx-profile-save",body).addEventListener("click", function(){
+      var name=$("#wx-p-name",body).value.trim();
+      if(!name){ toast("名字不能是空的"); return; }
+      pr.name=name;
+      pr.wxid=$("#wx-p-wxid",body).value.trim()||pr.wxid;
+      pr.gender=$("#wx-p-gender",body).value;
+      pr.region=$("#wx-p-region",body).value.trim()||"未設定";
+      pr.signature=$("#wx-p-signature",body).value.trim();
+      save(); toast("個人資訊已保存");
+      wechatView="me"; RENDERERS.wechat();
+    });
+    return;
+  }
+
+  if(wechatView==="contacts"){
+    body.innerHTML='<div class="wx-head"><b>通訊錄</b><span class="muted">'+allContacts().length+' 位好友</span></div>'
+      +'<p class="muted" style="margin:12px 0 4px">微信好友與通訊錄連動：劇情中認識的新角色會自動加好友。</p>'
+      +'<div class="wx-list">'+allContacts().map(function(c){
+          return '<button type="button" class="wx-row" data-wx-contact="'+c.id+'">'
+            +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
+            +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+'</span>'
+            +'<span class="cr-last">'+esc(c.fromScript?("來自《"+c.fromScript+"》"):"微信好友")+'</span></span></button>';
+        }).join("")+'</div>';
+  }else if(wechatView==="discover"){
+    var latest=S.wechat.moments[0];
+    body.innerHTML='<div class="wx-head"><b>發現</b><span></span></div>'
+      +'<div class="wx-list" style="margin-top:12px">'
+      +'<button type="button" class="wx-cell" data-wx-go="moments">'
+      +'<span class="wx-cell-ic" style="background:linear-gradient(145deg,#f5a8c8,#e05a8f)">'+icon("camera",18)+'</span>朋友圈'
+      +'<span class="wx-cell-val"><span class="wx-cell-val-text">'+(latest?esc(latest.name+"："+latest.text.slice(0,14)):"")+'</span><span class="wx-arrow">›</span></span></button>'
+      +'<button type="button" class="wx-cell" data-open-app="weibo">'
+      +'<span class="wx-cell-ic" style="background:linear-gradient(145deg,#ffb03d,#f2762a)">'+icon("flame",18)+'</span>看一看 · 微博熱搜'
+      +'<span class="wx-cell-val"><span class="wx-arrow">›</span></span></button>'
+      +'</div>'
+      +'<p class="muted">朋友圈背景可以從自己相簿更換，角色也會在那裡發動態、按讚和留言。</p>';
+  }else if(wechatView==="me"){
+    body.innerHTML='<button type="button" class="wx-profile-head" data-wx-go="profile" style="width:calc(100% + 36px);text-align:left">'
+      +'<span class="avatar">'+wxAvatarHTML()+'</span>'
+      +'<span style="flex:1;min-width:0"><span class="wx-me-name">'+esc(pr.name)+'</span>'
+      +'<span class="wx-me-sub" style="display:block">微信號：'+esc(pr.wxid)+'</span>'
+      +(pr.signature?'<span class="wx-me-sub" style="display:block">'+esc(pr.signature)+'</span>':"")
+      +'</span><span class="wx-arrow" style="color:#c7c7cc;font-size:20px">›</span></button>'
+      +'<div class="wx-list">'
+      +'<button type="button" class="wx-cell" data-wx-go="moments">'
+      +'<span class="wx-cell-ic" style="background:linear-gradient(145deg,#f5a8c8,#e05a8f)">'+icon("camera",18)+'</span>朋友圈'
+      +'<span class="wx-cell-val"><span class="wx-arrow">›</span></span></button>'
+      +'<button type="button" class="wx-cell" data-wx-go="profile">'
+      +'<span class="wx-cell-ic" style="background:linear-gradient(145deg,#7fd8a4,#07c160)">'+icon("user",18)+'</span>個人資訊'
+      +'<span class="wx-cell-val">'+esc(pr.gender)+' · '+esc(pr.region)+'<span class="wx-arrow">›</span></span></button>'
+      +'<button type="button" class="wx-cell" data-open-app="settings">'
+      +'<span class="wx-cell-ic" style="background:linear-gradient(145deg,#c9c9d9,#7a7a99)">'+icon("gear",18)+'</span>設定'
+      +'<span class="wx-cell-val"><span class="wx-arrow">›</span></span></button>'
+      +'</div>';
+  }else{
+    var chats=allContacts().slice().sort(function(a,b){
+      var ma=S.messages[a.id]||[], mb=S.messages[b.id]||[];
+      var ta=ma.length?ma[ma.length-1].ts:0, tb=mb.length?mb[mb.length-1].ts:0;
+      return tb-ta;
+    }).filter(function(c){
+      return !wxSearch||c.name.indexOf(wxSearch)>=0;
+    });
+    body.innerHTML='<div class="wx-head"><b>微信</b><span class="muted">'+allContacts().length+' 位好友</span></div>'
+      +'<div class="row" style="margin:12px 0"><input type="text" id="wx-search" placeholder="搜尋好友" value="'+esc(wxSearch)+'" aria-label="搜尋好友" style="border-radius:10px;padding:10px 14px;text-align:center"></div>'
+      +'<div class="wx-list">'+chats.map(function(c){
+          var msgs=S.messages[c.id]||[];
+          var last=msgs[msgs.length-1];
+          var unread=S.unread[c.id]||0;
+          return '<button type="button" class="wx-row" data-wx-contact="'+c.id+'">'
+            +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
+            +'<span class="cr-main"><span class="cr-name">'+esc(c.name)
+            +(unread?' <span class="unread-dot">'+unread+'</span>':"")+'</span>'
+            +'<span class="cr-last">'+esc(last?(last.from==="me"?"你：":"")+last.text:"點開開始聊天")+'</span></span>'
+            +(last?'<span class="muted" style="flex:0 0 auto">'+timeAgo(last.ts)+'</span>':"")
+            +'</button>';
+        }).join("")+'</div>'
+      +(chats.length?"":'<p class="muted">找不到這位好友。</p>');
+    var searchInput=$("#wx-search",body);
+    if(searchInput) searchInput.addEventListener("input", function(){
+      wxSearch=searchInput.value.trim();
+      var pos=searchInput.selectionStart;
+      RENDERERS.wechat();
+      var again=$("#wx-search",panelBody("wechat"));
+      if(again){ again.focus(); try{ again.setSelectionRange(pos,pos); }catch(e){} }
+    });
+  }
+  foot.innerHTML=wxNavHTML();
+  bindWxNav(foot);
+  $$("[data-wx-contact]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ openWxChat(btn.getAttribute("data-wx-contact")); });
+  });
+  $$("[data-wx-go]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      wechatView=btn.getAttribute("data-wx-go");
+      RENDERERS.wechat();
+    });
+  });
+};
+
+/* ---------- 微博 ---------- */
+var weiboView="feed"; /* feed | hot | compose | me */
+var weiboQuery="", weiboCommentId=null, weiboDraft="";
+function wbTopicHTML(text){
+  return esc(text).replace(/#([^#\s]+)#/g, '<span class="wb-topic">#$1#</span>');
+}
+function hotListHTML(limit){
+  var hot=currentHotList();
+  var list=limit?hot.list.slice(0,limit):hot.list;
+  return '<div class="hot-head"><span class="hot-logo">'+icon("flame",22)+'</span><b>微博熱搜</b>'
+    +'<span class="hot-from">'+(hot.fromTitle?("跟著《"+esc(hot.fromTitle)+"》的劇情"):("預設榜 · 開始劇本後會跟著劇情變"))+'</span></div>'
+    +list.map(function(t,i){
+      var tagCls=t.tag==="新"?" new":t.tag==="娛"?" ent":t.tag==="爆"?" boom":"";
+      return '<button type="button" class="hot-row" data-hot-topic="'+esc(t.topic)+'">'
+        +'<span class="hot-rank'+(i<3?" top":"")+'">'+(i+1)+'</span>'
+        +'<span class="hot-topic">'+esc(t.topic)
+        +(t.tag?'<span class="hot-tag'+tagCls+'">'+esc(t.tag)+'</span>':"")
+        +'</span>'
+        +(t.heat?'<span class="hot-heat">'+esc(t.heat)+'閱讀</span>':"")
+        +'</button>';
+    }).join("");
+}
+function wbPostHTML(m){
+  var pr=wxProfile();
+  var liked=m.likes.indexOf(pr.name)>=0;
+  var likeCount=(m.likeBase||0)+m.likes.length;
+  return '<article class="wb-post"><div class="wb-post-head">'
+    +'<span class="avatar" style="'+authorAvatarStyle(m.name)+'">'+authorAvatarHTML(m.name)+'</span>'
+    +'<span style="flex:1;min-width:0"><span class="wb-post-name">'+esc(m.name)+'</span>'
+    +'<span class="wb-post-sub" style="display:block">'+timeAgo(m.ts)+' · 小手機微博</span></span>'
+    +(m.mine?'<button type="button" class="small-btn danger" data-wb-del="'+m.id+'">刪除</button>':"")
+    +'</div>'
+    +'<div class="wb-post-text">'+wbTopicHTML(m.text)+'</div>'
+    +(m.comments.length
+      ? '<div class="wb-comments">'+m.comments.map(function(cm){
+          return '<div><b>'+esc(cm.name)+'：</b>'+esc(cm.text)+'</div>';
+        }).join("")+'</div>'
+      : "")
+    +'<div class="wb-post-acts">'
+    +'<button type="button" data-wb-comment="'+m.id+'">'+icon("message",18)+'評論 '+(m.comments.length||"")+'</button>'
+    +'<button type="button" class="'+(liked?"liked":"")+'" data-wb-like="'+m.id+'">'+icon("heart",18)+'讚 '+(likeCount||"")+'</button>'
+    +'</div>'
+    +(weiboCommentId===m.id
+      ? '<div class="row" style="margin-top:4px"><input type="text" id="wb-comment-input" placeholder="寫評論……" aria-label="寫評論" style="flex:1;border-radius:999px">'
+        +'<button type="button" class="wb-orange-btn" data-wb-comment-send="'+m.id+'" style="min-height:42px">發送</button></div>'
+      : "")
+    +'</article>';
+}
+function wbNavHTML(){
+  var tabs=[["feed","首頁","home"],["hot","熱搜","flame"],["compose","","plus"],["me","我","user"]];
+  return '<nav class="app-tabbar wb" style="grid-template-columns:repeat(4,1fr)" aria-label="微博底部導覽">'
+    +tabs.map(function(t){
+      if(t[0]==="compose"){
+        return '<button type="button" data-wb-view="compose" aria-label="發微博"><span class="wb-plus">'+icon("plus",22)+'</span></button>';
+      }
+      return '<button type="button" class="'+(weiboView===t[0]?"on":"")+'" data-wb-view="'+t[0]+'">'
+        +icon(t[2],24)+'<span>'+t[1]+'</span></button>';
+    }).join("")+'</nav>';
+}
+RENDERERS.weibo=function(){
+  seedSocial();
+  var body=panelBody("weibo"), foot=panelFoot("weibo");
+  var pr=wxProfile();
+  var searchBar='<div class="wb-searchbar"><span class="wb-search">'+icon("find",18)
+    +'<input type="text" id="wb-search" placeholder="搜尋微博、話題或好友" value="'+esc(weiboQuery)+'" aria-label="搜尋微博"></span>'
+    +'<button type="button" class="wb-search-btn" id="wb-search-btn">搜尋</button></div>';
+
+  if(weiboView==="compose"){
+    body.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px">'
+      +'<button type="button" class="small-btn" data-wb-back>‹ 返回</button><b style="font-size:17px">發微博</b>'
+      +'<span style="width:70px"></span></div>'
+      +'<div class="wb-post-head" style="margin-bottom:12px">'
+      +'<span class="avatar" style="'+authorAvatarStyle(pr.name)+'">'+wxAvatarHTML()+'</span>'
+      +'<span><span class="wb-post-name">'+esc(pr.name)+'</span>'
+      +'<span class="wb-post-sub" style="display:block">公開 · 所有人可見</span></span></div>'
+      +'<textarea id="wb-compose" rows="6" placeholder="分享新鮮事……帶上 #話題# 更容易被看見" aria-label="微博內容">'+esc(weiboDraft)+'</textarea>'
+      +'<div class="row" style="margin-top:13px;justify-content:flex-end">'
+      +'<button type="button" class="wb-orange-btn" id="wb-publish">發布</button></div>'
+      +'<p class="muted">發布後，角色們會來按讚留言。</p>'
+      +hotListHTML(5);
+  }else if(weiboView==="hot"){
+    body.innerHTML=searchBar
+      +'<p class="muted" style="margin:0">熱搜跟著劇情走：不同劇本、不同進度，榜單都不一樣；劇情大事會把話題推上熱搜。點話題可以看相關微博。</p>'
+      +hotListHTML(0);
+  }else if(weiboView==="me"){
+    var mine=S.weibo.posts.filter(function(m){ return m.mine; });
+    body.innerHTML='<div class="wx-profile-head" style="margin:-16px -18px 0;background:linear-gradient(160deg,#fff4ec,#fff)">'
+      +'<span class="avatar" style="border-radius:50%">'+wxAvatarHTML()+'</span>'
+      +'<span style="flex:1;min-width:0"><span class="wx-me-name">'+esc(pr.name)+'</span>'
+      +'<span class="wx-me-sub" style="display:block">'+(pr.signature?esc(pr.signature):"這個傢伙很懶，什麼都沒寫")+'</span>'
+      +'<span class="wx-me-sub" style="display:block">'+mine.length+' 微博 · '+allContacts().length+' 好友</span></span></div>'
+      +'<div class="wb-tabs"><button type="button" class="on">我的微博</button></div>'
+      +(mine.length?mine.map(wbPostHTML).join("")
+        :'<p class="muted">還沒有發過微博，點下面的 ＋ 發第一條吧。</p>');
+  }else{
+    var posts=S.weibo.posts.filter(function(m){
+      if(!weiboQuery) return true;
+      return m.text.indexOf(weiboQuery)>=0||m.name.indexOf(weiboQuery)>=0;
+    });
+    body.innerHTML=searchBar
+      +'<div class="wb-tabs"><button type="button" class="on">推薦</button>'
+      +'<button type="button" data-wb-view="hot">熱搜</button></div>'
+      +(weiboQuery
+        ? '<div class="row" style="margin:10px 0;justify-content:space-between"><span class="chip">#'+esc(weiboQuery)+'#</span>'
+          +'<button type="button" class="small-btn" id="wb-clear-query">清除搜尋</button></div>'
+        : hotListHTML(5)
+          +'<button type="button" class="small-btn" data-wb-view="hot" style="margin:8px 0 2px">更多熱搜 ›</button>')
+      +(posts.length?posts.map(wbPostHTML).join("")
+        :'<p class="muted">還沒有關於「'+esc(weiboQuery)+'」的微博。'
+          +'<button type="button" class="small-btn" id="wb-compose-topic" style="margin-left:8px">帶著這個話題發一條</button></p>');
+  }
+  foot.innerHTML=wbNavHTML();
+
+  $$("[data-wb-view]",body).concat($$("[data-wb-view]",foot)).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      weiboView=btn.getAttribute("data-wb-view");
+      RENDERERS.weibo();
+    });
+  });
+  var back=$("[data-wb-back]",body);
+  if(back) back.addEventListener("click", function(){ weiboView="feed"; RENDERERS.weibo(); });
+  var searchBtn=$("#wb-search-btn",body), searchInput=$("#wb-search",body);
+  function doSearch(){
+    weiboQuery=searchInput?searchInput.value.trim().replace(/^#|#$/g,""):"";
+    weiboView="feed";
+    RENDERERS.weibo();
+  }
+  if(searchBtn) searchBtn.addEventListener("click", doSearch);
+  if(searchInput) searchInput.addEventListener("keydown", function(e){ if(e.key==="Enter") doSearch(); });
+  var clearQ=$("#wb-clear-query",body);
+  if(clearQ) clearQ.addEventListener("click", function(){ weiboQuery=""; RENDERERS.weibo(); });
+  $$("[data-hot-topic]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      weiboQuery=btn.getAttribute("data-hot-topic");
+      weiboView="feed";
+      RENDERERS.weibo();
+    });
+  });
+  var composeTopic=$("#wb-compose-topic",body);
+  if(composeTopic) composeTopic.addEventListener("click", function(){
+    weiboDraft="#"+weiboQuery+"# ";
+    weiboView="compose";
+    RENDERERS.weibo();
+  });
+  var publish=$("#wb-publish",body);
+  if(publish) publish.addEventListener("click", function(){
+    var v=$("#wb-compose",body).value.trim();
+    if(!v){ toast("先寫一點內容吧"); return; }
+    var post=postWeibo(pr.name, v, true);
+    weiboDraft=""; weiboQuery=""; weiboView="feed";
+    toast("微博已發布");
+    RENDERERS.weibo();
+    setTimeout(function(){
+      var friends=allContacts().filter(function(x){ return x.name!==pr.name; });
+      if(!friends.length) return;
+      var f1=pick(friends);
+      if(post.likes.indexOf(f1.name)<0) post.likes.push(f1.name);
+      post.comments.push({name:f1.name, text:pick(["沙發！","寫得真好","這條我轉了","哈哈哈同感","前排圍觀"]), ts:Date.now()});
+      save();
+      if(currentApp==="weibo") RENDERERS.weibo();
+      setTimeout(function(){
+        var f2=pick(friends);
+        if(f2.name!==f1.name&&post.likes.indexOf(f2.name)<0) post.likes.push(f2.name);
+        save();
+        if(currentApp==="weibo") RENDERERS.weibo();
+      },1800);
+    },1500);
+  });
+  $$("[data-wb-like]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-wb-like");
+      S.weibo.posts.forEach(function(m){
+        if(m.id!==id) return;
+        var i=m.likes.indexOf(pr.name);
+        if(i>=0) m.likes.splice(i,1); else m.likes.push(pr.name);
+      });
+      save(); RENDERERS.weibo();
+    });
+  });
+  $$("[data-wb-comment]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-wb-comment");
+      weiboCommentId=(weiboCommentId===id)?null:id;
+      RENDERERS.weibo();
+      var inp=$("#wb-comment-input",body);
+      if(inp) inp.focus();
+    });
+  });
+  $$("[data-wb-comment-send]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-wb-comment-send");
+      var inp=$("#wb-comment-input",body);
+      var v=inp?inp.value.trim():"";
+      if(!v) return;
+      var target=null;
+      S.weibo.posts.forEach(function(m){
+        if(m.id===id){ target=m; m.comments.push({name:pr.name, text:v, ts:Date.now()}); }
+      });
+      weiboCommentId=null; save(); RENDERERS.weibo();
+      if(target&&!target.mine){
+        setTimeout(function(){
+          target.comments.push({name:target.name, text:pick(["謝謝支持！","哈哈被你發現了","下次一起","說得對"]), ts:Date.now()});
+          save();
+          if(currentApp==="weibo") RENDERERS.weibo();
+        },1400);
+      }
+    });
+  });
+  $$("[data-wb-del]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-wb-del");
+      S.weibo.posts=S.weibo.posts.filter(function(m){ return m.id!==id; });
+      save(); toast("已刪除這條微博"); RENDERERS.weibo();
     });
   });
 };
@@ -1852,7 +3579,7 @@ RENDERERS.phone=function(){
     return;
   }
   body.innerHTML='<div class="sec-title">快速撥號</div>'
-    +'<div class="row" style="flex-wrap:wrap">'+CONTACTS.map(function(c){
+    +'<div class="row" style="flex-wrap:wrap">'+allContacts().map(function(c){
         return '<button type="button" class="btn soft" data-call="'+c.id+'">'+icon("phone",16)+esc(c.name)+'</button>';
       }).join("")+'</div>'
     +'<div class="dial-display" style="margin-top:22px">'+esc(dialNumber||" ")+'</div>'
@@ -1875,7 +3602,7 @@ RENDERERS.phone=function(){
   });
   $$("[data-call]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
-      var c=null; CONTACTS.forEach(function(x){ if(x.id===btn.getAttribute("data-call")) c=x; });
+      var c=contactById(btn.getAttribute("data-call"));
       if(c) startCall(c);
     });
   });
@@ -2006,7 +3733,7 @@ RENDERERS.checkphone=function(){
     content=["丁香拿鐵怎麼做","不存在的夏天 這本書","貓頭鷹會點頭嗎","怎麼讓小店人氣變高","月亮今晚幾點最圓"]
       .map(function(n){ return '<div class="list-row"><span style="color:#b388e8">'+icon("search",20)+'</span><span class="lr-main">'+esc(n)+'</span></div>'; }).join("");
   }else{
-    var recent=["mainline","messages","memory","music","free"];
+    var recent=["mainline","wechat","weibo","messages","memory"];
     content=recent.map(function(id){
       return '<div class="list-row"><span class="sc-ic" style="width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;'+iconTileStyle(id)+'">'+iconTileInner(id,21)+'</span>'
         +'<span class="lr-main"><span class="lr-title">'+APPS[id].name+'</span><div class="lr-sub">最近使用</div></span>'
@@ -2480,14 +4207,20 @@ RENDERERS.toolbox=function(){
   var body=panelBody("toolbox"); panelFoot("toolbox").innerHTML="";
   var importedHTML=S.imported.length
     ? S.imported.map(function(sc,i){
-        return '<div class="list-row"><span class="lr-main"><span class="lr-title">'+esc(sc.title)+'</span>'
-          +'<div class="lr-sub">'+esc(sc.description||"自製劇本")+'</div></span>'
+        return '<div class="list-row"><span class="lr-main"><span class="lr-title">'+esc(sc.title)
+          +(sc.kind==="prompt"?' <span class="chip">文遊指令</span>':"")+'</span>'
+          +'<div class="lr-sub">'+esc(scriptExcerpt(sc))+'</div></span>'
           +'<button type="button" class="small-btn" data-tool-play="'+i+'">遊玩</button>'
+          +'<button type="button" class="small-btn" data-tool-edit="'+i+'">編輯</button>'
           +'<button type="button" class="small-btn" data-tool-export="'+i+'">匯出</button>'
           +'<button type="button" class="small-btn danger" data-tool-del="'+i+'">刪除</button></div>';
       }).join("")
-    : '<p class="muted">還沒有導入自己的劇本。用下面的範本改一改，貼上或選檔案導入。</p>';
-  body.innerHTML='<p class="muted" style="margin-top:0">導入你自己的模擬器劇本 JSON，之後在「主線」就能跑。劇本存在這台手機本機。</p>'
+    : '<p class="muted">還沒有自己的劇本。點上面「新建劇本」，五種方式都可以創作。</p>';
+  body.innerHTML='<button type="button" class="create-entry" id="tool-create">'
+    +'<span class="ce-ic">'+icon("plus",26)+'</span>'
+    +'<span><b>新建劇本／導入我的劇本</b>'
+    +'<span>粘貼文遊指令、自己寫一個、導入 JSON、文字格式、表單編輯器</span></span></button>'
+    +'<p class="muted" style="margin-top:0">也可以在這裡直接導入節點式劇本 JSON，之後在「主線」就能跑。劇本存在這台手機本機。</p>'
     +(toolboxMsg?'<div class="'+(toolboxMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(toolboxMsg.text)+'</div>':"")
     +'<div class="sec-title">我的劇本</div>'+importedHTML
     +'<div class="sec-title">導入新劇本</div>'
@@ -2501,7 +4234,8 @@ RENDERERS.toolbox=function(){
     +'每個場景有 <b>text</b>（敘事）、可選 <b>speaker</b>（說話者）、<b>place</b>（地點）、<b>choices</b>（選項）或 <b>ending:true</b>（結局）。<br>'
     +'選項有 <b>text</b>、<b>goto</b>（跳去哪個場景），可選 <b>effects</b>（數值變化，如 {"人氣":5}）、'
     +'<b>condition</b>（顯示條件，如 "人氣&gt;=10"）、<b>actions</b>（連結其他 App）。<br>'
-    +'actions 類型：<b>message</b>（傳訊息到通訊）、<b>notice</b>（發通知）、<b>music</b>（放音樂）、<b>openApp</b>（打開 App）。</p></div>'
+    +'<b>characters</b> 角色名單與場景 <b>speaker</b> 會自動加入通訊錄與微信；<b>hotsearch</b> 是這個劇本專屬的微博熱搜。<br>'
+    +'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>hot</b>（推上熱搜）、<b>notice</b>（發通知）、<b>music</b>（放音樂）、<b>openApp</b>（打開 App）。</p></div>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="tool-copy-template">'+icon("copy",17)+'複製範本</button>'
     +'<button type="button" class="btn soft" id="tool-dl-template">'+icon("download",17)+'下載範本 JSON</button></div>'
     +'<pre class="code">'+esc(SCRIPT_TEMPLATE)+'</pre>';
@@ -2525,6 +4259,10 @@ RENDERERS.toolbox=function(){
   $("#tool-dl-template",body).addEventListener("click", function(){
     downloadTextFile("劇本範本.json", SCRIPT_TEMPLATE, "application/json;charset=utf-8");
   });
+  $("#tool-create",body).addEventListener("click", function(){ openCreator("paste", null); });
+  $$("[data-tool-edit]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ openCreator(null, Number(btn.getAttribute("data-tool-edit"))); });
+  });
   $$("[data-tool-play]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
       openApp("mainline");
@@ -2541,9 +4279,9 @@ RENDERERS.toolbox=function(){
     btn.addEventListener("click", function(){
       var i=Number(btn.getAttribute("data-tool-del"));
       var sc=S.imported[i];
-      S.imported.splice(i,1);
-      if(S.progress&&S.progress.scriptKey==="imported:"+i) S.progress=null;
-      save(); toolboxMsg={ok:true,text:"已刪除《"+(sc?sc.title:"")+"》"}; RENDERERS.toolbox(); refreshProgressWidget();
+      deleteImported(i);
+      toolboxMsg={ok:true,text:"已刪除《"+(sc?sc.title:"")+"》"};
+      RENDERERS.toolbox();
     });
   });
 };
@@ -2639,12 +4377,13 @@ RENDERERS.saves=function(){
     +'</div>'
     +'<div class="sec-title">存檔快照</div>'+slotsHTML
     +'<div class="sec-title">整機備份</div>'
-    +'<p class="muted">把進度、訊息、記憶、導入的劇本和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<p class="muted">把進度、訊息、通訊錄新角色、微信朋友圈與個人資訊、微博帖子與熱搜、記憶、導入的劇本和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
   if(snap) snap.addEventListener("click", function(){
-    S.saves.unshift(JSON.parse(JSON.stringify({scriptKey:p.scriptKey,title:p.title,node:p.node,vars:p.vars,round:p.round,place:p.place,ended:p.ended,log:p.log,ts:Date.now()})));
+    var snapCopy=JSON.parse(JSON.stringify(p)); snapCopy.ts=Date.now();
+    S.saves.unshift(snapCopy);
     save(); RENDERERS.saves(); toast("已存成快照");
   });
   $$("[data-save-load]",body).forEach(function(btn){
@@ -2652,7 +4391,7 @@ RENDERERS.saves=function(){
       var sv=S.saves[Number(btn.getAttribute("data-save-load"))];
       if(!sv) return;
       if(!findScript(sv.scriptKey)){ toast("這個存檔的劇本已不存在（可能被刪除了）"); return; }
-      S.progress={scriptKey:sv.scriptKey,title:sv.title,node:sv.node,vars:sv.vars,round:sv.round,place:sv.place,ended:sv.ended,log:sv.log};
+      S.progress={scriptKey:sv.scriptKey,title:sv.title,kind:sv.kind,node:sv.node,vars:sv.vars||{},round:sv.round,place:sv.place,ended:sv.ended,log:sv.log||[],choices:sv.choices||[]};
       save(); refreshProgressWidget(); toast("已讀取存檔");
       openApp("mainline"); mainlineView="play"; RENDERERS.mainline();
     });
@@ -2683,7 +4422,7 @@ RENDERERS.saves=function(){
         if(!Array.isArray(S.apiProfiles)||!S.apiProfiles.length) S.apiProfiles=defaultApiProfiles();
         S.apiProfiles.forEach(function(pr){ if(!pr.key && keepKeys[pr.id]) pr.key=keepKeys[pr.id]; });
         if(!S.apiProfiles.some(function(pr){ return pr.id===S.activeApiId; })) S.activeApiId=S.apiProfiles[0].id;
-        normalizeThemeState(); save(); applyTheme(); renderHome(); renderTabbar();
+        normalizeThemeState(); normalizeExtraState(); save(); applyTheme(); renderHome(); renderTabbar();
         toast("備份已導入"); RENDERERS.saves();
       }catch(err){ toast("備份檔案格式不對，導入失敗"); }
     };
@@ -2813,8 +4552,11 @@ RENDERERS.settings=function(){
   $("#set-reset",body).addEventListener("click", function(e){
     if(!resetArmed){ resetArmed=true; e.target.textContent="確定要清除全部資料？再點一次"; return; }
     try{ window.localStorage.removeItem(LS_KEY); }catch(err){}
-    S=defaultState(); S.apiProfiles=defaultApiProfiles(); S.activeApiId=S.apiProfiles[0].id; normalizeThemeState(); save(); applyTheme();
-    openContactId=null; mainlineView="list"; stopMusic();
+    S=defaultState(); S.apiProfiles=defaultApiProfiles(); S.activeApiId=S.apiProfiles[0].id; normalizeThemeState(); normalizeExtraState(); save(); applyTheme();
+    openContactId=null; mainlineView="list"; editingIndex=null; createMsg=null;
+    wechatView="chats"; wechatChatId=null; momentCommentId=null; wxSearch="";
+    weiboView="feed"; weiboQuery=""; weiboCommentId=null; weiboDraft="";
+    stopMusic();
     closeApp(); toast("已清除全部資料，回到剛開機的樣子");
   });
 };
@@ -2824,15 +4566,12 @@ function downloadPhoneFile(){
   downloadTextFile("小手機文遊機.html", PRISTINE_HTML, "text/html;charset=utf-8");
   toast("已開始下載，存到手機後用瀏覽器打開就能玩（不要停在檔案預覽畫面）");
 }
-$("#dl-btn").addEventListener("click", downloadPhoneFile);
-$("#howto-btn").addEventListener("click", function(){
-  $("#howto").classList.toggle("open");
-});
 
 /* ---------- init ---------- */
 applyTheme();
 buildPanels();
 seedMessages();
+seedSocial();
 tickClock();
 renderHome();
 renderTabbar();
