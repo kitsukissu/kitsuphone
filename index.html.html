@@ -1,0 +1,2839 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#4a3550">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="小手機文遊機">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%238b6bb8'/%3E%3Cpath d='M64 18a34 34 0 1 0 18 44A27 27 0 0 1 64 18z' fill='%23ffe9a8'/%3E%3C/svg%3E">
+<title>小手機文遊機</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
+body{font-family:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:#241a2e;color:#3d2c46;display:flex;flex-direction:column;height:100dvh;overflow:hidden;position:fixed;inset:0;touch-action:manipulation}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font-family:inherit}
+::-webkit-scrollbar{width:0;height:0}
+
+/* ===== download bar (outside the phone) ===== */
+#dlbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#2e2138;color:#f3eafd;z-index:50}
+#dlbar .dl-note{font-size:13px;line-height:1.35;opacity:.92;flex:1;min-width:0}
+#dlbar .dl-note b{color:#ffd9ec}
+.dl-btn{flex:0 0 auto;min-height:40px;padding:0 16px;border-radius:999px;background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(179,136,232,.45)}
+.dl-btn:active{transform:scale(.97)}
+.dl-ghost{flex:0 0 auto;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);color:#f3eafd;font-size:13px}
+#howto{display:none;flex:0 0 auto;background:#38294a;color:#efe6fb;padding:12px 16px 14px;font-size:13.5px;line-height:1.75;z-index:50}
+#howto.open{display:block}
+#howto b{color:#ffd9ec}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 600px at 50% 0%,#46335c,#241a2e 70%);padding:14px}
+@media(max-width:560px){#stage{padding:0}#dlbar .dl-note{display:none}}
+
+/* ===== phone frame ===== */
+#phone{position:relative;width:min(430px,100%);height:min(900px,100%);border-radius:52px;background:#17101f;padding:11px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 2px #3a2c4a}
+@media(max-width:560px){#phone{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none}}
+#screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#cdb9e8}
+@media(max-width:560px){#screen{border-radius:0}}
+#notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:104px;height:27px;border-radius:999px;background:#17101f;z-index:60;pointer-events:none}
+@media(max-width:560px){#notch{display:none}}
+
+/* wallpaper themes */
+.wall{position:absolute;inset:0;transition:background .6s}
+.wall .moon{position:absolute;right:13%;top:15%;width:74px;height:74px;border-radius:50%;box-shadow:22px 8px 0 0 #ffe9a8;transform:rotate(-18deg);opacity:.95}
+.wall .stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 18%,#fff,transparent),radial-gradient(1.6px 1.6px at 32% 9%,#fff,transparent),radial-gradient(2.2px 2.2px at 58% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 8%,#fff,transparent),radial-gradient(1.8px 1.8px at 88% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 22% 38%,#ffffffcc,transparent),radial-gradient(2px 2px at 68% 42%,#ffffffb3,transparent),radial-gradient(1.4px 1.4px at 44% 30%,#fff,transparent)}
+.wall .hills{position:absolute;left:-20%;right:-20%;bottom:-12%;height:46%;border-radius:50% 50% 0 0;background:rgba(255,255,255,.16)}
+.wall .hills2{position:absolute;left:-30%;right:-10%;bottom:-22%;height:46%;border-radius:50% 50% 0 0;background:rgba(90,55,130,.22)}
+body[data-theme="lilac"] .wall{background:linear-gradient(180deg,#8f7cc4 0%,#b79ade 38%,#e3c8ee 72%,#f7d9e8 100%)}
+body[data-theme="peach"] .wall{background:linear-gradient(180deg,#e88ca0 0%,#f4a9b8 40%,#fbc9c0 75%,#fde8d8 100%)}
+body[data-theme="mint"] .wall{background:linear-gradient(180deg,#5fa8a0 0%,#8fc7bb 42%,#c4e6d4 78%,#eaf6e3 100%)}
+body[data-theme="night"] .wall{background:linear-gradient(180deg,#1d2440 0%,#323a63 45%,#5a548c 80%,#8a7bb8 100%)}
+body[data-theme="milktea"] .wall{background:linear-gradient(180deg,#8a6a52 0%,#b08a68 42%,#d9b894 78%,#f0ddc4 100%)}
+/* lock screen and home have separate wallpapers; the lock one sits
+   above the home/apps and fades away on unlock */
+#wall-home{z-index:0}
+#wall-lock{z-index:29;transition:opacity .45s,visibility .45s}
+#wall-lock.wall-off{opacity:0;visibility:hidden;pointer-events:none}
+.wall{background-size:cover;background-position:center}
+.wall::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(25,15,40,calc(var(--dim,0)*.6)),transparent 32%,transparent 60%,rgba(25,15,40,var(--dim,0)))}
+.wall.has-photo .stars,.wall.has-photo .moon,.wall.has-photo .hills,.wall.has-photo .hills2{display:none}
+/* custom app icons */
+.tile-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+body[data-icon-shape="circle"] .app-icon .tile,body[data-icon-shape="circle"] .tile-preview{border-radius:50%}
+body[data-icon-shape="square"] .app-icon .tile,body[data-icon-shape="square"] .tile-preview{border-radius:9px}
+.tile-preview{position:relative;width:60px;height:60px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 7px 16px rgba(70,40,110,.22),inset 0 1px 0 rgba(255,255,255,.5);flex:0 0 auto}
+.tab-ic .tile-img{width:27px;height:27px;border-radius:8px}
+
+/* status bar */
+#statusbar{position:absolute;top:0;left:0;right:0;height:46px;padding:14px 26px 0;display:flex;justify-content:space-between;align-items:flex-start;color:#fff;font-size:14px;font-weight:700;z-index:55;pointer-events:none;text-shadow:0 1px 6px rgba(60,30,90,.35)}
+#statusbar .sicons{display:flex;gap:6px;align-items:center}
+#statusbar svg{display:block}
+
+/* layers */
+.layer{position:absolute;inset:0;transition:opacity .45s,transform .45s}
+.layer.hidden{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.04)}
+
+/* boot */
+#boot{z-index:40;background:linear-gradient(180deg,#2e2138,#4a3550);color:#f3eafd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#boot .boot-moon{width:64px;height:64px;border-radius:50%;box-shadow:18px 6px 0 0 #ffe9a8;transform:rotate(-18deg);animation:bootpulse 1.4s ease-in-out infinite}
+@keyframes bootpulse{0%,100%{opacity:.65}50%{opacity:1}}
+#boot h1{font-size:22px;margin:0;letter-spacing:.35em;text-indent:.35em;font-weight:600}
+#boot p{margin:0;font-size:12.5px;opacity:.7;letter-spacing:.2em}
+#boot .bar{width:130px;height:4px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;background:#ffb7d9;border-radius:99px;animation:bootbar 1.5s ease forwards}
+@keyframes bootbar{to{width:100%}}
+
+/* lock screen */
+#lock{z-index:30;color:#fff;display:flex;flex-direction:column;align-items:center;padding:96px 28px calc(30px + env(safe-area-inset-bottom,0px))}
+#lock .lock-date{font-size:17px;font-weight:600;text-shadow:0 1px 8px rgba(60,30,90,.4)}
+#lock .lock-time{font-size:86px;font-weight:800;line-height:1.05;letter-spacing:.01em;text-shadow:0 3px 18px rgba(60,30,90,.35);font-variant-numeric:tabular-nums}
+#lock .lock-sub{font-size:12px;letter-spacing:.34em;text-indent:.34em;opacity:.92;margin-top:2px}
+#lock .lock-notice{margin-top:26px;width:100%;background:rgba(255,255,255,.34);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.45);border-radius:22px;padding:13px 16px;color:#43304f;display:flex;gap:11px;align-items:flex-start;text-align:left}
+#lock .lock-notice .ln-ic{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#ff9ec7,#b388e8);display:flex;align-items:center;justify-content:center;color:#fff}
+#lock .lock-notice b{font-size:14px;display:block}
+#lock .lock-notice span{font-size:13px;opacity:.85;line-height:1.45;display:block}
+#lock .spacer{flex:1}
+#slide{position:relative;width:100%;max-width:340px;height:62px;border-radius:999px;background:rgba(50,30,75,.38);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);overflow:hidden;touch-action:none}
+#slide .slide-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:.14em;color:rgba(255,255,255,.92);pointer-events:none}
+#slide-knob{position:absolute;top:5px;left:5px;width:52px;height:52px;border-radius:50%;background:#fff;color:#8b6bb8;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(40,20,70,.35);touch-action:none;cursor:grab}
+#lock .tap-hint{margin-top:14px;font-size:11.5px;letter-spacing:.3em;text-indent:.3em;opacity:.85}
+
+/* home: fixed pages like a real phone — the whole page (clock,
+   widgets and icons) swipes sideways as one sheet and snaps to a
+   page; it never scrolls or drifts vertically. Only the page dots
+   and the dock stay put, and icons that don't fit live on page 2. */
+#home{z-index:20;display:flex;flex-direction:column;padding:58px 20px calc(14px + env(safe-area-inset-bottom,0px));color:#fff;touch-action:none;overscroll-behavior:none}
+#lock,#boot{touch-action:none;overscroll-behavior:none}
+#home .greet{font-size:12.5px;letter-spacing:.3em;opacity:.95;text-shadow:0 1px 6px rgba(60,30,90,.4)}
+#home .home-clockrow{display:flex;align-items:flex-end;gap:14px;margin-top:2px}
+#home .home-clock{font-size:62px;font-weight:800;line-height:1;text-shadow:0 3px 16px rgba(60,30,90,.35);font-variant-numeric:tabular-nums}
+#home .home-date{font-size:14px;font-weight:700;line-height:1.35;padding-bottom:6px;text-shadow:0 1px 6px rgba(60,30,90,.4)}
+.widget{margin-top:14px;background:rgba(255,255,255,.36);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.5);border-radius:24px;padding:13px 16px;color:#43304f;text-align:left;width:100%;display:block}
+.widget:active{transform:scale(.985)}
+.char-widget{display:flex;gap:13px;align-items:center}
+.avatar{flex:0 0 auto;width:54px;height:54px;border-radius:18px;background:linear-gradient(150deg,#fff3e2,#ffd9b8);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 0 0 1px rgba(180,120,60,.25)}
+.avatar .dot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#5fd68a;border:2.5px solid #fff}
+.char-widget .cw-name{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.online-tag{font-size:11px;font-weight:700;background:rgba(95,214,138,.28);color:#1e7a44;border-radius:99px;padding:2px 8px}
+.char-widget .cw-status{font-size:13px;opacity:.82;margin-top:2px;line-height:1.45}
+.progress-widget .pw-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:.08em;opacity:.85}
+.progress-widget .pw-title{font-size:16.5px;font-weight:800;margin-top:3px}
+.progress-widget .pw-meta{font-size:12.5px;opacity:.85;margin-top:2px;line-height:1.5}
+#pages-wrap{flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+#pages-wrap.dragging{cursor:grabbing}
+#pages{display:flex;height:100%;will-change:transform}
+#pages.snapping{transition:transform .38s cubic-bezier(.3,.8,.3,1)}
+.page{flex:0 0 100%;min-width:0;height:100%;display:flex;flex-direction:column;overflow:hidden;padding:0 2px}
+.page .icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;align-content:start;margin-top:16px}
+.page.icons-only .icon-grid{margin-top:6px}
+@media(max-height:760px){
+  #home{padding-top:50px}
+  #home .home-clock{font-size:48px}
+  #home .widget{margin-top:10px;padding:11px 14px}
+  #home .avatar{width:46px;height:46px;border-radius:15px}
+  #home .page .icon-grid{gap:14px 8px;margin-top:13px}
+  #home .app-icon .tile{width:54px;height:54px}
+  #home #dock{min-height:84px}
+  #dots{padding:5px 0 7px}
+}
+@media(max-height:640px){
+  #home{padding-top:46px}
+  #home .home-clock{font-size:40px}
+  #home .greet{display:none}
+  #home .widget{margin-top:8px;padding:9px 13px}
+  #home .char-widget .cw-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #home .progress-widget .pw-meta{display:none}
+  #home .page .icon-grid{gap:11px 8px;margin-top:11px}
+  #home .app-icon .tile{width:50px;height:50px}
+  #home .app-icon{font-size:11.5px;gap:4px}
+}
+.app-icon{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:12.5px;font-weight:600;text-shadow:0 1px 6px rgba(60,30,90,.45);min-height:36px;padding:0}
+.app-icon .tile{position:relative;width:60px;height:60px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 7px 16px rgba(70,40,110,.28),inset 0 1px 0 rgba(255,255,255,.55)}
+.app-icon:active .tile{transform:scale(.92)}
+.app-icon .badge{position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:#ff4d6d;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.9)}
+#dots{display:flex;justify-content:center;gap:7px;padding:8px 0 10px}
+#dots button{width:26px;height:22px;display:flex;align-items:center;justify-content:center;padding:0}
+#dots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.55);display:block;transition:all .3s}
+#dots button.on i{width:20px;background:#fff}
+#dock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:rgba(255,255,255,.34);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.45);border-radius:30px;padding:12px 10px 9px}
+#dock .app-icon{font-size:11.5px}
+#dock .tile{width:56px;height:56px}
+
+/* app panels */
+.app-panel{position:absolute;inset:0;z-index:25;background:#faf6ff;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .4s cubic-bezier(.3,.85,.3,1);visibility:hidden}
+.app-panel.open{transform:translateY(0);visibility:visible}
+.app-head{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:56px 14px 10px;background:rgba(250,246,255,.92);border-bottom:1px solid #eadff5;z-index:2}
+.app-head .back{min-width:44px;min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#8b6bb8;font-size:15px;font-weight:700;gap:1px}
+.app-head h2{font-size:19px;margin:0;flex:1}
+.app-head .head-act{min-height:40px;padding:0 13px;border-radius:99px;background:#efe4fb;color:#7a55ad;font-size:13px;font-weight:700}
+.app-body{flex:1;overflow-y:auto;padding:16px 18px calc(26px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.card{background:#fff;border:1px solid #eee2f8;border-radius:20px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px rgba(120,85,170,.06)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;font-size:14.5px;font-weight:700;box-shadow:0 5px 14px rgba(179,136,232,.35)}
+.btn:active{transform:scale(.97)}
+.btn.soft{background:#efe4fb;color:#7a55ad;box-shadow:none}
+.btn.ghost{background:#fff;border:1.5px solid #e2d2f2;color:#7a55ad;box-shadow:none}
+.btn.danger{background:#ffe3ea;color:#c93a5e;box-shadow:none}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45}
+.muted{color:#93839f;font-size:13px;line-height:1.6}
+.sec-title{font-size:15px;font-weight:800;margin:20px 2px 10px}
+.sec-title:first-child{margin-top:2px}
+textarea,input[type=text],input[type=number]{width:100%;border:1.5px solid #e2d2f2;border-radius:14px;padding:12px 14px;font-size:15px;background:#fff;color:#3d2c46;outline:none}
+textarea:focus,input:focus{border-color:#b388e8}
+textarea{resize:vertical;line-height:1.6}
+.row{display:flex;gap:9px;align-items:center}
+.row>*{min-width:0}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#f3eafd;color:#6d4b9e;border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+
+/* script list / player */
+.script-card{display:flex;gap:13px;align-items:flex-start;width:100%;text-align:left}
+.script-card .sc-ic{flex:0 0 auto;width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff}
+.script-card h3{margin:1px 0 3px;font-size:16.5px}
+.script-card p{margin:0;font-size:13px;color:#93839f;line-height:1.55}
+.story-place{font-size:12.5px;font-weight:700;letter-spacing:.12em;color:#b388e8;margin-bottom:8px}
+.story-text{font-size:16.5px;line-height:1.95;white-space:pre-wrap}
+.story-speaker{font-weight:800;color:#7a55ad}
+.choice-btn{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6d6f5;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.55;margin-top:10px;min-height:48px;box-shadow:0 2px 8px rgba(120,85,170,.06)}
+.choice-btn:active{background:#f6efff;border-color:#b388e8}
+.ending-tag{display:inline-block;background:linear-gradient(135deg,#ffd9ec,#e3c8ff);color:#7a3d6e;font-weight:800;font-size:13px;border-radius:99px;padding:5px 14px;margin-bottom:10px}
+.log-item{font-size:13.5px;line-height:1.7;color:#6d5a7d;padding:9px 0;border-bottom:1px dashed #eadff5}
+.log-item b{color:#7a55ad}
+
+/* messages */
+.contact-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid #f0e6f9;min-height:64px}
+.contact-row .avatar{width:48px;height:48px;border-radius:16px;font-size:19px;font-weight:800;color:#8a5a2b}
+.contact-row .cr-main{flex:1;min-width:0}
+.contact-row .cr-name{font-weight:800;font-size:15.5px;display:flex;gap:7px;align-items:center}
+.contact-row .cr-last{font-size:13px;color:#93839f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.unread-dot{min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ff4d6d;color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.bubble-row{display:flex;margin:9px 0}
+.bubble-row.me{justify-content:flex-end}
+.bubble{max-width:78%;padding:10px 14px;border-radius:19px;font-size:15px;line-height:1.6;background:#fff;border:1px solid #eee2f8;border-bottom-left-radius:6px;white-space:pre-wrap;word-break:break-word}
+.bubble-row.me .bubble{background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;border:0;border-bottom-left-radius:19px;border-bottom-right-radius:6px}
+.chat-inputbar{flex:0 0 auto;display:flex;gap:9px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#faf6ff;border-top:1px solid #eadff5}
+.chat-inputbar input{flex:1;border-radius:999px}
+.chat-inputbar .btn{flex:0 0 auto}
+
+/* phone dialer */
+.dial-display{text-align:center;font-size:32px;font-weight:700;letter-spacing:.06em;min-height:44px;font-variant-numeric:tabular-nums}
+.dial-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:270px;margin:14px auto}
+.dial-key{height:64px;border-radius:50%;background:#fff;border:1px solid #eee2f8;font-size:24px;font-weight:600;box-shadow:0 2px 8px rgba(120,85,170,.07)}
+.dial-key:active{background:#f3eafd}
+.call-avatar{width:104px;height:104px;border-radius:36px;margin:26px auto 12px;background:linear-gradient(150deg,#fff3e2,#ffd9b8);display:flex;align-items:center;justify-content:center}
+.pulse-ring{animation:pring 1.6s ease-out infinite}
+@keyframes pring{0%{box-shadow:0 0 0 0 rgba(179,136,232,.45)}100%{box-shadow:0 0 0 26px rgba(179,136,232,0)}}
+
+/* music */
+.track-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid #f0e6f9;min-height:60px}
+.track-row .tr-ic{flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff}
+.track-row.playing .tr-name{color:#7a55ad}
+.eq{display:flex;gap:2.5px;align-items:flex-end;height:16px}
+.eq i{width:3.5px;background:#b388e8;border-radius:2px;animation:eqb .7s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.18s}.eq i:nth-child(3){animation-delay:.36s}
+@keyframes eqb{from{height:5px}to{height:16px}}
+.progress-track{height:6px;border-radius:99px;background:#eadff5;overflow:hidden}
+.progress-track i{display:block;height:100%;background:linear-gradient(90deg,#ff9ec7,#b388e8);border-radius:99px;transition:width .4s linear}
+
+/* home room / themes / misc */
+.room{position:relative;height:230px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#fdf0e3 0 62%,#e8c39a 62% 100%);border:1px solid #f0ddc8;transition:background .5s}
+.room.night{background:linear-gradient(180deg,#33315e 0 62%,#4a4066 62% 100%)}
+.room .window{position:absolute;left:26px;top:26px;width:92px;height:104px;border-radius:14px;background:linear-gradient(180deg,#bfe3f5,#eaf7ff);border:6px solid #fff;box-shadow:0 4px 14px rgba(120,85,60,.18)}
+.room.night .window{background:linear-gradient(180deg,#232a52,#3d4478)}
+.room .win-moon{position:absolute;right:14px;top:14px;width:22px;height:22px;border-radius:50%;box-shadow:7px 3px 0 0 #ffe9a8;transform:rotate(-18deg);opacity:0;transition:opacity .5s}
+.room.night .win-moon{opacity:1}
+.room .rug{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:190px;height:44px;border-radius:50%;background:rgba(255,183,217,.55)}
+.room .cat{position:absolute;left:50%;bottom:34px;transform:translateX(-50%)}
+.room .plant{position:absolute;right:30px;bottom:26px}
+.room .lamp{position:absolute;right:96px;top:34px}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.theme-swatch{height:82px;border-radius:18px;border:3px solid transparent;position:relative;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:flex-end;padding:9px;text-shadow:0 1px 5px rgba(0,0,0,.3);min-height:44px}
+.theme-swatch.on{border-color:#8b6bb8}
+/* theme workshop editor */
+.wall-previews{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.mini-phone{position:relative;height:248px;border-radius:28px;overflow:hidden;border:3px solid transparent;
+  background-size:cover;background-position:center;color:#fff;text-align:left;padding:16px 12px;width:100%;
+  box-shadow:0 10px 24px rgba(70,40,110,.22)}
+.mini-phone.on{border-color:#8b6bb8}
+.mini-phone .mp-label{position:absolute;left:0;right:0;bottom:0;padding:16px 12px 10px;font-size:12.5px;font-weight:800;
+  background:linear-gradient(180deg,transparent,rgba(25,15,40,.55))}
+.mini-phone .mp-date{font-size:11px;font-weight:700;text-shadow:0 1px 6px rgba(40,20,70,.5)}
+.mini-phone .mp-time{font-size:40px;font-weight:800;line-height:1.1;text-shadow:0 2px 12px rgba(40,20,70,.45);font-variant-numeric:tabular-nums}
+.mini-phone .mp-slide{margin:64px auto 0;width:82%;height:30px;border-radius:999px;background:rgba(50,30,75,.42);
+  border:1px solid rgba(255,255,255,.4);display:flex;align-items:center;padding:3px}
+.mini-phone .mp-slide i{width:24px;height:24px;border-radius:50%;background:#fff;display:block}
+.mini-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+.mini-icons .tile-preview{width:100%;height:auto;aspect-ratio:1;border-radius:24%}
+body[data-icon-shape="circle"] .mini-icons .tile-preview{border-radius:50%}
+body[data-icon-shape="square"] .mini-icons .tile-preview{border-radius:18%}
+.pack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.pack-card{background:#fff;border:2.5px solid #eee2f8;border-radius:18px;padding:11px 6px 9px;text-align:center;
+  font-size:13px;font-weight:800;color:#43304f;min-height:44px;min-width:0}
+.pack-card.on{border-color:#8b6bb8}
+.pack-card .pack-tiles{display:flex;justify-content:center;gap:4px;margin-bottom:8px}
+.pack-card .pack-tiles i{width:20px;height:20px;border-radius:7px;display:block;flex:0 0 auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.app-pick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
+.app-pick{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#43304f;padding:4px 0;min-height:44px}
+.app-pick .tile-preview{width:56px;height:56px}
+.app-pick.on .tile-preview{outline:3px solid #8b6bb8;outline-offset:2px}
+.app-pick .pick-dot{width:6px;height:6px;border-radius:99px;background:#ff7fb0}
+.glyph-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.glyph-btn{height:46px;border-radius:14px;background:#f3eafd;color:#7a55ad;display:flex;align-items:center;justify-content:center;border:2.5px solid transparent}
+.glyph-btn.on{border-color:#8b6bb8;background:#eadcff}
+.grad-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.grad-btn{aspect-ratio:1;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 9px rgba(70,40,110,.25);padding:0;min-height:36px}
+.grad-btn.on{outline:3px solid #8b6bb8;outline-offset:1px}
+.color-pick{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;color:#6d5a7d}
+input[type=color]{width:54px;height:44px;border:1.5px solid #e2d2f2;border-radius:13px;padding:3px;background:#fff;cursor:pointer}
+input[type=range]{width:100%;accent-color:#b388e8;height:36px}
+.stat-bar{height:9px;border-radius:99px;background:#f0e6f9;overflow:hidden;margin-top:5px}
+.stat-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9ec7,#b388e8)}
+.place-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.place-card{text-align:left;background:#fff;border:1px solid #eee2f8;border-radius:19px;padding:15px;min-height:96px;box-shadow:0 3px 12px rgba(120,85,170,.06)}
+.place-card:active{transform:scale(.98)}
+.place-card h3{margin:7px 0 3px;font-size:15.5px}
+.place-card p{margin:0;font-size:12.5px;color:#93839f;line-height:1.5}
+.tabs{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+.tab{min-height:40px;padding:0 15px;border-radius:999px;background:#f0e6f9;color:#7a55ad;font-size:13.5px;font-weight:700}
+.tab.on{background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff}
+pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-size:12px;line-height:1.65;overflow-x:auto;white-space:pre;margin:10px 0}
+.err-box{background:#ffe9ef;border:1px solid #ffc4d3;color:#a12c4c;border-radius:16px;padding:13px 15px;font-size:13.5px;line-height:1.7;margin-top:11px}
+.ok-box{background:#e4f7ec;border:1px solid #b6e7c9;color:#1e7a44;border-radius:16px;padding:13px 15px;font-size:13.5px;line-height:1.7;margin-top:11px}
+.list-row{display:flex;gap:11px;align-items:center;padding:12px 2px;border-bottom:1px solid #f0e6f9}
+.list-row .lr-main{flex:1;min-width:0}
+.list-row .lr-title{font-weight:800;font-size:15px}
+.list-row .lr-sub{font-size:12.5px;color:#93839f;margin-top:2px;line-height:1.5}
+.small-btn{min-height:38px;padding:0 13px;border-radius:999px;background:#efe4fb;color:#7a55ad;font-size:13px;font-weight:700;flex:0 0 auto}
+.small-btn.danger{background:#ffe3ea;color:#c93a5e}
+.switch-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid #f0e6f9}
+.switch-row .sr-main{flex:1}
+.toggle{flex:0 0 auto;width:54px;height:32px;border-radius:99px;background:#e2d2f2;position:relative;transition:background .25s;padding:0}
+.toggle i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:left .25s}
+.toggle.on{background:#b388e8}
+.toggle.on i{left:25px}
+.fortune-slip{background:linear-gradient(180deg,#fff8ec,#ffedd2);border:1.5px dashed #e0b978;border-radius:18px;padding:20px;text-align:center}
+.gacha-ball{width:86px;height:86px;border-radius:50%;margin:8px auto;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12),0 10px 22px rgba(120,85,170,.25)}
+.num-grid{display:flex;gap:8px;flex-wrap:wrap}
+.num-btn{width:46px;height:46px;border-radius:14px;background:#fff;border:1.5px solid #e6d6f5;font-size:16px;font-weight:700}
+.num-btn:disabled{opacity:.35}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photo-tile{aspect-ratio:1;border-radius:14px;display:flex;align-items:flex-end;padding:8px;color:#fff;font-size:11.5px;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.35)}
+
+/* toast / banner */
+#banner{position:absolute;top:52px;left:14px;right:14px;z-index:70;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:12px 15px;display:flex;gap:11px;align-items:flex-start;box-shadow:0 14px 34px rgba(50,25,85,.3);transform:translateY(-140%);transition:transform .45s cubic-bezier(.3,.85,.3,1);text-align:left;width:calc(100% - 28px)}
+#banner{opacity:0;visibility:hidden;pointer-events:none}
+#banner.show{transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto}
+#banner .bn-ic{flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#ff9ec7,#b388e8);display:flex;align-items:center;justify-content:center;color:#fff}
+#banner b{font-size:14px;display:block;color:#43304f}
+#banner span{font-size:13px;color:#6d5a7d;line-height:1.5;display:block}
+#toast{position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:71;background:rgba(56,41,74,.94);color:#f6efff;font-size:13.5px;font-weight:600;border-radius:999px;padding:11px 19px;opacity:0;pointer-events:none;transition:all .35s;max-width:88%;text-align:center;line-height:1.5}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* normal app-style bottom navigation (not a flat strip) */
+#dock{min-height:92px;align-items:center}
+#dock .tile{width:58px;height:58px}
+#dock .app-icon{font-size:12.5px;gap:5px}
+#tabbar{position:absolute;left:0;right:0;bottom:0;z-index:28;display:none;grid-template-columns:repeat(5,1fr);
+  background:rgba(250,246,255,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid #e6d6f5;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px))}
+#tabbar.show{display:grid}
+.tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;
+  border-radius:16px;color:#93839f;font-size:12px;font-weight:700;padding:6px 2px}
+.tab-item .tab-ic{position:relative;display:flex;align-items:center;justify-content:center;width:46px;height:30px;border-radius:999px}
+.tab-item.on{color:#7a3d9e}
+.tab-item.on .tab-ic{background:linear-gradient(135deg,#ffd9ec,#e3c8ff);color:#7a3d9e}
+.tab-item:active{transform:scale(.96)}
+.tab-badge{position:absolute;top:-5px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;
+  background:#ff4d6d;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.app-body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.chat-inputbar{margin-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+/* preview / no-JS fallback: file previews (iOS Files, cloud drives) render
+   the page without running scripts, which used to trap the user on the
+   boot screen. CSS alone now dismisses boot, reveals the lock screen and
+   explains how to open the file for real. The main script adds body.ready
+   as soon as boot/unlock handlers are wired, cancelling all of this. */
+#boot{animation:bootAutoHide .45s ease 2.2s forwards}
+@keyframes bootAutoHide{to{opacity:0;visibility:hidden;pointer-events:none}}
+#lock{animation:lockAutoShow .45s ease 2.2s forwards}
+@keyframes lockAutoShow{to{opacity:1;visibility:visible;pointer-events:auto;transform:none}}
+#preview-help{position:absolute;left:18px;right:18px;top:50%;transform:translateY(-50%);z-index:80;
+  background:rgba(255,251,255,.97);border:1px solid #eadff5;border-radius:24px;padding:20px 20px 14px;
+  box-shadow:0 18px 44px rgba(50,25,85,.35);color:#43304f;opacity:0;visibility:hidden;pointer-events:none;
+  animation:previewHelpIn .4s ease 3.2s forwards}
+#preview-help.show{opacity:1;visibility:visible;pointer-events:auto}
+@keyframes previewHelpIn{to{opacity:1;visibility:visible;pointer-events:auto}}
+#preview-help h2{font-size:17px;margin:0 0 10px}
+#preview-help p{font-size:14px;line-height:1.75;margin:0 0 10px}
+body.ready #boot,body.ready #lock,body.ready #preview-help{animation:none}
+body.ready #preview-help{opacity:0;visibility:hidden;pointer-events:none}
+body.local-file #dlbar,body.local-file #howto{display:none!important}
+body.local-file #stage{padding:0}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body data-theme="lilac">
+
+<div id="dlbar">
+  <div class="dl-note">這是<b>單檔離線版</b>：下載成一個 HTML 檔存到手機，沒網路也能開，進度存在手機本機。</div>
+  <button class="dl-btn" id="dl-btn" type="button">⬇ 下載到手機</button>
+  <button class="dl-ghost" id="howto-btn" type="button">怎麼用？</button>
+</div>
+<div id="howto">
+  <b>iPhone：</b>點「下載到手機」存檔後，<b>不要停在「檔案」App 的預覽畫面玩</b>——預覽只會顯示畫面、點不動。請點預覽畫面下方建議的 App（例如夸克网盘），或點分享按鈕，改用能開啟網頁的瀏覽器 / App 開啟 <b>小手機文遊機.html</b>。想像 App 一樣放在桌面：用 Safari 開啟這一頁，點分享按鈕 →「加入主畫面」，之後從桌面圖示打開就能玩。<br>
+  <b>Android：</b>點「下載到手機」存檔後，用瀏覽器開啟該檔案即可（同樣不要停在檔案預覽畫面）；也可以在瀏覽器選單選「加到主畫面」。<br>
+  進度、訊息和你導入的劇本都存在這台裝置的瀏覽器裡（localStorage），換裝置不會跟著走，重要存檔可在手機內的「存檔」App 匯出備份。
+</div>
+
+<div id="stage">
+<div id="phone">
+<div id="screen">
+  <div class="wall" id="wall-home" aria-hidden="true"><div class="stars"></div><div class="moon"></div><div class="hills"></div><div class="hills2"></div></div>
+  <div class="wall" id="wall-lock" aria-hidden="true"><div class="stars"></div><div class="moon"></div><div class="hills"></div><div class="hills2"></div></div>
+  <div id="notch" aria-hidden="true"></div>
+  <div id="statusbar" aria-hidden="true">
+    <span id="sb-time">20:03</span>
+    <span class="sicons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".45"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4a10 10 0 0 1 13 0"/><path d="M4 6.8a6.4 6.4 0 0 1 8 0"/><circle cx="8" cy="10" r="1.3" fill="#fff" stroke="none"/></svg>
+      <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".7" y=".7" width="21" height="11.6" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><rect x="2.4" y="2.4" width="15" height="8.2" rx="2" fill="#fff"/><path d="M24.6 4.4v4.2a2.3 2.3 0 0 0 0-4.2z" fill="#fff" fill-opacity=".55"/></svg>
+    </span>
+  </div>
+
+  <!-- boot -->
+  <div class="layer" id="boot" role="button" aria-label="開機中，點按跳過">
+    <div class="boot-moon"></div>
+    <h1>小手機文遊機</h1>
+    <div class="bar"><i></i></div>
+    <p>TEXT GAME PHONE</p>
+  </div>
+
+  <!-- lock -->
+  <div class="layer hidden" id="lock">
+    <div class="lock-date" id="lock-date">12月9日 星期三</div>
+    <div class="lock-time" id="lock-time">20:03</div>
+    <div class="lock-sub">WENYOU OS · SIMULATION</div>
+    <button class="lock-notice" id="lock-notice" type="button">
+      <span class="ln-ic" data-icon="message"></span>
+      <span><b id="lock-notice-title">慕斯</b><span id="lock-notice-body">醒啦？我把小手機充好電了，滑開就能玩。</span></span>
+    </button>
+    <div class="spacer"></div>
+    <div id="slide" role="button" aria-label="滑動解鎖">
+      <div class="slide-label">slide to unlock</div>
+      <div id="slide-knob" data-icon="arrow"></div>
+    </div>
+    <div class="tap-hint">TAP OR SLIDE TO UNLOCK</div>
+  </div>
+
+  <!-- home -->
+  <div class="layer hidden" id="home">
+    <div id="pages-wrap"><div id="pages">
+      <section class="page" aria-label="桌面第 1 頁">
+        <div class="greet" id="greet">GOOD EVENING · SYSTEM ONLINE</div>
+        <div class="home-clockrow">
+          <div class="home-clock" id="home-clock">20:03</div>
+          <div class="home-date" id="home-date">星期三<br>12月9日</div>
+        </div>
+        <button class="widget char-widget" id="char-widget" type="button">
+          <span class="avatar" id="char-avatar"></span>
+          <span style="min-width:0">
+            <span class="cw-name"><span id="char-name">慕斯</span><span class="online-tag">在線</span></span>
+            <span class="cw-status" id="char-status">在窗邊看月亮，等你開新劇本。</span>
+          </span>
+        </button>
+        <button class="widget progress-widget" id="progress-widget" type="button">
+          <span class="pw-top"><span>主線進度</span><span id="pw-round">尚未開始</span></span>
+          <span class="pw-title" id="pw-title">挑一個模擬器開始吧</span>
+          <span class="pw-meta" id="pw-meta">一日小店長 · 雨夜書店 · 星塵學院，還能導入你自己的劇本。</span>
+        </button>
+        <div class="icon-grid" data-home-grid="0"></div>
+      </section>
+      <section class="page icons-only" aria-label="桌面第 2 頁">
+        <div class="icon-grid" data-home-grid="1"></div>
+      </section>
+    </div></div>
+    <div id="dots"></div>
+    <div id="dock"></div>
+  </div>
+
+  <div id="panels"></div>
+
+  <nav id="tabbar" aria-label="底部導覽"></nav>
+  <button id="banner" type="button">
+    <span class="bn-ic" data-icon="bell"></span>
+    <span style="min-width:0"><b id="banner-title">通知</b><span id="banner-body"></span></span>
+  </button>
+  <div id="toast" role="status"></div>
+  <div id="preview-help" role="alert">
+    <h2>這裡是預覽，點不動是正常的</h2>
+    <p>你現在是用「檔案」或網盤的預覽打開它，預覽只會顯示畫面、不會執行程式，所以按鈕沒有反應，不是檔案壞掉。</p>
+    <p><b>要玩請改用瀏覽器開啟這個檔案：</b>點畫面下方建議的 App（例如夸克网盘），或點分享按鈕，選一個能開啟網頁的瀏覽器 / App 開啟，不要停在預覽畫面。</p>
+    <p>也可以直接回到 Muse 裡打開「小手機文遊機可下載版」玩，功能一樣。</p>
+  </div>
+  <noscript><style>
+    #boot{display:none!important}
+    #lock{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;animation:none!important}
+    #preview-help{display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;animation:none!important}
+    #dlbar,#howto{display:none!important}
+    #stage{padding:0!important}
+  </style></noscript>
+</div>
+</div>
+</div>
+<script>
+/* Watchdog: runs before the main scripts and depends on nothing.
+   If the main scripts fail to start (blocked, crashed, old webview),
+   dismiss the boot screen and show how to open the file for real,
+   instead of leaving a dead boot screen. */
+(function(){
+  try{
+    if(window.location && window.location.protocol==="file:"){
+      document.body.className += " local-file";
+    }
+  }catch(e){}
+  function tick(){
+    try{
+      var d=new Date(), h=d.getHours(), m=d.getMinutes();
+      var t=(h<10?"0":"")+h+":"+(m<10?"0":"")+m;
+      var ids=["sb-time","lock-time","home-clock"];
+      for(var i=0;i<ids.length;i++){
+        var el=document.getElementById(ids[i]);
+        if(el) el.textContent=t;
+      }
+    }catch(e){}
+  }
+  tick();
+  setInterval(tick, 10000);
+  var done=false;
+  function fallback(){
+    if(done || window.__wenyouReady) return;
+    done=true;
+    var boot=document.getElementById("boot");
+    var lock=document.getElementById("lock");
+    var help=document.getElementById("preview-help");
+    if(boot) boot.className += " hidden";
+    if(lock) lock.className = lock.className.replace(/\bhidden\b/g, "");
+    if(help) help.className += " show";
+  }
+  setTimeout(fallback, 2800);
+  var bootEl=document.getElementById("boot");
+  if(bootEl) bootEl.addEventListener("click", fallback);
+})();
+</script>
+<script>
+"use strict";
+/* Pristine copy of this file, captured before anything renders,
+   so "下載到手機" can export the whole phone as one offline HTML file. */
+var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+
+function $(s, r){ return (r||document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function nowTime(){ var d=new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+
+/* ---------- icons (inline SVG, no external assets) ---------- */
+var ICONS = {
+  book:'<path d="M5 4a2 2 0 0 1 2-2h13v18H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 1 2-2h13"/>',
+  message:'<path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>',
+  phone:'<path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  game:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M8 10.5v4M6 12.5h4"/><path d="M15.5 10.8h.01M18 13.5h.01"/>',
+  compass:'<circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  search:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><circle cx="12" cy="10" r="3.2"/><path d="M14.4 12.4L16.5 14.5"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  home:'<path d="M4 11l8-7 8 7"/><path d="M6 9.5V21h12V9.5"/><path d="M10 21v-6h4v6"/>',
+  palette:'<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-.6-1.6-.6-2.6c0-1.2 1-2.4 2.6-2.4H18a3.5 3.5 0 0 0 3.5-3.5C21.3 6 17 3 12 3z"/><path d="M7.5 10.5h.01M11 7h.01M15.5 8h.01"/>',
+  wrench:'<path d="M14.5 6.5a4.2 4.2 0 0 1 5.6-4L17.5 5l1.5 2.6 2.9-.6a4.2 4.2 0 0 1-5.4 4.4L8 20a2.1 2.1 0 0 1-3-3l8.5-8.5a4.2 4.2 0 0 1 1-2z"/>',
+  save:'<path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3"/><rect x="8" y="14" width="8" height="7"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+  sparkles:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15.5l.8 2.2L22 18.5l-2.2.8L19 21.5l-.8-2.2L16 18.5l2.2-.8z"/>',
+  memory:'<path d="M12 4a4 4 0 0 1 4 4c2.2.4 3.5 2 3.5 4a4.5 4.5 0 0 1-2 3.8V18a3 3 0 0 1-3 3h-2.5v-17z"/><path d="M12 4a4 4 0 0 0-4 4C5.8 8.4 4.5 10 4.5 12a4.5 4.5 0 0 0 2 3.8V18a3 3 0 0 0 3 3H12"/>',
+  arrow:'<path d="M4 12h15M13 5l7 7-7 7"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+  store:'<path d="M4 10l1.2-5h13.6L20 10a3.4 3.4 0 0 1-6.8 0 3.4 3.4 0 0 1-6.4 0A3.4 3.4 0 0 1 4 10z"/><path d="M5.5 13.5V21h13v-7.5"/><path d="M9.5 21v-5h5v5"/>',
+  heart:'<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/>',
+  send:'<path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/>',
+  play:'<path d="M7 4.5v15l13-7.5z"/>',
+  pause:'<path d="M7 4.5v15M17 4.5v15"/>',
+  check:'<path d="M4.5 12.5l5 5L19.5 7"/>',
+  download:'<path d="M12 3v12M7 10.5l5 5 5-5"/><path d="M4 20h16"/>',
+  upload:'<path d="M12 15V3M7 7.5L12 2.5l5 5"/><path d="M4 20h16"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6.5 7l1 14h9l1-14"/><path d="M10 11v6M14 11v6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/>',
+  leaf:'<path d="M5 19C5 10 12 4 20 4c0 8-5 15-14 15"/><path d="M5 19c3-6 7-9.5 11-11.5"/>',
+  coffee:'<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a3 3 0 0 1 0 6H17"/><path d="M8 3.5c0 1.2-1 1.6-1 2.8M12.5 3.5c0 1.2-1 1.6-1 2.8"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+  key:'<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7L20 3M16.5 6.5l3 3M13.8 9.2l2.4 2.4"/>',
+  edit:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>'
+};
+function icon(name, size){
+  return '<svg width="'+(size||26)+'" height="'+(size||26)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.sparkles)+'</svg>';
+}
+function bearSVG(size){
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" aria-hidden="true">'
+    +'<circle cx="16" cy="15" r="9" fill="#b07a45"/><circle cx="48" cy="15" r="9" fill="#b07a45"/>'
+    +'<circle cx="16" cy="15" r="4.5" fill="#f7d774"/><circle cx="48" cy="15" r="4.5" fill="#f7d774"/>'
+    +'<ellipse cx="32" cy="35" rx="24" ry="22" fill="#c68b52"/>'
+    +'<ellipse cx="32" cy="43" rx="11" ry="8.5" fill="#fff6ea"/>'
+    +'<circle cx="23" cy="32" r="2.6" fill="#3a2a1c"/><circle cx="41" cy="32" r="2.6" fill="#3a2a1c"/>'
+    +'<path d="M32 40v3M32 43c-1.8 2.4-5 2.6-6.8.8M32 43c1.8 2.4 5 2.6 6.8.8" stroke="#3a2a1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    +'<circle cx="17" cy="40" r="3.6" fill="#ffb7c9" opacity=".75"/><circle cx="47" cy="40" r="3.6" fill="#ffb7c9" opacity=".75"/>'
+    +'<path d="M44 8l2.2 4.6L51 14l-3.6 3.2.9 4.8L44 19.6 39.7 22l.9-4.8L37 14l4.8-1.4z" fill="#ff9ec7"/></svg>';
+}
+
+/* ---------- persistent state (localStorage, on-device only) ---------- */
+var LS_KEY = "xiao-shou-ji-wen-you-ji-v1";
+function defaultState(){
+  return {
+    theme:"lilac", charName:"慕斯", sound:true,
+    wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
+    apiProfiles:null, activeApiId:null,
+    progress:null, imported:[],
+    messages:{}, unread:{},
+    homeStats:{ affection:30, energy:70, night:false },
+    outing:{ stamps:[], mood:50 },
+    gacha:[], saves:[],
+    memory:{ scripts:{}, notes:[] },
+    free:{ turn:0, place:"月台邊的小站", affinity:10, log:[], choices:[] },
+    musicTrack:null, charStatusIdx:0
+  };
+}
+var S = defaultState();
+try{
+  var rawSaved = window.localStorage.getItem(LS_KEY);
+  if(rawSaved){
+    var parsed = JSON.parse(rawSaved);
+    if(parsed && typeof parsed==="object"){
+      var d = defaultState();
+      for(var k in d){ if(parsed[k]!==undefined) S[k]=parsed[k]; }
+      if(parsed.api && !S.apiProfiles && (parsed.api.base||parsed.api.key)){ S.apiProfiles=[{id:"custom1",name:"我的 API",base:parsed.api.base||"",key:parsed.api.key||"",model:parsed.api.model||""}]; S.activeApiId="custom1"; }
+      if(!S.memory) S.memory = {scripts:{},notes:[]};
+      if(!S.memory.scripts) S.memory.scripts = {};
+      if(!S.memory.notes) S.memory.notes = [];
+    }
+  }
+}catch(e){ /* storage unavailable: run in-memory */ }
+/* theme state: lock screen and home wallpapers are separate;
+   older saves only had one shared preset (S.theme), seed both from it */
+/* theme data can arrive via an imported backup file, so only accept
+   the exact shapes our own upload flow produces before it is rendered */
+function isSafeImgData(v){
+  return typeof v==="string" && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v);
+}
+function isHexColor(v){ return typeof v==="string" && /^#[0-9a-fA-F]{6}$/.test(v); }
+function normalizeWall(w){
+  if(!w || typeof w!=="object") return {type:"preset", preset:S.theme||"lilac", dim:0};
+  if(w.type!=="photo" && w.type!=="gradient") w.type="preset";
+  if(w.type==="photo" && !isSafeImgData(w.img)) w.type="preset";
+  if(w.type==="gradient" && !(isHexColor(w.c1)&&isHexColor(w.c2))) w.type="preset";
+  if(typeof w.preset!=="string" || !/^[a-z]+$/.test(w.preset)) w.preset=S.theme||"lilac";
+  if(typeof w.dim!=="number" || !isFinite(w.dim)) w.dim=(w.type==="photo"?0.25:0);
+  w.dim=Math.max(0,Math.min(0.6,w.dim));
+  return w;
+}
+function normalizeThemeState(){
+  S.wallLock=normalizeWall(S.wallLock);
+  S.wallHome=normalizeWall(S.wallHome);
+  if(!S.customIcons || typeof S.customIcons!=="object") S.customIcons={};
+  Object.keys(S.customIcons).forEach(function(id){
+    var c=S.customIcons[id];
+    if(!c || typeof c!=="object"){ delete S.customIcons[id]; return; }
+    if(c.img!==undefined && !isSafeImgData(c.img)) delete c.img;
+    if(c.glyph!==undefined && !/^[a-z]+$/.test(c.glyph||"")) delete c.glyph;
+    if(c.grad!==undefined && !/^[a-z]+$/.test(c.grad||"")) delete c.grad;
+  });
+  if(typeof S.iconPack!=="string" || !/^[a-z]+$/.test(S.iconPack)) S.iconPack="candy";
+  if(typeof S.iconShape!=="string" || !/^[a-z]+$/.test(S.iconShape)) S.iconShape="squircle";
+}
+normalizeThemeState();
+function save(){
+  try{ window.localStorage.setItem(LS_KEY, JSON.stringify(S)); return true; }catch(e){ return false; }
+}
+/* API profiles: presets for the user's relay stations; keys stay empty until the user fills them in */
+function defaultApiProfiles(){
+  return [
+    {id:"eazydata", name:"EazyData", base:"https://eazydata.org/v1", key:"", model:""},
+    {id:"orangepie", name:"OrangePie", base:"https://i.orangepie.org/v1", key:"", model:""},
+    {id:"yueqiai", name:"YueqiAI", base:"https://yueqiai.top/v1", key:"", model:""}
+  ];
+}
+if(!Array.isArray(S.apiProfiles) || !S.apiProfiles.length){
+  S.apiProfiles=defaultApiProfiles();
+}
+if(!S.activeApiId || !S.apiProfiles.some(function(pr){ return pr.id===S.activeApiId; })){
+  S.activeApiId=S.apiProfiles[0].id;
+}
+function activeApi(){
+  var found=null;
+  S.apiProfiles.forEach(function(pr){ if(pr.id===S.activeApiId) found=pr; });
+  return found || S.apiProfiles[0] || {id:"",name:"",base:"",key:"",model:""};
+}
+
+/* ---------- builtin scripts + template (injected) ---------- */
+var SCRIPT_TEMPLATE = `{
+  "title": "我的模擬器",
+  "description": "一句話介紹這個劇本",
+  "icon": "store",
+  "variables": { "金幣": 100, "心情": 50, "人氣": 10 },
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "清晨，你推開小店的門，風鈴輕輕響了一聲。今天要先做什麼？",
+      "place": "小店門口",
+      "choices": [
+        {
+          "text": "整理貨架，迎接客人",
+          "goto": "morning",
+          "effects": { "人氣": 5, "心情": 3 }
+        },
+        {
+          "text": "先去買杯咖啡",
+          "goto": "coffee",
+          "effects": { "金幣": -15, "心情": 10 },
+          "condition": "金幣>=15"
+        }
+      ]
+    },
+    "morning": {
+      "text": "第一位客人笑著走進來，說這裡的氛圍讓人很放鬆。",
+      "speaker": "常客小葵",
+      "choices": [
+        {
+          "text": "請她喝一杯新品",
+          "goto": "ending_good",
+          "effects": { "人氣": 10 },
+          "actions": [
+            { "type": "message", "sender": "小葵", "body": "今天的新品好好喝，我幫你發限動了！" }
+          ]
+        },
+        { "text": "照常營業", "goto": "ending_normal" }
+      ]
+    },
+    "coffee": {
+      "text": "咖啡的香氣讓你清醒過來，回到店裡時，門口已經有人在等了。",
+      "choices": [
+        { "text": "開門營業", "goto": "morning", "effects": { "人氣": 3 } }
+      ]
+    },
+    "ending_good": {
+      "text": "小店的人氣悄悄上升，今天是值得紀念的一天。（結局：口碑發酵）",
+      "ending": true
+    },
+    "ending_normal": {
+      "text": "平穩的一天結束了，明天再繼續努力吧。（結局：日常）",
+      "ending": true
+    }
+  }
+}`;
+
+var BUILTIN_SCRIPTS = [
+  {
+    builtinId: "shop",
+    title: "一日小店長",
+    description: "經營一家巷口小店：進貨、招呼客人、應付房東，把人氣衝上去。",
+    icon: "store",
+    variables: { 金幣: 120, 人氣: 10, 心情: 50 },
+    start: "start",
+    nodes: {
+      start: {
+        text: "清晨七點，巷口小店的鐵捲門緩緩升起。櫃檯上放著昨天的帳本，窗外有麻雀在電線桿上吵架。今天是試營運的最後一天，房東說人氣不夠就要漲租。",
+        place: "巷口小店",
+        choices: [
+          { text: "先整理貨架，把招牌擦亮", goto: "tidy", effects: { 人氣: 5, 心情: 3 } },
+          { text: "去市場搶便宜的新鮮食材", goto: "market", effects: { 金幣: -30 }, condition: "金幣>=30" },
+          { text: "在門口放一台扭蛋機吸引路人", goto: "gacha", effects: { 金幣: -50, 人氣: 8 }, condition: "金幣>=50" },
+        ],
+      },
+      tidy: {
+        text: "貨架整齊得像雜誌照片。第一位客人是常客小葵，她抱著一束向日葵走進來：「今天的店看起來特別亮欸。」",
+        speaker: "小葵",
+        place: "店內",
+        choices: [
+          { text: "請她試喝新品「丁香拿鐵」", goto: "noon", effects: { 人氣: 8, 金幣: -10 },
+            actions: [{ type: "message", sender: "小葵", body: "丁香拿鐵好好喝！我幫你發限動了，等等應該會有人來～" }] },
+          { text: "聊聊她最近在忙什麼", goto: "noon", effects: { 心情: 8 } },
+        ],
+      },
+      market: {
+        text: "市場阿姨看你年輕，多塞了一把薄荷葉給你：「開店不容易，拿去做飲料。」你抱著滿滿一袋食材回到店裡。",
+        speaker: "市場阿姨",
+        place: "傳統市場",
+        choices: [
+          { text: "推出今日限定薄荷特調", goto: "noon", effects: { 人氣: 10, 金幣: 20 } },
+          { text: "先把食材冰好，穩穩開店", goto: "noon", effects: { 心情: 5 } },
+        ],
+      },
+      gacha: {
+        text: "扭蛋機才放好，就有兩個小學生圍過來。扭蛋裡的貼紙讓他們開心地跑去跟同學炫耀，店門口慢慢熱鬧起來。",
+        place: "店門口",
+        choices: [
+          { text: "趁熱打鐵，發試吃小餅乾", goto: "noon", effects: { 人氣: 10, 金幣: -10 } },
+          { text: "在旁邊立一塊手寫看板", goto: "noon", effects: { 人氣: 6, 心情: 4 } },
+        ],
+      },
+      noon: {
+        text: "中午，店裡坐了七成滿。手機震了一下，是房東傳來的訊息，說下午會親自過來看看。你的心跳快了一拍。",
+        place: "店內・中午",
+        choices: [
+          { text: "深呼吸，繼續把每位客人顧好", goto: "afternoon", effects: { 心情: 5 },
+            actions: [{ type: "message", sender: "房東", body: "下午三點我過去看看，試營運成績就看今天了。" }] },
+          { text: "臨時加開「第二杯半價」", goto: "afternoon", effects: { 人氣: 8, 金幣: -20 }, condition: "金幣>=20" },
+          { text: "放一首輕快的音樂提振氣氛", goto: "afternoon", effects: { 心情: 10, 人氣: 4 },
+            actions: [{ type: "music", track: "小店午後" }] },
+        ],
+      },
+      afternoon: {
+        text: "下午三點，房東準時推門進來。他環顧四周，眉頭先是皺著，然後慢慢鬆開：「嗯……比我想像中有人氣。」",
+        speaker: "房東",
+        place: "店內・下午",
+        choices: [
+          { text: "端上招牌飲品，請他坐下慢慢聊", goto: "judge", effects: { 心情: 5 } },
+          { text: "拿出帳本，誠實報告今天的成績", goto: "judge", effects: { 人氣: 3 } },
+        ],
+      },
+      judge: {
+        text: "房東喝完最後一口，把杯子輕輕放下。窗外的夕陽把店裡染成蜂蜜色，所有人都在等他開口。",
+        place: "店內・黃昏",
+        choices: [
+          { text: "屏息等待他的決定", goto: "ending_star", condition: "人氣>=30" },
+          { text: "屏息等待他的決定", goto: "ending_ok", condition: "人氣>=18" },
+          { text: "屏息等待他的決定", goto: "ending_hard" },
+        ],
+      },
+      ending_star: {
+        text: "「租金照舊，合約再續三年。」房東站起來拍拍你的肩，「這條巷子，好久沒這麼熱鬧了。」小葵在門口偷偷比了個讚。（結局：巷口名店）",
+        ending: true,
+      },
+      ending_ok: {
+        text: "「先續一年，之後再看。」房東留下一句話就走了。雖然不算大獲全勝，但小店活下來了，明天繼續。（結局：穩穩落地）",
+        ending: true,
+      },
+      ending_hard: {
+        text: "房東嘆了口氣：「人氣還是不夠啊。」租金漲了一點，你看著帳本，決定明天換個打法再試一次。（結局：重新出發）",
+        ending: true,
+      },
+    },
+  },
+  {
+    builtinId: "bookstore",
+    title: "雨夜書店",
+    description: "在只在雨夜開門的書店打工，每本書都藏著一個客人的秘密。",
+    icon: "book",
+    variables: { 線索: 0, 好感: 10, 膽量: 30 },
+    start: "start",
+    nodes: {
+      start: {
+        text: "雨下得正大，你推開「雨夜書店」的木門。老闆不在，只留下一張紙條：「今晚有位客人會來找一本不存在的書，不要讓他失望。」",
+        place: "雨夜書店",
+        choices: [
+          { text: "先把櫃檯的燈打開，泡一壺茶", goto: "tea", effects: { 膽量: 5 } },
+          { text: "翻翻櫃檯下的舊登記簿", goto: "ledger", effects: { 線索: 1 } },
+        ],
+      },
+      tea: {
+        text: "茶香漫開的時候，門鈴響了。一位穿深色風衣的客人站在門口，雨水從傘尖滴落：「請問……有賣《不存在的夏天》嗎？」",
+        speaker: "風衣客人",
+        place: "書店門口",
+        choices: [
+          { text: "「請先坐下喝杯茶，我幫您找。」", goto: "search", effects: { 好感: 10 } },
+          { text: "「那本書……好像不在目錄裡。」", goto: "search", effects: { 線索: 1 } },
+        ],
+      },
+      ledger: {
+        text: "登記簿最後一頁寫著同一句話，字跡一年比一年淡：「《不存在的夏天》，每年雨季的第一場雨，有人來借。」今年的日期旁邊，已經打了一個小小的勾。",
+        place: "櫃檯後",
+        choices: [
+          { text: "把登記簿收好，假裝什麼都不知道", goto: "tea", effects: { 膽量: 5 } },
+          { text: "先去書架深處找那本書", goto: "shelf", effects: { 線索: 1, 膽量: -5 } },
+        ],
+      },
+      shelf: {
+        text: "最裡面的書架有一格是空的，灰塵的形狀恰好是一本書。空位旁邊貼著一張泛黃的書籤，上面寫著：「借書的人，要留下一段夏天。」",
+        place: "書架深處",
+        choices: [
+          { text: "記下這句話，回到櫃檯", goto: "tea", effects: { 線索: 1 } },
+        ],
+      },
+      search: {
+        text: "你查了目錄，果然沒有這本書。客人卻不意外，只是望著窗外的雨：「她說過，如果哪天我來找這本書，就代表我終於敢想起那個夏天了。」",
+        speaker: "風衣客人",
+        place: "窗邊座位",
+        choices: [
+          { text: "問他那個夏天發生了什麼", goto: "story", effects: { 好感: 5 } },
+          { text: "去書架深處再找一次", goto: "found", condition: "線索>=2" },
+          { text: "默默替他把茶添滿", goto: "story", effects: { 好感: 8 } },
+        ],
+      },
+      story: {
+        text: "他慢慢說起很多年前的夏天、海邊的車站、和一個總是把書籤夾在同一頁的女孩。雨聲漸小，他說：「謝謝你聽我說完。」",
+        speaker: "風衣客人",
+        place: "窗邊座位",
+        choices: [
+          { text: "把那張泛黃書籤遞給他", goto: "ending_warm", condition: "線索>=1" },
+          { text: "「書不在，但故事在。」", goto: "ending_warm", condition: "好感>=25" },
+          { text: "送他到門口，看雨停", goto: "ending_quiet" },
+        ],
+      },
+      found: {
+        text: "書架深處的空位裡，不知何時多了一本沒有書名的書。封面是夏天的海，翻開第一頁，只有一行字：「給終於回來的人。」",
+        place: "書架深處",
+        choices: [
+          { text: "把書交給客人", goto: "ending_book", effects: { 好感: 10 },
+            actions: [{ type: "notice", sender: "雨夜書店", body: "《不存在的夏天》已借出。歸還期限：下一個雨季。" }] },
+        ],
+      },
+      ending_book: {
+        text: "他抱著書站在門口，雨剛好停了。「原來她真的留了一本書給我。」他笑著走進清晨的街道，背影輕得像放下了一整個夏天。（結局：不存在的夏天）",
+        ending: true,
+      },
+      ending_warm: {
+        text: "他收下書籤，像收下一封遲到了很多年的信。「今晚的茶很好喝。」門鈴輕響，雨夜書店又安靜下來。（結局：雨停之前）",
+        ending: true,
+      },
+      ending_quiet: {
+        text: "雨停了，客人道謝後離開。你在登記簿上寫下今晚的日期，旁邊打了一個小小的勾。（結局：登記簿上的一勾）",
+        ending: true,
+      },
+    },
+  },
+  {
+    builtinId: "academy",
+    title: "星塵學院",
+    description: "轉學到魔法學院的第一週：上課、交朋友，準備星塵祭的演出。",
+    icon: "sparkles",
+    variables: { 魔力: 20, 學分: 0, 好感: 10 },
+    start: "start",
+    nodes: {
+      start: {
+        text: "星塵學院的鐘樓敲了八下。你抱著課本站在走廊，看著會自己移動的樓梯發呆。第一堂課是「基礎星塵術」，教室在……哪一層來著？",
+        place: "學院走廊",
+        choices: [
+          { text: "跟著一群學生走", goto: "class", effects: { 好感: 5 } },
+          { text: "試著用魔力感應教室的位置", goto: "class", effects: { 魔力: 5 }, condition: "魔力>=15" },
+          { text: "問旁邊抱著貓頭鷹的女生", goto: "meet", effects: { 好感: 8 } },
+        ],
+      },
+      meet: {
+        text: "「新來的？跟我走，樓梯今天心情不錯。」她叫諾諾，貓頭鷹叫布丁。「對了，星塵祭我們班要表演，你要不要加入？」",
+        speaker: "諾諾",
+        place: "移動樓梯上",
+        choices: [
+          { text: "「好啊，算我一個！」", goto: "class", effects: { 好感: 10 },
+            actions: [{ type: "message", sender: "諾諾", body: "星塵祭排練表傳給你了，今晚七點大廳見！布丁說它也要表演。" }] },
+          { text: "「我先看看課表再說……」", goto: "class", effects: { 學分: 2 } },
+        ],
+      },
+      class: {
+        text: "星塵術教室的天花板是整片星空。老師讓大家把星塵凝成一盞小燈，你的星塵在指尖跳來跳去，就是不肯聚攏。",
+        place: "星塵術教室",
+        choices: [
+          { text: "專心練習，直到下課", goto: "lunch", effects: { 魔力: 10, 學分: 5 } },
+          { text: "偷偷看諾諾怎麼做", goto: "lunch", effects: { 魔力: 5, 好感: 5 } },
+          { text: "把星塵捏成一隻小貓", goto: "lunch", effects: { 好感: 8 } },
+        ],
+      },
+      lunch: {
+        text: "午餐時間，食堂的南瓜湯自己會冒泡泡。諾諾端著餐盤坐過來：「下午有魔藥課，聽說今天要調『好運汽水』，要不要一組？」",
+        speaker: "諾諾",
+        place: "學院食堂",
+        choices: [
+          { text: "「一組！」", goto: "potion", effects: { 好感: 8 } },
+          { text: "先去圖書館查星塵祭的資料", goto: "library", effects: { 學分: 5 } },
+        ],
+      },
+      library: {
+        text: "圖書館的書會自己翻頁。你找到一本《星塵祭歷年演出集》，去年的壓軸是「流星雨合唱」，據說全校都哭了。",
+        place: "圖書館",
+        choices: [
+          { text: "把靈感記下來，去上魔藥課", goto: "potion", effects: { 魔力: 5, 學分: 3 } },
+        ],
+      },
+      potion: {
+        text: "魔藥教室裡五顏六色的汽水咕嘟咕嘟冒泡。你們的好運汽水變成了漂亮的丁香紫，老師挑眉：「有意思，這個顏色很少見。」",
+        place: "魔藥教室",
+        choices: [
+          { text: "小心翼翼地裝瓶", goto: "festival", effects: { 學分: 8 } },
+          { text: "偷喝一小口試試運氣", goto: "festival", effects: { 魔力: 8, 好感: 3 } },
+        ],
+      },
+      festival: {
+        text: "星塵祭當晚，大廳的穹頂灑滿星光。輪到你們班上場了，諾諾在旁邊小聲說：「別緊張，跟著星塵走就好。」",
+        place: "星塵祭大廳",
+        choices: [
+          { text: "把所有魔力凝成一盞大燈", goto: "ending_star", condition: "魔力>=35" },
+          { text: "和諾諾一起完成流星雨合唱", goto: "ending_friend", condition: "好感>=30" },
+          { text: "穩穩地完成自己的部分", goto: "ending_calm" },
+        ],
+      },
+      ending_star: {
+        text: "你指尖的星塵綻成一盞巨大的月亮燈，照亮整個大廳。老師在台下輕輕鼓掌：「今年的新生，不簡單。」（結局：月亮燈）",
+        ending: true,
+      },
+      ending_friend: {
+        text: "流星雨在穹頂落下，你和諾諾的合唱讓布丁都跟著搖頭晃腦。這一週，你不只學會了魔法，還交到了朋友。（結局：流星雨合唱）",
+        ending: true,
+      },
+      ending_calm: {
+        text: "演出順利結束，掌聲溫暖而真誠。走出大廳時，星塵落在你的肩上，像一句小小的「歡迎來到星塵學院」。（結局：新的開始）",
+        ending: true,
+      },
+    },
+  },
+];
+
+
+/* ---------- script engine ---------- */
+function isRecord(v){ return typeof v==="object" && v!==null && !Array.isArray(v); }
+function toVar(v){ return (typeof v==="number"&&isFinite(v))||typeof v==="string"||typeof v==="boolean" ? v : undefined; }
+function parseScript(raw){
+  var errors=[], data;
+  try{ data=JSON.parse(raw); }catch(e){ return {errors:["不是有效的 JSON，請檢查逗號、引號和大括號是否配對"]}; }
+  if(!isRecord(data)) return {errors:["最外層要是一個 JSON 物件 { ... }"]};
+  var title = typeof data.title==="string" ? data.title.trim() : "";
+  if(!title) errors.push("缺少 title（劇本名稱）");
+  var variables={};
+  if(isRecord(data.variables)) Object.keys(data.variables).forEach(function(k){ var v=toVar(data.variables[k]); if(v!==undefined) variables[k]=v; });
+  var nodes={}, entries=[];
+  if(isRecord(data.nodes)) Object.keys(data.nodes).forEach(function(k){ entries.push([k,data.nodes[k]]); });
+  else if(Array.isArray(data.nodes)) data.nodes.forEach(function(it){ if(isRecord(it)&&typeof it.id==="string") entries.push([it.id,it]); });
+  if(!entries.length) errors.push("缺少 nodes（場景節點），至少要有一個場景");
+  entries.forEach(function(pair){
+    var id=pair[0], rn=pair[1];
+    if(!isRecord(rn)){ errors.push("場景「"+id+"」格式不對，應該是物件"); return; }
+    var text = typeof rn.text==="string" ? rn.text : "";
+    if(!text) errors.push("場景「"+id+"」缺少 text（敘事文字）");
+    var choices=[];
+    if(Array.isArray(rn.choices)) rn.choices.forEach(function(rc,i){
+      if(!isRecord(rc)) return;
+      var ct = typeof rc.text==="string" ? rc.text : "";
+      var go = typeof rc.goto==="string" ? rc.goto : typeof rc.next==="string" ? rc.next : typeof rc.to==="string" ? rc.to : "";
+      if(!ct) errors.push("場景「"+id+"」第 "+(i+1)+" 個選項缺少 text");
+      if(!go) errors.push("場景「"+id+"」選項「"+(ct||i+1)+"」缺少 goto（跳去哪個場景）");
+      var effects={};
+      if(isRecord(rc.effects)) Object.keys(rc.effects).forEach(function(k){ var v=toVar(rc.effects[k]); if(v!==undefined) effects[k]=v; });
+      var actions=[];
+      if(Array.isArray(rc.actions)) rc.actions.forEach(function(a){
+        if(!isRecord(a)||typeof a.type!=="string") return;
+        if(a.type==="message"||a.type==="notice") actions.push({type:a.type, sender:typeof a.sender==="string"?a.sender:typeof a.from==="string"?a.from:"小手機", body:typeof a.body==="string"?a.body:typeof a.text==="string"?a.text:""});
+        else if(a.type==="music") actions.push({type:"music", track:typeof a.track==="string"?a.track:""});
+        else if(a.type==="openApp") actions.push({type:"openApp", app:typeof a.app==="string"?a.app:""});
+      });
+      choices.push({text:ct, goto:go, effects:Object.keys(effects).length?effects:undefined,
+        condition:typeof rc.condition==="string"?rc.condition:undefined, actions:actions.length?actions:undefined});
+    });
+    nodes[id]={text:text, speaker:typeof rn.speaker==="string"?rn.speaker:undefined,
+      place:typeof rn.place==="string"?rn.place:undefined, choices:choices.length?choices:undefined, ending:rn.ending===true};
+  });
+  var start = typeof data.start==="string" ? data.start : (entries[0]?entries[0][0]:"");
+  if(start && !nodes[start]) errors.push("start 指向的場景「"+start+"」不存在");
+  Object.keys(nodes).forEach(function(id){
+    var node=nodes[id];
+    (node.choices||[]).forEach(function(c){ if(c.goto && !nodes[c.goto]) errors.push("場景「"+id+"」選項「"+c.text+"」跳去的「"+c.goto+"」不存在"); });
+    if(!node.ending && (!node.choices||!node.choices.length)) errors.push("場景「"+id+"」沒有選項也沒標 ending，玩家會卡住");
+  });
+  if(errors.length) return {errors:errors.slice(0,8)};
+  return {script:{title:title, description:typeof data.description==="string"?data.description:"",
+    icon:typeof data.icon==="string"?data.icon:"book", variables:variables, start:start, nodes:nodes}, errors:[]};
+}
+function evalCondition(cond, vars){
+  if(!cond) return true;
+  return cond.split(/&&| and /i).every(function(part){
+    var m = part.trim().match(/^(.+?)\s*(>=|<=|==|!=|>|<)\s*(.+)$/);
+    if(!m) return true;
+    var cur = vars[m[1].trim()], op=m[2], num=Number(m[3].trim());
+    var target = isNaN(num) ? m[3].trim().replace(/^["']|["']$/g,"") : num;
+    if(typeof cur==="number" && typeof target==="number"){
+      if(op===">=") return cur>=target; if(op==="<=") return cur<=target;
+      if(op===">") return cur>target; if(op==="<") return cur<target;
+      if(op==="==") return cur===target; if(op==="!=") return cur!==target;
+    }
+    if(op==="==") return String(cur==null?"":cur)===String(target);
+    if(op==="!=") return String(cur==null?"":cur)!==String(target);
+    return false;
+  });
+}
+function applyEffects(vars, effects){
+  var next={}; Object.keys(vars).forEach(function(k){ next[k]=vars[k]; });
+  if(!effects) return next;
+  Object.keys(effects).forEach(function(k){
+    var v=effects[k], cur=next[k];
+    if(typeof v==="number" && typeof cur==="number") next[k]=cur+v;
+    else if(typeof v==="string" && /^[+-]\d+(\.\d+)?$/.test(v.trim()) && typeof cur==="number") next[k]=cur+Number(v);
+    else if(typeof v==="string" && v.charAt(0)==="="){ var n=Number(v.slice(1)); next[k]=isNaN(n)?v.slice(1):n; }
+    else next[k]=v;
+  });
+  return next;
+}
+function allScripts(){
+  var list = BUILTIN_SCRIPTS.map(function(s){ return {key:"builtin:"+s.builtinId, script:s, builtin:true}; });
+  S.imported.forEach(function(s,i){ list.push({key:"imported:"+i, script:s, builtin:false, index:i}); });
+  return list;
+}
+function findScript(key){
+  var found=null;
+  allScripts().forEach(function(it){ if(it.key===key) found=it; });
+  return found;
+}
+</script>
+<script>
+"use strict";
+/* ---------- contacts & messages ---------- */
+var CONTACTS = [
+{id:"muse", name:"慕斯", color:"linear-gradient(150deg,#fff3e2,#ffd9b8)", bear:true,
+replies:["嗯嗯，我有在聽。你剛剛那個選擇我記下來了。","要不要先去主線推進一回合？我陪你。","今天的月亮很圓，適合寫新劇本。","我把你的進度都收好啦，不會弄丟的。"]},
+{id:"xiaokui", name:"小葵", color:"linear-gradient(135deg,#ffd9ec,#ffb7d9)",
+replies:["哈哈哈真的假的！","下次去你店裡要請我喝新品喔。","我剛拍了一張超好看的夕陽，等下傳你。","你最近是不是又熬夜寫劇本了？"]},
+{id:"nuonuo", name:"諾諾", color:"linear-gradient(135deg,#d9c8ff,#b388e8)",
+replies:["布丁說它想你了。（貓頭鷹點頭）","星塵祭的排練別遲到喔！","我新學了一個小魔法，下次表演給你看。","圖書館三樓有本會自己翻頁的書，超酷。"]},
+{id:"landlord", name:"房東", color:"linear-gradient(135deg,#d8e6f5,#a9c6e8)",
+replies:["嗯，知道了。","店裡生意顧好，租金的事好說。","下午我過去看看。"]},
+{id:"bookstore", name:"雨夜書店", color:"linear-gradient(135deg,#c9d8e8,#8fa8c8)",
+replies:["今晚下雨的話，書店會開門。","您預約的書到了，記得帶傘。","借書期限是下一個雨季。"]}
+];
+function contactByName(name){
+var found=null;
+CONTACTS.forEach(function(c){ if(c.name===name) found=c;});
+return found;
+}
+function pushMessage(contactId, from, text){
+if(!S.messages[contactId]) S.messages[contactId]=[];
+S.messages[contactId].push({from:from, text:text, ts:Date.now()});
+if(from==="them" && currentApp!=="messages") S.unread[contactId]=(S.unread[contactId]||0)+1;
+save(); refreshBadges(); refreshCharWidget();
+}
+function totalUnread(){
+var n=0; Object.keys(S.unread).forEach(function(k){ n+=S.unread[k]||0;}); return n;
+}
+
+/* ---------- memory palace ---------- */
+function memFor(key, title){
+if(!S.memory.scripts[key]) S.memory.scripts[key]={title:title||key, events:[], choices:[], vars:{}, updated:Date.now()};
+if(title) S.memory.scripts[key].title=title;
+return S.memory.scripts[key];
+}
+function rememberEvent(key, title, eventText, choiceText, vars){
+var m=memFor(key,title);
+if(eventText){
+var short=eventText.length>110? eventText.slice(0,110)+"…": eventText;
+if(m.events[m.events.length-1]!==short) m.events.push(short);
+if(m.events.length>40) m.events=m.events.slice(-40);
+}
+if(choiceText){
+m.choices.push(choiceText);
+if(m.choices.length>40) m.choices=m.choices.slice(-40);
+}
+if(vars){ m.vars={}; Object.keys(vars).forEach(function(k){ m.vars[k]=vars[k];});}
+m.updated=Date.now(); save();
+}
+function memoryDigest(){
+var lines=[];
+Object.keys(S.memory.scripts).forEach(function(key){
+var m=S.memory.scripts[key];
+lines.push("");
+var vk=Object.keys(m.vars||{});
+if(vk.length) lines.push("重要數值："+vk.map(function(k){ return k+"="+m.vars[k];}).join("、"));
+if(m.events.length) lines.push("已發生的事："+m.events.slice(-8).join(" / "));
+if(m.choices.length) lines.push("玩家做過的選擇："+m.choices.slice(-8).join("、"));
+});
+if(S.memory.notes.length){
+lines.push("");
+S.memory.notes.slice(-10).forEach(function(n){ lines.push("- "+n.title+"："+n.body);});
+}
+return lines.join("\n");
+}
+
+/* ---------- toast & banner ---------- */
+var toastTimer=null, bannerTimer=null, bannerTarget=null;
+function toast(msg){
+var t=$("#toast"); t.textContent=msg; t.classList.add("show");
+clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove("show");},2600);
+}
+function banner(title, body, targetApp){
+$("#banner-title").textContent=title;
+$("#banner-body").textContent=body;
+bannerTarget=targetApp||null;
+$("#banner").classList.add("show");
+clearTimeout(bannerTimer);
+bannerTimer=setTimeout(function(){ $("#banner").classList.remove("show");},4200);
+}
+$("#banner").addEventListener("click", function(){
+$("#banner").classList.remove("show");
+if(bannerTarget) openApp(bannerTarget);
+});
+
+/* ---------- apps registry ---------- */
+var APPS = {
+mainline:{name:"主線", icon:"book", grad:"linear-gradient(145deg,#ff9ec7,#c86dd7)"},
+messages:{name:"通訊", icon:"message", grad:"linear-gradient(145deg,#7fd8a4,#3fb97f)"},
+phone:{name:"電話", icon:"phone", grad:"linear-gradient(145deg,#8fd0f5,#4a90d9)"},
+games:{name:"遊戲大廳", icon:"game", grad:"linear-gradient(145deg,#ffb37f,#f2764a)"},
+outing:{name:"外出", icon:"compass", grad:"linear-gradient(145deg,#8fe3d4,#2ea8a0)"},
+checkphone:{name:"查手機", icon:"search", grad:"linear-gradient(145deg,#c9b8f5,#8b6bb8)"},
+music:{name:"聽歌", icon:"music", grad:"linear-gradient(145deg,#f58fb1,#d94a7a)"},
+homeapp:{name:"家園", icon:"home", grad:"linear-gradient(145deg,#ffd98f,#f0a84a)"},
+free:{name:"自由文遊", icon:"sparkles", grad:"linear-gradient(145deg,#a8c8f5,#6a7fd7)"},
+memory:{name:"記憶宮殿", icon:"memory", grad:"linear-gradient(145deg,#f5b8d9,#b85aa8)"},
+toolbox:{name:"工具箱", icon:"wrench", grad:"linear-gradient(145deg,#b8d9a8,#6aa84f)"},
+themes:{name:"主題工坊", icon:"palette", grad:"linear-gradient(145deg,#f5d98f,#e08a4a)"},
+saves:{name:"存檔", icon:"save", grad:"linear-gradient(145deg,#a8d8f5,#4a7fd7)"},
+settings:{name:"設定", icon:"gear", grad:"linear-gradient(145deg,#c9c9d9,#7a7a99)"}
+};
+var HOME_PAGES = [
+["mainline","messages","phone","games","outing","checkphone","music","homeapp"],
+["free","memory","toolbox","themes","saves","settings"]
+];
+var DOCK = ["messages","mainline","music","memory"];
+var TABBAR = [
+{id:"__home", name:"桌面", icon:"home"},
+{id:"mainline", name:"主線", icon:"book"},
+{id:"messages", name:"通訊", icon:"message"},
+{id:"memory", name:"記憶", icon:"memory"},
+{id:"settings", name:"設定", icon:"gear"}
+];
+var currentApp=null, unlocked=false, homePage=0;
+
+/* ---------- customizable app icons ----------
+   A style pack recolors every tile; a per-app override (photo, glyph
+   or gradient) always wins over the pack. */
+var ICON_PACKS=[
+{id:"candy", name:"糖果漸層"},
+{id:"cream", name:"奶油柔和", fg:"#8a5570", palette:["linear-gradient(145deg,#ffe3ec,#ffb7d1)","linear-gradient(145deg,#fff3d9,#ffd98f)","linear-gradient(145deg,#e2f4e4,#a8dcb8)","linear-gradient(145deg,#e0ecff,#aecdf5)","linear-gradient(145deg,#f0e4ff,#c9aef0)","linear-gradient(145deg,#ffe8d9,#ffb98f)"]},
+{id:"soda", name:"汽水清爽", palette:["linear-gradient(145deg,#7fe0d4,#2ea8c8)","linear-gradient(145deg,#a8e063,#56ab2f)","linear-gradient(145deg,#f9d976,#f39f3d)","linear-gradient(145deg,#ff9ec7,#ff5e8a)","linear-gradient(145deg,#8ec5fc,#5a7fd7)","linear-gradient(145deg,#c3a6f5,#7a4fd0)"]},
+{id:"night", name:"深夜霓虹", palette:["linear-gradient(145deg,#3a3f6e,#1d2440)","linear-gradient(145deg,#5a2d6e,#2c1a4a)","linear-gradient(145deg,#1f4a5a,#12303d)","linear-gradient(145deg,#6e2d4a,#3d1a2c)","linear-gradient(145deg,#2d4a6e,#1a2c3d)","linear-gradient(145deg,#4a3a6e,#241a3d)"]},
+{id:"mono", name:"黑白極簡", palette:["linear-gradient(145deg,#4a4a55,#23232b)","linear-gradient(145deg,#8a8a96,#55555f)","linear-gradient(145deg,#9a9aa8,#62626f)","linear-gradient(145deg,#3a3a44,#17171d)"]},
+{id:"glass", name:"透明玻璃"}
+];
+var ICON_GRADS=[
+{id:"pink",css:"linear-gradient(145deg,#ff9ec7,#e05a8f)"},{id:"purple",css:"linear-gradient(145deg,#c9aef0,#7a4fd0)"},
+{id:"blue",css:"linear-gradient(145deg,#8fd0f5,#3a7fd7)"},{id:"teal",css:"linear-gradient(145deg,#8fe3d4,#1f9e8f)"},
+{id:"green",css:"linear-gradient(145deg,#a8dc8f,#4f9e3a)"},{id:"yellow",css:"linear-gradient(145deg,#f9d976,#e8a83a)",fg:"#7a5510"},
+{id:"orange",css:"linear-gradient(145deg,#ffb37f,#f2764a)"},{id:"red",css:"linear-gradient(145deg,#ff9a9a,#d93a4a)"},
+{id:"brown",css:"linear-gradient(145deg,#d9b894,#8a5a33)"},{id:"gray",css:"linear-gradient(145deg,#c9c9d9,#6e6e85)"},
+{id:"black",css:"linear-gradient(145deg,#4a4a55,#17171d)"},{id:"cream",css:"linear-gradient(145deg,#fff3e2,#f0c98f)",fg:"#8a5a2b"}
+];
+var ICON_GLYPHS=["book","message","phone","game","compass","music","home","palette","sparkles","memory","heart","moon","sun","star","coffee","leaf","store","bell","key","search","wrench","save","gear","send"];
+ICONS.star='<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>';
+function iconConfig(id){ return (S.customIcons&&S.customIcons[id])||{}; }
+function iconPack(){ var f=null; ICON_PACKS.forEach(function(p){ if(p.id===S.iconPack) f=p; }); return f||ICON_PACKS[0]; }
+function iconTileStyle(id){
+var cfg=iconConfig(id);
+if(cfg.img) return "background:#efe4fb";
+if(cfg.grad){ var g=null; ICON_GRADS.forEach(function(x){ if(x.id===cfg.grad) g=x; }); if(g) return "background:"+g.css+(g.fg?";color:"+g.fg:""); }
+var pack=iconPack();
+if(pack.id==="glass") return "background:rgba(160,130,210,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.55)";
+if(pack.palette){ var idx=Object.keys(APPS).indexOf(id); return "background:"+pack.palette[Math.max(0,idx)%pack.palette.length]+(pack.fg?";color:"+pack.fg:""); }
+return "background:"+APPS[id].grad;
+}
+function iconTileInner(id,size){
+var cfg=iconConfig(id);
+if(cfg.img&&isSafeImgData(cfg.img)) return '<img class="tile-img" src="'+esc(cfg.img)+'" alt="">';
+return icon(cfg.glyph||APPS[id].icon, size||29);
+}
+function tilePreviewHTML(id,size){
+return '<span class="tile-preview" style="'+iconTileStyle(id)+'">'+iconTileInner(id,size||27)+'</span>';
+}
+
+function appIconHTML(id){
+var a=APPS[id];
+var badge = id==="messages" && totalUnread()>0? '<span class="badge">'+totalUnread()+'</span>': "";
+return '<button type="button" class="app-icon" data-open-app="'+id+'" aria-label="打開'+a.name+'">'
++'<span class="tile" style="'+iconTileStyle(id)+'">'+iconTileInner(id,29)+badge+'</span><span>'+a.name+'</span></button>';
+}
+function applyHomePage(animate){
+var pages=$("#pages");
+pages.classList.toggle("snapping", !!animate);
+pages.style.transform = "translateX(-"+(homePage*100)+"%)";
+$$("#dots button").forEach(function(dot,i){ dot.classList.toggle("on", i===homePage); });
+}
+function goHomePage(i){
+homePage = clamp(i, 0, HOME_PAGES.length-1);
+applyHomePage(true);
+}
+function renderHome(){
+/* page shells (clock/widgets) are static; only the icon grids refill,
+   so a re-render never tears down the page you are looking at */
+HOME_PAGES.forEach(function(page,i){
+var grid=$('[data-home-grid="'+i+'"]');
+if(grid) grid.innerHTML = page.map(appIconHTML).join("");
+});
+$("#dock").innerHTML = DOCK.map(appIconHTML).join("");
+$("#dots").innerHTML = HOME_PAGES.map(function(_,i){
+return '<button type="button" data-page="'+i+'" class="'+(i===homePage?"on":"")+'" aria-label="桌面第 '+(i+1)+' 頁"><i></i></button>';
+}).join("");
+applyHomePage(false);
+refreshCharWidget(); refreshProgressWidget();
+}
+function refreshBadges(){
+if(unlocked) renderHome();
+renderTabbar();
+}
+var CHAR_STATUSES = ["在窗邊看月亮，等你開新劇本。","剛把存檔整理好，隨時可以繼續。","哼著歌，在記憶宮殿裡擦灰塵。","抱著熱可可，說今天適合推進主線。"];
+function refreshCharWidget(){
+$("#char-name").textContent = S.charName || "慕斯";
+$("#char-avatar").innerHTML = bearSVG(46) + '<span class="dot"></span>';
+var last=null;
+Object.keys(S.messages).forEach(function(cid){
+(S.messages[cid]||[]).forEach(function(m){ if(m.from==="them" && (!last||m.ts>last.ts)) last={cid:cid,text:m.text,ts:m.ts};});
+});
+if(last && totalUnread()>0){
+var c=null; CONTACTS.forEach(function(x){ if(x.id===last.cid) c=x;});
+$("#char-status").textContent = (c?c.name:"")+"："+last.text;
+}else{
+$("#char-status").textContent = CHAR_STATUSES[S.charStatusIdx % CHAR_STATUSES.length];
+}
+}
+function refreshProgressWidget(){
+var p=S.progress;
+if(p){
+$("#pw-round").textContent = "第 "+p.round+" 回合";
+$("#pw-title").textContent = p.title;
+var vars=Object.keys(p.vars||{}).map(function(k){ return k+" "+p.vars[k];}).join(" · ");
+$("#pw-meta").textContent = (p.place?p.place+" · ":"") + vars + (p.ended?" · 已到結局，點我重溫或換一本":"");
+}else{
+$("#pw-round").textContent="尚未開始";
+$("#pw-title").textContent="挑一個模擬器開始吧";
+$("#pw-meta").textContent="一日小店長 · 雨夜書店 · 星塵學院，還能導入你自己的劇本。";
+}
+}
+
+/* ---------- bottom tab bar (normal app height, icon + label) ---------- */
+function renderTabbar(){
+var bar=$("#tabbar"); if(!bar) return;
+bar.innerHTML = TABBAR.map(function(t){
+var on = (t.id==="__home" &&!currentApp) || t.id===currentApp;
+var badge = t.id==="messages" && totalUnread()>0? '<span class="tab-badge">'+totalUnread()+'</span>': "";
+var tabIc=(t.id!=="__home"&&APPS[t.id])?iconTileInner(t.id,24):icon(t.icon,24);
+return '<button type="button" class="tab-item'+(on?" on":"")+'" data-tab="'+t.id+'" aria-label="'+t.name+'">'
++'<span class="tab-ic">'+tabIc+badge+'</span><span class="tab-label">'+t.name+'</span></button>';
+}).join("");
+bar.classList.toggle("show", unlocked &&!!currentApp);
+}
+
+/* ---------- panels framework ---------- */
+var RENDERERS = {};
+function buildPanels(){
+var wrap=$("#panels");
+wrap.innerHTML = Object.keys(APPS).map(function(id){
+return '<section class="app-panel" id="panel-'+id+'" aria-label="'+APPS[id].name+'">'
++'<div class="app-head"><button type="button" class="back" data-close-app aria-label="返回桌面">'
++'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>桌面</button>'
++'<h2>'+APPS[id].name+'</h2><span data-head-slot></span></div>'
++'<div class="app-body" data-body></div>'
++'<div data-foot-slot></div></section>';
+}).join("");
+}
+function panelBody(id){ return $("#panel-"+id+" [data-body]");}
+function panelFoot(id){ return $("#panel-"+id+" [data-foot-slot]");}
+function openApp(id){
+if(!APPS[id]) return;
+if(currentApp && currentApp!==id) $("#panel-"+currentApp).classList.remove("open");
+currentApp=id;
+if(RENDERERS[id]) RENDERERS[id]();
+$("#panel-"+id).classList.add("open");
+renderTabbar();
+}
+function closeApp(){
+if(currentApp) $("#panel-"+currentApp).classList.remove("open");
+currentApp=null;
+renderHome(); renderTabbar();
+}
+document.addEventListener("click", function(e){
+var openBtn=e.target.closest("[data-open-app]");
+if(openBtn){ openApp(openBtn.getAttribute("data-open-app")); return;}
+if(e.target.closest("[data-close-app]")){ closeApp(); return;}
+var tab=e.target.closest("[data-tab]");
+if(tab){
+var id=tab.getAttribute("data-tab");
+if(id==="__home") closeApp(); else openApp(id);
+return;
+}
+var dot=e.target.closest("[data-page]");
+if(dot){ goHomePage(Number(dot.getAttribute("data-page")));}
+});
+
+/* ---------- clock ---------- */
+var WEEK=["日","一","二","三","四","五","六"];
+function tickClock(){
+var d=new Date(), t=nowTime();
+var dateStr=(d.getMonth()+1)+"月"+d.getDate()+"日 星期"+WEEK[d.getDay()];
+$("#sb-time").textContent=t;
+$("#lock-time").textContent=t;
+$("#lock-date").textContent=dateStr;
+$("#home-clock").textContent=t;
+$("#home-date").innerHTML="星期"+WEEK[d.getDay()]+"<br>"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+var h=d.getHours();
+$("#greet").textContent=(h<6?"GOOD NIGHT":h<12?"GOOD MORNING":h<18?"GOOD AFTERNOON":"GOOD EVENING")+" · SYSTEM ONLINE";
+}
+setInterval(tickClock, 10000);
+
+/* ---------- boot & unlock ---------- */
+function showLock(){
+$("#boot").classList.add("hidden");
+$("#lock").classList.remove("hidden");
+$("#wall-lock").classList.remove("wall-off");
+var last=null;
+Object.keys(S.messages).forEach(function(cid){
+(S.messages[cid]||[]).forEach(function(m){ if(m.from==="them" && (!last||m.ts>last.ts)) last={cid:cid,text:m.text,ts:m.ts};});
+});
+if(last && totalUnread()>0){
+var c=null; CONTACTS.forEach(function(x){ if(x.id===last.cid) c=x;});
+$("#lock-notice-title").textContent=(c?c.name:"新訊息")+" · "+totalUnread()+" 則未讀";
+$("#lock-notice-body").textContent=last.text;
+}
+}
+function unlock(){
+if(unlocked) return;
+unlocked=true;
+$("#lock").classList.add("hidden");
+$("#wall-lock").classList.add("wall-off");
+$("#home").classList.remove("hidden");
+renderHome(); renderTabbar();
+}
+$("#boot").addEventListener("click", showLock);
+setTimeout(function(){ if(!unlocked &&!$("#boot").classList.contains("hidden")) showLock();}, 1700);
+/* core interaction is wired: cancel the preview/no-JS CSS fallback */
+window.__wenyouReady=true;
+document.body.classList.add("ready");
+$("#lock-notice").addEventListener("click", function(){ unlock(); if(totalUnread()>0) openApp("messages");});
+/* tap anywhere on the lock screen to unlock, as the hint promises */
+$("#lock").addEventListener("click", function(e){
+  if(e.target && e.target.closest && e.target.closest("#lock-notice")) return;
+  unlock();
+});
+(function(){
+var slide=$("#slide"), knob=$("#slide-knob"), dragging=false, startX=0, curX=0, moved=false;
+function maxX(){ return slide.clientWidth - knob.clientWidth - 10;}
+knob.addEventListener("pointerdown", function(e){
+dragging=true; moved=false; startX=e.clientX-curX;
+knob.setPointerCapture(e.pointerId); e.preventDefault();
+});
+knob.addEventListener("pointermove", function(e){
+if(!dragging) return;
+curX=clamp(e.clientX-startX, 0, maxX());
+if(curX>6) moved=true;
+knob.style.transform="translateX("+curX+"px)";
+if(curX>=maxX()-4){ dragging=false; unlock();}
+});
+function endDrag(){
+if(!dragging) return; dragging=false;
+if(!moved){ unlock(); return;}
+curX=0; knob.style.transition="transform.3s"; knob.style.transform="translateX(0)";
+setTimeout(function(){ knob.style.transition="";},320);
+}
+knob.addEventListener("pointerup", endDrag);
+knob.addEventListener("pointercancel", endDrag);
+slide.addEventListener("click", function(e){ if(e.target===slide||e.target.classList.contains("slide-label")) unlock();});
+/* tap on the knob itself (also covers webviews without pointer events) */
+knob.addEventListener("click", function(){ if(!moved) unlock();});
+})();
+/* home paging, like a real phone: drag sideways and the whole page
+   follows your finger, then snaps to exactly one page on release.
+   Vertical drags do nothing — the page is fixed, never scrolls.
+   A swipe also swallows the click it ends with, so flipping pages
+   can't accidentally open the app under your finger. */
+(function(){
+var wrap=$("#pages-wrap"), pages=$("#pages");
+var sx=null, sy=null, dx=0, startT=0, suppressClickUntil=0;
+wrap.addEventListener("pointerdown", function(e){
+if(e.button!==undefined && e.button!==0) return;
+sx=e.clientX; sy=e.clientY; dx=0; startT=Date.now();
+pages.classList.remove("snapping");
+/* no pointer capture yet: a plain tap must still click the icon */
+});
+wrap.addEventListener("pointermove", function(e){
+if(sx===null) return;
+dx=e.clientX-sx;
+var dy=e.clientY-sy;
+if(Math.abs(dx)<4 && Math.abs(dy)<4) return;
+if(Math.abs(dx)>10){ try{ wrap.setPointerCapture(e.pointerId); }catch(err){} }
+wrap.classList.add("dragging");
+/* rubber-band resistance past the first / last page */
+var shown=dx;
+if((homePage===0 && dx>0) || (homePage===HOME_PAGES.length-1 && dx<0)) shown=dx*0.32;
+pages.style.transform="translateX(calc(-"+(homePage*100)+"% + "+shown+"px))";
+});
+function endSwipe(cancelled){
+if(sx===null) return;
+var width=wrap.clientWidth||1;
+var dt=Math.max(1, Date.now()-startT);
+var velocity=dx/dt; /* px per ms */
+var target=homePage;
+if(!cancelled){
+if(dx < -width*0.18 || (dx < -24 && velocity < -0.45)) target=homePage+1;
+else if(dx > width*0.18 || (dx > 24 && velocity > 0.45)) target=homePage-1;
+}
+if(Math.abs(dx)>10) suppressClickUntil=Date.now()+350;
+sx=null; sy=null; dx=0;
+wrap.classList.remove("dragging");
+goHomePage(target);
+}
+window.addEventListener("pointerup", function(){ endSwipe(false); });
+window.addEventListener("pointercancel", function(){ endSwipe(true); });
+wrap.addEventListener("click", function(e){
+if(Date.now()<suppressClickUntil){ e.preventDefault(); e.stopPropagation(); suppressClickUntil=0; }
+}, true);
+/* keep the page pinned: no pinch-zoom drift on the home/lock screens */
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+})();
+$("#char-widget").addEventListener("click", function(){ openApp("messages");});
+$("#progress-widget").addEventListener("click", function(){ openApp("mainline");});
+$$("[data-icon]").forEach(function(el){ el.innerHTML=icon(el.getAttribute("data-icon"), el.id==="slide-knob"?26:20);});
+</script>
+<script>
+"use strict";
+/* ---------- script actions -> other apps ---------- */
+var APP_ALIASES = {"通訊":"messages","訊息":"messages","電話":"phone","音樂":"music","聽歌":"music","家園":"homeapp",
+"主線":"mainline","工具箱":"toolbox","設定":"settings","記憶":"memory","記憶宮殿":"memory","外出":"outing",
+"遊戲大廳":"games","查手機":"checkphone","主題工坊":"themes","存檔":"saves","自由文遊":"free"};
+function runActions(actions){
+(actions||[]).forEach(function(a, i){
+setTimeout(function(){
+if(a.type==="message"){
+var c=contactByName(a.sender);
+if(c){ pushMessage(c.id,"them",a.body); banner(c.name, a.body, "messages");}
+else banner(a.sender||"新訊息", a.body, "messages");
+}else if(a.type==="notice"){
+banner(a.sender||"通知", a.body, null);
+}else if(a.type==="music"){
+playTrackByName(a.track||"小店午後");
+banner("正在播放", a.track||"小店午後", "music");
+}else if(a.type==="openApp"){
+var id=APP_ALIASES[a.app]||a.app;
+if(APPS[id]) openApp(id);
+}
+}, 450*(i+1));
+});
+}
+
+/* ---------- 主線 app ---------- */
+var mainlineView="list"; /* list | play */
+function startScript(key){
+var found=findScript(key); if(!found) return;
+var sc=found.script;
+var vars={}; Object.keys(sc.variables||{}).forEach(function(k){ vars[k]=sc.variables[k];});
+S.progress={scriptKey:key, title:sc.title, node:sc.start, vars:vars, round:1,
+place:(sc.nodes[sc.start]||{}).place||"", ended:!!(sc.nodes[sc.start]||{}).ending,
+log:[{text:(sc.nodes[sc.start]||{}).text||"", choice:""}]};
+save();
+rememberEvent(key, sc.title, "開始劇本《"+sc.title+"》："+((sc.nodes[sc.start]||{}).text||""), "", vars);
+mainlineView="play"; RENDERERS.mainline(); refreshProgressWidget();
+}
+function chooseOption(idx){
+var p=S.progress; if(!p) return;
+var found=findScript(p.scriptKey); if(!found) return;
+var node=found.script.nodes[p.node]; if(!node) return;
+var visible=visibleChoices(node,p.vars);
+var choice=visible[idx]; if(!choice) return;
+p.vars=applyEffects(p.vars, choice.effects);
+p.node=choice.goto; p.round+=1;
+var next=found.script.nodes[p.node]||{text:"（場景不存在）",ending:true};
+p.place=next.place||p.place; p.ended=!!next.ending;
+p.log.push({text:next.text, choice:choice.text});
+if(p.log.length>60) p.log=p.log.slice(-60);
+save();
+rememberEvent(p.scriptKey, p.title, next.text, choice.text, p.vars);
+RENDERERS.mainline(); refreshProgressWidget();
+runActions(choice.actions);
+}
+function visibleChoices(node, vars){
+var out=[], seen={};
+(node.choices||[]).forEach(function(c){
+if(!evalCondition(c.condition, vars)) return;
+if(seen[c.text]) return; /* conditional variants of same label: first passing wins */
+seen[c.text]=true; out.push(c);
+});
+return out;
+}
+RENDERERS.mainline=function(){
+var body=panelBody("mainline");
+if(mainlineView==="play" && S.progress){
+var p=S.progress, found=findScript(p.scriptKey);
+if(!found){ mainlineView="list";}
+else{
+var node=found.script.nodes[p.node]||{text:"（場景不存在）",ending:true};
+var varsHTML=Object.keys(p.vars).map(function(k){
+return '<span class="chip">'+esc(k)+' '+esc(p.vars[k])+'</span>';
+}).join("");
+var choices=visibleChoices(node,p.vars);
+var choicesHTML = p.ended
+? '<div style="margin-top:18px" class="row"><button type="button" class="btn" data-ml="restart">再玩一次</button>'
++'<button type="button" class="btn soft" data-ml="list">換一本劇本</button></div>'
+: choices.map(function(c,i){
+return '<button type="button" class="choice-btn" data-ml-choice="'+i+'">'+esc(c.text)+'</button>';
+}).join("");
+var logHTML=p.log.slice(0,-1).slice(-6).map(function(l){
+return '<div class="log-item">'+(l.choice?'<b>▸ '+esc(l.choice)+'</b><br>':"")+esc(l.text)+'</div>';
+}).join("");
+body.innerHTML =
+'<div class="row" style="justify-content:space-between;margin-bottom:12px">'
++'<button type="button" class="small-btn" data-ml="list">‹ 劇本列表</button>'
++'<span class="muted">第 '+p.round+' 回合</span></div>'
++'<h3 style="margin:0 0 10px;font-size:20px">'+esc(p.title)+'</h3>'
++(varsHTML?'<div class="chips" style="margin-bottom:14px">'+varsHTML+'</div>':"")
++'<div class="card">'
++(p.ended?'<span class="ending-tag">結局</span>':"")
++(node.place?'<div class="story-place">⌖ '+esc(node.place)+'</div>':"")
++(node.speaker?'<div class="story-speaker" style="margin-bottom:6px">'+esc(node.speaker)+'</div>':"")
++'<div class="story-text">'+esc(node.text)+'</div>'
++choicesHTML
++'</div>'
++(logHTML?'<div class="sec-title">先前劇情</div><div class="card" style="padding-top:6px;padding-bottom:6px">'+logHTML+'</div>':"")
++'<p class="muted">進度與記憶會自動存在這台手機裡，關掉再開可以接著玩；關鍵事件也寫進了「記憶宮殿」。</p>';
+body.scrollTop=body.scrollHeight;
+$$("[data-ml-choice]",body).forEach(function(btn){
+btn.addEventListener("click", function(){ chooseOption(Number(btn.getAttribute("data-ml-choice")));});
+});
+$$("[data-ml]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+var act=btn.getAttribute("data-ml");
+if(act==="list"){ mainlineView="list"; RENDERERS.mainline();}
+if(act==="restart") startScript(p.scriptKey);
+});
+});
+return;
+}
+}
+var cards=allScripts().map(function(it){
+var sc=it.script;
+var isCurrent=S.progress && S.progress.scriptKey===it.key;
+return '<div class="card script-card">'
++'<span class="sc-ic" style="background:'+(it.builtin?"linear-gradient(145deg,#ff9ec7,#c86dd7)":"linear-gradient(145deg,#8fe3d4,#2ea8a0)")+'">'+icon(sc.icon==="store"?"store":sc.icon==="sparkles"?"sparkles":"book",26)+'</span>'
++'<span style="flex:1;min-width:0"><h3>'+esc(sc.title)+(isCurrent?' <span class="chip">進行中 · 第 '+S.progress.round+' 回合</span>':"")+'</h3>'
++'<p>'+esc(sc.description||"")+'</p>'
++'<span class="row" style="margin-top:11px;flex-wrap:wrap">'
++(isCurrent
+? '<button type="button" class="btn" data-ml-continue>繼續玩</button><button type="button" class="btn ghost" data-ml-start="'+esc(it.key)+'">重新開始</button>'
+: '<button type="button" class="btn" data-ml-start="'+esc(it.key)+'">開始</button>')
++'</span></span></div>';
+}).join("");
+body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：數值、選項分支、條件與多結局。劇本還能傳訊息、發通知、放音樂，連結手機裡的其他 App。想跑自己的劇本，去「工具箱」導入 JSON。</p>'
++cards
++'<button type="button" class="btn soft block" data-open-app="free">自由文遊：自己輸入行動往下寫</button>';
+$$("[data-ml-start]",body).forEach(function(btn){
+btn.addEventListener("click", function(){ startScript(btn.getAttribute("data-ml-start"));});
+});
+var cont=$("[data-ml-continue]",body);
+if(cont) cont.addEventListener("click", function(){ mainlineView="play"; RENDERERS.mainline();});
+};
+
+/* ---------- 自由文遊 (own API first, local narrator fallback) ---------- */
+var FREE_SCENES=[
+{place:"月台邊的小站", open:"末班車還沒來，月台的燈把影子拉得很長。販賣機嗡嗡作響，遠處有海的味道。"},
+{place:"雨後的巷子", open:"雨剛停，石板路亮得像鏡子。巷口那家沒招牌的小店，窗裡透出暖黃色的光。"},
+{place:"天台花園", open:"天台上種滿了薄荷和向日葵，城市的燈在腳下鋪開。風把晾著的白襯衫吹得鼓起來。"}
+];
+var FREE_BEATS={
+talk:["你開口的瞬間，對方明顯愣了一下，隨即笑起來：「你果然會這樣說。」話匣子就這樣打開了，連風都放輕了腳步。",
+"對話像溪水一樣往前淌，說到某句話時，對方低下頭，耳尖有點紅。你把這句話悄悄記進了心裡。"],
+go:["你邁開步子往前走，鞋底踩過水窪，濺起一小朵光。轉過彎，景色豁然開朗，新的故事正在那裡等你。",
+"路越走越安靜，只剩下自己的呼吸。就在你以為走錯路的時候，前方亮起了一盞燈。"],
+look:["你仔細打量四周，在不起眼的角落發現了一樣東西——它不該出現在這裡，卻偏偏在等你發現。",
+"目光掃過每一個細節：牆上的舊海報、半開的窗、以及一張被風吹到腳邊的紙條。"],
+eat:["熱氣騰騰的食物端上來，第一口就讓人瞇起眼睛。老闆笑著說：「好吃就常來，這裡永遠給你留位置。」",
+"甜味在舌尖化開，疲憊也跟著散了。旁邊的人把最後一塊推到你面前：「你吃，我看著就飽了。」"],
+wait:["你決定什麼都不做，只是安靜地等。時間慢下來，雲影在地上移動，心裡那團亂麻自己鬆開了一點。",
+"等待並不無聊——你聽見了遠處的鐘聲、貓的叫聲，還有自己慢慢平穩下來的心跳。"],
+generic:["事情朝著意想不到的方向發展了一步。你深吸一口氣，覺得這一幕值得被記住——故事還在繼續。",
+"空氣裡有什麼輕輕變了。對方看著你，像是在等你決定下一步要把故事帶去哪裡。",
+"你做的事引起了一點小小的漣漪：有人回頭、有人微笑，命運的齒輪咔噠轉了一格。"]
+};
+var FREE_CHOICES=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"];
+function freeCategory(text){
+if(/說|聊|問|告訴|喊|笑/.test(text)) return "talk";
+if(/走|去|跑|進|離開|前往|出發/.test(text)) return "go";
+if(/看|觀察|找|檢查|翻|聽/.test(text)) return "look";
+if(/吃|喝|買|點餐|咖啡|茶/.test(text)) return "eat";
+if(/等|休息|坐|睡|停/.test(text)) return "wait";
+return "generic";
+}
+function localNarrate(action){
+var cat=freeCategory(action);
+var text=pick(FREE_BEATS[cat]);
+if(cat==="go" && Math.random()<0.45){
+var scene=pick(FREE_SCENES);
+S.free.place=scene.place;
+text+="\n"+scene.open;
+}
+if(cat==="talk"||cat==="eat") S.free.affinity=clamp(S.free.affinity+3,0,100);
+return {text:text, choices:FREE_CHOICES.slice()};
+}
+function apiConfigured(){
+  var a=activeApi();
+  return !!(a.base && a.key && a.model);
+}
+function apiUrl(path){
+  return activeApi().base.replace(/\/+$/,"")+path;
+}
+function callOwnAPI(action){
+var digest=memoryDigest();
+var recent=S.free.log.slice(-10).map(function(l){ return (l.who==="me"?"玩家：":"敘事：")+l.text;}).join("\n");
+var system="你是一個文字遊戲（文遊）的敘事者，用繁體中文寫作。根據玩家的行動把故事往下寫一小段（120-220字），保持人物與地點一致，文風溫柔有畫面感，不要替玩家做決定。最後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。";
+var user=(digest?"\n"+digest+"\n\n":"")
++""+S.free.place+""+S.free.affinity+"\n"
++(recent?"\n"+recent+"\n":"")
++""+action+"\n請往下敘事。";
+return fetch(apiUrl("/chat/completions"), {
+method:"POST",
+headers:{"Content-Type":"application/json","Authorization":"Bearer "+activeApi().key},
+body:JSON.stringify({model:activeApi().model, messages:[{role:"system",content:system},{role:"user",content:user}], temperature:0.85})
+}).then(function(res){
+if(!res.ok) throw new Error("API 回應錯誤（HTTP "+res.status+"）");
+return res.json();
+}).then(function(data){
+var content=data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+if(!content) throw new Error("API 回應裡沒有敘事內容");
+var parts=String(content).split(/\n-{3,}\n?/);
+var text=parts[0].trim();
+var choices=[];
+if(parts[1]) choices=parts[1].split("\n").map(function(l){ return l.replace(/^[▸\-*\d.、\s]+/,"").trim();}).filter(Boolean).slice(0,4);
+if(!choices.length) choices=FREE_CHOICES.slice(0,3);
+return {text:text, choices:choices};
+});
+}
+var freeBusy=false, freeNotice="";
+function freeAct(action){
+action=(action||"").trim();
+if(!action || freeBusy) return;
+if(S.free.turn===0 &&!S.free.log.length){
+var scene=FREE_SCENES[0];
+S.free.place=scene.place;
+S.free.log.push({who:"story", text:scene.open});
+}
+S.free.log.push({who:"me", text:action});
+S.free.turn+=1;
+freeNotice="";
+function applyResult(result, viaApi){
+S.free.log.push({who:"story", text:result.text});
+S.free.choices=result.choices;
+if(S.free.log.length>80) S.free.log=S.free.log.slice(-80);
+save();
+rememberEvent("free","自由文遊", result.text, action, {"好感":S.free.affinity,"地點":S.free.place,"回合":S.free.turn});
+freeBusy=false;
+if(currentApp==="free") RENDERERS.free();
+}
+if(apiConfigured()){
+freeBusy=true; RENDERERS.free();
+callOwnAPI(action).then(function(result){
+applyResult(result, true);
+}).catch(function(err){
+freeNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已自動改用本機敘事繼續。可到「設定」檢查 API 位址、Key 與模型。";
+applyResult(localNarrate(action), false);
+});
+}else{
+applyResult(localNarrate(action), false);
+}
+}
+RENDERERS.free=function(){
+var body=panelBody("free"), foot=panelFoot("free");
+var f=S.free;
+var logHTML=f.log.length
+? f.log.map(function(l){
+return l.who==="me"
+? '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>'
+: '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div></div>';
+}).join("")
+: '<div class="card"><div class="story-place">⌖ '+esc(f.place)+'</div><div class="story-text">'+esc(FREE_SCENES[0].open)+'</div>'
++'<p class="muted" style="margin-bottom:0">輸入你想做的事，或點下面的選項，故事就會往下寫。'
++(apiConfigured()?"目前使用你自己的 API 敘事，並會帶上記憶宮殿的內容。":"目前使用本機敘事；到「設定」接上自己的 API 後，會改用你的模型往下寫。")+'</p></div>';
+var choices=(f.choices&&f.choices.length?f.choices:FREE_CHOICES);
+body.innerHTML='<div class="chips" style="margin-bottom:12px"><span class="chip">⌖ '+esc(f.place)+'</span>'
++'<span class="chip">好感 '+f.affinity+'</span><span class="chip">第 '+Math.max(f.turn,1)+' 回合</span>'
++'<span class="chip">'+(apiConfigured()?"你的 API 敘事":"本機敘事")+'</span></div>'
++(freeNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(freeNotice)+'</div>':"")
++logHTML
++(freeBusy?'<div class="card"><span class="muted">正在請你的 API 往下寫……</span></div>':"")
++'<div style="margin-top:14px">'+choices.map(function(c){
+return '<button type="button" class="choice-btn" data-free-choice="'+esc(c)+'" '+(freeBusy?"disabled":"")+'>'+esc(c)+'</button>';
+}).join("")+'</div>'
++'<div class="row" style="margin-top:16px"><button type="button" class="btn ghost" data-free-reset>重新開局</button>'
++'<button type="button" class="btn soft" data-open-app="memory">看記憶宮殿</button></div>';
+foot.innerHTML='<div class="chat-inputbar"><input type="text" id="free-input" placeholder="輸入你的行動，例如：推開小店的門" aria-label="輸入你的行動">'
++'<button type="button" class="btn" id="free-send" '+(freeBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
+body.scrollTop=body.scrollHeight;
+$$("[data-free-choice]",body).forEach(function(btn){
+btn.addEventListener("click", function(){ freeAct(btn.getAttribute("data-free-choice"));});
+});
+var reset=$("[data-free-reset]",body);
+if(reset) reset.addEventListener("click", function(){
+S.free={turn:0, place:FREE_SCENES[0].place, affinity:10, log:[], choices:[]};
+freeNotice=""; save(); RENDERERS.free(); toast("自由文遊已重新開局");
+});
+var input=$("#free-input",foot), send=$("#free-send",foot);
+function submit(){ var v=input.value; input.value=""; freeAct(v);}
+if(send) send.addEventListener("click", submit);
+if(input) input.addEventListener("keydown", function(e){ if(e.key==="Enter") submit();});
+};
+</script>
+<script>
+"use strict";
+/* ---------- 通訊 ---------- */
+var openContactId=null, replyIdx={};
+function seedMessages(){
+  if(Object.keys(S.messages).length) return;
+  S.messages={
+    muse:[{from:"them", text:"醒啦？小手機充好電了。主線、自由文遊、記憶宮殿都在桌面上，慢慢玩。", ts:Date.now()-3600e3}],
+    xiaokui:[{from:"them", text:"今天店裡忙嗎？我下班去找你喝丁香拿鐵！", ts:Date.now()-7200e3}],
+    nuonuo:[{from:"them", text:"星塵祭排練表我傳你了，布丁說它也要表演。", ts:Date.now()-86400e3}]
+  };
+  save();
+}
+RENDERERS.messages=function(){
+  var body=panelBody("messages"), foot=panelFoot("messages");
+  seedMessages();
+  if(openContactId){
+    var c=null; CONTACTS.forEach(function(x){ if(x.id===openContactId) c=x; });
+    var msgs=S.messages[openContactId]||[];
+    body.innerHTML='<div class="row" style="margin-bottom:8px"><button type="button" class="small-btn" data-msg-back>‹ 所有對話</button>'
+      +'<b style="font-size:16px">'+esc(c.name)+'</b><span class="online-tag">在線</span></div>'
+      +(msgs.length?msgs.map(function(m){
+          return '<div class="bubble-row'+(m.from==="me"?" me":"")+'"><div class="bubble">'+esc(m.text)+'</div></div>';
+        }).join(""):'<p class="muted">還沒有訊息，傳一句打招呼吧。</p>');
+    foot.innerHTML='<div class="chat-inputbar"><input type="text" id="msg-input" placeholder="傳訊息給 '+esc(c.name)+'" aria-label="訊息內容">'
+      +'<button type="button" class="btn" id="msg-send">'+icon("send",18)+'傳送</button></div>';
+    body.scrollTop=body.scrollHeight;
+    $("[data-msg-back]",body).addEventListener("click", function(){ openContactId=null; RENDERERS.messages(); });
+    var input=$("#msg-input",foot);
+    function send(){
+      var v=input.value.trim(); if(!v) return; input.value="";
+      pushMessage(c.id,"me",v); RENDERERS.messages();
+      setTimeout(function(){
+        replyIdx[c.id]=((replyIdx[c.id]||0)+1);
+        pushMessage(c.id,"them", c.replies[(replyIdx[c.id]-1)%c.replies.length]);
+        if(currentApp==="messages") RENDERERS.messages();
+      }, 1100);
+    }
+    $("#msg-send",foot).addEventListener("click", send);
+    input.addEventListener("keydown", function(e){ if(e.key==="Enter") send(); });
+    return;
+  }
+  foot.innerHTML="";
+  body.innerHTML='<p class="muted" style="margin-top:0">劇本裡發生的事會傳訊息到這裡；你也可以主動找他們聊天。</p>'
+    +CONTACTS.map(function(c){
+      var msgs=S.messages[c.id]||[];
+      var last=msgs[msgs.length-1];
+      var unread=S.unread[c.id]||0;
+      return '<button type="button" class="contact-row" data-contact="'+c.id+'">'
+        +'<span class="avatar" style="background:'+c.color+'">'+(c.bear?bearSVG(40):esc(c.name.charAt(0)))+'</span>'
+        +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+(unread?' <span class="unread-dot">'+unread+'</span>':"")+'</span>'
+        +'<span class="cr-last">'+esc(last?(last.from==="me"?"你：":"")+last.text:"點開開始聊天")+'</span></span></button>';
+    }).join("");
+  $$("[data-contact]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      openContactId=btn.getAttribute("data-contact");
+      S.unread[openContactId]=0; save(); refreshBadges();
+      RENDERERS.messages();
+    });
+  });
+};
+
+/* ---------- 電話 ---------- */
+var dialNumber="", callState=null, callTimer=null;
+var CALL_LINES=["喂？聽得到嗎？","今天過得怎麼樣？","我剛剛還在想你會不會打來。","主線玩到哪了？記得存檔喔。","那就這樣，晚點訊息聊。"];
+RENDERERS.phone=function(){
+  var body=panelBody("phone"); panelFoot("phone").innerHTML="";
+  if(callState){
+    body.innerHTML='<div style="text-align:center;padding-top:18px">'
+      +'<div class="call-avatar pulse-ring">'+(callState.bear?bearSVG(76):'<span style="font-size:38px;font-weight:800;color:#8a5a2b">'+esc(callState.name.charAt(0))+'</span>')+'</div>'
+      +'<h3 style="font-size:23px;margin:0 0 4px">'+esc(callState.name)+'</h3>'
+      +'<p class="muted" id="call-status">'+(callState.seconds<2?"撥號中……":"通話中 "+Math.floor(callState.seconds/60)+":"+String(callState.seconds%60).padStart(2,"0"))+'</p>'
+      +'<div class="card" style="text-align:left"><div class="story-text" style="font-size:15.5px" id="call-line">'+esc(callState.line)+'</div></div>'
+      +'<button type="button" class="btn danger" id="call-end" style="min-width:150px">'+icon("phone",18)+'掛斷</button></div>';
+    $("#call-end",body).addEventListener("click", function(){
+      clearInterval(callTimer); var name=callState.name; callState=null;
+      toast("已結束與 "+name+" 的通話"); RENDERERS.phone();
+    });
+    return;
+  }
+  body.innerHTML='<div class="sec-title">快速撥號</div>'
+    +'<div class="row" style="flex-wrap:wrap">'+CONTACTS.map(function(c){
+        return '<button type="button" class="btn soft" data-call="'+c.id+'">'+icon("phone",16)+esc(c.name)+'</button>';
+      }).join("")+'</div>'
+    +'<div class="dial-display" style="margin-top:22px">'+esc(dialNumber||" ")+'</div>'
+    +'<div class="dial-grid">'+["1","2","3","4","5","6","7","8","9","*","0","#"].map(function(k){
+        return '<button type="button" class="dial-key" data-dial="'+k+'">'+k+'</button>';
+      }).join("")+'</div>'
+    +'<div class="row" style="justify-content:center">'
+    +'<button type="button" class="btn" id="dial-call" style="min-width:150px">'+icon("phone",18)+'撥打</button>'
+    +'<button type="button" class="btn ghost" id="dial-del">⌫ 刪除</button></div>';
+  $$("[data-dial]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(dialNumber.length<15) dialNumber+=btn.getAttribute("data-dial");
+      RENDERERS.phone();
+    });
+  });
+  $("#dial-del",body).addEventListener("click", function(){ dialNumber=dialNumber.slice(0,-1); RENDERERS.phone(); });
+  $("#dial-call",body).addEventListener("click", function(){
+    if(!dialNumber){ toast("先輸入號碼，或用上面的快速撥號"); return; }
+    startCall({name:dialNumber, bear:false});
+  });
+  $$("[data-call]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var c=null; CONTACTS.forEach(function(x){ if(x.id===btn.getAttribute("data-call")) c=x; });
+      if(c) startCall(c);
+    });
+  });
+};
+function startCall(c){
+  callState={name:c.name, bear:!!c.bear, seconds:0, line:"（嘟——嘟——）"};
+  RENDERERS.phone();
+  clearInterval(callTimer);
+  callTimer=setInterval(function(){
+    if(!callState){ clearInterval(callTimer); return; }
+    callState.seconds+=1;
+    if(callState.seconds===2) callState.line="「"+CALL_LINES[0]+"」";
+    else if(callState.seconds>2 && callState.seconds%6===0){
+      callState.line="「"+CALL_LINES[Math.min(Math.floor(callState.seconds/6), CALL_LINES.length-1)]+"」";
+    }
+    if(currentApp==="phone") RENDERERS.phone();
+  },1000);
+}
+
+/* ---------- 遊戲大廳 ---------- */
+var FORTUNES=[
+  {level:"大吉", text:"今天適合推進主線，選項怎麼選都順。月亮站在你這邊。"},
+  {level:"中吉", text:"會有小小的好消息從通訊裡傳來，記得點開看。"},
+  {level:"小吉", text:"適合整理記憶宮殿，把重要的事寫下來。"},
+  {level:"吉", text:"平穩的一天。喝杯熱的，慢慢玩就好。"},
+  {level:"末吉", text:"先存檔再做重大選擇，穩一點沒壞處。"}
+];
+var GACHA_POOL=[
+  {name:"月亮貼紙", color:"linear-gradient(145deg,#ffe9a8,#f0b84a)"},
+  {name:"丁香徽章", color:"linear-gradient(145deg,#d9c8ff,#8b6bb8)"},
+  {name:"小熊吊飾", color:"linear-gradient(145deg,#ffd9b8,#c68b52)"},
+  {name:"星塵瓶", color:"linear-gradient(145deg,#a8c8f5,#6a7fd7)"},
+  {name:"櫻花髮夾", color:"linear-gradient(145deg,#ffd9ec,#f276a8)"},
+  {name:"薄荷糖盒", color:"linear-gradient(145deg,#b8ecd9,#2ea8a0)"}
+];
+var gameState={fortune:null, gachaLast:null, guessTarget:1+Math.floor(Math.random()*9), guessTries:0, guessMsg:"我想了一個 1 到 9 的數字，猜猜看。"};
+RENDERERS.games=function(){
+  var body=panelBody("games"); panelFoot("games").innerHTML="";
+  body.innerHTML=
+    '<div class="card" style="text-align:center"><h3 style="margin-top:0">今日抽籤</h3>'
+    +(gameState.fortune
+      ? '<div class="fortune-slip"><div style="font-size:30px;font-weight:800;color:#b5762a">'+esc(gameState.fortune.level)+'</div><p style="margin:8px 0 0;line-height:1.7">'+esc(gameState.fortune.text)+'</p></div>'
+      : '<p class="muted">搖一搖籤筒，看看今天的運勢。</p>')
+    +'<button type="button" class="btn" id="fortune-btn" style="margin-top:14px">抽一支籤</button></div>'
+    +'<div class="card" style="text-align:center"><h3 style="margin-top:0">扭蛋機</h3>'
+    +(gameState.gachaLast
+      ? '<div class="gacha-ball" style="background:'+gameState.gachaLast.color+'">'+icon("sparkles",34)+'</div><p style="font-weight:800;margin:6px 0">扭到了「'+esc(gameState.gachaLast.name)+'」</p>'
+      : '<p class="muted">轉一顆扭蛋，收集小物。已收集 '+S.gacha.length+' 件。</p>')
+    +'<button type="button" class="btn" id="gacha-btn" style="margin-top:8px">扭一顆</button>'
+    +(S.gacha.length?'<div class="chips" style="justify-content:center;margin-top:13px">'+S.gacha.map(function(g){ return '<span class="chip">'+esc(g)+'</span>'; }).join("")+'</div>':"")
+    +'</div>'
+    +'<div class="card"><h3 style="margin-top:0">猜心數字</h3><p class="muted" id="guess-msg">'+esc(gameState.guessMsg)+'</p>'
+    +'<div class="num-grid">'+[1,2,3,4,5,6,7,8,9].map(function(n){
+        return '<button type="button" class="num-btn" data-guess="'+n+'">'+n+'</button>';
+      }).join("")+'</div></div>';
+  $("#fortune-btn",body).addEventListener("click", function(){ gameState.fortune=pick(FORTUNES); RENDERERS.games(); });
+  $("#gacha-btn",body).addEventListener("click", function(){
+    gameState.gachaLast=pick(GACHA_POOL);
+    if(S.gacha.indexOf(gameState.gachaLast.name)<0) S.gacha.push(gameState.gachaLast.name);
+    save(); RENDERERS.games();
+  });
+  $$("[data-guess]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var n=Number(btn.getAttribute("data-guess"));
+      gameState.guessTries+=1;
+      if(n===gameState.guessTarget){
+        gameState.guessMsg="猜中了！就是 "+n+"，你用了 "+gameState.guessTries+" 次。新的數字已經想好了，再猜一次。";
+        gameState.guessTarget=1+Math.floor(Math.random()*9); gameState.guessTries=0;
+      }else{
+        gameState.guessMsg=n<gameState.guessTarget?"比 "+n+" 大一點喔。":"比 "+n+" 小一點喔。";
+      }
+      RENDERERS.games();
+    });
+  });
+};
+
+/* ---------- 外出 ---------- */
+var PLACES=[
+  {id:"cafe", name:"巷口咖啡館", icon:"coffee", desc:"丁香拿鐵和靠窗的位置", events:["你點了丁香拿鐵，店員在杯子上畫了一顆小月亮。","靠窗的位置剛好空著，陽光把桌子曬得暖暖的。","隔壁桌在討論一本小說，你偷偷記下了書名。"]},
+  {id:"bookstore", name:"雨夜書店", icon:"book", desc:"只在雨夜開門的書店", events:["書店的木門半掩著，裡面有舊紙和茶的味道。","你在書架深處找到一張泛黃的書籤。","老闆不在，櫃檯上留了一壺還溫著的茶。"]},
+  {id:"park", name:"河濱公園", icon:"leaf", desc:"散步、看夕陽、餵鴿子", events:["河面把夕陽揉碎成金粉，你沿著步道慢慢走。","一隻鴿子跟著你走了好長一段路。","長椅上有人彈吉他，旋律輕得像風。"]},
+  {id:"market", name:"傳統市場", icon:"store", desc:"新鮮食材和熱情的阿姨", events:["市場阿姨多塞了一把薄荷葉給你：「拿去做飲料。」","你買到了剛出爐的紅豆餅，燙得要左右手交換拿。","花攤的向日葵開得正好，你帶了一束回家。"]},
+  {id:"station", name:"月台邊的小站", icon:"compass", desc:"末班車和販賣機的燈", events:["販賣機的燈在夜裡亮著，你買了一罐熱玉米濃湯。","末班車進站前，月台安靜得能聽見自己的心跳。","你在留言板上看到有人寫：「明天也要好好過。」"]},
+  {id:"hill", name:"看星星的山丘", icon:"moon", desc:"城市邊緣的星空", events:["星星比想像中多，你找到了一顆特別亮的。","山丘的風帶著草的味道，城市在腳下閃爍。","你許了一個小小的願望，沒有說出口。"]}
+];
+var outingResult="";
+RENDERERS.outing=function(){
+  var body=panelBody("outing"); panelFoot("outing").innerHTML="";
+  body.innerHTML='<p class="muted" style="margin-top:0">出去走走，心情會變好；去過的地方會收集成郵票，存在這台手機裡。</p>'
+    +'<div class="chips" style="margin-bottom:14px"><span class="chip">心情 '+S.outing.mood+'</span><span class="chip">郵票 '+S.outing.stamps.length+' / '+PLACES.length+'</span></div>'
+    +(outingResult?'<div class="card"><div class="story-text" style="font-size:15.5px">'+esc(outingResult)+'</div></div>':"")
+    +'<div class="place-grid">'+PLACES.map(function(pl){
+        var got=S.outing.stamps.indexOf(pl.id)>=0;
+        return '<button type="button" class="place-card" data-place="'+pl.id+'">'
+          +'<span style="color:#8b6bb8">'+icon(pl.icon,26)+'</span>'
+          +'<h3>'+esc(pl.name)+(got?' <span class="chip">已收集</span>':"")+'</h3><p>'+esc(pl.desc)+'</p></button>';
+      }).join("")+'</div>';
+  $$("[data-place]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var pl=null; PLACES.forEach(function(x){ if(x.id===btn.getAttribute("data-place")) pl=x; });
+      outingResult=pick(pl.events);
+      S.outing.mood=clamp(S.outing.mood+5,0,100);
+      if(S.outing.stamps.indexOf(pl.id)<0) S.outing.stamps.push(pl.id);
+      S.charStatusIdx+=1; save();
+      rememberEvent("outing","外出紀錄","去了"+pl.name+"："+outingResult,"", {"心情":S.outing.mood});
+      RENDERERS.outing(); refreshCharWidget();
+    });
+  });
+};
+
+/* ---------- 查手機 ---------- */
+var checkTab="photos";
+RENDERERS.checkphone=function(){
+  var body=panelBody("checkphone"); panelFoot("checkphone").innerHTML="";
+  var tabs=[["photos","相簿"],["notes","備忘錄"],["search","搜尋紀錄"],["apps","最近使用"]];
+  var content="";
+  if(checkTab==="photos"){
+    var tiles=[["月亮","linear-gradient(145deg,#8f7cc4,#5a548c)"],["丁香拿鐵","linear-gradient(145deg,#d9b894,#b08a68)"],
+      ["書店的雨","linear-gradient(145deg,#8fa8c8,#5a7099)"],["向日葵","linear-gradient(145deg,#f7d774,#e8a83a)"],
+      ["星塵祭","linear-gradient(145deg,#a8c8f5,#6a7fd7)"],["小熊與布丁","linear-gradient(145deg,#ffd9b8,#c68b52)"]];
+    content='<div class="photo-grid">'+tiles.map(function(t){
+      return '<div class="photo-tile" style="background:'+t[1]+'">'+esc(t[0])+'</div>';
+    }).join("")+'</div><p class="muted">都是最近拍的，構圖意外的好。</p>';
+  }else if(checkTab==="notes"){
+    content=["買薄荷葉、向日葵、新的書籤","星塵祭排練：週五晚上七點大廳","記得幫小手機充電（它好像不會沒電？）","想寫一個關於雨夜書店的新劇本"]
+      .map(function(n){ return '<div class="card" style="padding:13px 16px">'+esc(n)+'</div>'; }).join("");
+  }else if(checkTab==="search"){
+    content=["丁香拿鐵怎麼做","不存在的夏天 這本書","貓頭鷹會點頭嗎","怎麼讓小店人氣變高","月亮今晚幾點最圓"]
+      .map(function(n){ return '<div class="list-row"><span style="color:#b388e8">'+icon("search",20)+'</span><span class="lr-main">'+esc(n)+'</span></div>'; }).join("");
+  }else{
+    var recent=["mainline","messages","memory","music","free"];
+    content=recent.map(function(id){
+      return '<div class="list-row"><span class="sc-ic" style="width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;'+iconTileStyle(id)+'">'+iconTileInner(id,21)+'</span>'
+        +'<span class="lr-main"><span class="lr-title">'+APPS[id].name+'</span><div class="lr-sub">最近使用</div></span>'
+        +'<button type="button" class="small-btn" data-open-app="'+id+'">打開</button></div>';
+    }).join("");
+  }
+  body.innerHTML='<p class="muted" style="margin-top:0">這是 '+esc(S.charName||"慕斯")+' 的手機，經過同意可以看。內容都是日常小事。</p>'
+    +'<div class="tabs">'+tabs.map(function(t){
+        return '<button type="button" class="tab'+(checkTab===t[0]?" on":"")+'" data-check-tab="'+t[0]+'">'+t[1]+'</button>';
+      }).join("")+'</div>'+content;
+  $$("[data-check-tab]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ checkTab=btn.getAttribute("data-check-tab"); RENDERERS.checkphone(); });
+  });
+};
+
+/* ---------- 音樂 (WebAudio, generated locally) ---------- */
+var TRACKS=[
+  {name:"小店午後", desc:"輕快的木吉他旋律", grad:"linear-gradient(145deg,#ffd98f,#f0a84a)", notes:[523,587,659,784,659,587,523,440]},
+  {name:"雨夜書店", desc:"慢板鋼琴與雨聲感", grad:"linear-gradient(145deg,#8fa8c8,#5a7099)", notes:[440,523,494,440,392,440,330,392]},
+  {name:"星塵祭", desc:"閃亮的星塵合唱", grad:"linear-gradient(145deg,#a8c8f5,#6a7fd7)", notes:[659,784,880,784,659,587,659,523]},
+  {name:"月台晚風", desc:"末班車前的安靜", grad:"linear-gradient(145deg,#d9c8ff,#8b6bb8)", notes:[392,440,523,494,440,392,330,294]}
+];
+var audioCtx=null, musicTimer=null, musicStep=0, playingTrack=null;
+function playTrackByName(name){
+  var t=null; TRACKS.forEach(function(x){ if(x.name===name) t=x; });
+  playTrack(t||TRACKS[0]);
+}
+function playTrack(track){
+  stopMusic();
+  playingTrack=track; S.musicTrack=track.name; save();
+  if(!S.sound){ if(currentApp==="music") RENDERERS.music(); return; }
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+  }catch(e){ toast("這個瀏覽器不支援播放聲音"); return; }
+  musicStep=0;
+  function note(){
+    if(!playingTrack) return;
+    var freq=track.notes[musicStep%track.notes.length];
+    var osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.type="sine"; osc.frequency.value=freq;
+    gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.16, audioCtx.currentTime+0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+0.52);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime+0.55);
+    musicStep+=1;
+    if(currentApp==="music"){
+      var bar=$("#music-progress");
+      if(bar) bar.style.width=((musicStep%32)/32*100)+"%";
+    }
+  }
+  note();
+  musicTimer=setInterval(note, 430);
+  if(currentApp==="music") RENDERERS.music();
+}
+function stopMusic(){
+  if(musicTimer) clearInterval(musicTimer);
+  musicTimer=null; playingTrack=null;
+}
+RENDERERS.music=function(){
+  var body=panelBody("music"); panelFoot("music").innerHTML="";
+  var current=playingTrack || TRACKS.filter(function(t){ return t.name===S.musicTrack; })[0] || TRACKS[0];
+  body.innerHTML='<div class="card" style="text-align:center">'
+    +'<div class="gacha-ball" style="background:'+current.grad+';width:104px;height:104px;border-radius:30px">'+icon("music",44)+'</div>'
+    +'<h3 style="margin:8px 0 2px;font-size:19px">'+esc(current.name)+'</h3>'
+    +'<p class="muted" style="margin:0 0 13px">'+esc(current.desc)+(playingTrack?" · 播放中":"")+'</p>'
+    +'<div class="progress-track" style="margin-bottom:15px"><i id="music-progress" style="width:'+(playingTrack?((musicStep%32)/32*100):0)+'%"></i></div>'
+    +(playingTrack
+      ? '<button type="button" class="btn" id="music-stop">'+icon("pause",18)+'暫停</button>'
+      : '<button type="button" class="btn" id="music-play">'+icon("play",18)+'播放</button>')
+    +'</div>'
+    +'<div class="sec-title">歌單</div>'
+    +TRACKS.map(function(t,i){
+      var isPlaying=playingTrack&&playingTrack.name===t.name;
+      return '<button type="button" class="track-row'+(isPlaying?" playing":"")+'" data-track="'+i+'">'
+        +'<span class="tr-ic" style="background:'+t.grad+'">'+icon("music",22)+'</span>'
+        +'<span style="flex:1;min-width:0"><span class="tr-name" style="font-weight:800;display:block">'+esc(t.name)+'</span>'
+        +'<span class="muted">'+esc(t.desc)+'</span></span>'
+        +(isPlaying?'<span class="eq"><i></i><i></i><i></i></span>':"")+'</button>';
+    }).join("")
+    +'<p class="muted">音樂由手機本機即時合成，離線也能聽。劇本也能觸發播放。</p>';
+  var playBtn=$("#music-play",body), stopBtn=$("#music-stop",body);
+  if(playBtn) playBtn.addEventListener("click", function(){ playTrack(current); });
+  if(stopBtn) stopBtn.addEventListener("click", function(){ stopMusic(); RENDERERS.music(); });
+  $$("[data-track]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ playTrack(TRACKS[Number(btn.getAttribute("data-track"))]); });
+  });
+};
+</script>
+<script>
+"use strict";
+/* ---------- 家園 ---------- */
+var homeMsg="";
+RENDERERS.homeapp=function(){
+  var body=panelBody("homeapp"); panelFoot("homeapp").innerHTML="";
+  var hs=S.homeStats;
+  body.innerHTML='<div class="room'+(hs.night?" night":"")+'">'
+    +'<div class="window"><div class="win-moon"></div></div>'
+    +'<div class="lamp" style="color:'+(hs.night?"#ffe9a8":"#c9a86a")+'">'+icon("sun",34)+'</div>'
+    +'<div class="plant" style="color:#4a9e6a">'+icon("leaf",44)+'</div>'
+    +'<div class="rug"></div>'
+    +'<div class="cat">'+bearSVG(84)+'</div></div>'
+    +(homeMsg?'<div class="card" style="margin-top:13px"><div class="story-text" style="font-size:15.5px">'+esc(homeMsg)+'</div></div>':"")
+    +'<div class="card" style="margin-top:13px">'
+    +'<div class="row" style="justify-content:space-between"><b>親密度</b><span class="muted">'+hs.affection+'</span></div>'
+    +'<div class="stat-bar"><i style="width:'+hs.affection+'%"></i></div>'
+    +'<div class="row" style="justify-content:space-between;margin-top:13px"><b>精力</b><span class="muted">'+hs.energy+'</span></div>'
+    +'<div class="stat-bar"><i style="width:'+hs.energy+'%"></i></div></div>'
+    +'<div class="row" style="flex-wrap:wrap">'
+    +'<button type="button" class="btn soft" data-home-act="feed">餵小熊吃布丁</button>'
+    +'<button type="button" class="btn soft" data-home-act="water">澆花</button>'
+    +'<button type="button" class="btn soft" data-home-act="lamp">'+(hs.night?"開燈":"關燈看星星")+'</button>'
+    +'<button type="button" class="btn soft" data-home-act="rest">一起休息</button></div>';
+  $$("[data-home-act]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var act=btn.getAttribute("data-home-act");
+      if(act==="feed"){ hs.affection=clamp(hs.affection+6,0,100); homeMsg=esc(S.charName||"慕斯")+" 抱著布丁，幸福得瞇起眼睛：「你怎麼知道我最喜歡這個。」"; }
+      if(act==="water"){ hs.affection=clamp(hs.affection+3,0,100); homeMsg="薄荷葉被水珠洗得亮晶晶，整個房間都是清新的味道。"; }
+      if(act==="lamp"){ hs.night=!hs.night; homeMsg=hs.night?"燈關了，窗外的月亮和星星一起進到房間裡。":"燈亮起來，房間恢復了暖黃色的日常。"; }
+      if(act==="rest"){ hs.energy=clamp(hs.energy+18,0,100); hs.affection=clamp(hs.affection+2,0,100); homeMsg="你們靠著沙發休息了一會兒，什麼都不做，也很好。"; }
+      save(); RENDERERS.homeapp();
+    });
+  });
+};
+
+/* ---------- 主題工坊：鎖屏 + 桌布 + App 圖標 ---------- */
+var THEMES=[
+  {id:"lilac", name:"丁香紫月亮", css:"linear-gradient(180deg,#8f7cc4 0%,#b79ade 38%,#e3c8ee 72%,#f7d9e8 100%)"},
+  {id:"peach", name:"蜜桃粉", css:"linear-gradient(180deg,#e88ca0 0%,#f4a9b8 40%,#fbc9c0 75%,#fde8d8 100%)", dim:0.1},
+  {id:"sakura", name:"櫻花粉", css:"linear-gradient(180deg,#f2a7c3 0%,#fbc9dd 45%,#ffe3ee 100%)", dim:0.14},
+  {id:"mint", name:"薄荷清晨", css:"linear-gradient(180deg,#5fa8a0 0%,#8fc7bb 42%,#c4e6d4 78%,#eaf6e3 100%)", dim:0.08},
+  {id:"ocean", name:"海洋藍", css:"linear-gradient(180deg,#3a7fd7 0%,#6ab3e8 45%,#bfe3f5 100%)"},
+  {id:"grape", name:"葡萄汽水", css:"linear-gradient(180deg,#7a4fd0 0%,#a86fd7 48%,#e0b8f5 100%)"},
+  {id:"sunset", name:"夕陽橘", css:"linear-gradient(180deg,#8a5aa8 0%,#e87a8f 48%,#ffb37f 82%,#ffd9a8 100%)"},
+  {id:"night", name:"深夜星空", css:"linear-gradient(180deg,#1d2440 0%,#323a63 45%,#5a548c 80%,#8a7bb8 100%)"},
+  {id:"milktea", name:"奶茶棕", css:"linear-gradient(180deg,#8a6a52 0%,#b08a68 42%,#d9b894 78%,#f0ddc4 100%)"},
+  {id:"snow", name:"雪白奶油", css:"linear-gradient(180deg,#c9b8e8 0%,#efe4fb 55%,#fff6ec 100%)", dim:0.22}
+];
+function themeById(id){ var f=null; THEMES.forEach(function(t){ if(t.id===id) f=t; }); return f||THEMES[0]; }
+function wallBackground(w){
+  if(w.type==="photo"&&isSafeImgData(w.img)) return "url("+w.img+")";
+  if(w.type==="gradient"&&isHexColor(w.c1)&&isHexColor(w.c2)) return "linear-gradient(180deg,"+w.c1+" 0%,"+w.c2+" 100%)";
+  return themeById(w.preset).css;
+}
+function wallLabel(w){
+  if(w.type==="photo") return "自訂照片";
+  if(w.type==="gradient") return "自訂漸層";
+  return themeById(w.preset).name;
+}
+function applyWall(el,w){
+  el.style.backgroundImage=wallBackground(w);
+  el.classList.toggle("has-photo", w.type==="photo"&&isSafeImgData(w.img));
+  el.style.setProperty("--dim", String(w.dim||0));
+}
+function applyTheme(){
+  normalizeThemeState();
+  applyWall($("#wall-lock"), S.wallLock);
+  applyWall($("#wall-home"), S.wallHome);
+  document.body.setAttribute("data-theme", S.wallHome.preset||"lilac");
+  document.body.setAttribute("data-icon-shape", S.iconShape||"squircle");
+}
+/* shrink + center-crop an uploaded photo so it fits localStorage */
+function processImageFile(file,outW,outH,focusY,cb){
+  if(!file||!/^image\//.test(file.type||"")){ cb(null); return; }
+  var url=URL.createObjectURL(file), img=new Image();
+  img.onload=function(){
+    try{
+      var dstAspect=outW/outH, srcAspect=img.naturalWidth/img.naturalHeight, sw,sh,sx,sy;
+      if(srcAspect>dstAspect){ sh=img.naturalHeight; sw=sh*dstAspect; sx=(img.naturalWidth-sw)/2; sy=0; }
+      else{ sw=img.naturalWidth; sh=sw/dstAspect; sx=0; sy=(img.naturalHeight-sh)*(focusY==null?0.5:focusY); }
+      var canvas=document.createElement("canvas"); canvas.width=outW; canvas.height=outH;
+      var ctx=canvas.getContext("2d");
+      ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,outW,outH);
+      ctx.drawImage(img,sx,sy,sw,sh,0,0,outW,outH);
+      cb(canvas.toDataURL("image/jpeg",0.85));
+    }catch(e){ cb(null); }
+    URL.revokeObjectURL(url);
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
+  img.src=url;
+}
+
+var themeTab="wall";        /* wall | icons */
+var wallTarget="lock";      /* lock | home */
+var wallSync=false;         /* apply wallpaper changes to both surfaces */
+var wallFocus=0.5;          /* photo crop focus: 0 top, .5 center, 1 bottom */
+var iconEditApp="mainline";
+function wallOf(target){ return target==="lock"?S.wallLock:S.wallHome; }
+function setWall(cfg,msg){
+  var prevLock=JSON.parse(JSON.stringify(S.wallLock));
+  var prevHome=JSON.parse(JSON.stringify(S.wallHome));
+  if(wallTarget==="lock"||wallSync) S.wallLock=JSON.parse(JSON.stringify(cfg));
+  if(wallTarget==="home"||wallSync) S.wallHome=JSON.parse(JSON.stringify(cfg));
+  if(cfg.type==="preset") S.theme=cfg.preset;
+  if(!save()){
+    S.wallLock=prevLock; S.wallHome=prevHome; applyTheme(); RENDERERS.themes();
+    toast("手機儲存空間不足，這張圖存不進去，先刪掉一些舊照片或備份再試");
+    return;
+  }
+  applyTheme(); RENDERERS.themes(); toast(msg);
+}
+function refreshIcons(msg){
+  if(!save()){ toast("手機儲存空間不足，存不進去"); }
+  applyTheme(); renderHome(); renderTabbar(); RENDERERS.themes();
+  if(msg) toast(msg);
+}
+
+RENDERERS.themes=function(){
+  var body=panelBody("themes"); panelFoot("themes").innerHTML="";
+  var cur=wallOf(wallTarget);
+  var html='<div class="tabs">'
+    +'<button type="button" class="tab'+(themeTab==="wall"?" on":"")+'" data-theme-tab="wall">鎖屏與桌布</button>'
+    +'<button type="button" class="tab'+(themeTab==="icons"?" on":"")+'" data-theme-tab="icons">App 圖標</button></div>';
+
+  if(themeTab==="wall"){
+    var miniIcons=HOME_PAGES[0].map(function(id){ return tilePreviewHTML(id,20); }).join("");
+    html+='<div class="wall-previews">'
+      +'<button type="button" class="mini-phone'+(wallTarget==="lock"?" on":"")+'" data-wall-target="lock" style="background-image:'+wallBackground(S.wallLock)+'">'
+      +'<span class="mp-date" id="mini-lock-date"></span><div class="mp-time" id="mini-lock-time"></div>'
+      +'<div class="mp-slide"><i></i></div>'
+      +'<span class="mp-label">鎖屏 · '+esc(wallLabel(S.wallLock))+'</span></button>'
+      +'<button type="button" class="mini-phone'+(wallTarget==="home"?" on":"")+'" data-wall-target="home" style="background-image:'+wallBackground(S.wallHome)+'">'
+      +'<span class="mp-date" id="mini-home-date"></span><div class="mp-time" id="mini-home-time"></div>'
+      +'<div class="mini-icons">'+miniIcons+'</div>'
+      +'<span class="mp-label">桌面桌布 · '+esc(wallLabel(S.wallHome))+'</span></button></div>'
+      +'<p class="muted">點上面的預覽選要改哪一張，鎖屏和桌布可以完全不一樣。</p>'
+      +'<div class="switch-row"><span class="sr-main"><b>同時套用到鎖屏＋桌布</b>'
+      +'<div class="muted">打開後，下面選的壁紙會一次換掉兩張</div></span>'
+      +'<button type="button" class="toggle'+(wallSync?" on":"")+'" id="wall-sync" aria-label="同時套用到鎖屏與桌布"><i></i></button></div>'
+
+      +'<div class="sec-title">預設壁紙（套用到'+(wallSync?"鎖屏＋桌布":(wallTarget==="lock"?"鎖屏":"桌面"))+'）</div>'
+      +'<div class="theme-grid">'+THEMES.map(function(t){
+          return '<button type="button" class="theme-swatch'+(cur.type==="preset"&&cur.preset===t.id?" on":"")+'" data-theme-pick="'+t.id+'" style="background:'+t.css+'">'+esc(t.name)+'</button>';
+        }).join("")+'</div>'
+
+      +'<div class="sec-title">自訂漸層</div>'
+      +'<div class="row" style="flex-wrap:wrap">'
+      +'<label class="color-pick">上面<input type="color" id="grad-c1" value="'+esc(cur.type==="gradient"?cur.c1:"#8f7cc4")+'"></label>'
+      +'<label class="color-pick">下面<input type="color" id="grad-c2" value="'+esc(cur.type==="gradient"?cur.c2:"#f7d9e8")+'"></label>'
+      +'<button type="button" class="btn soft" id="grad-apply">套用漸層</button></div>'
+
+      +'<div class="sec-title">用自己的照片</div>'
+      +'<div class="tabs" style="margin-bottom:10px">'
+      +[[0,"裁切靠上"],[0.5,"裁切置中"],[1,"裁切靠下"]].map(function(f){
+          return '<button type="button" class="tab'+(wallFocus===f[0]?" on":"")+'" data-wall-focus="'+f[0]+'">'+f[1]+'</button>';
+        }).join("")+'</div>'
+      +'<div class="row" style="flex-wrap:wrap">'
+      +'<label class="btn" style="cursor:pointer">'+icon("upload",17)+'選照片當'+(wallSync?"壁紙":(wallTarget==="lock"?"鎖屏":"桌布"))
+      +'<input type="file" id="wall-photo" accept="image/*" style="display:none"></label>'
+      +(cur.type==="photo"?'<button type="button" class="btn ghost" id="wall-remove-photo">移除照片</button>':"")
+      +'</div>'
+      +'<p class="muted">照片會自動裁成直式滿版並壓縮，存在這台手機本機，不會上傳到任何地方。換手機前記得在「存檔」匯出備份，照片會一起帶走。</p>'
+
+      +'<div class="sec-title">文字遮罩濃度</div>'
+      +'<input type="range" id="wall-dim" min="0" max="60" step="1" value="'+Math.round((cur.dim||0)*100)+'" aria-label="文字遮罩濃度">'
+      +'<p class="muted" style="margin-top:0">照片太亮、時間和圖標看不清時，把遮罩拉高一點。目前 '+Math.round((cur.dim||0)*100)+'%（只影響'+(wallTarget==="lock"?"鎖屏":"桌面")+'）。</p>'
+
+      +'<button type="button" class="btn ghost" id="wall-reset">還原鎖屏＋桌布為預設</button>';
+  }else{
+    var packSample=function(p){
+      var tiles;
+      if(p.palette) tiles=p.palette.slice(0,4);
+      else if(p.id==="glass") tiles=["rgba(255,255,255,.35)","rgba(255,255,255,.35)","rgba(255,255,255,.35)","rgba(255,255,255,.35)"];
+      else tiles=["mainline","messages","music","memory"].map(function(id){ return APPS[id].grad; });
+      return '<span class="pack-tiles"'+(p.id==="glass"?' style="background:linear-gradient(145deg,#8f7cc4,#f7d9e8);border-radius:12px;padding:6px 4px"':"")+'>'
+        +tiles.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join("")+'</span>';
+    };
+    html+='<div class="sec-title" style="margin-top:0">圖標風格包（一次換全部）</div>'
+      +'<div class="pack-grid">'+ICON_PACKS.map(function(p){
+          return '<button type="button" class="pack-card'+(S.iconPack===p.id?" on":"")+'" data-icon-pack="'+p.id+'">'
+            +packSample(p)+esc(p.name)+'</button>';
+        }).join("")+'</div>'
+      +'<div class="sec-title">圖標形狀</div>'
+      +'<div class="tabs">'+[["squircle","圓角方形"],["circle","圓形"],["square","方形"]].map(function(s){
+          return '<button type="button" class="tab'+(S.iconShape===s[0]?" on":"")+'" data-icon-shape="'+s[0]+'">'+s[1]+'</button>';
+        }).join("")+'</div>'
+      +'<div class="sec-title">逐個修改（點一個 App）</div>'
+      +'<div class="app-pick-grid">'+Object.keys(APPS).map(function(id){
+          var has=!!(S.customIcons[id]&&(S.customIcons[id].img||S.customIcons[id].glyph||S.customIcons[id].grad));
+          return '<button type="button" class="app-pick'+(iconEditApp===id?" on":"")+'" data-icon-edit="'+id+'">'
+            +tilePreviewHTML(id,26)+'<span>'+esc(APPS[id].name)+'</span>'
+            +(has?'<span class="pick-dot" aria-label="已自訂"></span>':"")+'</button>';
+        }).join("")+'</div>';
+
+    var cfg=iconConfig(iconEditApp);
+    var status=cfg.img?"自訂圖片":(cfg.glyph||cfg.grad)?"自訂圖案／顏色":"跟隨風格包";
+    html+='<div class="card" style="margin-top:16px">'
+      +'<div class="row">'+tilePreviewHTML(iconEditApp,30)
+      +'<span style="flex:1;min-width:0"><b style="font-size:16px">'+esc(APPS[iconEditApp].name)+'</b>'
+      +'<div class="muted">目前：'+status+'</div></span></div>'
+      +'<div class="row" style="margin-top:13px;flex-wrap:wrap">'
+      +'<label class="btn" style="cursor:pointer">'+icon("upload",17)+'上傳圖片當圖標'
+      +'<input type="file" id="icon-photo" accept="image/*" style="display:none"></label>'
+      +'<button type="button" class="btn ghost" id="icon-reset-one">還原這個圖標</button></div>'
+      +'<div class="sec-title">換圖案</div>'
+      +'<div class="glyph-grid">'+ICON_GLYPHS.map(function(g){
+          var on=!cfg.img&&(cfg.glyph||APPS[iconEditApp].icon)===g;
+          return '<button type="button" class="glyph-btn'+(on?" on":"")+'" data-icon-glyph="'+g+'" aria-label="圖案 '+g+'">'+icon(g,23)+'</button>';
+        }).join("")+'</div>'
+      +'<div class="sec-title">換顏色</div>'
+      +'<div class="grad-grid">'+ICON_GRADS.map(function(g){
+          return '<button type="button" class="grad-btn'+(cfg.grad===g.id?" on":"")+'" data-icon-grad="'+g.id+'" style="background:'+g.css+'" aria-label="顏色 '+g.id+'"></button>';
+        }).join("")+'</div>'
+      +'<p class="muted" style="margin-bottom:0">選圖案或顏色會移除已上傳的圖片；顏色選好後圖案會以白色顯示在上面。</p>'
+      +'</div>'
+      +'<button type="button" class="btn ghost" id="icon-reset-all">還原全部圖標</button>';
+  }
+
+  html+='<div class="sec-title">角色名字</div>'
+    +'<div class="row"><input type="text" id="char-name-input" value="'+esc(S.charName||"慕斯")+'" maxlength="12" aria-label="角色名字" style="flex:1">'
+    +'<button type="button" class="btn" id="char-name-save">儲存</button></div>'
+    +'<p class="muted">桌面小組件和通訊裡顯示的名字。</p>';
+  body.innerHTML=html;
+
+  var d=new Date();
+  ["mini-lock","mini-home"].forEach(function(prefix){
+    var tEl=$("#"+prefix+"-time",body), dEl=$("#"+prefix+"-date",body);
+    if(tEl) tEl.textContent=nowTime();
+    if(dEl) dEl.textContent=(d.getMonth()+1)+"月"+d.getDate()+"日 星期"+WEEK[d.getDay()];
+  });
+
+  $$("[data-theme-tab]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ themeTab=btn.getAttribute("data-theme-tab"); RENDERERS.themes(); });
+  });
+  $$("[data-wall-target]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ wallTarget=btn.getAttribute("data-wall-target"); RENDERERS.themes(); });
+  });
+  var syncBtn=$("#wall-sync",body);
+  if(syncBtn) syncBtn.addEventListener("click", function(){ wallSync=!wallSync; RENDERERS.themes(); });
+  $$("[data-theme-pick]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var t=themeById(btn.getAttribute("data-theme-pick"));
+      setWall({type:"preset", preset:t.id, dim:t.dim||0},
+        (wallSync?"鎖屏＋桌布":(wallTarget==="lock"?"鎖屏":"桌布"))+"已換成「"+t.name+"」");
+    });
+  });
+  var c1=$("#grad-c1",body), c2=$("#grad-c2",body);
+  function previewGradient(){
+    var mini=$('[data-wall-target="'+wallTarget+'"]',body);
+    if(mini&&c1&&c2) mini.style.backgroundImage="linear-gradient(180deg,"+c1.value+" 0%,"+c2.value+" 100%)";
+  }
+  if(c1) c1.addEventListener("input", previewGradient);
+  if(c2) c2.addEventListener("input", previewGradient);
+  var gradApply=$("#grad-apply",body);
+  if(gradApply) gradApply.addEventListener("click", function(){
+    setWall({type:"gradient", preset:cur.preset||"lilac", c1:c1.value, c2:c2.value, dim:cur.dim||0},
+      (wallSync?"鎖屏＋桌布":(wallTarget==="lock"?"鎖屏":"桌布"))+"已套用自訂漸層");
+  });
+  $$("[data-wall-focus]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ wallFocus=Number(btn.getAttribute("data-wall-focus")); RENDERERS.themes(); });
+  });
+  var wallPhoto=$("#wall-photo",body);
+  if(wallPhoto) wallPhoto.addEventListener("change", function(e){
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    toast("照片處理中……");
+    processImageFile(file,720,1440,wallFocus,function(dataUrl){
+      if(!dataUrl){ toast("這張照片讀不進來，換一張試試"); return; }
+      setWall({type:"photo", preset:cur.preset||"lilac", img:dataUrl, dim:cur.type==="photo"?(cur.dim||0.25):0.25},
+        (wallSync?"鎖屏＋桌布":(wallTarget==="lock"?"鎖屏":"桌布"))+"已換成你的照片");
+    });
+  });
+  var removePhoto=$("#wall-remove-photo",body);
+  if(removePhoto) removePhoto.addEventListener("click", function(){
+    var t=themeById(cur.preset);
+    setWall({type:"preset", preset:t.id, dim:t.dim||0}, "已移除照片，回到「"+t.name+"」");
+  });
+  var dimRange=$("#wall-dim",body);
+  if(dimRange){
+    dimRange.addEventListener("input", function(){
+      cur.dim=Number(dimRange.value)/100;
+      applyWall(wallTarget==="lock"?$("#wall-lock"):$("#wall-home"), cur);
+    });
+    dimRange.addEventListener("change", function(){
+      cur.dim=Number(dimRange.value)/100; save(); applyTheme(); RENDERERS.themes();
+    });
+  }
+  var wallReset=$("#wall-reset",body);
+  if(wallReset) wallReset.addEventListener("click", function(){
+    S.wallLock={type:"preset",preset:"lilac",dim:0};
+    S.wallHome={type:"preset",preset:"lilac",dim:0};
+    S.theme="lilac"; save(); applyTheme(); RENDERERS.themes(); toast("鎖屏＋桌布已還原為預設");
+  });
+
+  $$("[data-icon-pack]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      S.iconPack=btn.getAttribute("data-icon-pack");
+      refreshIcons("圖標風格已換成「"+iconPack().name+"」");
+    });
+  });
+  $$("[data-icon-shape]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      S.iconShape=btn.getAttribute("data-icon-shape");
+      refreshIcons("圖標形狀已更新");
+    });
+  });
+  $$("[data-icon-edit]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ iconEditApp=btn.getAttribute("data-icon-edit"); RENDERERS.themes(); });
+  });
+  var iconPhoto=$("#icon-photo",body);
+  if(iconPhoto) iconPhoto.addEventListener("change", function(e){
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    toast("圖片處理中……");
+    processImageFile(file,256,256,0.5,function(dataUrl){
+      if(!dataUrl){ toast("這張圖片讀不進來，換一張試試"); return; }
+      var prev=JSON.parse(JSON.stringify(S.customIcons));
+      S.customIcons[iconEditApp]={img:dataUrl};
+      if(!save()){
+        S.customIcons=prev; refreshIcons();
+        toast("手機儲存空間不足，這張圖存不進去");
+        return;
+      }
+      refreshIcons("「"+APPS[iconEditApp].name+"」圖標已換成你的圖片");
+    });
+  });
+  $$("[data-icon-glyph]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var c=Object.assign({}, iconConfig(iconEditApp));
+      delete c.img; c.glyph=btn.getAttribute("data-icon-glyph");
+      S.customIcons[iconEditApp]=c;
+      refreshIcons("「"+APPS[iconEditApp].name+"」圖案已更新");
+    });
+  });
+  $$("[data-icon-grad]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var c=Object.assign({}, iconConfig(iconEditApp));
+      delete c.img; c.grad=btn.getAttribute("data-icon-grad");
+      S.customIcons[iconEditApp]=c;
+      refreshIcons("「"+APPS[iconEditApp].name+"」顏色已更新");
+    });
+  });
+  var resetOne=$("#icon-reset-one",body);
+  if(resetOne) resetOne.addEventListener("click", function(){
+    delete S.customIcons[iconEditApp];
+    refreshIcons("「"+APPS[iconEditApp].name+"」圖標已還原");
+  });
+  var resetAll=$("#icon-reset-all",body);
+  if(resetAll) resetAll.addEventListener("click", function(){
+    S.customIcons={}; S.iconPack="candy"; S.iconShape="squircle";
+    refreshIcons("全部圖標已還原為預設");
+  });
+
+  $("#char-name-save",body).addEventListener("click", function(){
+    var v=$("#char-name-input",body).value.trim();
+    if(v){ S.charName=v; save(); refreshCharWidget(); toast("名字已更新"); }
+  });
+};
+
+/* ---------- 工具箱 (import own scripts) ---------- */
+var toolboxMsg=null;
+function downloadTextFile(filename, text, mime){
+  var blob=new Blob([text], {type:mime||"text/plain;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function importScriptText(raw){
+  var result=parseScript(raw);
+  if(result.errors.length){
+    toolboxMsg={ok:false, text:"導入失敗：\n· "+result.errors.join("\n· ")};
+  }else{
+    S.imported.push(result.script); save();
+    toolboxMsg={ok:true, text:"已導入《"+result.script.title+"》，去「主線」就能開始玩。"};
+    rememberEvent("imported:"+(S.imported.length-1), result.script.title, "導入了自己的劇本《"+result.script.title+"》", "", result.script.variables);
+  }
+  RENDERERS.toolbox();
+}
+RENDERERS.toolbox=function(){
+  var body=panelBody("toolbox"); panelFoot("toolbox").innerHTML="";
+  var importedHTML=S.imported.length
+    ? S.imported.map(function(sc,i){
+        return '<div class="list-row"><span class="lr-main"><span class="lr-title">'+esc(sc.title)+'</span>'
+          +'<div class="lr-sub">'+esc(sc.description||"自製劇本")+'</div></span>'
+          +'<button type="button" class="small-btn" data-tool-play="'+i+'">遊玩</button>'
+          +'<button type="button" class="small-btn" data-tool-export="'+i+'">匯出</button>'
+          +'<button type="button" class="small-btn danger" data-tool-del="'+i+'">刪除</button></div>';
+      }).join("")
+    : '<p class="muted">還沒有導入自己的劇本。用下面的範本改一改，貼上或選檔案導入。</p>';
+  body.innerHTML='<p class="muted" style="margin-top:0">導入你自己的模擬器劇本 JSON，之後在「主線」就能跑。劇本存在這台手機本機。</p>'
+    +(toolboxMsg?'<div class="'+(toolboxMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(toolboxMsg.text)+'</div>':"")
+    +'<div class="sec-title">我的劇本</div>'+importedHTML
+    +'<div class="sec-title">導入新劇本</div>'
+    +'<textarea id="tool-paste" rows="7" placeholder="把劇本 JSON 貼在這裡……" aria-label="劇本 JSON"></textarea>'
+    +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
+    +'<button type="button" class="btn" id="tool-import-paste">'+icon("upload",17)+'導入貼上的 JSON</button>'
+    +'<label class="btn soft" style="cursor:pointer">選檔案導入<input type="file" id="tool-file" accept=".json,application/json" style="display:none"></label></div>'
+    +'<div class="sec-title">格式小抄</div>'
+    +'<div class="card"><p class="muted" style="margin:0;line-height:1.85">'
+    +'<b>title</b> 劇本名、<b>variables</b> 初始數值、<b>start</b> 起始場景、<b>nodes</b> 場景表。<br>'
+    +'每個場景有 <b>text</b>（敘事）、可選 <b>speaker</b>（說話者）、<b>place</b>（地點）、<b>choices</b>（選項）或 <b>ending:true</b>（結局）。<br>'
+    +'選項有 <b>text</b>、<b>goto</b>（跳去哪個場景），可選 <b>effects</b>（數值變化，如 {"人氣":5}）、'
+    +'<b>condition</b>（顯示條件，如 "人氣&gt;=10"）、<b>actions</b>（連結其他 App）。<br>'
+    +'actions 類型：<b>message</b>（傳訊息到通訊）、<b>notice</b>（發通知）、<b>music</b>（放音樂）、<b>openApp</b>（打開 App）。</p></div>'
+    +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="tool-copy-template">'+icon("copy",17)+'複製範本</button>'
+    +'<button type="button" class="btn soft" id="tool-dl-template">'+icon("download",17)+'下載範本 JSON</button></div>'
+    +'<pre class="code">'+esc(SCRIPT_TEMPLATE)+'</pre>';
+  $("#tool-import-paste",body).addEventListener("click", function(){
+    var v=$("#tool-paste",body).value;
+    if(!v.trim()){ toolboxMsg={ok:false,text:"先把劇本 JSON 貼進上面的框框。"}; RENDERERS.toolbox(); return; }
+    importScriptText(v);
+  });
+  $("#tool-file",body).addEventListener("change", function(e){
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(){ importScriptText(String(reader.result||"")); };
+    reader.onerror=function(){ toolboxMsg={ok:false,text:"讀取檔案失敗，請再試一次。"}; RENDERERS.toolbox(); };
+    reader.readAsText(file);
+  });
+  $("#tool-copy-template",body).addEventListener("click", function(){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(SCRIPT_TEMPLATE).then(function(){ toast("範本已複製"); }, function(){ toast("複製失敗，可長按範本手動複製"); });
+    }else toast("這個瀏覽器不支援一鍵複製，可長按範本手動複製");
+  });
+  $("#tool-dl-template",body).addEventListener("click", function(){
+    downloadTextFile("劇本範本.json", SCRIPT_TEMPLATE, "application/json;charset=utf-8");
+  });
+  $$("[data-tool-play]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      openApp("mainline");
+      startScript("imported:"+btn.getAttribute("data-tool-play"));
+    });
+  });
+  $$("[data-tool-export]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var sc=S.imported[Number(btn.getAttribute("data-tool-export"))];
+      if(sc) downloadTextFile(sc.title+".json", JSON.stringify(sc,null,2), "application/json;charset=utf-8");
+    });
+  });
+  $$("[data-tool-del]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i=Number(btn.getAttribute("data-tool-del"));
+      var sc=S.imported[i];
+      S.imported.splice(i,1);
+      if(S.progress&&S.progress.scriptKey==="imported:"+i) S.progress=null;
+      save(); toolboxMsg={ok:true,text:"已刪除《"+(sc?sc.title:"")+"》"}; RENDERERS.toolbox(); refreshProgressWidget();
+    });
+  });
+};
+
+/* ---------- 記憶宮殿 ---------- */
+var editingNoteId=null;
+RENDERERS.memory=function(){
+  var body=panelBody("memory"); panelFoot("memory").innerHTML="";
+  var keys=Object.keys(S.memory.scripts).sort(function(a,b){
+    return (S.memory.scripts[b].updated||0)-(S.memory.scripts[a].updated||0);
+  });
+  var scriptsHTML=keys.length?keys.map(function(key){
+    var m=S.memory.scripts[key];
+    var vars=Object.keys(m.vars||{}).map(function(k){ return '<span class="chip">'+esc(k)+' '+esc(m.vars[k])+'</span>'; }).join("");
+    var events=m.events.slice(-6).map(function(ev){ return '<div class="log-item">'+esc(ev)+'</div>'; }).join("");
+    var choices=m.choices.slice(-6).map(function(c){ return '<span class="chip">▸ '+esc(c)+'</span>'; }).join("");
+    return '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:16.5px">'+esc(m.title)+'</h3>'
+      +'<button type="button" class="small-btn danger" data-mem-clear="'+esc(key)+'">清除</button></div>'
+      +(vars?'<div class="chips" style="margin:10px 0 4px">'+vars+'</div>':"")
+      +(events?'<div class="sec-title" style="margin:12px 0 2px;font-size:13.5px">已發生的事</div>'+events:"")
+      +(choices?'<div class="sec-title" style="margin:12px 0 6px;font-size:13.5px">做過的關鍵選擇</div><div class="chips">'+choices+'</div>':"")
+      +'</div>';
+  }).join(""):'<p class="muted">還沒有劇情記憶。去「主線」或「自由文遊」玩一回合，關鍵事件會自動記錄在這裡。</p>';
+  var notesHTML=S.memory.notes.length?S.memory.notes.slice().reverse().map(function(n){
+    if(editingNoteId===n.id){
+      return '<div class="card"><input type="text" id="note-edit-title" value="'+esc(n.title)+'" aria-label="筆記標題">'
+        +'<textarea id="note-edit-body" rows="3" style="margin-top:9px" aria-label="筆記內容">'+esc(n.body)+'</textarea>'
+        +'<div class="row" style="margin-top:10px"><button type="button" class="btn" data-note-save="'+n.id+'">儲存</button>'
+        +'<button type="button" class="btn ghost" data-note-cancel>取消</button></div></div>';
+    }
+    return '<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">'
+      +'<b style="font-size:15.5px">'+esc(n.title)+'</b>'
+      +'<span class="row" style="flex:0 0 auto"><button type="button" class="small-btn" data-note-edit="'+n.id+'">編輯</button>'
+      +'<button type="button" class="small-btn danger" data-note-del="'+n.id+'">刪除</button></span></div>'
+      +'<p style="margin:7px 0 0;line-height:1.75;white-space:pre-wrap">'+esc(n.body)+'</p></div>';
+  }).join(""):'<p class="muted">還沒有自己的筆記。把角色設定、世界觀或想記住的約定寫在下面。</p>';
+  body.innerHTML='<p class="muted" style="margin-top:0">劇本進行時，關鍵事件、選擇和重要數值會自動寫進這裡；接上自己的 API 後，自由文遊敘事也會帶上這些記憶，讓模型記得之前發生過的事。</p>'
+    +'<div class="sec-title">劇情記憶</div>'+scriptsHTML
+    +'<div class="sec-title">我的記憶筆記</div>'+notesHTML
+    +'<div class="card"><h3 style="margin-top:0;font-size:15.5px">新增筆記</h3>'
+    +'<input type="text" id="note-new-title" placeholder="標題，例如：角色設定" aria-label="新筆記標題">'
+    +'<textarea id="note-new-body" rows="3" placeholder="內容，例如：小葵喜歡丁香拿鐵，答應過她下次請她喝新品。" aria-label="新筆記內容" style="margin-top:9px"></textarea>'
+    +'<button type="button" class="btn" id="note-add" style="margin-top:11px">'+icon("plus",17)+'加入記憶</button></div>';
+  $$("[data-mem-clear]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      delete S.memory.scripts[btn.getAttribute("data-mem-clear")];
+      save(); RENDERERS.memory(); toast("已清除這段劇情記憶");
+    });
+  });
+  $("#note-add",body).addEventListener("click", function(){
+    var title=$("#note-new-title",body).value.trim();
+    var text=$("#note-new-body",body).value.trim();
+    if(!title&&!text){ toast("先寫一點內容吧"); return; }
+    S.memory.notes.push({id:"n"+Date.now(), title:title||"未命名筆記", body:text, ts:Date.now()});
+    save(); RENDERERS.memory(); toast("已加入記憶宮殿");
+  });
+  $$("[data-note-edit]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ editingNoteId=btn.getAttribute("data-note-edit"); RENDERERS.memory(); });
+  });
+  $$("[data-note-del]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-note-del");
+      S.memory.notes=S.memory.notes.filter(function(n){ return n.id!==id; });
+      save(); RENDERERS.memory(); toast("筆記已刪除");
+    });
+  });
+  var saveBtn=$("[data-note-save]",body);
+  if(saveBtn) saveBtn.addEventListener("click", function(){
+    var id=saveBtn.getAttribute("data-note-save");
+    S.memory.notes.forEach(function(n){
+      if(n.id===id){ n.title=$("#note-edit-title",body).value.trim()||n.title; n.body=$("#note-edit-body",body).value.trim(); }
+    });
+    editingNoteId=null; save(); RENDERERS.memory(); toast("筆記已儲存");
+  });
+  var cancelBtn=$("[data-note-cancel]",body);
+  if(cancelBtn) cancelBtn.addEventListener("click", function(){ editingNoteId=null; RENDERERS.memory(); });
+};
+
+/* ---------- 存檔 ---------- */
+RENDERERS.saves=function(){
+  var body=panelBody("saves"); panelFoot("saves").innerHTML="";
+  var p=S.progress;
+  var slotsHTML=S.saves.length?S.saves.map(function(sv,i){
+    return '<div class="list-row"><span class="lr-main"><span class="lr-title">'+esc(sv.title)+' · 第 '+sv.round+' 回合</span>'
+      +'<div class="lr-sub">'+esc(new Date(sv.ts).toLocaleString())+(sv.place?" · "+esc(sv.place):"")+'</div></span>'
+      +'<button type="button" class="small-btn" data-save-load="'+i+'">讀取</button>'
+      +'<button type="button" class="small-btn danger" data-save-del="'+i+'">刪除</button></div>';
+  }).join(""):'<p class="muted">還沒有手動存檔。主線進度會自動保存，這裡可以另外留幾個快照。</p>';
+  body.innerHTML='<div class="card"><h3 style="margin-top:0">目前進度</h3>'
+    +(p?'<p style="margin:0 0 12px;line-height:1.7">《'+esc(p.title)+'》第 '+p.round+' 回合'+(p.place?" · "+esc(p.place):"")+'</p>'
+        +'<button type="button" class="btn" id="save-snapshot">存成快照</button>'
+      :'<p class="muted" style="margin:0">尚未開始任何劇本。</p>')
+    +'</div>'
+    +'<div class="sec-title">存檔快照</div>'+slotsHTML
+    +'<div class="sec-title">整機備份</div>'
+    +'<p class="muted">把進度、訊息、記憶、導入的劇本和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
+    +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
+  var snap=$("#save-snapshot",body);
+  if(snap) snap.addEventListener("click", function(){
+    S.saves.unshift(JSON.parse(JSON.stringify({scriptKey:p.scriptKey,title:p.title,node:p.node,vars:p.vars,round:p.round,place:p.place,ended:p.ended,log:p.log,ts:Date.now()})));
+    save(); RENDERERS.saves(); toast("已存成快照");
+  });
+  $$("[data-save-load]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var sv=S.saves[Number(btn.getAttribute("data-save-load"))];
+      if(!sv) return;
+      if(!findScript(sv.scriptKey)){ toast("這個存檔的劇本已不存在（可能被刪除了）"); return; }
+      S.progress={scriptKey:sv.scriptKey,title:sv.title,node:sv.node,vars:sv.vars,round:sv.round,place:sv.place,ended:sv.ended,log:sv.log};
+      save(); refreshProgressWidget(); toast("已讀取存檔");
+      openApp("mainline"); mainlineView="play"; RENDERERS.mainline();
+    });
+  });
+  $$("[data-save-del]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      S.saves.splice(Number(btn.getAttribute("data-save-del")),1);
+      save(); RENDERERS.saves();
+    });
+  });
+  $("#backup-export",body).addEventListener("click", function(){
+    var copy=JSON.parse(JSON.stringify(S));
+    (copy.apiProfiles||[]).forEach(function(pr){ pr.key=""; });
+    downloadTextFile("小手機備份.json", JSON.stringify(copy,null,2), "application/json;charset=utf-8");
+    toast("備份已匯出（不含 API Key）");
+  });
+  $("#backup-file",body).addEventListener("change", function(e){
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var data=JSON.parse(String(reader.result||""));
+        if(!isRecord(data)) throw new Error("bad");
+        var keepKeys={};
+        (S.apiProfiles||[]).forEach(function(pr){ if(pr.key) keepKeys[pr.id]=pr.key; });
+        var d=defaultState();
+        for(var k in d){ if(data[k]!==undefined) S[k]=data[k]; }
+        if(!Array.isArray(S.apiProfiles)||!S.apiProfiles.length) S.apiProfiles=defaultApiProfiles();
+        S.apiProfiles.forEach(function(pr){ if(!pr.key && keepKeys[pr.id]) pr.key=keepKeys[pr.id]; });
+        if(!S.apiProfiles.some(function(pr){ return pr.id===S.activeApiId; })) S.activeApiId=S.apiProfiles[0].id;
+        normalizeThemeState(); save(); applyTheme(); renderHome(); renderTabbar();
+        toast("備份已導入"); RENDERERS.saves();
+      }catch(err){ toast("備份檔案格式不對，導入失敗"); }
+    };
+    reader.readAsText(file);
+  });
+};
+
+/* ---------- 設定 (incl. own API) ---------- */
+var apiTestMsg=null;
+RENDERERS.settings=function(){
+  var body=panelBody("settings"); panelFoot("settings").innerHTML="";
+  var cur=activeApi();
+  var profileTabs=S.apiProfiles.map(function(pr){
+    var on=pr.id===S.activeApiId;
+    var ready=!!(pr.base&&pr.key&&pr.model);
+    return '<button type="button" class="tab'+(on?" on":"")+'" data-api-profile="'+esc(pr.id)+'">'
+      +esc(pr.name||"未命名")+(ready?" ✓":"")+'</button>';
+  }).join("");
+  body.innerHTML=
+    '<div class="sec-title">接自己的 API</div>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以保存多組 API 配置並切換，自由文遊會用目前選中的那組敘事，並帶上記憶宮殿的內容。已預填三家中轉站的位址（可自行修改），Key 和模型請自己填。設定只存在這台手機本機（localStorage），Key 不會顯示在其他畫面，也不會包含在備份匯出裡。沒填完整或呼叫失敗時，會自動退回本機敘事。</p>'
+    +'<div class="tabs" style="margin-bottom:6px">'+profileTabs
+    +'<button type="button" class="tab" id="api-add">＋ 新增一組</button></div>'
+    +'<label class="muted" for="api-name">配置名稱</label>'
+    +'<input type="text" id="api-name" placeholder="例如 EazyData" value="'+esc(cur.name||"")+'" autocomplete="off" style="margin:6px 0 12px">'
+    +'<label class="muted" for="api-base">API 位址（Base URL，OpenAI 相容格式）</label>'
+    +'<input type="text" id="api-base" placeholder="https://api.example.com/v1" value="'+esc(cur.base||"")+'" autocomplete="off" style="margin:6px 0 12px">'
+    +'<label class="muted" for="api-key">API Key</label>'
+    +'<input type="password" id="api-key" placeholder="貼上這組的 Key" value="'+esc(cur.key||"")+'" autocomplete="off" style="margin:6px 0 12px;width:100%;border:1.5px solid #e2d2f2;border-radius:14px;padding:12px 14px;font-size:15px;background:#fff;color:#3d2c46;outline:none">'
+    +'<label class="muted" for="api-model">模型名稱</label>'
+    +'<input type="text" id="api-model" placeholder="填中轉站提供的模型名" value="'+esc(cur.model||"")+'" autocomplete="off" style="margin:6px 0 14px">'
+    +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="api-save">儲存這組設定</button>'
+    +'<button type="button" class="btn soft" id="api-test">測試連接</button>'
+    +'<button type="button" class="btn danger" id="api-delete">刪除這組</button></div>'
+    +(apiTestMsg?'<div class="'+(apiTestMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap">'+esc(apiTestMsg.text)+'</div>':"")
+    +'<p class="muted" style="margin-bottom:0">目前使用：'+esc(cur.name||"未命名")
+    +(apiConfigured()?"（模型 "+esc(cur.model)+"，自由文遊用這組敘事）":"（尚未填完整，自由文遊先用本機敘事）")+'</p></div>'
+
+    +'<div class="sec-title">一般</div>'
+    +'<div class="card" style="padding-top:6px;padding-bottom:6px">'
+    +'<div class="switch-row"><span class="sr-main"><b>音樂聲音</b><div class="muted">聽歌與劇本觸發的音樂</div></span>'
+    +'<button type="button" class="toggle'+(S.sound?" on":"")+'" id="set-sound" aria-label="音樂聲音開關"><i></i></button></div>'
+    +'<div class="switch-row" style="border-bottom:0"><span class="sr-main"><b>主題（鎖屏／桌布／圖標）</b><div class="muted">鎖屏：'+esc(wallLabel(S.wallLock))+' · 桌布：'+esc(wallLabel(S.wallHome))+'</div></span>'
+    +'<button type="button" class="small-btn" data-open-app="themes">更換</button></div></div>'
+
+    +'<div class="sec-title">下載與備份</div>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">把整台小手機下載成一個 HTML 檔，存到手機後離線也能開。進度存在開啟它的瀏覽器本機。</p>'
+    +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="set-download">'+icon("download",17)+'下載單檔版到手機</button>'
+    +'<button type="button" class="btn soft" data-open-app="saves">存檔與備份</button></div></div>'
+
+    +'<div class="sec-title">危險區</div>'
+    +'<div class="card"><p class="muted" style="margin-top:0">清除這台手機上的所有進度、訊息、記憶、導入劇本與 API 設定，回到剛開機的樣子。</p>'
+    +'<button type="button" class="btn danger" id="set-reset">清除全部資料</button></div>'
+    +'<p class="muted" style="text-align:center;margin-top:18px">小手機文遊機 · 單檔離線版</p>';
+
+  function readApiFields(){
+    return {
+      name:$("#api-name",body).value.trim(),
+      base:$("#api-base",body).value.trim(),
+      key:$("#api-key",body).value.trim(),
+      model:$("#api-model",body).value.trim()
+    };
+  }
+  function saveCurrentProfile(){
+    var cfg=readApiFields();
+    S.apiProfiles.forEach(function(pr){
+      if(pr.id===S.activeApiId){ pr.name=cfg.name||pr.name; pr.base=cfg.base; pr.key=cfg.key; pr.model=cfg.model; }
+    });
+    save();
+    return activeApi();
+  }
+  $$("[data-api-profile]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      saveCurrentProfile();
+      S.activeApiId=btn.getAttribute("data-api-profile");
+      save(); apiTestMsg=null; RENDERERS.settings();
+      toast("已切換到 "+(activeApi().name||"這組 API"));
+    });
+  });
+  $("#api-add",body).addEventListener("click", function(){
+    saveCurrentProfile();
+    var id="api"+Date.now();
+    S.apiProfiles.push({id:id, name:"新配置", base:"", key:"", model:""});
+    S.activeApiId=id; save(); apiTestMsg=null; RENDERERS.settings();
+  });
+  $("#api-delete",body).addEventListener("click", function(){
+    var name=activeApi().name||"這組";
+    S.apiProfiles=S.apiProfiles.filter(function(pr){ return pr.id!==S.activeApiId; });
+    if(!S.apiProfiles.length) S.apiProfiles=defaultApiProfiles();
+    S.activeApiId=S.apiProfiles[0].id;
+    save(); apiTestMsg={ok:true,text:"已刪除「"+name+"」這組配置。"}; RENDERERS.settings();
+  });
+  $("#api-save",body).addEventListener("click", function(){
+    var cfg=saveCurrentProfile();
+    apiTestMsg={ok:true, text:apiConfigured()
+      ? "「"+cfg.name+"」已儲存到本機。去「自由文遊」試試，敘事會用這組往下寫。"
+      : "已儲存，但這組還沒填完整（位址、Key、模型都要有），自由文遊會先用本機敘事。"};
+    RENDERERS.settings();
+  });
+  $("#api-test",body).addEventListener("click", function(){
+    var cfg=saveCurrentProfile();
+    if(!cfg.base||!cfg.key||!cfg.model){
+      apiTestMsg={ok:false, text:"請先把這組的 API 位址、Key、模型名稱都填好再測試。"}; RENDERERS.settings(); return;
+    }
+    apiTestMsg={ok:true, text:"測試連接中……"}; RENDERERS.settings();
+    fetch(apiUrl("/models"), {headers:{"Authorization":"Bearer "+cfg.key}})
+      .then(function(res){
+        if(!res.ok) throw new Error("HTTP "+res.status);
+        return res.json().catch(function(){ return {}; });
+      })
+      .then(function(){
+        apiTestMsg={ok:true, text:"連接成功！「"+cfg.name+"」可以用，自由文遊會用模型「"+cfg.model+"」敘事。"};
+        if(currentApp==="settings") RENDERERS.settings();
+      })
+      .catch(function(err){
+        apiTestMsg={ok:false, text:"連接失敗（"+(err&&err.message?err.message:"網路錯誤")+"）。常見原因：位址或 Key 填錯、服務不支援瀏覽器跨域（CORS）、或該服務沒有 /models 端點。可以確認一下中轉站的 API 域名是否正確並修改上面的位址。設定已儲存；若自由文遊呼叫也失敗，會自動退回本機敘事，不會壞掉。"};
+        if(currentApp==="settings") RENDERERS.settings();
+      });
+  });
+  $("#set-sound",body).addEventListener("click", function(){
+    S.sound=!S.sound; save();
+    if(!S.sound) stopMusic();
+    RENDERERS.settings();
+  });
+  $("#set-download",body).addEventListener("click", downloadPhoneFile);
+  var resetArmed=false;
+  $("#set-reset",body).addEventListener("click", function(e){
+    if(!resetArmed){ resetArmed=true; e.target.textContent="確定要清除全部資料？再點一次"; return; }
+    try{ window.localStorage.removeItem(LS_KEY); }catch(err){}
+    S=defaultState(); S.apiProfiles=defaultApiProfiles(); S.activeApiId=S.apiProfiles[0].id; normalizeThemeState(); save(); applyTheme();
+    openContactId=null; mainlineView="list"; stopMusic();
+    closeApp(); toast("已清除全部資料，回到剛開機的樣子");
+  });
+};
+
+/* ---------- download the whole phone as one file ---------- */
+function downloadPhoneFile(){
+  downloadTextFile("小手機文遊機.html", PRISTINE_HTML, "text/html;charset=utf-8");
+  toast("已開始下載，存到手機後用瀏覽器打開就能玩（不要停在檔案預覽畫面）");
+}
+$("#dl-btn").addEventListener("click", downloadPhoneFile);
+$("#howto-btn").addEventListener("click", function(){
+  $("#howto").classList.toggle("open");
+});
+
+/* ---------- init ---------- */
+applyTheme();
+buildPanels();
+seedMessages();
+tickClock();
+renderHome();
+renderTabbar();
+</script>
+</body>
+</html>
