@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
@@ -10,8 +13,6 @@
 <meta name="apple-mobile-web-app-title" content="小手機文遊機">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%238b6bb8'/%3E%3Cpath d='M64 18a34 34 0 1 0 18 44A27 27 0 0 1 64 18z' fill='%23ffe9a8'/%3E%3C/svg%3E">
 <title>小手機文遊機</title>
-<link rel="icon" type="image/png" href="apple-touch-icon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
@@ -456,6 +457,15 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .create-entry .ce-ic{flex:0 0 auto;width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;display:flex;align-items:center;justify-content:center}
 .create-entry b{font-size:16.5px;display:block}
 .create-entry span{font-size:13px;color:#93839f;line-height:1.55;display:block;margin-top:2px}
+select.wb-select{width:100%;border:1.5px solid #e2d2f2;border-radius:14px;padding:11px 13px;font-size:14.5px;background:#fff;color:#3d2c46;outline:none;min-height:44px}
+select.wb-select:focus{border-color:#b388e8}
+.contact-avatar-img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.wb-entry{border:1px solid #f0e6f9;border-radius:16px;padding:12px 13px;margin-bottom:10px;background:#fff}
+.wb-entry.off{opacity:.55}
+.card-setting{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.75;color:#5d4a6e;background:#faf6ff;border:1px solid #f0e6f9;border-radius:14px;padding:12px 13px;margin-top:10px}
+.wb-pick-row{display:flex;gap:9px;align-items:center;margin-bottom:12px}
+.wb-pick-row .wb-pick-label{flex:0 0 auto;font-size:13.5px;font-weight:800;color:#7a55ad}
+.wb-pick-row select{flex:1;min-width:0}
 
 /* preview / no-JS fallback: file previews (iOS Files, cloud drives) render
    the page without running scripts, which used to trap the user on the
@@ -702,6 +712,8 @@ function defaultState(){
     memory:{ scripts:{}, notes:[] },
     free:{ turn:0, place:"月台邊的小站", affinity:10, log:[], choices:[] },
     extraContacts:[],
+    worldBooks:[], globalWorldBookId:"", scriptWorldBooks:{},
+    characterCards:[],
     wechat:{ profile:{ name:"kitsu", gender:"未設定", region:"未設定", signature:"", wxid:"kitsu_phone", avatar:null },
              momentsBg:null, moments:[], seeded:false },
     weibo:{ posts:[], pushed:[], seeded:false },
@@ -807,10 +819,290 @@ function normalizeExtraState(){
   if(!S.messages||typeof S.messages!=="object") S.messages={};
   if(!S.unread||typeof S.unread!=="object") S.unread={};
   if(!Array.isArray(S.imported)) S.imported=[];
+  if(!Array.isArray(S.worldBooks)) S.worldBooks=[];
+  S.worldBooks=S.worldBooks.filter(function(b){
+    return b&&typeof b==="object"&&typeof b.id==="string"&&/^[A-Za-z0-9_-]+$/.test(b.id)&&cleanStr(b.name,80).trim();
+  }).slice(0,50).map(function(b){
+    var entries=Array.isArray(b.entries)?b.entries:[];
+    return { id:b.id, name:cleanStr(b.name,80).trim(), description:cleanStr(b.description,1000),
+      entries:entries.filter(function(e){ return e&&typeof e==="object"&&cleanStr(e.content,20000).trim(); })
+        .slice(0,500).map(function(e,ei){
+          return { id:(typeof e.id==="string"&&/^[A-Za-z0-9_-]+$/.test(e.id))?e.id:("e"+ei),
+            title:cleanStr(e.title,120),
+            keys:Array.isArray(e.keys)?e.keys.filter(function(k){ return typeof k==="string"&&k.trim(); })
+              .map(function(k){ return k.trim().slice(0,80); }).slice(0,20):[],
+            secondaryKeys:Array.isArray(e.secondaryKeys)?e.secondaryKeys.filter(function(k){ return typeof k==="string"&&k.trim(); })
+              .map(function(k){ return k.trim().slice(0,80); }).slice(0,20):[],
+            selective:!!e.selective,
+            content:cleanStr(e.content,20000),
+            constant:!!e.constant, enabled:e.enabled!==false,
+            order:typeof e.order==="number"&&isFinite(e.order)?e.order:ei };
+        }) };
+  });
+  if(typeof S.globalWorldBookId!=="string"||!S.worldBooks.some(function(b){ return b.id===S.globalWorldBookId; }))
+    S.globalWorldBookId="";
+  if(!S.scriptWorldBooks||typeof S.scriptWorldBooks!=="object"||Array.isArray(S.scriptWorldBooks)) S.scriptWorldBooks={};
+  Object.keys(S.scriptWorldBooks).forEach(function(k){
+    var v=S.scriptWorldBooks[k];
+    if(v!=="__none"&&!S.worldBooks.some(function(b){ return b.id===v; })) delete S.scriptWorldBooks[k];
+  });
+  if(!Array.isArray(S.characterCards)) S.characterCards=[];
+  S.characterCards=S.characterCards.filter(function(c){
+    return c&&typeof c==="object"&&typeof c.id==="string"&&/^[A-Za-z0-9_-]+$/.test(c.id)&&cleanStr(c.name,60).trim();
+  }).slice(0,100).map(function(c){
+    return { id:c.id, name:cleanStr(c.name,60).trim(),
+      description:cleanStr(c.description,20000), personality:cleanStr(c.personality,8000),
+      scenario:cleanStr(c.scenario,8000), firstMes:cleanStr(c.firstMes,8000),
+      mesExample:cleanStr(c.mesExample,12000), systemPrompt:cleanStr(c.systemPrompt,8000),
+      creatorNotes:cleanStr(c.creatorNotes,4000),
+      tags:Array.isArray(c.tags)?c.tags.filter(function(t){ return typeof t==="string"; })
+        .map(function(t){ return t.slice(0,40); }).slice(0,20):[],
+      avatar:isSafeImgData(c.avatar)?c.avatar:null,
+      source:cleanStr(c.source,20), createdAt:typeof c.createdAt==="number"?c.createdAt:Date.now() };
+  });
 }
 normalizeExtraState();
 function save(){
   try{ window.localStorage.setItem(LS_KEY, JSON.stringify(S)); return true; }catch(e){ return false; }
+}
+
+/* ---------- 世界書 (world info) & 角色卡 core ----------
+   A world book is a list of entries: constant entries always apply,
+   keyword entries apply when the recent story/chat text mentions one
+   of their keys. One book can be mounted globally; a script can bind
+   its own book, which wins over the global one. Character cards are
+   imported personas that join 通訊/微信 and feed AI narration. */
+function uid(prefix){
+  return (prefix||"id")+"_"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+}
+function parseKeysField(v){
+  if(Array.isArray(v)) return v.filter(function(k){ return typeof k==="string"&&k.trim(); })
+    .map(function(k){ return k.trim().slice(0,80); }).slice(0,20);
+  if(typeof v==="string"&&v.trim()){
+    if(v.trim().charAt(0)==="/") return [v.trim().slice(0,80)];
+    return v.split(/[,，、;；\n]/).map(function(k){ return k.trim().slice(0,80); })
+      .filter(Boolean).slice(0,20);
+  }
+  return [];
+}
+function normalizeWorldEntry(raw, idx){
+  if(!raw||typeof raw!=="object") return null;
+  var content=typeof raw.content==="string"?raw.content
+    :typeof raw.text==="string"?raw.text
+    :typeof raw.entry==="string"?raw.entry:"";
+  if(!content.trim()) return null;
+  var keys=parseKeysField(raw.key!==undefined?raw.key
+    :raw.keys!==undefined?raw.keys
+    :raw.keywords!==undefined?raw.keywords:raw.primaryKeys);
+  var secondary=parseKeysField(raw.keysecondary!==undefined?raw.keysecondary
+    :raw.secondaryKeys!==undefined?raw.secondaryKeys:raw.secondary_keys);
+  return {
+    id:(typeof raw.id==="string"&&/^[A-Za-z0-9_-]+$/.test(raw.id))?raw.id:uid("e"),
+    title:cleanStr(raw.comment||raw.name||raw.title||"",120),
+    keys:keys, secondaryKeys:secondary,
+    selective:!!raw.selective,
+    content:content.slice(0,20000),
+    constant:raw.constant===true||raw.isConstant===true||raw.type==="constant",
+    enabled:raw.disable!==true&&raw.disabled!==true&&raw.enabled!==false,
+    order:typeof raw.order==="number"?raw.order
+      :typeof raw.insertion_order==="number"?raw.insertion_order
+      :typeof raw.priority==="number"?raw.priority:idx
+  };
+}
+function parseWorldBookData(data, fallbackName){
+  if(!data||typeof data!=="object") return null;
+  var root=data;
+  if(isRecord(root.worldbook)) root=root.worldbook;
+  else if(isRecord(root.world_book)) root=root.world_book;
+  else if(isRecord(root.data)&&(root.data.entries!==undefined)) root=root.data;
+  var rawEntries=null;
+  if(Array.isArray(root)) rawEntries=root;
+  else if(isRecord(root.entries)) rawEntries=Object.keys(root.entries).map(function(k){ return root.entries[k]; });
+  else if(Array.isArray(root.entries)) rawEntries=root.entries;
+  else if(Array.isArray(root.data)) rawEntries=root.data;
+  if(!rawEntries) return null;
+  var entries=[];
+  rawEntries.forEach(function(e,i){ var n=normalizeWorldEntry(e,i); if(n) entries.push(n); });
+  if(!entries.length) return null;
+  var name=cleanStr(root.name||root.title||"",80).trim()||cleanStr(fallbackName||"",80).trim()||"未命名世界書";
+  return { name:name, description:cleanStr(root.description||"",1000), entries:entries.slice(0,500) };
+}
+function worldBookById(id){
+  var found=null;
+  (S.worldBooks||[]).forEach(function(b){ if(b.id===id) found=b; });
+  return found;
+}
+function effectiveWorldBook(scriptKey){
+  if(scriptKey&&S.scriptWorldBooks&&Object.prototype.hasOwnProperty.call(S.scriptWorldBooks,scriptKey)){
+    var bound=S.scriptWorldBooks[scriptKey];
+    if(bound==="__none") return null;
+    var book=worldBookById(bound);
+    if(book) return book;
+  }
+  return worldBookById(S.globalWorldBookId);
+}
+function keyMatches(key, text){
+  if(!key||!text) return false;
+  var m=String(key).match(/^\/(.+)\/([a-z]*)$/);
+  if(m){
+    try{ return new RegExp(m[1], m[2].indexOf("i")>=0?m[2]:m[2]+"i").test(text); }
+    catch(e){ return false; }
+  }
+  return text.toLowerCase().indexOf(String(key).toLowerCase())>=0;
+}
+function matchedWorldEntries(book, scanText){
+  if(!book) return [];
+  var text=String(scanText||"");
+  var hits=book.entries.filter(function(e){
+    if(e.enabled===false) return false;
+    if(e.constant) return true;
+    if(!e.keys.length) return false;
+    var primary=e.keys.some(function(k){ return keyMatches(k,text); });
+    if(!primary) return false;
+    if(e.selective&&e.secondaryKeys&&e.secondaryKeys.length)
+      return e.secondaryKeys.some(function(k){ return keyMatches(k,text); });
+    return true;
+  });
+  hits.sort(function(a,b){ return (a.order||0)-(b.order||0); });
+  return hits.slice(0,12);
+}
+function fillPlaceholders(text, charName){
+  var userName=(S.wechat&&S.wechat.profile&&S.wechat.profile.name)||"你";
+  return String(text||"")
+    .replace(/\{\{char\}\}/gi, charName||"角色")
+    .replace(/\{\{user\}\}/gi, userName);
+}
+function worldBookContext(scriptKey, scanText){
+  var book=effectiveWorldBook(scriptKey);
+  var hits=matchedWorldEntries(book, scanText);
+  if(!book||!hits.length) return "";
+  var total=0, lines=[];
+  hits.forEach(function(e){
+    var content=fillPlaceholders(e.content,"").trim();
+    if(total+content.length>8000) content=content.slice(0,Math.max(0,8000-total));
+    if(!content) return;
+    total+=content.length;
+    lines.push((e.title?"【"+e.title+"】":"")+content);
+  });
+  if(!lines.length) return "";
+  return "【世界書《"+book.name+"》設定（敘事時必須遵守，與劇本指令衝突時以世界書的世界觀設定為準）】\n"+lines.join("\n\n");
+}
+function worldBookLocalNote(scriptKey, scanText){
+  var book=effectiveWorldBook(scriptKey);
+  var hits=matchedWorldEntries(book, scanText);
+  if(!book||!hits.length) return "";
+  var parts=hits.slice(0,3).map(function(e){
+    var c=fillPlaceholders(e.content,"").replace(/\s+/g," ").trim();
+    return (e.title?e.title+"：":"")+(c.length>140?c.slice(0,140)+"…":c);
+  });
+  return "（世界書《"+book.name+"》參考："+parts.join("；")+"）";
+}
+function characterCardById(id){
+  var found=null;
+  (S.characterCards||[]).forEach(function(c){ if(c.id===id) found=c; });
+  return found;
+}
+function characterCardsInText(text, extraNames){
+  var t=String(text||"");
+  var names=Array.isArray(extraNames)?extraNames:[];
+  return (S.characterCards||[]).filter(function(c){
+    return (c.name&&t.indexOf(c.name)>=0)||names.indexOf(c.name)>=0;
+  });
+}
+function cardPersonaText(card){
+  var parts=[];
+  if(card.description) parts.push("設定："+fillPlaceholders(card.description,card.name));
+  if(card.personality) parts.push("性格："+fillPlaceholders(card.personality,card.name));
+  if(card.scenario) parts.push("情境："+fillPlaceholders(card.scenario,card.name));
+  if(card.mesExample) parts.push("對話範例："+fillPlaceholders(card.mesExample,card.name));
+  if(card.systemPrompt) parts.push(fillPlaceholders(card.systemPrompt,card.name));
+  return parts.join("\n").slice(0,6000);
+}
+function characterContext(text, extraNames){
+  var cards=characterCardsInText(text, extraNames);
+  if(!cards.length) return "";
+  return "【角色卡設定（這些角色出場時，言行與口吻必須符合設定）】\n"
+    +cards.map(function(c){ return "◆ "+c.name+"\n"+cardPersonaText(c); }).join("\n\n");
+}
+function characterLocalNote(text){
+  var cards=characterCardsInText(text);
+  if(!cards.length) return "";
+  return cards.slice(0,2).map(function(c){
+    var trait=(c.personality||c.description||"").replace(/\s+/g," ").trim();
+    trait=fillPlaceholders(trait,c.name);
+    if(trait.length>140) trait=trait.slice(0,140)+"…";
+    return trait?"（"+c.name+"的設定："+trait+"）":"";
+  }).filter(Boolean).join("\n");
+}
+function parseCharacterCardData(data){
+  if(!data||typeof data!=="object") return null;
+  var d=data;
+  if(isRecord(data.data)&&(data.data.name||data.data.char_name)) d=data.data;
+  var name=cleanStr(d.name||d.char_name||"",60).trim();
+  if(!name) return null;
+  function field(){
+    for(var i=0;i<arguments.length;i++){
+      if(typeof d[arguments[i]]==="string"&&d[arguments[i]].trim()) return d[arguments[i]];
+    }
+    return "";
+  }
+  return {
+    name:name,
+    description:field("description","char_persona","persona").slice(0,20000),
+    personality:field("personality").slice(0,8000),
+    scenario:field("scenario","world_scenario").slice(0,8000),
+    firstMes:field("first_mes","firstMessage","first_message","greeting").slice(0,8000),
+    mesExample:field("mes_example","example_dialogue","exampleDialogues").slice(0,12000),
+    systemPrompt:field("system_prompt","systemPrompt").slice(0,8000),
+    creatorNotes:field("creator_notes","creatorcomment","creatorNotes").slice(0,4000),
+    tags:Array.isArray(d.tags)?d.tags.filter(function(t){ return typeof t==="string"; }).slice(0,20):[],
+    embeddedBook:isRecord(d.character_book)?d.character_book
+      :(isRecord(data.data)&&isRecord(data.data.character_book)?data.data.character_book:null)
+  };
+}
+function worldBookSelectHTML(kind, scriptKey){
+  var books=S.worldBooks||[];
+  var globalBook=worldBookById(S.globalWorldBookId);
+  var opts="";
+  if(kind==="global"){
+    opts+='<option value=""'+(!S.globalWorldBookId?" selected":"")+'>不掛世界書</option>';
+    books.forEach(function(b){
+      opts+='<option value="'+esc(b.id)+'"'+(S.globalWorldBookId===b.id?" selected":"")+'>'+esc(b.name)+'（'+b.entries.length+' 條）</option>';
+    });
+    return '<select class="wb-select" data-wb-global aria-label="全域掛載的世界書">'+opts+'</select>';
+  }
+  var bound=(S.scriptWorldBooks&&Object.prototype.hasOwnProperty.call(S.scriptWorldBooks,scriptKey))
+    ?S.scriptWorldBooks[scriptKey]:"";
+  opts+='<option value=""'+(bound===""?" selected":"")+'>跟隨全域'+(globalBook?"（"+esc(globalBook.name)+"）":"（未掛）")+'</option>';
+  opts+='<option value="__none"'+(bound==="__none"?" selected":"")+'>不掛世界書</option>';
+  books.forEach(function(b){
+    opts+='<option value="'+esc(b.id)+'"'+(bound===b.id?" selected":"")+'>'+esc(b.name)+'（'+b.entries.length+' 條）</option>';
+  });
+  return '<select class="wb-select" data-wb-bind="'+esc(scriptKey)+'" aria-label="這個劇本綁定的世界書">'+opts+'</select>';
+}
+function bindWorldBookSelects(root, after){
+  $$("[data-wb-global]",root).forEach(function(sel){
+    sel.addEventListener("change", function(){
+      S.globalWorldBookId=sel.value||"";
+      save();
+      var b=worldBookById(S.globalWorldBookId);
+      toast(b?"全域世界書已掛上《"+b.name+"》":"已取消全域世界書");
+      if(after) after();
+    });
+  });
+  $$("[data-wb-bind]",root).forEach(function(sel){
+    sel.addEventListener("change", function(){
+      var key=sel.getAttribute("data-wb-bind");
+      if(!S.scriptWorldBooks) S.scriptWorldBooks={};
+      if(sel.value==="") delete S.scriptWorldBooks[key];
+      else S.scriptWorldBooks[key]=sel.value;
+      save();
+      var b=effectiveWorldBook(key);
+      toast(sel.value==="__none"?"這個劇本不掛世界書"
+        :b?"這個劇本的世界書：《"+b.name+"》":"這個劇本跟隨全域（目前未掛）");
+      if(after) after();
+    });
+  });
 }
 /* API profiles: presets for the user's relay stations; keys stay empty until the user fills them in */
 function defaultApiProfiles(){
@@ -1269,10 +1561,16 @@ function parseScript(raw){
     var promptText=typeof data.prompt==="string"?data.prompt:typeof data.instruction==="string"?data.instruction:"";
     if(!promptText.trim()) errors.push("指令劇本缺少 prompt（文遊指令）");
     if(errors.length) return {errors:errors.slice(0,8)};
+    var pchars=[];
+    if(Array.isArray(data.characters)) data.characters.forEach(function(c){
+      if(typeof c==="string"&&c.trim()) pchars.push(c.trim());
+      else if(isRecord(c)&&typeof c.name==="string"&&c.name.trim()) pchars.push(c.name.trim());
+    });
     return {script:{title:title, description:typeof data.description==="string"?data.description:"",
       icon:typeof data.icon==="string"?data.icon:"sparkles", kind:"prompt", prompt:promptText,
       orientation:typeof data.orientation==="string"?data.orientation:"",
-      idea:typeof data.idea==="string"?data.idea:"", variables:{}}, errors:[]};
+      idea:typeof data.idea==="string"?data.idea:"", variables:{}, characters:pchars,
+      hotsearch:(Array.isArray(data.hotsearch)||isRecord(data.hotsearch))?data.hotsearch:undefined}, errors:[]};
   }
   var variables={};
   if(isRecord(data.variables)) Object.keys(data.variables).forEach(function(k){ var v=toVar(data.variables[k]); if(v!==undefined) variables[k]=v; });
@@ -1380,7 +1678,16 @@ replies:["今晚下雨的話，書店會開門。","您預約的書到了，記�
    speaker, a message sender, a characters list) is added to the
    address book automatically, with a generated avatar + replies,
    and shows up in 通訊 and 微信 at the same time */
-function allContacts(){ return CONTACTS.concat(S.extraContacts||[]); }
+function cardContact(card){
+var hash=0;
+for(var i=0;i<card.name.length;i++) hash=(hash*31+card.name.charCodeAt(i))>>>0;
+return { id:card.id, name:card.name, color:CONTACT_COLORS[hash%CONTACT_COLORS.length],
+  avatar:card.avatar||null, cardId:card.id, fromScript:"角色卡", replies:[] };
+}
+function allContacts(){
+return CONTACTS.concat(S.extraContacts||[])
+  .concat((S.characterCards||[]).map(cardContact));
+}
 function contactByName(name){
 var found=null;
 allContacts().forEach(function(c){ if(c.name===name) found=c;});
@@ -1411,6 +1718,7 @@ save(); refreshBadges();
 return c;
 }
 function contactAvatarHTML(c,size){
+if(c.avatar&&isSafeImgData(c.avatar)) return '<img class="contact-avatar-img" src="'+esc(c.avatar)+'" alt="">';
 if(c.bear) return bearSVG(size||40);
 return esc(c.name.charAt(0));
 }
@@ -1910,7 +2218,7 @@ $$("[data-icon]").forEach(function(el){ el.innerHTML=icon(el.getAttribute("data-
 "use strict";
 /* ---------- script actions -> other apps ---------- */
 var APP_ALIASES = {"通訊":"messages","訊息":"messages","電話":"phone","音樂":"music","聽歌":"music","家園":"homeapp",
-"主線":"mainline","工具箱":"toolbox","設定":"settings","記憶":"memory","記憶宮殿":"memory","外出":"outing",
+"主線":"mainline","工具箱":"toolbox","世界書":"toolbox","角色卡":"toolbox","設定":"settings","記憶":"memory","記憶宮殿":"memory","外出":"outing",
 "遊戲大廳":"games","查手機":"checkphone","主題工坊":"themes","存檔":"saves","自由文遊":"free",
 "微信":"wechat","朋友圈":"wechat","微博":"weibo","熱搜":"weibo"};
 function runActions(actions){
@@ -1982,6 +2290,18 @@ if(S.progress&&S.progress.scriptKey&&S.progress.scriptKey.indexOf("imported:")==
 var pi=Number(S.progress.scriptKey.slice(9));
 if(pi===i) S.progress=null;
 else if(pi>i) S.progress.scriptKey="imported:"+(pi-1);
+}
+if(S.scriptWorldBooks){
+var nb={};
+Object.keys(S.scriptWorldBooks).forEach(function(k){
+if(k.indexOf("imported:")===0){
+var bi=Number(k.slice(9));
+if(bi===i) return;
+if(bi>i){ nb["imported:"+(bi-1)]=S.scriptWorldBooks[k]; return; }
+}
+nb[k]=S.scriptWorldBooks[k];
+});
+S.scriptWorldBooks=nb;
 }
 save(); refreshProgressWidget();
 toast("已刪除《"+(sc?sc.title:"")+"》");
@@ -2189,13 +2509,15 @@ return out;
 }
 
 /* ----- prompt （文遊指令） scripts ----- */
-function localPromptOpening(sc){
+function localPromptOpening(sc, scriptKey){
 var intro=(sc.description||"").trim();
 if(!intro&&sc.prompt) intro=sc.prompt.replace(/\s+/g," ").slice(0,160);
+var note=worldBookLocalNote(scriptKey, sc.title+" "+intro);
 return "《"+sc.title+"》開始了。\n\n"+(intro?intro+"\n\n":"")
-+"你站在故事的起點，周圍的一切都還帶著新鮮的氣息——人物、地點、還沒說出口的秘密，都在等你踏出第一步。\n\n接下來，你想做什麼？";
++"你站在故事的起點，周圍的一切都還帶著新鮮的氣息——人物、地點、還沒說出口的秘密，都在等你踏出第一步。"
++(note?"\n\n"+note:"")+"\n\n接下來，你想做什麼？";
 }
-function localPromptNarrate(action, sc){
+function localPromptNarrate(action, sc, scriptKey){
 var templates=[
 "你決定「"+action+"」。這個決定像一顆小石子落進水裡，漣漪一圈圈擴散開來：有人抬起頭看你，有人的表情變了，空氣裡的氣氛也跟著微妙地轉了方向。故事沒有停下來等你猶豫，它順著你的選擇，往前走了一大步。",
 "「"+action+"」——你付諸行動的瞬間，周圍的細節忽然都清晰起來：光線的角度、遠處的聲音、身邊人欲言又止的神情。事情朝著意想不到的方向發展了一步，而你隱約感覺到，這一步會被記得很久。",
@@ -2207,6 +2529,17 @@ if(meet){
 var c=ensureContact(meet[1], sc.title);
 if(c) text+="\n\n"+c.name+" 的名字被你記了下來——他已經加入你的通訊錄與微信好友，之後隨時可以找他聊天。";
 }
+var lastStory="";
+if(S.progress&&S.progress.log){
+for(var li=S.progress.log.length-1;li>=0;li--){
+if(S.progress.log[li].who==="story"){ lastStory=S.progress.log[li].text; break; }
+}
+}
+var scan=action+" "+lastStory;
+var wbNote=worldBookLocalNote(scriptKey, scan);
+var chNote=characterLocalNote(scan);
+if(wbNote) text+="\n\n"+wbNote;
+if(chNote) text+="\n\n"+chNote;
 return {text:text, choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"]};
 }
 function applyPromptDirectives(text, sc){
@@ -2230,10 +2563,14 @@ if(c) postWeibo(c.name, body);
 });
 return out.replace(/\n{3,}/g,"\n\n").trim();
 }
-function promptSystemPrompt(sc){
+function promptSystemPrompt(sc, scriptKey, scanText){
 var parts=[sc.prompt||""];
 var ol=orientationLine(sc.orientation);
 if(ol) parts.push(ol);
+var wbCtx=worldBookContext(scriptKey, scanText||"");
+if(wbCtx) parts.push(wbCtx);
+var chCtx=characterContext(scanText||"", sc.characters||[]);
+if(chCtx) parts.push(chCtx);
 parts.push("用繁體中文敘事，每回合 250-450 字，有描寫、有對話、有氛圍，不要替玩家做決定。");
 parts.push("敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
 parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】。這些標記不要出現在敘事正文裡。");
@@ -2259,7 +2596,7 @@ mainlineView="play"; RENDERERS.mainline(); refreshProgressWidget();
 if(apiConfigured()){
 promptBusy=true; RENDERERS.mainline();
 callChatAPI([
-{role:"system", content:promptSystemPrompt(sc)},
+{role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""))},
 {role:"user", content:"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
 ]).then(function(content){
 var r=parsePromptReply(content, sc);
@@ -2270,13 +2607,13 @@ rememberEvent(key, sc.title, r.text, "", {});
 if(currentApp==="mainline") RENDERERS.mainline();
 }).catch(function(err){
 promptNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已改用本機敘事開場。可到「設定」檢查 API。";
-S.progress.log.push({who:"story", text:localPromptOpening(sc)});
+S.progress.log.push({who:"story", text:localPromptOpening(sc, key)});
 S.progress.choices=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"];
 promptBusy=false; save();
 if(currentApp==="mainline") RENDERERS.mainline();
 });
 }else{
-S.progress.log.push({who:"story", text:localPromptOpening(sc)});
+S.progress.log.push({who:"story", text:localPromptOpening(sc, key)});
 S.progress.choices=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"];
 save(); RENDERERS.mainline();
 }
@@ -2307,16 +2644,16 @@ var recent=p.log.slice(-10).map(function(l){
 return (l.who==="me"?"玩家：":"敘事：")+l.text;
 }).join("\n");
 callChatAPI([
-{role:"system", content:promptSystemPrompt(sc)},
+{role:"system", content:promptSystemPrompt(sc, p.scriptKey, action+" "+recent)},
 {role:"user", content:digest+"【最近劇情】\n"+recent+"\n\n【玩家行動】"+action+"\n請往下敘事。"}
 ]).then(function(content){
 applyResult(parsePromptReply(content, sc));
 }).catch(function(err){
 promptNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），這一回合已改用本機敘事。";
-applyResult(localPromptNarrate(action, sc));
+applyResult(localPromptNarrate(action, sc, p.scriptKey));
 });
 }else{
-applyResult(localPromptNarrate(action, sc));
+applyResult(localPromptNarrate(action, sc, p.scriptKey));
 }
 }
 
@@ -2337,6 +2674,8 @@ body.innerHTML=
 +'<button type="button" class="small-btn" data-ml="list">‹ 劇本列表</button>'
 +'<span class="muted">第 '+pp.round+' 回合 · '+(apiConfigured()?"你的 API 敘事":"本機敘事")+'</span></div>'
 +'<h3 style="margin:0 0 10px;font-size:20px">'+esc(pp.title)+'</h3>'
++'<div class="wb-pick-row"><span class="wb-pick-label">世界書</span>'+worldBookSelectHTML("bind",pp.scriptKey)
++'<button type="button" class="small-btn" data-open-app="toolbox">管理</button></div>'
 +(promptNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(promptNotice)+'</div>':"")
 +(logHTML||'<div class="card"><span class="muted">正在請你的 API 寫開場……</span></div>')
 +(promptBusy&&pp.log.length?'<div class="card"><span class="muted">正在請你的 API 往下寫……</span></div>':"")
@@ -2350,6 +2689,7 @@ return '<button type="button" class="choice-btn" data-prompt-choice="'+esc(c)+'"
 foot.innerHTML='<div class="chat-inputbar"><input type="text" id="prompt-input" placeholder="輸入你的行動……" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="prompt-send" '+(promptBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
+bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
 $$("[data-prompt-choice]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ promptAct(btn.getAttribute("data-prompt-choice"));});
 });
@@ -2430,17 +2770,28 @@ return '<div class="card script-card">'
 : '<button type="button" class="btn" data-ml-start="'+esc(it.key)+'">開始</button>')
 +(!it.builtin
 ? '<button type="button" class="btn soft" data-ml-edit="'+it.index+'">編輯</button>'
++'<button type="button" class="btn soft" data-ml-export-json="'+it.index+'">匯出 JSON</button>'
++((sc.kind==="prompt"||sc.sourceType==="text")
+? '<button type="button" class="btn soft" data-ml-export-txt="'+it.index+'">匯出文字檔</button>' : "")
 +'<button type="button" class="btn danger" data-ml-del="'+it.index+'">刪除</button>'
 : "")
-+'</span></span></div>';
++'</span>'
++'<span class="wb-pick-row" style="margin:11px 0 0"><span class="wb-pick-label">世界書</span>'
++worldBookSelectHTML("bind",it.key)+'</span>'
++'</span></div>';
 }).join("");
 body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：數值、選項分支、條件與多結局。劇情中認識的角色會自動加入通訊錄與微信，大事還可能登上微博熱搜。</p>'
 +'<button type="button" class="create-entry" id="ml-create">'
 +'<span class="ce-ic">'+icon("plus",26)+'</span>'
 +'<span><b>導入我的劇本／新建劇本</b>'
 +'<span>粘貼文遊指令、自己寫一個、導入 JSON、文字格式、表單編輯器，五種方式都可以</span></span></button>'
++'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px"><span class="wb-pick-label">全域世界書</span>'
++worldBookSelectHTML("global")
++'<button type="button" class="small-btn" data-open-app="toolbox">管理世界書／角色卡</button></div>'
++'<p class="muted" style="margin:0">AI 模式（指令劇本、自由文遊）會自動帶入常駐條目與被關鍵字觸發的條目；每個劇本也可以在下面各自綁一本，綁定的優先於全域。</p></div>'
 +cards
 +'<button type="button" class="btn soft block" data-open-app="free">自由文遊：自己輸入行動往下寫</button>';
+bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
 $("#ml-create",body).addEventListener("click", function(){ openCreator("paste", null);});
 $$("[data-ml-start]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ startScript(btn.getAttribute("data-ml-start"));});
@@ -2454,6 +2805,16 @@ $$("[data-ml-del]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
 deleteImported(Number(btn.getAttribute("data-ml-del")));
 RENDERERS.mainline();
+});
+});
+$$("[data-ml-export-json]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+exportImportedScript(Number(btn.getAttribute("data-ml-export-json")), "json");
+});
+});
+$$("[data-ml-export-txt]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+exportImportedScript(Number(btn.getAttribute("data-ml-export-txt")), "txt");
 });
 });
 };
@@ -2509,7 +2870,7 @@ html+='<div class="field-label">劇本名稱</div>'
 html+='<div class="field-label">劇本 JSON</div>'
 +'<textarea id="cj-text" rows="11" placeholder="把劇本 JSON 貼在這裡……" aria-label="劇本 JSON">'+esc(createDraft.jsonText)+'</textarea>'
 +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
-+'<label class="btn soft" style="cursor:pointer">選檔案導入<input type="file" id="cj-file" accept=".json,application/json" style="display:none"></label>'
++'<label class="btn soft" style="cursor:pointer">選檔案導入<input type="file" id="cj-file" accept=".json,.txt,application/json,text/plain" style="display:none"></label>'
 +'<button type="button" class="btn ghost" id="cj-template">填入範本</button></div>'
 +'<div class="card" style="margin-top:14px"><p class="muted" style="margin:0;line-height:1.85">'
 +'<b>title</b> 劇本名、<b>variables</b> 初始數值、<b>start</b> 起始場景、<b>nodes</b> 場景表、<b>characters</b> 角色名單（自動加入通訊錄）、<b>hotsearch</b> 這個劇本的微博熱搜。<br>'
@@ -2627,8 +2988,25 @@ if(cjFile) cjFile.addEventListener("change", function(e){
 var file=e.target.files&&e.target.files[0]; if(!file) return;
 var reader=new FileReader();
 reader.onload=function(){
-createDraft.jsonText=String(reader.result||"");
+var text=String(reader.result||"");
+if(/\.txt$/i.test(file.name||"")||text.trim().charAt(0)!=="{"){
+var parsed=parsePromptTextFile(text, (file.name||"").replace(/\.txt$/i,""));
+if(parsed.body.indexOf("#場景")>=0){
+createMode="text";
+createDraft.textTitle=parsed.title;
+createDraft.textBody=parsed.body;
+createMsg={ok:true,text:"文字劇本已讀入，確認後按「保存並開始玩」或「只保存」。"};
+}else{
+createMode="paste";
+createDraft.pasteTitle=parsed.title;
+createDraft.pastePrompt=parsed.body;
+createDraft.orientation=parsed.orientation||"";
+createMsg={ok:true,text:"指令劇本已讀入，確認後按「保存並開始玩」或「只保存」。"};
+}
+}else{
+createDraft.jsonText=text;
 createMsg={ok:true,text:"檔案已讀入，按「導入並開始玩」或「只導入」完成。"};
+}
 RENDERERS.mainline();
 };
 reader.onerror=function(){
@@ -2823,6 +3201,15 @@ S.free.place=scene.place;
 text+="\n"+scene.open;
 }
 if(cat==="talk"||cat==="eat") S.free.affinity=clamp(S.free.affinity+3,0,100);
+var lastFree="";
+for(var fi=S.free.log.length-1;fi>=0;fi--){
+if(S.free.log[fi].who==="story"){ lastFree=S.free.log[fi].text; break; }
+}
+var freeScan=action+" "+lastFree+" "+S.free.place;
+var wbNote2=worldBookLocalNote("", freeScan);
+var chNote2=characterLocalNote(freeScan);
+if(wbNote2) text+="\n\n"+wbNote2;
+if(chNote2) text+="\n\n"+chNote2;
 return {text:text, choices:FREE_CHOICES.slice()};
 }
 function apiConfigured(){
@@ -2836,6 +3223,11 @@ function callOwnAPI(action){
 var digest=memoryDigest();
 var recent=S.free.log.slice(-10).map(function(l){ return (l.who==="me"?"玩家：":"敘事：")+l.text;}).join("\n");
 var system="你是一個文字遊戲（文遊）的敘事者，用繁體中文寫作。根據玩家的行動把故事往下寫一小段（120-220字），保持人物與地點一致，文風溫柔有畫面感，不要替玩家做決定。最後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。";
+var freeScanText=action+" "+recent+" "+S.free.place;
+var wbCtxFree=worldBookContext("", freeScanText);
+if(wbCtxFree) system+="\n\n"+wbCtxFree;
+var chCtxFree=characterContext(freeScanText);
+if(chCtxFree) system+="\n\n"+chCtxFree;
 var user=(digest?"\n"+digest+"\n\n":"")
 +""+S.free.place+""+S.free.affinity+"\n"
 +(recent?"\n"+recent+"\n":"")
@@ -2904,7 +3296,9 @@ return l.who==="me"
 +'<p class="muted" style="margin-bottom:0">輸入你想做的事，或點下面的選項，故事就會往下寫。'
 +(apiConfigured()?"目前使用你自己的 API 敘事，並會帶上記憶宮殿的內容。":"目前使用本機敘事；到「設定」接上自己的 API 後，會改用你的模型往下寫。")+'</p></div>';
 var choices=(f.choices&&f.choices.length?f.choices:FREE_CHOICES);
-body.innerHTML='<div class="chips" style="margin-bottom:12px"><span class="chip">⌖ '+esc(f.place)+'</span>'
+body.innerHTML='<div class="wb-pick-row"><span class="wb-pick-label">世界書</span>'+worldBookSelectHTML("global")
++'<button type="button" class="small-btn" data-open-app="toolbox">管理</button></div>'
++'<div class="chips" style="margin-bottom:12px"><span class="chip">⌖ '+esc(f.place)+'</span>'
 +'<span class="chip">好感 '+f.affinity+'</span><span class="chip">第 '+Math.max(f.turn,1)+' 回合</span>'
 +'<span class="chip">'+(apiConfigured()?"你的 API 敘事":"本機敘事")+'</span></div>'
 +(freeNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(freeNotice)+'</div>':"")
@@ -2918,6 +3312,7 @@ return '<button type="button" class="choice-btn" data-free-choice="'+esc(c)+'" '
 foot.innerHTML='<div class="chat-inputbar"><input type="text" id="free-input" placeholder="輸入你的行動，例如：推開小店的門" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="free-send" '+(freeBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
+bindWorldBookSelects(body, function(){ RENDERERS.free(); });
 $$("[data-free-choice]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ freeAct(btn.getAttribute("data-free-choice"));});
 });
@@ -2945,6 +3340,57 @@ function seedMessages(){
   };
   save();
 }
+function localCardReply(card, userText){
+  var trait=(card.personality||card.description||"").replace(/\s+/g," ").trim();
+  trait=fillPlaceholders(trait, card.name);
+  if(trait.length>110) trait=trait.slice(0,110)+"…";
+  var u=String(userText||"").trim();
+  if(/你是誰|介紹一下|你叫什麼|你的名字/.test(u)){
+    var desc=fillPlaceholders((card.description||trait||"").replace(/\s+/g," ").trim(), card.name);
+    if(desc.length>180) desc=desc.slice(0,180)+"…";
+    return "我是"+card.name+"。"+desc;
+  }
+  if(/^(你好|嗨|哈囉|hi|hello|早安|晚安)/i.test(u)){
+    return "嗯，我在。"+(trait?trait+"——所以你找我，我都會認真回。":"你找我，我都會認真回。");
+  }
+  var templates=[
+    "你說的「"+u+"」我記下了。"+(trait?trait+"，所以我不會隨便敷衍你。":"")+"再多跟我說一點，我想聽完。",
+    "嗯……「"+u+"」是嗎。"+(trait?"照我的性子（"+trait+"），我會這樣回你：好，我陪你把這件事弄清楚。":"好，我陪你把這件事弄清楚。"),
+    "收到。"+(trait?trait+"——這就是我，說話可能不繞彎，但每一句都是真的。":"")+"你剛剛說的，我都有放在心上。"
+  ];
+  return pick(templates);
+}
+function replyToContact(c, userText, after){
+  var card=c.cardId?characterCardById(c.cardId):null;
+  function deliver(text){
+    pushMessage(c.id,"them",text);
+    if(after) after();
+  }
+  if(card&&apiConfigured()){
+    var hist=(S.messages[c.id]||[]).slice(-10).map(function(m){
+      return {role:m.from==="me"?"user":"assistant", content:m.text};
+    });
+    var scan=userText+" "+hist.map(function(h){ return h.content; }).join(" ");
+    var wbCtx=worldBookContext("", scan);
+    var system="你正在扮演角色「"+card.name+"」，用繁體中文以第一人稱在聊天軟體裡回覆對方。"
+      +"回覆要像真人傳訊息：1-3 句、自然口語、符合角色的性格與口吻，不要旁白、不要動作描寫括號、不要跳出角色。"
+      +"\n\n【角色設定】\n"+cardPersonaText(card)
+      +(wbCtx?"\n\n"+wbCtx:"");
+    callChatAPI([{role:"system",content:system}].concat(hist)).then(function(content){
+      var text=String(content||"").trim().replace(new RegExp("^"+card.name+"[:：]\\s*"),"");
+      deliver(text||localCardReply(card,userText));
+    }).catch(function(){
+      deliver(localCardReply(card,userText));
+    });
+    return;
+  }
+  setTimeout(function(){
+    if(card){ deliver(localCardReply(card,userText)); return; }
+    replyIdx[c.id]=((replyIdx[c.id]||0)+1);
+    var reps=(c.replies&&c.replies.length)?c.replies:defaultReplies(c.name);
+    deliver(reps[(replyIdx[c.id]-1)%reps.length]);
+  }, 1100);
+}
 RENDERERS.messages=function(){
   var body=panelBody("messages"), foot=panelFoot("messages");
   seedMessages();
@@ -2964,12 +3410,9 @@ RENDERERS.messages=function(){
     function send(){
       var v=input.value.trim(); if(!v) return; input.value="";
       pushMessage(c.id,"me",v); RENDERERS.messages();
-      setTimeout(function(){
-        replyIdx[c.id]=((replyIdx[c.id]||0)+1);
-        var reps=(c.replies&&c.replies.length)?c.replies:defaultReplies(c.name);
-        pushMessage(c.id,"them", reps[(replyIdx[c.id]-1)%reps.length]);
+      replyToContact(c, v, function(){
         if(currentApp==="messages") RENDERERS.messages();
-      }, 1100);
+      });
     }
     $("#msg-send",foot).addEventListener("click", send);
     input.addEventListener("keydown", function(e){ if(e.key==="Enter") send(); });
@@ -3069,12 +3512,9 @@ RENDERERS.wechat=function(){
     function send(){
       var v=input.value.trim(); if(!v) return; input.value="";
       pushMessage(c.id,"me",v); RENDERERS.wechat();
-      setTimeout(function(){
-        replyIdx[c.id]=((replyIdx[c.id]||0)+1);
-        var reps=(c.replies&&c.replies.length)?c.replies:defaultReplies(c.name);
-        pushMessage(c.id,"them", reps[(replyIdx[c.id]-1)%reps.length]);
+      replyToContact(c, v, function(){
         if(currentApp==="wechat") RENDERERS.wechat();
-      },1100);
+      });
     }
     $("#wx-send",foot).addEventListener("click", send);
     input.addEventListener("keydown", function(e){ if(e.key==="Enter") send(); });
@@ -3266,7 +3706,7 @@ RENDERERS.wechat=function(){
           return '<button type="button" class="wx-row" data-wx-contact="'+c.id+'">'
             +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
             +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+'</span>'
-            +'<span class="cr-last">'+esc(c.fromScript?("來自《"+c.fromScript+"》"):"微信好友")+'</span></span></button>';
+            +'<span class="cr-last">'+esc(c.cardId?"角色卡好友":c.fromScript?("來自《"+c.fromScript+"》"):"微信好友")+'</span></span></button>';
         }).join("")+'</div>';
   }else if(wechatView==="discover"){
     var latest=S.wechat.moments[0];
@@ -4192,27 +4632,584 @@ function downloadTextFile(filename, text, mime){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
 }
-function importScriptText(raw){
-  var result=parseScript(raw);
-  if(result.errors.length){
-    toolboxMsg={ok:false, text:"導入失敗：\n· "+result.errors.join("\n· ")};
+function safeFilename(name){
+  return String(name||"劇本").replace(/[\\/:*?"<>|]/g,"_").trim()||"劇本";
+}
+/* exported .txt scripts carry a small header so they can be
+   re-imported: 劇本名稱 / 性向 lines, a --- separator, then the body
+   (文遊指令, or the #場景 text format) */
+function parsePromptTextFile(raw, fallbackTitle){
+  var lines=String(raw||"").replace(/\r\n/g,"\n").split("\n");
+  var title=String(fallbackTitle||"").trim()||"未命名劇本";
+  var orientation="", idx=0;
+  while(idx<lines.length){
+    var line=lines[idx].trim();
+    var tm=line.match(/^(?:劇本名稱|標題|title)[:：]\s*(.+)$/i);
+    var om=line.match(/^(?:性向|orientation)[:：]\s*(.+)$/i);
+    if(tm){ title=tm[1].trim(); idx++; continue; }
+    if(om){ orientation=om[1].trim(); idx++; continue; }
+    if(line==="---"){ idx++; break; }
+    break;
+  }
+  return { title:title, orientation:orientation,
+    body:lines.slice(idx).join("\n").trim() };
+}
+function exportScriptData(sc){
+  if(sc.kind==="prompt"){
+    return { title:sc.title, description:sc.description||"", icon:sc.icon||"sparkles",
+      kind:"prompt", prompt:sc.prompt||"", orientation:sc.orientation||"",
+      idea:sc.idea||"", characters:sc.characters||[], hotsearch:sc.hotsearch };
+  }
+  return { title:sc.title, description:sc.description||"", icon:sc.icon||"book",
+    variables:sc.variables||{}, start:sc.start, nodes:sc.nodes,
+    characters:sc.characters||[], hotsearch:sc.hotsearch };
+}
+function exportImportedScript(i, format){
+  var sc=S.imported[i]; if(!sc) return;
+  if(format==="txt"){
+    var bodyText=sc.kind==="prompt"?(sc.prompt||""):(sc.sourceText||"");
+    if(!bodyText){ toast("這個劇本只能匯出 JSON"); return; }
+    var header="劇本名稱："+sc.title+"\n"
+      +(sc.orientation?"性向："+sc.orientation+"\n":"")+"---\n";
+    downloadTextFile(safeFilename(sc.title)+".txt", header+bodyText, "text/plain;charset=utf-8");
   }else{
-    S.imported.push(result.script); save();
-    toolboxMsg={ok:true, text:"已導入《"+result.script.title+"》，去「主線」就能開始玩。"};
-    rememberEvent("imported:"+(S.imported.length-1), result.script.title, "導入了自己的劇本《"+result.script.title+"》", "", result.script.variables);
+    downloadTextFile(safeFilename(sc.title)+".json",
+      JSON.stringify(exportScriptData(sc),null,2), "application/json;charset=utf-8");
+  }
+  toast("已匯出《"+sc.title+"》，檔案可以再導入回來玩");
+}
+function importScriptText(raw, filename){
+  var text=String(raw||""), script=null, errors=null;
+  if(text.trim().charAt(0)==="{"){
+    var result=parseScript(text);
+    if(result.errors.length) errors=result.errors; else script=result.script;
+  }else{
+    var parsed=parsePromptTextFile(text, String(filename||"").replace(/\.txt$/i,""));
+    if(parsed.body.indexOf("#場景")>=0){
+      var rt=parseTextScript(parsed.title, parsed.body);
+      if(rt.errors.length) errors=rt.errors;
+      else{ script=rt.script; script.sourceType="text"; script.sourceText=parsed.body; }
+    }else if(parsed.body){
+      script={ title:parsed.title, description:"", icon:"sparkles", kind:"prompt",
+        prompt:parsed.body, orientation:parsed.orientation||"", variables:{},
+        characters:[], sourceType:"paste" };
+    }else errors=["檔案是空的，或格式不對"];
+  }
+  if(errors){
+    toolboxMsg={ok:false, text:"導入失敗：\n· "+errors.join("\n· ")};
+  }else{
+    S.imported.push(script); save();
+    toolboxMsg={ok:true, text:"已導入《"+script.title+"》，去「主線」就能開始玩。"};
+    rememberEvent("imported:"+(S.imported.length-1), script.title, "導入了自己的劇本《"+script.title+"》", "", script.variables);
+    toast("已導入《"+script.title+"》");
   }
   RENDERERS.toolbox();
+}
+
+/* ---------- 世界書管理 ---------- */
+var wbEditingBookId=null, wbEntryDraft=null, cardViewingId=null;
+function addWorldBook(parsed, autoMount){
+  var book={ id:uid("wb"), name:parsed.name, description:parsed.description||"",
+    entries:parsed.entries };
+  S.worldBooks.push(book);
+  var mounted=false;
+  if(autoMount&&!S.globalWorldBookId){ S.globalWorldBookId=book.id; mounted=true; }
+  save();
+  return { book:book, mounted:mounted };
+}
+function importWorldBookText(raw, filename){
+  var data=null;
+  try{ data=JSON.parse(String(raw||"")); }catch(e){}
+  var parsed=data?parseWorldBookData(data, String(filename||"").replace(/\.json$/i,"")):null;
+  if(!parsed){
+    toolboxMsg={ok:false, text:"世界書導入失敗：找不到 entries 條目。支援酒館/SillyTavern world info 格式（entries 裡每條有 key、content、constant、disable），條目是物件或陣列都可以。"};
+  }else{
+    var r=addWorldBook(parsed, true);
+    toolboxMsg={ok:true, text:"已導入世界書《"+r.book.name+"》（"+r.book.entries.length+" 條）"
+      +(r.mounted?"，已自動掛為全域世界書。":"。可在下方設為全域，或在主線幫每個劇本各自綁定。")};
+    toast("世界書《"+r.book.name+"》已導入");
+  }
+  RENDERERS.toolbox();
+}
+function collectWbEntryDraft(body){
+  if(!wbEntryDraft) return;
+  var t=$("#wb-e-title",body);
+  if(!t) return;
+  wbEntryDraft.title=t.value;
+  wbEntryDraft.keys=$("#wb-e-keys",body).value;
+  wbEntryDraft.content=$("#wb-e-content",body).value;
+}
+function worldBookManagerHTML(){
+  var books=S.worldBooks||[];
+  var listHTML=books.length?books.map(function(b){
+    var isGlobal=S.globalWorldBookId===b.id;
+    var boundCount=Object.keys(S.scriptWorldBooks||{}).filter(function(k){
+      return S.scriptWorldBooks[k]===b.id;
+    }).length;
+    var constCount=b.entries.filter(function(e){ return e.constant&&e.enabled!==false; }).length;
+    var html='<div class="card"><div class="row" style="align-items:flex-start">'
+      +'<span style="flex:1;min-width:0"><b style="font-size:16px">'+esc(b.name)+'</b>'
+      +(isGlobal?' <span class="chip">全域掛載中</span>':"")
+      +'<div class="muted">'+b.entries.length+' 條（常駐 '+constCount+'）'
+      +(boundCount?' · '+boundCount+' 個劇本綁定':"")+'</div></span></div>'
+      +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
+      +(isGlobal
+        ? '<button type="button" class="small-btn" data-wb-global-set="">取消全域掛載</button>'
+        : '<button type="button" class="small-btn" data-wb-global-set="'+b.id+'">設為全域</button>')
+      +'<button type="button" class="small-btn" data-wb-edit-book="'+b.id+'">'
+      +(wbEditingBookId===b.id?"收起條目":"編輯條目")+'</button>'
+      +'<button type="button" class="small-btn danger" data-wb-del-book="'+b.id+'">刪除整本</button></div>';
+    if(wbEditingBookId===b.id){
+      html+='<div style="margin-top:14px"><div class="field-label">世界書名稱</div>'
+        +'<div class="row"><input type="text" id="wb-rename-'+b.id+'" value="'+esc(b.name)+'" aria-label="世界書名稱" style="flex:1">'
+        +'<button type="button" class="btn soft" data-wb-rename="'+b.id+'">改名</button></div>'
+        +'<div class="field-label">條目<span class="muted">常駐永遠生效；關鍵字命中劇情文字才注入</span></div>'
+        +(b.entries.length?b.entries.map(function(e){
+            return '<div class="wb-entry'+(e.enabled===false?" off":"")+'">'
+              +'<div class="row" style="align-items:flex-start"><span style="flex:1;min-width:0">'
+              +'<b>'+esc(e.title||(e.keys.join("、")||"未命名條目"))+'</b> '
+              +(e.constant?'<span class="chip">常駐</span>'
+                :'<span class="chip">關鍵字：'+esc(e.keys.join("、")||"未設")+'</span>')
+              +(e.enabled===false?' <span class="chip">已停用</span>':"")
+              +'<div class="muted" style="margin-top:4px">'+esc(e.content.replace(/\s+/g," ").slice(0,90))
+              +(e.content.length>90?"…":"")+'</div></span></div>'
+              +'<div class="row" style="margin-top:9px;flex-wrap:wrap">'
+              +'<button type="button" class="small-btn" data-wb-entry-toggle="'+b.id+':'+e.id+'">'
+              +(e.enabled===false?"啟用":"停用")+'</button>'
+              +'<button type="button" class="small-btn" data-wb-entry-edit="'+b.id+':'+e.id+'">編輯</button>'
+              +'<button type="button" class="small-btn danger" data-wb-entry-del="'+b.id+':'+e.id+'">刪除</button>'
+              +'</div></div>';
+          }).join(""):'<p class="muted">還沒有條目，按下面「新增條目」寫第一條。</p>');
+      if(wbEntryDraft&&wbEntryDraft.bookId===b.id){
+        html+='<div class="wb-entry" style="background:#faf6ff">'
+          +'<b>'+(wbEntryDraft.entryId?"編輯條目":"新增條目")+'</b>'
+          +'<div class="field-label">條目標題（可空）</div>'
+          +'<input type="text" id="wb-e-title" value="'+esc(wbEntryDraft.title)+'" placeholder="例：月台小站的規矩" aria-label="條目標題">'
+          +'<div class="field-label">觸發方式</div>'
+          +'<div class="orient-row">'
+          +'<button type="button" class="orient-btn'+(!wbEntryDraft.constant?" on":"")+'" data-wb-entry-constant="0"><i></i>關鍵字觸發</button>'
+          +'<button type="button" class="orient-btn'+(wbEntryDraft.constant?" on":"")+'" data-wb-entry-constant="1"><i></i>常駐生效</button>'
+          +'</div>'
+          +'<div class="field-label">關鍵字<span class="muted">逗號分隔，劇情提到就注入</span></div>'
+          +'<input type="text" id="wb-e-keys" value="'+esc(wbEntryDraft.keys)+'" placeholder="例：月台, 末班車, 販賣機" aria-label="關鍵字">'
+          +'<div class="field-label">條目內容</div>'
+          +'<textarea id="wb-e-content" rows="5" placeholder="寫下這條設定，AI 敘事時會照著寫" aria-label="條目內容">'+esc(wbEntryDraft.content)+'</textarea>'
+          +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
+          +'<button type="button" class="btn" id="wb-entry-save">保存條目</button>'
+          +'<button type="button" class="btn ghost" id="wb-entry-cancel">取消</button></div></div>';
+      }else{
+        html+='<button type="button" class="btn soft block" data-wb-add-entry="'+b.id+'">＋ 新增條目</button>';
+      }
+      html+='</div>';
+    }
+    return html+'</div>';
+  }).join(""):'<p class="muted">還沒有世界書。新建一本自己寫，或導入你存好的世界書 JSON。</p>';
+  return '<div class="sec-title">世界書</div>'
+    +'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px">'
+    +'<span class="wb-pick-label">全域掛載</span>'+worldBookSelectHTML("global")+'</div>'
+    +'<p class="muted" style="margin:0 0 12px">玩 AI 模式（自由文遊、指令劇本）時，常駐條目永遠帶入，關鍵字條目在劇情提到關鍵字時帶入；角色卡聊天也會參考。每個劇本可在「主線」各自綁一本，綁定的優先於全域。</p>'
+    +'<div class="row"><input type="text" id="wb-new-name" placeholder="新世界書名稱" aria-label="新世界書名稱" style="flex:1">'
+    +'<button type="button" class="btn soft" id="wb-new-btn">新建世界書</button></div>'
+    +'<textarea id="wb-paste" rows="4" placeholder="把世界書 JSON 貼在這裡（酒館 world info 格式）……" aria-label="世界書 JSON" style="margin-top:12px"></textarea>'
+    +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
+    +'<button type="button" class="btn" id="wb-import-paste">'+icon("upload",17)+'導入貼上的世界書</button>'
+    +'<label class="btn soft" style="cursor:pointer">選檔案導入<input type="file" id="wb-file" accept=".json,application/json" style="display:none"></label>'
+    +'</div></div>'
+    +listHTML;
+}
+function bindWorldBookManager(body){
+  bindWorldBookSelects(body, function(){ RENDERERS.toolbox(); });
+  var newBtn=$("#wb-new-btn",body);
+  if(newBtn) newBtn.addEventListener("click", function(){
+    var name=$("#wb-new-name",body).value.trim()||"未命名世界書";
+    var r=addWorldBook({name:name, description:"", entries:[]}, true);
+    wbEditingBookId=r.book.id;
+    wbEntryDraft={bookId:r.book.id, entryId:null, title:"", keys:"", content:"", constant:true};
+    toolboxMsg={ok:true, text:"已新建世界書《"+name+"》"+(r.mounted?"，已掛為全域。":"。")+"在下面寫第一條條目吧。"};
+    RENDERERS.toolbox();
+  });
+  var pasteBtn=$("#wb-import-paste",body);
+  if(pasteBtn) pasteBtn.addEventListener("click", function(){
+    var v=$("#wb-paste",body).value;
+    if(!v.trim()){ toolboxMsg={ok:false,text:"先把世界書 JSON 貼進上面的框框。"}; RENDERERS.toolbox(); return; }
+    importWorldBookText(v, "");
+  });
+  var wbFile=$("#wb-file",body);
+  if(wbFile) wbFile.addEventListener("change", function(e){
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(){ importWorldBookText(String(reader.result||""), file.name); };
+    reader.onerror=function(){ toolboxMsg={ok:false,text:"讀取檔案失敗，請再試一次。"}; RENDERERS.toolbox(); };
+    reader.readAsText(file);
+  });
+  $$("[data-wb-global-set]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      S.globalWorldBookId=btn.getAttribute("data-wb-global-set")||"";
+      save();
+      var b=worldBookById(S.globalWorldBookId);
+      toast(b?"全域世界書已掛上《"+b.name+"》":"已取消全域世界書");
+      RENDERERS.toolbox();
+    });
+  });
+  $$("[data-wb-edit-book]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-wb-edit-book");
+      wbEditingBookId=(wbEditingBookId===id)?null:id;
+      wbEntryDraft=null;
+      RENDERERS.toolbox();
+    });
+  });
+  $$("[data-wb-del-book]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-wb-del-book");
+      var b=worldBookById(id);
+      S.worldBooks=S.worldBooks.filter(function(x){ return x.id!==id; });
+      if(S.globalWorldBookId===id) S.globalWorldBookId="";
+      Object.keys(S.scriptWorldBooks||{}).forEach(function(k){
+        if(S.scriptWorldBooks[k]===id) delete S.scriptWorldBooks[k];
+      });
+      if(wbEditingBookId===id){ wbEditingBookId=null; wbEntryDraft=null; }
+      save();
+      toolboxMsg={ok:true, text:"已刪除世界書《"+(b?b.name:"")+"》"};
+      RENDERERS.toolbox();
+    });
+  });
+  $$("[data-wb-rename]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var b=worldBookById(btn.getAttribute("data-wb-rename"));
+      var input=$("#wb-rename-"+b.id,body);
+      if(b&&input&&input.value.trim()){ b.name=input.value.trim().slice(0,80); save(); toast("已改名為《"+b.name+"》"); }
+      RENDERERS.toolbox();
+    });
+  });
+  $$("[data-wb-entry-toggle]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var parts=btn.getAttribute("data-wb-entry-toggle").split(":");
+      var b=worldBookById(parts[0]);
+      if(b) b.entries.forEach(function(e){ if(e.id===parts[1]) e.enabled=(e.enabled===false); });
+      save(); RENDERERS.toolbox();
+    });
+  });
+  $$("[data-wb-entry-del]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var parts=btn.getAttribute("data-wb-entry-del").split(":");
+      var b=worldBookById(parts[0]);
+      if(b) b.entries=b.entries.filter(function(e){ return e.id!==parts[1]; });
+      if(wbEntryDraft&&wbEntryDraft.entryId===parts[1]) wbEntryDraft=null;
+      save(); toast("條目已刪除"); RENDERERS.toolbox();
+    });
+  });
+  $$("[data-wb-entry-edit]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var parts=btn.getAttribute("data-wb-entry-edit").split(":");
+      var b=worldBookById(parts[0]), entry=null;
+      if(b) b.entries.forEach(function(e){ if(e.id===parts[1]) entry=e; });
+      if(entry) wbEntryDraft={ bookId:b.id, entryId:entry.id, title:entry.title||"",
+        keys:(entry.keys||[]).join(", "), content:entry.content, constant:!!entry.constant };
+      RENDERERS.toolbox();
+    });
+  });
+  $$("[data-wb-add-entry]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      wbEntryDraft={ bookId:btn.getAttribute("data-wb-add-entry"), entryId:null,
+        title:"", keys:"", content:"", constant:false };
+      RENDERERS.toolbox();
+    });
+  });
+  $$("[data-wb-entry-constant]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      collectWbEntryDraft(body);
+      if(wbEntryDraft) wbEntryDraft.constant=btn.getAttribute("data-wb-entry-constant")==="1";
+      RENDERERS.toolbox();
+    });
+  });
+  var entrySave=$("#wb-entry-save",body);
+  if(entrySave) entrySave.addEventListener("click", function(){
+    collectWbEntryDraft(body);
+    if(!wbEntryDraft) return;
+    var b=worldBookById(wbEntryDraft.bookId);
+    if(!b){ wbEntryDraft=null; RENDERERS.toolbox(); return; }
+    var content=wbEntryDraft.content.trim();
+    var keys=parseKeysField(wbEntryDraft.keys);
+    if(!content){ toast("條目內容不能是空的"); return; }
+    if(!wbEntryDraft.constant&&!keys.length){
+      toast("關鍵字觸發要填至少一個關鍵字，或改成常駐生效"); return;
+    }
+    if(wbEntryDraft.entryId){
+      b.entries.forEach(function(e){
+        if(e.id===wbEntryDraft.entryId){
+          e.title=wbEntryDraft.title.trim().slice(0,120);
+          e.keys=keys; e.content=content.slice(0,20000);
+          e.constant=wbEntryDraft.constant;
+        }
+      });
+    }else{
+      b.entries.push({ id:uid("e"), title:wbEntryDraft.title.trim().slice(0,120),
+        keys:keys, secondaryKeys:[], selective:false,
+        content:content.slice(0,20000), constant:wbEntryDraft.constant,
+        enabled:true, order:b.entries.length });
+    }
+    wbEntryDraft=null;
+    save(); toast("條目已保存"); RENDERERS.toolbox();
+  });
+  var entryCancel=$("#wb-entry-cancel",body);
+  if(entryCancel) entryCancel.addEventListener("click", function(){
+    wbEntryDraft=null; RENDERERS.toolbox();
+  });
+}
+
+/* ---------- 角色卡管理 ---------- */
+function addCharacterCard(parsed, avatar, source){
+  var existing=null;
+  (S.characterCards||[]).forEach(function(c){ if(c.name===parsed.name) existing=c; });
+  var card=existing||{ id:uid("card"), createdAt:Date.now() };
+  card.name=parsed.name;
+  card.description=parsed.description; card.personality=parsed.personality;
+  card.scenario=parsed.scenario; card.firstMes=parsed.firstMes;
+  card.mesExample=parsed.mesExample; card.systemPrompt=parsed.systemPrompt;
+  card.creatorNotes=parsed.creatorNotes; card.tags=parsed.tags||[];
+  if(avatar) card.avatar=avatar;
+  else if(!existing) card.avatar=null;
+  card.source=source||"json";
+  if(!existing) S.characterCards.push(card);
+  var quotaNote="";
+  if(!save()&&card.avatar){
+    card.avatar=null; save();
+    quotaNote="（頭像太大存不進去，已改用文字頭像）";
+  }
+  var bookNote="";
+  if(parsed.embeddedBook){
+    var pb=parseWorldBookData(parsed.embeddedBook, parsed.name+"的世界書");
+    if(pb){
+      addWorldBook(pb, false);
+      bookNote="卡裡附帶的世界書《"+pb.name+"》也一併導入了，可在上面世界書區掛載。";
+    }
+  }
+  if(!existing&&parsed.firstMes){
+    pushMessage(card.id,"them",fillPlaceholders(parsed.firstMes,card.name));
+  }
+  save(); refreshBadges();
+  toolboxMsg={ok:true, text:(existing?"已更新角色卡「":"已導入角色卡「")+card.name+"」"
+    +quotaNote+"，已加入通訊錄與微信好友，可以直接聊天。"+bookNote};
+  toast("角色「"+card.name+"」已加入通訊與微信");
+  return card;
+}
+function importCharacterCardJSONText(raw, source){
+  var data=null;
+  try{ data=JSON.parse(String(raw||"")); }catch(e){}
+  var parsed=data?parseCharacterCardData(data):null;
+  if(!parsed){
+    toolboxMsg={ok:false, text:"角色卡導入失敗：找不到角色名稱。支援酒館 V1/V2 角色卡 JSON（name、description、personality、first_mes 等欄位）與 PNG 角色卡。"};
+  }else addCharacterCard(parsed, null, source||"json");
+  RENDERERS.toolbox();
+}
+function readFileAsArrayBuffer(file, cb){
+  var reader=new FileReader();
+  reader.onload=function(){ cb(reader.result); };
+  reader.onerror=function(){ cb(null); };
+  reader.readAsArrayBuffer(file);
+}
+function latin1String(bytes){
+  var out="";
+  for(var i=0;i<bytes.length;i+=8192){
+    out+=String.fromCharCode.apply(null, bytes.slice(i,i+8192));
+  }
+  return out;
+}
+function decompressDeflate(bytes){
+  if(typeof DecompressionStream==="undefined")
+    return Promise.reject(new Error("這個瀏覽器不支援解壓縮 PNG 內嵌資料"));
+  var stream=new Blob([bytes]).stream()
+    .pipeThrough(new DecompressionStream("deflate"));
+  return new Response(stream).arrayBuffer()
+    .then(function(buf){ return new Uint8Array(buf); });
+}
+/* SillyTavern PNG cards hide the card JSON (base64) in a tEXt chunk
+   named "chara" (V2) or "ccv3" (V3); walk the chunks to find it */
+function parsePngCharacterCard(buf){
+  return new Promise(function(resolve, reject){
+    var bytes=new Uint8Array(buf);
+    var sig=[137,80,78,71,13,10,26,10];
+    for(var i=0;i<8;i++){
+      if(bytes[i]!==sig[i]){ reject(new Error("這不是 PNG 檔案")); return; }
+    }
+    var view=new DataView(buf);
+    var offset=8, tasks=[];
+    while(offset+8<=bytes.length){
+      var len=view.getUint32(offset);
+      var type=latin1String(bytes.slice(offset+4,offset+8));
+      var start=offset+8, end=start+len;
+      if(end>bytes.length) break;
+      if(type==="tEXt"||type==="iTXt"||type==="zTXt"){
+        (function(type2, data){
+          tasks.push((function(){
+            var zero=data.indexOf(0);
+            if(zero<0) return Promise.resolve(null);
+            var keyword=latin1String(data.slice(0,zero));
+            if(type2==="tEXt"){
+              return Promise.resolve({keyword:keyword, text:latin1String(data.slice(zero+1))});
+            }
+            if(type2==="zTXt"){
+              return decompressDeflate(data.slice(zero+2)).then(function(out){
+                return {keyword:keyword, text:latin1String(out)};
+              }).catch(function(){ return null; });
+            }
+            var compFlag=data[zero+1];
+            var rest=data.slice(zero+3);
+            var z1=rest.indexOf(0); if(z1<0) return Promise.resolve(null);
+            rest=rest.slice(z1+1);
+            var z2=rest.indexOf(0); if(z2<0) return Promise.resolve(null);
+            var textBytes=rest.slice(z2+1);
+            if(compFlag===1){
+              return decompressDeflate(textBytes).then(function(out){
+                return {keyword:keyword, text:new TextDecoder("utf-8").decode(out)};
+              }).catch(function(){ return null; });
+            }
+            return Promise.resolve({keyword:keyword,
+              text:new TextDecoder("utf-8").decode(textBytes)});
+          })());
+        })(type, bytes.slice(start,end));
+      }
+      offset=end+4;
+      if(type==="IEND") break;
+    }
+    Promise.all(tasks).then(function(found){
+      var texts={};
+      found.forEach(function(f){ if(f) texts[f.keyword]=f.text; });
+      var raw=texts.ccv3||texts.chara;
+      if(!raw){ reject(new Error("圖裡找不到 chara/ccv3 資料")); return; }
+      try{
+        var trimmed=String(raw).trim();
+        if(trimmed.charAt(0)==="{"){ resolve(JSON.parse(trimmed)); return; }
+        var bin=atob(trimmed.replace(/\s/g,""));
+        var arr=new Uint8Array(bin.length);
+        for(var j=0;j<bin.length;j++) arr[j]=bin.charCodeAt(j);
+        resolve(JSON.parse(new TextDecoder("utf-8").decode(arr)));
+      }catch(e){ reject(new Error("角色卡資料解碼失敗")); }
+    }).catch(reject);
+  });
+}
+function importCharacterCardFile(file){
+  var isPng=/\.png$/i.test(file.name||"")||file.type==="image/png";
+  if(isPng){
+    readFileAsArrayBuffer(file, function(buf){
+      if(!buf){
+        toolboxMsg={ok:false,text:"讀取檔案失敗，請再試一次。"};
+        RENDERERS.toolbox(); return;
+      }
+      parsePngCharacterCard(buf).then(function(data){
+        var parsed=parseCharacterCardData(data);
+        if(!parsed){
+          toolboxMsg={ok:false,text:"PNG 裡的角色卡資料找不到角色名稱，導入失敗。"};
+          RENDERERS.toolbox(); return;
+        }
+        processImageFile(new Blob([buf],{type:"image/png"}),256,256,0.5,function(dataUrl){
+          addCharacterCard(parsed, dataUrl, "png");
+          RENDERERS.toolbox();
+        });
+      }).catch(function(err){
+        toolboxMsg={ok:false,text:"PNG 角色卡解析失敗："+(err&&err.message?err.message:"格式不對")
+          +"。確認這張圖是酒館角色卡 PNG（圖裡要內嵌 chara 資料）。"};
+        RENDERERS.toolbox();
+      });
+    });
+  }else{
+    var reader=new FileReader();
+    reader.onload=function(){ importCharacterCardJSONText(String(reader.result||""), "json"); };
+    reader.onerror=function(){
+      toolboxMsg={ok:false,text:"讀取檔案失敗，請再試一次。"};
+      RENDERERS.toolbox();
+    };
+    reader.readAsText(file);
+  }
+}
+function characterCardManagerHTML(){
+  var cards=S.characterCards||[];
+  var listHTML=cards.length?cards.map(function(c){
+    var contact=cardContact(c);
+    var excerpt=(c.personality||c.description||"").replace(/\s+/g," ").trim();
+    var html='<div class="card"><div class="row" style="align-items:flex-start">'
+      +'<span class="avatar" style="width:52px;height:52px;border-radius:16px;font-size:20px;font-weight:800;color:#8a5a2b;background:'+contact.color+'">'
+      +contactAvatarHTML(contact,52)+'</span>'
+      +'<span style="flex:1;min-width:0"><b style="font-size:16px">'+esc(c.name)+'</b>'
+      +(c.tags&&c.tags.length?' <span class="chip">'+esc(c.tags.slice(0,3).join(" · "))+'</span>':"")
+      +'<div class="muted" style="margin-top:3px">'+esc(excerpt.slice(0,80))+(excerpt.length>80?"…":"")+'</div>'
+      +'</span></div>'
+      +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
+      +'<button type="button" class="small-btn" data-card-chat="'+c.id+'">聊天</button>'
+      +'<button type="button" class="small-btn" data-card-view="'+c.id+'">'
+      +(cardViewingId===c.id?"收起設定":"查看設定")+'</button>'
+      +'<button type="button" class="small-btn danger" data-card-del="'+c.id+'">刪除角色卡</button></div>';
+    if(cardViewingId===c.id){
+      html+='<div class="card-setting">'+esc(cardPersonaText(c)
+        +(c.firstMes?"\n\n開場白："+fillPlaceholders(c.firstMes,c.name):""))+'</div>';
+    }
+    return html+'</div>';
+  }).join(""):'<p class="muted">還沒有角色卡。導入後角色會直接出現在通訊錄與微信好友裡。</p>';
+  return '<div class="sec-title">角色卡</div>'
+    +'<div class="card"><p class="muted" style="margin:0 0 12px">支援酒館 V1/V2 角色卡 JSON 與 PNG 角色卡（圖片本身當頭像）。導入後角色會加入通訊與微信，聊天回覆會帶角色設定；在自由文遊與指令劇本裡提到他，設定也會餵給 AI 敘事。</p>'
+    +'<div class="row" style="flex-wrap:wrap">'
+    +'<label class="btn" style="cursor:pointer">'+icon("upload",17)+'選角色卡檔案（JSON／PNG）'
+    +'<input type="file" id="card-file" accept=".json,.png,application/json,image/png" style="display:none"></label></div>'
+    +'<textarea id="card-paste" rows="4" placeholder="或把角色卡 JSON 貼在這裡……" aria-label="角色卡 JSON" style="margin-top:12px"></textarea>'
+    +'<div class="row" style="margin-top:11px"><button type="button" class="btn soft" id="card-import-paste">導入貼上的角色卡</button></div>'
+    +'</div>'
+    +listHTML;
+}
+function bindCharacterCardManager(body){
+  var cardFile=$("#card-file",body);
+  if(cardFile) cardFile.addEventListener("change", function(e){
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    importCharacterCardFile(file);
+  });
+  var pasteBtn=$("#card-import-paste",body);
+  if(pasteBtn) pasteBtn.addEventListener("click", function(){
+    var v=$("#card-paste",body).value;
+    if(!v.trim()){ toolboxMsg={ok:false,text:"先把角色卡 JSON 貼進上面的框框。"}; RENDERERS.toolbox(); return; }
+    importCharacterCardJSONText(v, "json");
+  });
+  $$("[data-card-chat]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-card-chat");
+      openContactId=id;
+      S.unread[id]=0; save(); refreshBadges();
+      openApp("messages");
+    });
+  });
+  $$("[data-card-view]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-card-view");
+      cardViewingId=(cardViewingId===id)?null:id;
+      RENDERERS.toolbox();
+    });
+  });
+  $$("[data-card-del]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-card-del");
+      var card=characterCardById(id);
+      S.characterCards=S.characterCards.filter(function(c){ return c.id!==id; });
+      delete S.messages[id]; delete S.unread[id];
+      if(cardViewingId===id) cardViewingId=null;
+      if(openContactId===id) openContactId=null;
+      if(wechatChatId===id){ wechatChatId=null; wechatView="chats"; }
+      save(); refreshBadges();
+      toolboxMsg={ok:true, text:"已刪除角色卡「"+(card?card.name:"")+"」，通訊與微信裡也移除了。"};
+      RENDERERS.toolbox();
+    });
+  });
 }
 RENDERERS.toolbox=function(){
   var body=panelBody("toolbox"); panelFoot("toolbox").innerHTML="";
   var importedHTML=S.imported.length
     ? S.imported.map(function(sc,i){
-        return '<div class="list-row"><span class="lr-main"><span class="lr-title">'+esc(sc.title)
+        return '<div class="list-row" style="flex-wrap:wrap"><span class="lr-main" style="flex:1 1 150px"><span class="lr-title">'+esc(sc.title)
           +(sc.kind==="prompt"?' <span class="chip">文遊指令</span>':"")+'</span>'
           +'<div class="lr-sub">'+esc(scriptExcerpt(sc))+'</div></span>'
           +'<button type="button" class="small-btn" data-tool-play="'+i+'">遊玩</button>'
           +'<button type="button" class="small-btn" data-tool-edit="'+i+'">編輯</button>'
-          +'<button type="button" class="small-btn" data-tool-export="'+i+'">匯出</button>'
+          +'<button type="button" class="small-btn" data-tool-export="'+i+'">匯出 JSON</button>'
+          +((sc.kind==="prompt"||sc.sourceType==="text")
+            ? '<button type="button" class="small-btn" data-tool-export-txt="'+i+'">匯出文字檔</button>' : "")
           +'<button type="button" class="small-btn danger" data-tool-del="'+i+'">刪除</button></div>';
       }).join("")
     : '<p class="muted">還沒有自己的劇本。點上面「新建劇本」，五種方式都可以創作。</p>';
@@ -4223,11 +5220,13 @@ RENDERERS.toolbox=function(){
     +'<p class="muted" style="margin-top:0">也可以在這裡直接導入節點式劇本 JSON，之後在「主線」就能跑。劇本存在這台手機本機。</p>'
     +(toolboxMsg?'<div class="'+(toolboxMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(toolboxMsg.text)+'</div>':"")
     +'<div class="sec-title">我的劇本</div>'+importedHTML
+    +worldBookManagerHTML()
+    +characterCardManagerHTML()
     +'<div class="sec-title">導入新劇本</div>'
-    +'<textarea id="tool-paste" rows="7" placeholder="把劇本 JSON 貼在這裡……" aria-label="劇本 JSON"></textarea>'
+    +'<textarea id="tool-paste" rows="7" placeholder="把劇本 JSON 或匯出的文字檔內容貼在這裡……" aria-label="劇本 JSON"></textarea>'
     +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
-    +'<button type="button" class="btn" id="tool-import-paste">'+icon("upload",17)+'導入貼上的 JSON</button>'
-    +'<label class="btn soft" style="cursor:pointer">選檔案導入<input type="file" id="tool-file" accept=".json,application/json" style="display:none"></label></div>'
+    +'<button type="button" class="btn" id="tool-import-paste">'+icon("upload",17)+'導入貼上的劇本</button>'
+    +'<label class="btn soft" style="cursor:pointer">選檔案導入<input type="file" id="tool-file" accept=".json,.txt,application/json,text/plain" style="display:none"></label></div>'
     +'<div class="sec-title">格式小抄</div>'
     +'<div class="card"><p class="muted" style="margin:0;line-height:1.85">'
     +'<b>title</b> 劇本名、<b>variables</b> 初始數值、<b>start</b> 起始場景、<b>nodes</b> 場景表。<br>'
@@ -4241,13 +5240,13 @@ RENDERERS.toolbox=function(){
     +'<pre class="code">'+esc(SCRIPT_TEMPLATE)+'</pre>';
   $("#tool-import-paste",body).addEventListener("click", function(){
     var v=$("#tool-paste",body).value;
-    if(!v.trim()){ toolboxMsg={ok:false,text:"先把劇本 JSON 貼進上面的框框。"}; RENDERERS.toolbox(); return; }
+    if(!v.trim()){ toolboxMsg={ok:false,text:"先把劇本 JSON 或文字檔內容貼進上面的框框。"}; RENDERERS.toolbox(); return; }
     importScriptText(v);
   });
   $("#tool-file",body).addEventListener("change", function(e){
     var file=e.target.files&&e.target.files[0]; if(!file) return;
     var reader=new FileReader();
-    reader.onload=function(){ importScriptText(String(reader.result||"")); };
+    reader.onload=function(){ importScriptText(String(reader.result||""), file.name); };
     reader.onerror=function(){ toolboxMsg={ok:false,text:"讀取檔案失敗，請再試一次。"}; RENDERERS.toolbox(); };
     reader.readAsText(file);
   });
@@ -4271,8 +5270,12 @@ RENDERERS.toolbox=function(){
   });
   $$("[data-tool-export]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
-      var sc=S.imported[Number(btn.getAttribute("data-tool-export"))];
-      if(sc) downloadTextFile(sc.title+".json", JSON.stringify(sc,null,2), "application/json;charset=utf-8");
+      exportImportedScript(Number(btn.getAttribute("data-tool-export")), "json");
+    });
+  });
+  $$("[data-tool-export-txt]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      exportImportedScript(Number(btn.getAttribute("data-tool-export-txt")), "txt");
     });
   });
   $$("[data-tool-del]",body).forEach(function(btn){
@@ -4284,6 +5287,8 @@ RENDERERS.toolbox=function(){
       RENDERERS.toolbox();
     });
   });
+  bindWorldBookManager(body);
+  bindCharacterCardManager(body);
 };
 
 /* ---------- 記憶宮殿 ---------- */
@@ -4377,7 +5382,7 @@ RENDERERS.saves=function(){
     +'</div>'
     +'<div class="sec-title">存檔快照</div>'+slotsHTML
     +'<div class="sec-title">整機備份</div>'
-    +'<p class="muted">把進度、訊息、通訊錄新角色、微信朋友圈與個人資訊、微博帖子與熱搜、記憶、導入的劇本和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<p class="muted">把進度、訊息、通訊錄新角色、微信朋友圈與個人資訊、微博帖子與熱搜、記憶、導入的劇本、世界書、角色卡和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
@@ -4422,7 +5427,9 @@ RENDERERS.saves=function(){
         if(!Array.isArray(S.apiProfiles)||!S.apiProfiles.length) S.apiProfiles=defaultApiProfiles();
         S.apiProfiles.forEach(function(pr){ if(!pr.key && keepKeys[pr.id]) pr.key=keepKeys[pr.id]; });
         if(!S.apiProfiles.some(function(pr){ return pr.id===S.activeApiId; })) S.activeApiId=S.apiProfiles[0].id;
-        normalizeThemeState(); normalizeExtraState(); save(); applyTheme(); renderHome(); renderTabbar();
+        normalizeThemeState(); normalizeExtraState();
+        wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null;
+        save(); applyTheme(); renderHome(); renderTabbar();
         toast("備份已導入"); RENDERERS.saves();
       }catch(err){ toast("備份檔案格式不對，導入失敗"); }
     };
@@ -4443,7 +5450,7 @@ RENDERERS.settings=function(){
   }).join("");
   body.innerHTML=
     '<div class="sec-title">接自己的 API</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以保存多組 API 配置並切換，自由文遊會用目前選中的那組敘事，並帶上記憶宮殿的內容。已預填三家中轉站的位址（可自行修改），Key 和模型請自己填。設定只存在這台手機本機（localStorage），Key 不會顯示在其他畫面，也不會包含在備份匯出裡。沒填完整或呼叫失敗時，會自動退回本機敘事。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以保存多組 API 配置並切換，自由文遊、指令劇本與角色卡聊天會用目前選中的那組敘事，並帶上世界書、角色卡與記憶宮殿的內容。已預填三家中轉站的位址（可自行修改），Key 和模型請自己填。設定只存在這台手機本機（localStorage），Key 不會顯示在其他畫面，也不會包含在備份匯出裡。沒填完整或呼叫失敗時，會自動退回本機敘事。</p>'
     +'<div class="tabs" style="margin-bottom:6px">'+profileTabs
     +'<button type="button" class="tab" id="api-add">＋ 新增一組</button></div>'
     +'<label class="muted" for="api-name">配置名稱</label>'
@@ -4474,7 +5481,7 @@ RENDERERS.settings=function(){
     +'<button type="button" class="btn soft" data-open-app="saves">存檔與備份</button></div></div>'
 
     +'<div class="sec-title">危險區</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0">清除這台手機上的所有進度、訊息、記憶、導入劇本與 API 設定，回到剛開機的樣子。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0">清除這台手機上的所有進度、訊息、記憶、導入劇本、世界書、角色卡與 API 設定，回到剛開機的樣子。</p>'
     +'<button type="button" class="btn danger" id="set-reset">清除全部資料</button></div>'
     +'<p class="muted" style="text-align:center;margin-top:18px">小手機文遊機 · 單檔離線版</p>';
 
@@ -4556,6 +5563,7 @@ RENDERERS.settings=function(){
     openContactId=null; mainlineView="list"; editingIndex=null; createMsg=null;
     wechatView="chats"; wechatChatId=null; momentCommentId=null; wxSearch="";
     weiboView="feed"; weiboQuery=""; weiboCommentId=null; weiboDraft="";
+    wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; toolboxMsg=null;
     stopMusic();
     closeApp(); toast("已清除全部資料，回到剛開機的樣子");
   });
