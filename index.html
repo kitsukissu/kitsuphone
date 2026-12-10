@@ -584,7 +584,15 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .weather-widget{display:flex;align-items:stretch;gap:0;padding:14px 8px}
 .weather-widget button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;padding:4px 10px;color:#43304f;min-width:0}
 .weather-widget button>*{flex:0 0 auto;min-width:0;max-width:100%}
-.weather-widget .ww-main{flex:1.28;min-width:0}
+.weather-widget .ww-main{flex:1.28;min-width:0;gap:3px;padding-top:2px;padding-bottom:2px}
+.weather-widget .ww-main .ww-head{margin-bottom:2px}
+.weather-widget .ww-main .ww-ic{width:36px;height:36px;border-radius:13px}
+.weather-widget .ww-main .ww-ic svg{width:62%;height:62%}
+.weather-widget .ww-temp-row{display:flex;align-items:baseline;gap:8px;max-width:100%}
+.weather-widget .ww-temp-row .ww-temp{flex:0 0 auto}
+.weather-widget .ww-temp-row .ww-sub{min-width:0}
+.weather-widget .ww-main .ww-temp{font-size:29px;line-height:1.05}
+.weather-widget .ww-main .ww-extra{margin-top:2px}
 .weather-widget .ww-cal{flex:.92;min-width:0;border-left:1px solid rgba(138,90,43,.22)}
 .weather-widget .ww-head{display:flex;align-items:center;gap:7px;margin-bottom:5px;max-width:100%}
 .weather-widget .ww-ic{flex:0 0 auto;width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#8fd0f5,#4a90d9)}
@@ -594,28 +602,67 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .weather-widget .ww-sub{font-size:12.5px;opacity:.85;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .weather-widget .ww-cal-title{font-size:17px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .weather-widget .ww-extra{font-size:12px;line-height:1.45;opacity:.75;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-/* the card's height is whatever the home flex layout leaves it, so on
-   phone-height screens the weather content compacts to fit inside it
-   whole — humidity and the atmosphere line included, never clipped
-   by the card edge. The atmosphere line keeps two full lines here;
-   only genuinely short screens fall back to one. */
+/* The card's height is whatever the home flex layout leaves it after
+   the clock, icon grid, dots and dock — on a real phone the safe
+   areas shrink that further, so the weather side must be far shorter
+   than the card looks. Temperature and condition share one row, and
+   the weather side (only that side; the calendar side keeps its
+   sizes) compacts in steps as the viewport gets shorter, so the
+   humidity / wind / atmosphere lines always fit whole inside the
+   card — two full lines, never clipped by the card edge and never
+   hidden, even on short screens. */
 @media(min-height:841px) and (max-height:920px){
-.weather-widget{padding:12px 8px}
+.weather-widget{padding:10px 8px}
 .weather-widget .ww-head{margin-bottom:2px}
 .weather-widget .ww-ic{width:36px;height:36px;border-radius:12px}
 .weather-widget .ww-temp{font-size:28px;line-height:1.05}
 .weather-widget .ww-sub{font-size:12px;line-height:1.35}
 .weather-widget .ww-extra{font-size:11.5px;line-height:1.4;margin-top:3px;-webkit-line-clamp:2}
 .weather-widget .ww-cal-title{font-size:16px}
+.weather-widget .ww-main{gap:2px;padding-top:0;padding-bottom:0}
+.weather-widget .ww-main .ww-head{margin-bottom:1px}
+.weather-widget .ww-main .ww-ic{width:32px;height:32px;border-radius:12px}
+.weather-widget .ww-main .ww-temp{font-size:25px}
+.weather-widget .ww-main .ww-extra{margin-top:1px}
 }
 @media(max-height:840px){
-.weather-widget{padding:10px 8px}
+.weather-widget{padding:9px 8px}
 .weather-widget .ww-head{margin-bottom:2px}
 .weather-widget .ww-ic{width:32px;height:32px;border-radius:11px}
 .weather-widget .ww-temp{font-size:25px;line-height:1.05}
 .weather-widget .ww-sub{font-size:12px;line-height:1.35}
 .weather-widget .ww-extra{font-size:11.5px;line-height:1.4;margin-top:3px;-webkit-line-clamp:1}
 .weather-widget .ww-cal-title{font-size:15px}
+.weather-widget .ww-main{gap:2px;padding-top:0;padding-bottom:0}
+.weather-widget .ww-main .ww-head{margin-bottom:1px}
+.weather-widget .ww-main .ww-ic{width:30px;height:30px;border-radius:11px}
+.weather-widget .ww-main .ww-temp{font-size:24px}
+.weather-widget .ww-main .ww-extra{line-height:1.38;margin-top:1px;-webkit-line-clamp:2}
+}
+@media(max-height:760px){
+.weather-widget{padding:8px}
+.weather-widget .ww-main .ww-ic{width:27px;height:27px;border-radius:10px}
+.weather-widget .ww-main .ww-temp{font-size:22px}
+.weather-widget .ww-main .ww-sub{font-size:11.5px}
+.weather-widget .ww-main .ww-extra{font-size:11px;line-height:1.35}
+}
+@media(max-height:680px){
+.weather-widget{padding:5px 8px}
+.weather-widget .ww-main{gap:1px}
+.weather-widget .ww-main .ww-head{margin-bottom:0}
+.weather-widget .ww-main .ww-ic{width:23px;height:23px;border-radius:8px}
+.weather-widget .ww-main .ww-temp{font-size:19px}
+.weather-widget .ww-main .ww-sub{font-size:11px}
+.weather-widget .ww-main .ww-extra{font-size:10.5px;line-height:1.3;margin-top:0}
+}
+/* short screens hide the calendar extra line (rule further up), but
+   the weather side's humidity / wind / atmosphere text stays shown */
+@media(max-height:640px){
+#home .ww-main .ww-extra{display:-webkit-box}
+}
+/* narrow phones: keep the atmosphere text within its two lines */
+@media(max-width:380px){
+.weather-widget .ww-main .ww-extra{font-size:10.5px;line-height:1.35}
 }
 /* tall home cards under the retro themes: same layout, square pixel
    skeleton — pills, cover and dots take the theme colours */
@@ -1175,8 +1222,7 @@ body[data-retro="pink"] .retro-swatch,body[data-retro="pink"] input[type=color]{
         <div class="widget weather-widget stack-card" id="weather-widget" aria-hidden="true">
           <button class="ww-main" id="weather-widget-main" type="button" aria-label="打開天氣">
             <span class="ww-head"><span class="ww-ic" id="ww-icon"></span><span class="ww-label" id="ww-label">劇本天氣</span></span>
-            <span class="ww-temp" id="ww-temp">--°</span>
-            <span class="ww-sub" id="ww-cond">天氣載入中</span>
+            <span class="ww-temp-row"><span class="ww-temp" id="ww-temp">--°</span><span class="ww-sub" id="ww-cond">天氣載入中</span></span>
             <span class="ww-extra" id="ww-extra"></span>
           </button>
           <button class="ww-cal" id="weather-widget-cal" type="button" aria-label="打開行事曆">
