@@ -772,6 +772,123 @@ body.ready #boot,body.ready #lock,body.ready #wall-lock,body.ready #statusbar,bo
 body.ready #preview-help{opacity:0;visibility:hidden;pointer-events:none}
 body.local-file #stage{padding:0}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}#boot *{animation-delay:0s!important}}
+
+/* ===== 古早電腦像素主題包 (body[data-retro]) =====
+   One override layer restyles the whole phone: pixel font, square
+   hard-shadow tiles, beveled buttons, scanline wallpaper. Colours
+   come from --r-* vars set by applyRetro() (preset + user customs),
+   so recolouring never touches layout. Boot splash is untouched. */
+body[data-retro]{--app-font:"Cubic 11","PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",monospace;color:var(--r-ink)}
+body[data-retro] #stage{background:var(--r-bg)}
+body[data-retro] #screen{background:var(--r-bg)}
+body[data-retro] #screen::after{content:"";position:absolute;inset:0;z-index:88;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)}
+body[data-retro="terminal"] #screen::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+body[data-retro] .wall{background-color:var(--r-bg)!important;
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 6px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 6px)!important}
+body[data-retro] .wall .moon,body[data-retro] .wall .stars,body[data-retro] .wall .hills,body[data-retro] .wall .hills2{display:none}
+body[data-retro] .wall::after{background:none}
+body[data-retro] #statusbar{color:var(--r-bg-ink);text-shadow:none}
+body[data-retro] #lock{color:var(--r-bg-ink)}
+body[data-retro] #lock .lock-time,body[data-retro] #home .home-clock{text-shadow:4px 4px 0 rgba(0,0,0,.35)}
+body[data-retro] #home{color:var(--r-bg-ink)}
+body[data-retro] .app-label{color:var(--r-bg-ink);text-shadow:none;background:color-mix(in srgb,var(--r-bg) 72%,transparent);padding:0 3px}
+body[data-retro] .widget,body[data-retro] #dock{background:var(--r-panel);color:var(--r-ink);
+  border:2px solid var(--r-ink);border-radius:0;box-shadow:4px 4px 0 rgba(0,0,0,.4);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-retro] .app-icon .tile,body[data-retro] .tile-preview{background:var(--r-panel)!important;color:var(--r-accent)!important;
+  border:2px solid var(--r-ink);border-radius:0!important;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+body[data-retro] .app-icon:active .tile{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.45)}
+body[data-retro] .app-icon .badge{border-radius:0;background:var(--r-accent);color:var(--r-accent-ink);border:1px solid var(--r-ink)}
+body[data-retro] #dots i{border-radius:0;background:var(--r-bg-ink);opacity:.45}
+body[data-retro] #dots button.on i{opacity:1}
+body[data-retro] #slide{background:var(--r-panel);border:2px solid var(--r-ink);border-radius:0;box-shadow:4px 4px 0 rgba(0,0,0,.4);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-retro] #slide .slide-label{color:var(--r-ink)}
+body[data-retro] #slide-knob{background:var(--r-accent);color:var(--r-accent-ink);border:2px solid var(--r-ink);border-radius:0}
+body[data-retro] #lock .lock-notice{background:var(--r-panel);color:var(--r-ink);border:2px solid var(--r-ink);border-radius:0;box-shadow:4px 4px 0 rgba(0,0,0,.4);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-retro] .app-panel{background:var(--r-panel);color:var(--r-ink)}
+body[data-retro] .app-head{background:var(--r-accent);color:var(--r-accent-ink);border-bottom:2px solid var(--r-ink)}
+body[data-retro] .app-head .back,body[data-retro] .app-head h2,body[data-retro] .app-head .head-act{color:var(--r-accent-ink)}
+body[data-retro] .app-body{background:color-mix(in srgb,var(--r-panel) 90%,var(--r-bg))}
+body[data-retro] .card,body[data-retro] .mode-card,body[data-retro] .font-option,body[data-retro] .pack-card,
+body[data-retro] .choice-btn,body[data-retro] .script-card,body[data-retro] .place-card,body[data-retro] .font-preview-card{
+  background:var(--r-card);color:var(--r-ink);border:2px solid var(--r-ink);border-radius:0;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+body[data-retro] .mode-card.on,body[data-retro] .font-option.on,body[data-retro] .pack-card.on{border-color:var(--r-accent);box-shadow:3px 3px 0 var(--r-accent)}
+body[data-retro] .btn{background:var(--r-accent);color:var(--r-accent-ink);border:2px solid var(--r-ink);border-radius:0;
+  box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.35),3px 3px 0 rgba(0,0,0,.35)}
+body[data-retro] .btn:active{transform:translate(2px,2px);box-shadow:inset -2px -2px 0 rgba(255,255,255,.35),inset 2px 2px 0 rgba(0,0,0,.35)}
+body[data-retro] .btn.soft,body[data-retro] .btn.ghost,body[data-retro] .small-btn,body[data-retro] .tab{
+  background:var(--r-panel);color:var(--r-ink);border:2px solid var(--r-ink);border-radius:0;
+  box-shadow:inset 2px 2px 0 rgba(255,255,255,.5),inset -2px -2px 0 rgba(0,0,0,.3)}
+body[data-retro] .btn.danger,body[data-retro] .small-btn.danger{background:var(--r-panel);color:#c0392b}
+body[data-retro="terminal"] .btn.danger,body[data-retro="terminal"] .small-btn.danger{color:#ff6b5e}
+body[data-retro] .tab.on{background:var(--r-accent);color:var(--r-accent-ink)}
+body[data-retro] .chip,body[data-retro] .aff-chip,body[data-retro] .online-tag,body[data-retro] .ending-tag,body[data-retro] .dm-tag{
+  background:var(--r-card);color:var(--r-ink);border:1.5px solid var(--r-ink);border-radius:0}
+body[data-retro] .muted{color:var(--r-muted)}
+body[data-retro] .sec-title{color:var(--r-ink)}
+body[data-retro] textarea,body[data-retro] input[type=text],body[data-retro] input[type=number],
+body[data-retro] input[type=time],body[data-retro] select{
+  background:var(--r-field);color:var(--r-ink);border:2px solid var(--r-ink);border-radius:0;
+  box-shadow:inset 2px 2px 0 rgba(0,0,0,.18)}
+body[data-retro] textarea:focus,body[data-retro] input:focus{border-color:var(--r-accent)}
+body[data-retro] .bubble{background:var(--r-card);color:var(--r-ink);border:2px solid var(--r-ink);border-radius:0;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+body[data-retro] .bubble-row.me .bubble{background:var(--r-accent);color:var(--r-accent-ink)}
+body[data-retro] .chat-inputbar{background:var(--r-panel);border-top:2px solid var(--r-ink)}
+body[data-retro] .chat-inputbar input{background:var(--r-field);color:var(--r-ink);border:2px solid var(--r-ink);border-radius:0}
+body[data-retro] .list-row,body[data-retro] .switch-row,body[data-retro] .contact-row,body[data-retro] .check-row,
+body[data-retro] .track-row,body[data-retro] .hot-row{border-bottom:1.5px dashed var(--r-muted);color:var(--r-ink)}
+body[data-retro] .avatar{border:2px solid var(--r-ink);border-radius:0;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+body[data-retro] .avatar .dot{border-radius:0}
+body[data-retro] .toggle{background:var(--r-field);border:2px solid var(--r-ink);border-radius:0}
+body[data-retro] .toggle i{background:var(--r-panel);border:1.5px solid var(--r-ink);border-radius:0;box-shadow:none}
+body[data-retro] .toggle.on{background:var(--r-accent)}
+body[data-retro] .wx-head,body[data-retro] .wx-search,body[data-retro] .wb-searchbar{background:var(--r-panel);color:var(--r-ink);border-bottom:2px solid var(--r-ink)}
+body[data-retro] .wx-row,body[data-retro] .wx-cell{background:var(--r-card);color:var(--r-ink);border-bottom:1.5px dashed var(--r-muted)}
+body[data-retro] .wx-list,body[data-retro] .moment{background:var(--r-card);color:var(--r-ink)}
+body[data-retro] .app-tabbar{background:var(--r-panel);border-top:2px solid var(--r-ink)}
+body[data-retro] .app-tabbar button{color:var(--r-muted);border-radius:0}
+body[data-retro] .app-tabbar button.on{color:var(--r-accent)}
+body[data-retro] .wb-post{background:var(--r-card);color:var(--r-ink);border-bottom:2px solid var(--r-ink)}
+body[data-retro] .theme-swatch,body[data-retro] .mini-phone,body[data-retro] .glyph-btn,body[data-retro] .grad-btn,
+body[data-retro] .dial-key,body[data-retro] .num-btn,body[data-retro] .cal-day,body[data-retro] .photo-tile,
+body[data-retro] .orient-btn,body[data-retro] .dm-mode,body[data-retro] .think-block,body[data-retro] .err-box,
+body[data-retro] .ok-box,body[data-retro] .dev-log,body[data-retro] .wallet-hero,body[data-retro] .lock-card,
+body[data-retro] .fortune-slip,body[data-retro] .gacha-ball,body[data-retro] pre.code{
+  border:2px solid var(--r-ink);border-radius:0}
+body[data-retro] .glyph-btn,body[data-retro] .dial-key,body[data-retro] .num-btn,body[data-retro] .orient-btn,
+body[data-retro] .dm-mode,body[data-retro] .think-block,body[data-retro] .dev-log,body[data-retro] .wallet-hero,
+body[data-retro] .lock-card,body[data-retro] pre.code{background:var(--r-card);color:var(--r-ink)}
+body[data-retro] .glyph-btn.on,body[data-retro] .orient-btn.on,body[data-retro] .dm-mode.on{background:var(--r-accent);color:var(--r-accent-ink)}
+body[data-retro] .cal-day.today{background:var(--r-accent);color:var(--r-accent-ink)}
+body[data-retro] .cal-day.selected{border-color:var(--r-accent)}
+body[data-retro] .stat-bar,body[data-retro] .progress-track,body[data-retro] .dev-bar{border:1.5px solid var(--r-ink);border-radius:0;background:var(--r-field)}
+body[data-retro] .stat-bar i,body[data-retro] .progress-track i,body[data-retro] .dev-bar i{background:var(--r-accent);border-radius:0}
+body[data-retro] #toast{background:var(--r-panel);color:var(--r-ink);border:2px solid var(--r-ink);border-radius:0;box-shadow:4px 4px 0 rgba(0,0,0,.4)}
+body[data-retro] #banner{background:var(--r-panel);color:var(--r-ink);border:2px solid var(--r-ink);border-radius:0;box-shadow:4px 4px 0 rgba(0,0,0,.4);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-retro] .dm-sheet{background:var(--r-panel);color:var(--r-ink);border:2px solid var(--r-ink);border-radius:0;box-shadow:5px 5px 0 rgba(0,0,0,.45)}
+body[data-retro] .wx-green-btn,body[data-retro] .wb-orange-btn{background:var(--r-accent);color:var(--r-accent-ink);border:2px solid var(--r-ink);border-radius:0}
+body[data-retro] input[type=range]{accent-color:var(--r-accent)}
+body[data-retro] input[type=color]{border:2px solid var(--r-ink);border-radius:0}
+body[data-retro] .retro-preset{display:block;width:100%;text-align:left;margin-bottom:12px;padding:0;overflow:hidden;
+  background:var(--r-card,#fff);color:inherit;border:2px solid var(--r-ink,#3d2c46);border-radius:0;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+body[data-retro] .retro-preset.on{border-color:var(--r-accent);box-shadow:3px 3px 0 var(--r-accent)}
+.retro-preset{display:block;width:100%;text-align:left;margin-bottom:12px;padding:0;overflow:hidden;background:#fff;
+  border:2px solid #e6d6f5;border-radius:18px;color:#43304f}
+.retro-preset.on{border-color:#b388e8}
+.retro-prev{height:86px;position:relative;padding:10px 12px}
+.retro-prev .rp-bar{height:20px;display:flex;align-items:center;gap:6px;padding:0 8px;font-size:12px;font-weight:800}
+.retro-prev .rp-tiles{display:flex;gap:8px;margin-top:12px}
+.retro-prev .rp-tiles i{width:30px;height:30px;display:block}
+.retro-prev .rp-line{height:8px;margin-top:10px;width:62%}
+.retro-meta{display:flex;align-items:center;gap:9px;padding:11px 14px}
+.retro-color-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 2px;border-bottom:1.5px dashed rgba(140,120,160,.4)}
+.retro-color-row .rc-name{flex:0 0 76px;font-weight:800;font-size:14px}
+.retro-swatches{display:flex;gap:6px;flex-wrap:wrap}
+.retro-swatch{width:28px;height:28px;border:2px solid rgba(0,0,0,.35);padding:0}
+body[data-retro] .retro-swatch{border-radius:0}
+.retro-swatch{border-radius:8px}
+.retro-hex{flex:0 0 96px;width:96px!important;padding:8px 9px!important;font-size:13px!important}
 </style>
 </head>
 <body data-theme="lilac">
@@ -1039,7 +1156,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.10-bgm";
+var APP_BUILD = "2026.12.10-bgm-native";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -1144,10 +1261,11 @@ var LS_KEY = "xiao-shou-ji-wen-you-ji-v1";
 function defaultState(){
   return {
     theme:"lilac", charName:"答疑助手", sound:true, notifySound:true,
-    typingSound:false, typingStyle:"snow",
+    typingSound:false, typingStyle:"snow", typingVolume:0.7,
     bgm:{enabled:false, volume:0.5, mode:"daily-piano"},
     showThink:true, thinkOpen:false,
     wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
+    retroTheme:"", retroColors:{window:{},terminal:{}},
     fontChoice:"default", customFont:null,
     apiProfiles:null, activeApiId:null, apiYueqiDefaulted:false,
     apiUse:{story:null, chat:null},
@@ -1220,6 +1338,15 @@ function normalizeThemeState(){
     if(c.grad!==undefined && !/^[a-z]+$/.test(c.grad||"")) delete c.grad;
   });
   if(typeof S.iconPack!=="string" || !/^[a-z]+$/.test(S.iconPack)) S.iconPack="candy";
+  if(S.retroTheme!=="window" && S.retroTheme!=="terminal") S.retroTheme="";
+  if(!S.retroColors || typeof S.retroColors!=="object") S.retroColors={window:{},terminal:{}};
+  ["window","terminal"].forEach(function(pid){
+    var rc=S.retroColors[pid];
+    if(!rc || typeof rc!=="object"){ S.retroColors[pid]={}; return; }
+    ["bg","panel","ink","accent"].forEach(function(k){
+      if(rc[k]!==undefined && !isHexColor(rc[k])) delete rc[k];
+    });
+  });
   if(typeof S.iconShape!=="string" || !/^[a-z]+$/.test(S.iconShape)) S.iconShape="squircle";
   if(["default","rounded","serif","kai","mono","custom"].indexOf(S.fontChoice)<0) S.fontChoice="default";
   var cf=S.customFont;
@@ -1326,6 +1453,7 @@ function normalizeExtraState(){
   S.notifySound=S.notifySound!==false;
   S.typingSound=!!S.typingSound;
   if(["snow","apple","soft","mech","typewriter"].indexOf(S.typingStyle)<0) S.typingStyle="snow";
+  S.typingVolume=(typeof S.typingVolume==="number"&&isFinite(S.typingVolume))?clamp(S.typingVolume,0,1):0.7;
   /* 氛圍音樂 BGM: off by default; mode is a track id or "shuffle"
      (validated against the track list when the BGM code loads) */
   if(!S.bgm||typeof S.bgm!=="object"||Array.isArray(S.bgm)) S.bgm={enabled:false,volume:0.5,mode:"daily-piano"};
@@ -2742,6 +2870,10 @@ var TYPING_INPUT_IDS={ "msg-input":1, "wx-input":1, "wx-group-input":1,
   "wb-comment-input":1, "wb-compose":1 };
 var typingNoiseBuffer=null, lastTypingSoundAt=0;
 function typingSoundEnabled(){ return !!S.typingSound; }
+function typingVolume(){
+  return (typeof S.typingVolume==="number"&&isFinite(S.typingVolume))
+    ?Math.max(0,Math.min(1,S.typingVolume)):0.7;
+}
 function typingStyle(){
   return (["snow","apple","soft","mech","typewriter"].indexOf(S.typingStyle)>=0)
     ?S.typingStyle:"snow";
@@ -2757,7 +2889,7 @@ function ensureTypingAudio(){
   return ctx;
 }
 /* 踩雪 and Apple 鍵盤 use three short key samples each, served
-   next to index.html (bgm/snowkey1-3.mp3 / bgm/applekey1-3.mp3),
+   next to index.html (bgm/softsnow1-3.mp3 / bgm/applekey1-3.mp3),
    preloaded and decoded so a keystroke never waits on the
    network; each key picks one at random with a slight
    playbackRate jitter, delete sits lower. If the files are
@@ -2771,7 +2903,7 @@ function preloadKeySamples(ctx,style){
   if(keySampleBuffers[style]||!window.fetch) return null;
   if(keySamplePromises[style]) return keySamplePromises[style];
   if(Date.now()<(keySampleRetryAt[style]||0)) return null;
-  var prefix=style==="apple"?"applekey":"snowkey";
+  var prefix=style==="apple"?"applekey":"softsnow";
   var p=Promise.all([1,2,3].map(function(i){
     return fetch("bgm/"+prefix+i+".mp3").then(function(r){
       if(!r.ok) throw new Error(prefix+" "+r.status);
@@ -2820,7 +2952,7 @@ function playTypingSound(kind){ /* kind: "key" | "delete" | "enter" */
     /* master boost: the raw synth peaks were far too quiet on a
        phone speaker; a compressor keeps the louder keys from
        turning harsh or clipping when they overlap */
-    var master=ctx.createGain(); master.gain.value=2.6;
+    var master=ctx.createGain(); master.gain.value=2.6*(typingVolume()/0.7);
     var comp=ctx.createDynamicsCompressor();
     comp.threshold.value=-18; comp.knee.value=18; comp.ratio.value=6;
     comp.attack.value=0.002; comp.release.value=0.12;
@@ -2868,7 +3000,7 @@ function playTypingSound(kind){ /* kind: "key" | "delete" | "enter" */
         :(del?0.84+Math.random()*0.06
           :enter?0.9+Math.random()*0.05
           :0.94+Math.random()*0.12);
-      var sg=ctx.createGain(); sg.gain.value=1.15;
+      var sg=ctx.createGain(); sg.gain.value=1.15*(typingVolume()/0.7);
       src.connect(sg); sg.connect(comp);
       src.start(t0);
     }else if(style==="apple"){
@@ -3908,6 +4040,15 @@ function wallBottomColor(w){
 function syncBackdrop(){
   try{
     var color=null;
+    if(typeof S!=="undefined" && S.retroTheme && typeof retroResolved==="function"
+       && typeof RETRO_PRESETS!=="undefined"){
+      var rc=retroResolved(S.retroTheme);
+      color=(typeof currentApp!=="undefined"&&currentApp)?rc.panel:rc.bg;
+      document.documentElement.style.setProperty("--backdrop",color);
+      var rmeta=document.querySelector('meta[name="theme-color"]');
+      if(rmeta) rmeta.setAttribute("content",color);
+      return;
+    }
     if(typeof currentApp!=="undefined"&&currentApp){
       var foot=panelFoot(currentApp);
       var bar=foot&&foot.firstElementChild;
@@ -6276,6 +6417,7 @@ var HELP_KB=[
 {keys:["新建劇本","自己寫劇本","創作劇本","寫劇本"],a:"新建劇本點「主線」列表最上面的「導入我的劇本／新建劇本」（工具箱最上面也有同一個入口），有五種方式：粘貼文遊指令、自己寫一個（AI 一鍵配置）、導入 JSON、簡易文字格式、表單編輯器。"},
 {keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"導入劇本點「主線」列表最上面的「導入我的劇本／新建劇本」：有指令就選「粘貼文遊指令」整段貼上；節點式 JSON 選「導入 JSON」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
 {keys:["熱搜"],a:"熱搜在「微博」裡：打開微博，推薦頁上方就有熱搜榜，點「更多熱搜」或「熱搜」分頁看完整榜單。榜單會跟著正在玩的劇本劇情變。微信「發現」裡的「看一看 · 微博熱搜」也能跳過去。"},
+{keys:["古早電腦","像素風","像素主題","老視窗","終端機","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題在桌面第二頁「主題工坊」→上方「古早電腦」分頁：一鍵套用整支手機，有「老視窗」（米白灰藍）和「終端機」（黑底綠字）兩種，套用後同一頁可以自己改主色、背景色、面板色和文字色（點色票或選色碼，即時生效），也有「回復預設配色」。想換回原本的樣子，在同一頁按「換回原本主題」就好，你原本的壁紙、圖標和字體設定都還在，不會被洗掉。"},
 {keys:["圖標","圖示","icon"],a:"換圖標在桌面第二頁「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
 {keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"換主題在桌面第二頁「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
 {keys:["字體","字型","font","ttf","woff"],a:"換字體在桌面第二頁「主題工坊」→上方「字體」分頁：有內建字體可以選，也可以上傳自己的 ttf / otf / woff / woff2 字體檔。選了會先整支手機即時預覽，按「套用這個字體」才保存；同一頁有「恢復預設字體」。字體檔存在手機本機的大容量空間，完整的中文大字庫也放得下（上限 50 MB），重開還在。"},
@@ -6292,7 +6434,7 @@ var HELP_KB=[
 {keys:["主線","模擬器","劇本列表"],a:"劇本都在桌面第一頁「主線」（底部 Dock 也有）：內建劇本和你導入的劇本都在列表裡，點「開始」就能玩，進行中的會顯示回合數。新建或導入劇本點列表最上面的入口。"},
 {keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。每個聯絡人旁邊有「詳情」，裡面可以標記攻略對象、換他的頭像。"},
 {keys:["氛圍音樂","背景音樂","bgm","白噪音","粉紅噪音","雨聲","雷雨聲","海浪","火柴聲","下雪聲","營火","噪音"],a:"氛圍音樂在桌面第二頁「設定」往下滑的「氛圍音樂」區：開關預設關，自己打開才播；下面有五首氛圍曲（日常鋼琴、雨夜安靜、夢幻、空靈、治癒）和七種白噪音（白噪音、粉紅噪音、雨聲、雷雨聲、海浪、火柴聲、下雪聲），點任一首就播那首並循環，也可以選「隨機輪播」，音量在同一區調。聽歌 app 下面也有同一區，可以看目前曲目、暫停和切換。開著的時候解鎖進桌面就會開始播，切到背景或鎖屏可能被系統暫停，回到前景會自動續播。音樂是線上串流，離線單檔版沒有音樂檔時會提示並自動關閉，其他功能照常。"},
-{keys:["打字音效","打字聲音","鍵盤聲","按鍵音","打字機聲","Apple鍵盤","蘋果鍵盤","iPhone鍵盤"],a:"打字音效在桌面第二頁「設定」的「一般」區，預設關閉；打開後聊天（通訊、微信、群聊）、主線自由輸入、答疑助手打字時會有輕柔按鍵聲，刪除鍵比較低沉。開關下面可以選風格：踩雪（預設，就是那種踩雪 ASMR 鍵盤聲）、Apple 鍵盤（iPhone 那種短促清脆的咔嗒聲）、柔和、機械鍵盤、打字機，點了會先試聽。它跟氛圍音樂、消息提示音是分開的開關，互不影響。"},
+{keys:["打字音效","打字聲音","鍵盤聲","按鍵音","打字機聲","Apple鍵盤","蘋果鍵盤","iPhone鍵盤"],a:"打字音效在桌面第二頁「設定」的「一般」區，預設關閉；打開後聊天（通訊、微信、群聊）、主線自由輸入、答疑助手打字時會有輕柔按鍵聲，刪除鍵比較低沉。開關下面可以選風格：踩雪（預設，就是那種踩雪 ASMR 鍵盤聲）、Apple 鍵盤（iPhone 那種短促清脆的咔嗒聲）、柔和、機械鍵盤、打字機，點了會先試聽，風格下面還有音量滑桿可以自己調大小（跟氛圍音樂音量分開）。它跟氛圍音樂、消息提示音是分開的開關，互不影響。"},
 {keys:["聽歌","音樂","歌曲"],a:"聽歌在桌面第一頁「聽歌」（底部 Dock 也有），點歌單裡的歌就能播本機合成曲；往下滑還有「氛圍音樂」區（五首氛圍曲＋七種白噪音，含雷雨聲、火柴聲、下雪聲），可以看目前曲目、暫停和切換，開關和音量也在那裡，設定裡也有同一區。"},
 {keys:["家園"],a:"家園在桌面第一頁「家園」：可以餵小熊吃布丁、澆花、關燈看星星、一起休息，親密度和精力會跟著變。"},
 {keys:["外出","郵票"],a:"外出在桌面第二頁「外出」：點一個地點出去走走，心情會變好，去過的地方會收集成郵票。"},
@@ -8731,8 +8873,13 @@ RENDERERS.calendar();
    starts from the unlock tap / toggle tap / track tap and never
    tries to autoplay cold; if the system pauses it in the
    background, returning to the foreground resumes it (unless the
-   player paused it on purpose). Volume is independent of the
-   message chime, which keeps its own WebAudio path. If the files
+   player paused it on purpose). Playback is the native media
+   element only, deliberately NOT routed through WebAudio: routing
+   through a GainNode (createMediaElementSource) goes silent on
+   iOS whenever the AudioContext is suspended/interrupted, even
+   while the element reports "playing". Volume is element.volume;
+   the message chime and typing sounds keep their own independent
+   WebAudio synth path. If the files
    are missing (offline single file, no network) the panel shows a
    friendly note and the switch turns itself back off — the rest
    of the phone is unaffected. */
@@ -8744,13 +8891,13 @@ var BGM_TRACKS=[
   {id:"healing", group:"氛圍曲", name:"治癒", title:"Deliberate Thought", file:"bgm/healing.mp3", desc:"溫柔治癒，慢慢呼吸", grad:"linear-gradient(145deg,#b8ecd9,#2ea8a0)"},
   {id:"white-noise", group:"白噪音", name:"白噪音", title:"", file:"bgm/white-noise.mp3", desc:"均勻的沙沙聲，遮住雜音", grad:"linear-gradient(145deg,#d9d9e3,#8a8a99)"},
   {id:"pink-noise", group:"白噪音", name:"粉紅噪音", title:"", file:"bgm/pink-noise.mp3", desc:"比白噪音柔和、低沉一點", grad:"linear-gradient(145deg,#f5c8d8,#d97a9e)"},
-  {id:"rain", group:"白噪音", name:"雨聲", title:"", file:"bgm/rain.mp3", desc:"窗外下雨的聲音", grad:"linear-gradient(145deg,#8fd0f5,#4a90d9)"},
+  {id:"rain", group:"白噪音", name:"雨聲", title:"", file:"bgm/rain2.mp3", desc:"窗外下雨的聲音", grad:"linear-gradient(145deg,#8fd0f5,#4a90d9)"},
   {id:"thunderstorm", group:"白噪音", name:"雷雨聲", title:"", file:"bgm/thunderstorm.mp3", desc:"雨聲裡偶爾滾過雷聲", grad:"linear-gradient(145deg,#5a6b9e,#2f3a5e)"},
-  {id:"ocean", group:"白噪音", name:"海浪", title:"", file:"bgm/ocean.mp3", desc:"海浪一波一波靠岸", grad:"linear-gradient(145deg,#7fd8d4,#2e9eb8)"},
+  {id:"ocean", group:"白噪音", name:"海浪", title:"", file:"bgm/ocean2.mp3", desc:"海浪一波一波靠岸", grad:"linear-gradient(145deg,#7fd8d4,#2e9eb8)"},
   {id:"fireplace", group:"白噪音", name:"火柴聲", title:"", file:"bgm/fireplace.mp3", desc:"營火劈啪，暖暖的", grad:"linear-gradient(145deg,#ffb36b,#e06a3b)"},
   {id:"snow", group:"白噪音", name:"下雪聲", title:"", file:"bgm/snow.mp3", desc:"雪落下來的安靜沙沙聲", grad:"linear-gradient(145deg,#d6ecff,#8fb8dd)"}
 ];
-var bgmAudio=null, bgmCtx=null, bgmGain=null, bgmCurrentId=null;
+var bgmAudio=null, bgmCurrentId=null;
 var bgmStatus="off"; /* off | loading | playing | paused | waiting | error */
 var bgmErrorText="", bgmGesture=false, bgmPausedByUser=false, bgmLoadToken=0;
 function bgmTrackById(id){
@@ -8778,101 +8925,128 @@ function bgmRefreshUI(){
   body=panelBody(id); if(body) body.scrollTop=top;
 }
 function bgmApplyVolume(){
-  /* the streamed files are mastered quiet; map the slider through
-     extra gain so the default 50% is clearly audible on a phone
-     speaker (100% still leaves headroom via the gain node) */
-  var v=bgmState().volume*1.7;
-  if(bgmGain){ try{ bgmGain.gain.value=v; }catch(e){} }
-  else if(bgmAudio){ try{ bgmAudio.volume=Math.min(1,v); }catch(e){} }
+  /* Native element volume only (see header note). iOS Safari
+     ignores element.volume — hardware buttons govern there — so
+     the slider is effective on desktop/Android and harmless on
+     iPhone, where the file simply plays at full level. */
+  if(!bgmAudio) return;
+  try{ bgmAudio.muted=false; bgmAudio.volume=clamp(bgmState().volume,0,1); }catch(e){}
 }
-function bgmEnsureGraph(){
-  /* iPhone Safari ignores HTMLAudioElement.volume (hardware buttons
-     only), so route through a GainNode to make the slider work.
-     The files are same-origin (bgm/ next to index.html), so there
-     is no CORS taint; without WebAudio we fall back to element
-     volume (desktop / Android). */
-  if(bgmGain||!bgmAudio){ bgmApplyVolume(); return; }
-  try{
-    var AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC) throw new Error("no webaudio");
-    bgmCtx=new AC();
-    var src=bgmCtx.createMediaElementSource(bgmAudio);
-    bgmGain=bgmCtx.createGain();
-    src.connect(bgmGain); bgmGain.connect(bgmCtx.destination);
-    bgmAudio.volume=1;
-  }catch(e){ bgmCtx=null; bgmGain=null; }
-  bgmApplyVolume();
+function bgmErrDetail(err){
+  if(!err) return "未知原因";
+  var name=err.name||"", msg=err.message||String(err);
+  return (name?name+"：":"")+msg;
+}
+function bgmMediaErrDetail(){
+  var e=bgmAudio&&bgmAudio.error;
+  if(!e) return "";
+  var names={1:"MEDIA_ERR_ABORTED",2:"MEDIA_ERR_NETWORK",
+    3:"MEDIA_ERR_DECODE",4:"MEDIA_ERR_SRC_NOT_SUPPORTED"};
+  return (names[e.code]||("code "+e.code))+(e.message?"："+e.message:"");
 }
 function bgmEnsureAudio(){
   if(bgmAudio) return bgmAudio;
   var a=new Audio();
   a.preload="auto"; a.loop=true;
+  /* "playing" is the only event that may flip the UI to 播放中 —
+     never assume success just from calling play(). */
   a.addEventListener("playing",function(){
-    if(bgmState().enabled&&!bgmPausedByUser){
-      bgmStatus="playing"; bgmErrorText=""; bgmRefreshUI();
+    if(!bgmState().enabled||bgmPausedByUser) return;
+    var was=bgmStatus;
+    bgmStatus="playing"; bgmErrorText="";
+    if(was!=="playing"){
+      var cur=bgmTrackById(bgmCurrentId);
+      devLog("音樂","氛圍音樂播放中："+(cur?cur.name:(bgmCurrentId||"?"))
+        +" · 音量 "+Math.round(bgmState().volume*100)+"%");
     }
+    bgmRefreshUI();
   });
   a.addEventListener("pause",function(){
-    if(bgmStatus==="playing"&&bgmState().enabled){
-      bgmStatus=bgmPausedByUser?"paused":"waiting"; bgmRefreshUI();
+    if(!bgmState().enabled) return;
+    if(bgmStatus==="playing"){
+      bgmStatus=bgmPausedByUser?"paused":"waiting";
+      if(!bgmPausedByUser)
+        devLog("音樂","氛圍音樂被系統暫停，回到前景會續播");
+      bgmRefreshUI();
     }
+    /* a pause during "loading" is settled by the play() promise:
+       an interruption rejects it and bgmHandlePlayReject runs */
   });
   a.addEventListener("ended",function(){
     if(bgmState().enabled&&bgmState().mode==="shuffle"&&!bgmPausedByUser)
       bgmStart(bgmRandomId(bgmCurrentId));
   });
-  a.addEventListener("error",function(){ bgmHandleError(); });
-  bgmAudio=a; return a;
+  a.addEventListener("error",function(){
+    bgmHandleError(bgmMediaErrDetail()||"媒體載入錯誤");
+  });
+  bgmAudio=a; bgmApplyVolume(); return a;
 }
-function bgmHandleError(){
+function bgmHandleError(reason){
   var st=bgmState();
   if(!st.enabled||bgmStatus==="error"||!bgmCurrentId) return;
   st.enabled=false; save();
+  bgmLoadToken++; /* invalidate any pending play() handlers */
   bgmStatus="error"; bgmPausedByUser=false;
+  var cur=bgmTrackById(bgmCurrentId);
   bgmErrorText="音樂檔載入不到（離線單檔版沒有 bgm 音樂檔，或網路不通），氛圍音樂已先關閉；其他功能照常。連上網、用線上版再打開試試。";
   try{ if(bgmAudio) bgmAudio.pause(); }catch(e){}
-  devLog("錯誤","氛圍音樂載入失敗，已自動關閉");
-  toast("氛圍音樂載入不到，已先關閉（離線單檔沒有音樂檔）");
+  devLog("錯誤","氛圍音樂播放失敗："+(cur?cur.name:bgmCurrentId)
+    +" · "+(reason||"未知原因")+"，已自動關閉");
+  toast("氛圍音樂播不出來，已先關閉（離線單檔沒有音樂檔）");
   bgmRefreshUI();
 }
 function bgmHandlePlayReject(err,token){
   if(token!==bgmLoadToken||!bgmState().enabled) return;
-  var name=err&&err.name;
-  if(name==="NotAllowedError"){ bgmStatus="waiting"; bgmRefreshUI(); return; }
-  if(name==="AbortError") return; /* src swapped / paused mid-load */
-  bgmHandleError();
+  var name=err&&err.name, cur=bgmTrackById(bgmCurrentId);
+  if(name==="NotAllowedError"){
+    bgmStatus="waiting";
+    devLog("音樂","氛圍音樂等待使用者互動才能播："+(cur?cur.name:"")
+      +" · "+bgmErrDetail(err));
+    toast("點一下畫面，氛圍音樂就會開始播");
+    bgmRefreshUI(); return;
+  }
+  if(name==="AbortError"){
+    /* play() interrupted (pause / src change) on the current
+       attempt: settle as not-playing, never fake 播放中/載入中 */
+    bgmStatus=bgmPausedByUser?"paused":"waiting";
+    devLog("音樂","氛圍音樂播放被中斷："+(cur?cur.name:"")
+      +" · "+bgmErrDetail(err));
+    bgmRefreshUI(); return;
+  }
+  bgmHandleError(bgmErrDetail(err));
 }
 function bgmStart(id){
   var st=bgmState(); if(!st.enabled) return;
   var track=bgmTrackById(id)||BGM_TRACKS[0];
-  var a=bgmEnsureAudio(); bgmEnsureGraph();
-  if(bgmCurrentId!==track.id){ bgmCurrentId=track.id; a.src=track.file; }
+  var a=bgmEnsureAudio();
+  var sameTrack=bgmCurrentId===track.id;
+  if(!sameTrack){ bgmCurrentId=track.id; a.src=track.file; }
   a.loop=st.mode!=="shuffle";
   bgmApplyVolume();
-  bgmStatus="loading"; bgmErrorText="";
   var token=++bgmLoadToken;
-  bgmRefreshUI();
-  var doPlay=function(){
-    if(token!==bgmLoadToken||!bgmState().enabled) return;
-    var p=null;
-    try{ p=a.play(); }catch(e){ bgmHandlePlayReject(e,token); return; }
-    if(p&&typeof p.catch==="function")
-      p.catch(function(err){ bgmHandlePlayReject(err,token); });
-  };
-  /* a suspended context routed through the gain node is silent even
-     while the element reports playing, so resume first, then play */
-  if(bgmCtx&&bgmCtx.state==="suspended"){
-    try{
-      var rp=bgmCtx.resume();
-      if(rp&&typeof rp.then==="function"){ rp.then(doPlay).catch(doPlay); return; }
-    }catch(e){}
+  if(sameTrack&&!a.paused&&a.readyState>=2){
+    /* already audibly playing this track: no new "playing" event
+       will fire, and the element really is playing */
+    bgmStatus="playing"; bgmErrorText=""; bgmRefreshUI(); return;
   }
-  doPlay();
+  bgmStatus="loading"; bgmErrorText="";
+  bgmRefreshUI();
+  var p=null;
+  try{ p=a.play(); }catch(e){ bgmHandlePlayReject(e,token); return; }
+  if(p&&typeof p.then==="function"){
+    p.then(function(){
+      /* resolution only means playback was allowed to begin; the
+         "playing" event is what flips the UI to 播放中 */
+      if(token===bgmLoadToken)
+        devLog("音樂","氛圍音樂 play() 成功，等待播放事件："+track.name);
+    },function(err){ bgmHandlePlayReject(err,token); });
+  }
 }
 function bgmMaybeStart(){
   var st=bgmState();
   if(!st.enabled||bgmPausedByUser||bgmStatus==="error"||!bgmGesture) return;
   if(typeof unlocked!=="undefined"&&!unlocked) return;
+  if(bgmStatus==="loading") return;
   if(bgmAudio&&!bgmAudio.paused&&bgmStatus==="playing") return;
   bgmStart(st.mode==="shuffle"?(bgmCurrentId||bgmRandomId(null)):st.mode);
 }
@@ -8885,9 +9059,9 @@ function bgmOnUnlock(){ bgmGesture=true; bgmMaybeStart(); }
 });
 document.addEventListener("visibilitychange",function(){
   if(document.hidden) return;
-  if(bgmCtx&&bgmCtx.state==="suspended"){ try{ bgmCtx.resume(); }catch(e){} }
   bgmMaybeStart();
 });
+window.addEventListener("pageshow",function(){ bgmMaybeStart(); });
 function bgmSetEnabled(on){
   var st=bgmState(); st.enabled=!!on; save();
   if(on){
@@ -8896,6 +9070,7 @@ function bgmSetEnabled(on){
     toast("氛圍音樂載入中："+(bgmTrackById(firstId)||BGM_TRACKS[0]).name+"…");
     bgmStart(firstId);
   }else{
+    bgmLoadToken++;
     bgmPausedByUser=false; bgmStatus="off"; bgmErrorText="";
     if(bgmAudio){ try{ bgmAudio.pause(); }catch(e){} }
     toast("氛圍音樂已關閉");
@@ -8915,7 +9090,10 @@ function bgmTogglePause(){
   var st=bgmState();
   if(!st.enabled){ bgmSetEnabled(true); return; }
   if(bgmAudio&&!bgmAudio.paused){
+    bgmLoadToken++;
     bgmPausedByUser=true; bgmStatus="paused";
+    var curP=bgmTrackById(bgmCurrentId);
+    devLog("音樂","氛圍音樂已暫停："+(curP?curP.name:""));
     try{ bgmAudio.pause(); }catch(e){}
     bgmRefreshUI();
   }else{
@@ -8939,6 +9117,7 @@ function bgmSyncFromState(){
   var st=bgmState();
   bgmPausedByUser=false;
   if(!st.enabled){
+    bgmLoadToken++;
     bgmStatus="off"; bgmErrorText="";
     if(bgmAudio){ try{ bgmAudio.pause(); }catch(e){} }
   }else if(bgmStatus==="error"){ bgmStatus="waiting"; bgmErrorText=""; }
@@ -8995,7 +9174,7 @@ function bgmPanelHTML(){
     +(shuffleOn&&bgmStatus==="playing"?'<span class="eq"><i></i><i></i><i></i></span>'
       :shuffleOn?'<span class="chip">已選</span>':"")
     +'</button>'
-    +'<p class="muted" style="margin:12px 2px 8px;line-height:1.7">點任一首就播那首並循環。切到背景或鎖屏時系統可能暫停，回到前景會自動續播。音樂是線上串流，離線單檔版沒有音樂檔時會提示並自動關閉，其他功能照常。</p>'
+    +'<p class="muted" style="margin:12px 2px 8px;line-height:1.7">點任一首就播那首並循環。切到背景或鎖屏時系統可能暫停，回到前景會自動續播。iPhone 上音量以機身按鍵為準。音樂是線上串流，離線單檔版沒有音樂檔時會提示並自動關閉，其他功能照常。</p>'
     +'<p class="muted" style="margin:0 2px 8px;font-size:11.5px">音樂：Kevin MacLeod (incompetech.com) · CC BY 4.0</p>'
     +'</div>';
 }
@@ -9212,8 +9391,97 @@ function applyBootTheme(){
     boot.setAttribute("data-boot-theme",themeById(w.preset).id);
   }
 }
+
+/* ---------- 古早電腦像素主題包 ----------
+   Whole-phone theme pack: 老視窗 / 終端機 presets restyle wallpaper,
+   icons, panels, buttons and font in one tap; 換回原本主題 removes
+   the override layer and the saved wallpaper/icon/font settings show
+   through again untouched. Colours are preset + per-preset user
+   overrides (S.retroColors), applied as --r-* CSS vars. Pixel font
+   is 俐方體 Cubic 11 (SIL OFL 1.1), streamed from jsDelivr only
+   while the pack is on; if it fails to load the stack falls back to
+   system fonts and everything still works. */
+var RETRO_PRESETS={
+  window:{name:"老視窗", desc:"米白面板、灰藍桌面、凸起按鈕，像老電腦的視窗",
+    colors:{bg:"#6f8fa3", panel:"#ece9d8", ink:"#1c1c28", accent:"#000080"}},
+  terminal:{name:"終端機", desc:"黑底綠字、掃描線，像深夜的指令列",
+    colors:{bg:"#050805", panel:"#0d150d", ink:"#3dff6e", accent:"#00c853"}}
+};
+var RETRO_COLOR_KEYS=[
+  ["accent","主色","標題列、按鈕和重點"],
+  ["bg","背景色","鎖屏與桌面底色"],
+  ["panel","面板色","App 頁面和卡片底色"],
+  ["ink","文字色","主要文字與邊框"]
+];
+var RETRO_SWATCHES=["#000080","#008080","#6f8fa3","#ece9d8","#c0c0c0","#1c1c28",
+  "#050805","#0d150d","#3dff6e","#00c853","#ffb000","#ff6b5e","#e88ca0","#8f7cc4","#ffffff","#3a6ea5"];
+function retroResolved(pid){
+  var base=RETRO_PRESETS[pid]?RETRO_PRESETS[pid].colors:RETRO_PRESETS.window.colors;
+  var custom=(S.retroColors&&S.retroColors[pid])||{};
+  var out={};
+  ["bg","panel","ink","accent"].forEach(function(k){
+    out[k]=isHexColor(custom[k])?custom[k]:base[k];
+  });
+  return out;
+}
+function retroMix(hexA,hexB,t){
+  function ch(h,i){ return parseInt(h.slice(i,i+2),16); }
+  var out="#";
+  [1,3,5].forEach(function(i){
+    var v=Math.round(ch(hexA,i)*(1-t)+ch(hexB,i)*t);
+    out+=("0"+v.toString(16)).slice(-2);
+  });
+  return out;
+}
+function retroReadableOn(hex){
+  return hexLuminance(hex)>0.55?"#14141c":"#ffffff";
+}
+function retroContrast(a,b){
+  function lum(h){
+    var c=[1,3,5].map(function(i){
+      var v=parseInt(h.slice(i,i+2),16)/255;
+      return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);
+    });
+    return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+  }
+  var l1=lum(a),l2=lum(b);
+  return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+}
+var retroFontInjected=false;
+function ensureRetroFont(){
+  if(retroFontInjected) return;
+  retroFontInjected=true;
+  var el=document.createElement("style");
+  el.id="retro-pixel-font";
+  el.textContent='@font-face{font-family:"Cubic 11";src:url("https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@main/fonts/web/Cubic_11.woff2") format("woff2");font-display:swap}';
+  document.head.appendChild(el);
+}
+function applyRetro(){
+  var pid=S.retroTheme;
+  if(pid!=="window"&&pid!=="terminal"){
+    document.body.removeAttribute("data-retro");
+    ["--r-bg","--r-panel","--r-ink","--r-accent","--r-accent-ink","--r-bg-ink","--r-muted","--r-card","--r-field"]
+      .forEach(function(v){ document.body.style.removeProperty(v); });
+    return;
+  }
+  ensureRetroFont();
+  var c=retroResolved(pid);
+  var darkPanel=hexLuminance(c.panel)<=0.5;
+  document.body.setAttribute("data-retro",pid);
+  var st=document.body.style;
+  st.setProperty("--r-bg",c.bg);
+  st.setProperty("--r-panel",c.panel);
+  st.setProperty("--r-ink",c.ink);
+  st.setProperty("--r-accent",c.accent);
+  st.setProperty("--r-accent-ink",retroReadableOn(c.accent));
+  st.setProperty("--r-bg-ink",retroReadableOn(c.bg));
+  st.setProperty("--r-muted",retroMix(c.ink,c.panel,0.42));
+  st.setProperty("--r-card",darkPanel?retroMix(c.panel,"#ffffff",0.07):"#fffdf4");
+  st.setProperty("--r-field",darkPanel?retroMix(c.panel,"#000000",0.45):"#ffffff");
+}
 function applyTheme(){
   normalizeThemeState();
+  applyRetro();
   applyWall($("#wall-lock"), S.wallLock);
   applyWall($("#wall-home"), S.wallHome);
   applyBootTheme();
@@ -9489,7 +9757,8 @@ RENDERERS.themes=function(){
   var html='<div class="tabs">'
     +'<button type="button" class="tab'+(themeTab==="wall"?" on":"")+'" data-theme-tab="wall">鎖屏與桌布</button>'
     +'<button type="button" class="tab'+(themeTab==="icons"?" on":"")+'" data-theme-tab="icons">App 圖標</button>'
-    +'<button type="button" class="tab'+(themeTab==="font"?" on":"")+'" data-theme-tab="font">字體</button></div>';
+    +'<button type="button" class="tab'+(themeTab==="font"?" on":"")+'" data-theme-tab="font">字體</button>'
+    +'<button type="button" class="tab'+(themeTab==="retro"?" on":"")+'" data-theme-tab="retro">古早電腦</button></div>';
 
   if(themeTab==="wall"){
     var miniIcons=HOME_PAGES[0].map(function(id){ return tilePreviewHTML(id,20); }).join("");
@@ -9583,6 +9852,40 @@ RENDERERS.themes=function(){
       +'<p class="muted" style="margin-bottom:0">選圖案或顏色會移除已上傳的圖片；顏色選好後圖案會以白色顯示在上面。</p>'
       +'</div>'
       +'<button type="button" class="btn ghost" id="icon-reset-all">還原全部圖標</button>';
+  }else if(themeTab==="retro"){
+    html+='<p class="muted" style="margin-top:0">整套一鍵套用的像素風主題：壁紙、圖標、按鈕、對話框和字體（俐方體 Cubic 11）一起變成古早電腦的樣子。換回原本主題後，你原本的壁紙、圖標和字體設定都還在。</p>'
+      +["window","terminal"].map(function(pid){
+        var p=RETRO_PRESETS[pid], c=retroResolved(pid), on=S.retroTheme===pid;
+        return '<button type="button" class="retro-preset'+(on?" on":"")+'" data-retro-pick="'+pid+'">'
+          +'<span class="retro-prev" style="background:'+c.bg+';display:block">'
+          +'<span class="rp-bar" style="background:'+c.accent+';color:'+retroReadableOn(c.accent)+'">▣ '+esc(p.name)+'<span style="margin-left:auto">─ ▢ ✕</span></span>'
+          +'<span class="rp-tiles"><i style="background:'+c.panel+';border:2px solid '+c.ink+'"></i><i style="background:'+c.panel+';border:2px solid '+c.ink+'"></i><i style="background:'+c.accent+';border:2px solid '+c.ink+'"></i></span>'
+          +'<span class="rp-line" style="background:'+c.panel+';display:block"></span></span>'
+          +'<span class="retro-meta"><span style="flex:1;min-width:0"><b>'+esc(p.name)+'</b>'
+          +'<span class="muted" style="display:block">'+esc(p.desc)+'</span></span>'
+          +(on?'<span class="chip">使用中</span>':'<span class="chip">點按套用</span>')+'</span></button>';
+      }).join("");
+    if(S.retroTheme){
+      var rc=retroResolved(S.retroTheme);
+      var lowContrast=retroContrast(rc.ink,rc.panel)<3||retroContrast(rc.ink,rc.bg)<2.2;
+      html+='<button type="button" class="btn block" id="retro-off">換回原本主題</button>'
+        +'<div class="sec-title">自訂顏色（'+esc(RETRO_PRESETS[S.retroTheme].name)+'）</div>'
+        +'<p class="muted" style="margin-top:0">點色票、選顏色或輸入色碼，整支手機即時變色並自動保存；老視窗和終端機各自記自己的顏色。</p>'
+        +RETRO_COLOR_KEYS.map(function(kk){
+          var key=kk[0];
+          return '<div class="retro-color-row"><span class="rc-name">'+kk[1]+'</span>'
+            +'<span class="retro-swatches">'+RETRO_SWATCHES.map(function(sw){
+                return '<button type="button" class="retro-swatch" data-retro-swatch="'+key+':'+sw+'" style="background:'+sw+'" aria-label="'+kk[1]+' '+sw+'"></button>';
+              }).join("")+'</span>'
+            +'<input type="color" data-retro-color="'+key+'" value="'+rc[key]+'" aria-label="'+kk[1]+'選色">'
+            +'<input type="text" class="retro-hex" data-retro-hex="'+key+'" value="'+rc[key]+'" maxlength="7" aria-label="'+kk[1]+'色碼" spellcheck="false">'
+            +'<span class="muted" style="flex-basis:100%">'+kk[2]+'</span></div>';
+        }).join("")
+        +'<div id="retro-contrast" class="err-box" style="margin-top:12px;'+(lowContrast?"":"display:none")+'">提醒：現在文字色和背景的對比有點低，字可能會看不太清楚。想保留這個配色也可以，不會強制改掉。</div>'
+        +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn soft" id="retro-reset-colors">回復預設配色</button></div>';
+    }else{
+      html+='<p class="muted">套用之後，這一頁還能自己改主色、背景色、面板色和文字色。</p>';
+    }
   }else{
     var previewChoice=fontPreview?fontPreview.choice:S.fontChoice;
     var pendingCustom=fontPreview&&fontPreview.customFont?fontPreview.customFont:null;
@@ -9652,6 +9955,54 @@ RENDERERS.themes=function(){
   $$("[data-theme-tab]",body).forEach(function(btn){
     btn.addEventListener("click", function(){ themeTab=btn.getAttribute("data-theme-tab"); RENDERERS.themes(); });
   });
+  $$("[data-retro-pick]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      S.retroTheme=btn.getAttribute("data-retro-pick");
+      save(); applyTheme(); renderHome(); RENDERERS.themes();
+      toast("已套用「"+RETRO_PRESETS[S.retroTheme].name+"」主題");
+    });
+  });
+  var retroOff=$("#retro-off",body);
+  if(retroOff) retroOff.addEventListener("click", function(){
+    S.retroTheme="";
+    save(); applyTheme(); renderHome(); RENDERERS.themes();
+    toast("已換回原本主題");
+  });
+  function retroSetColor(key,val){
+    if(!S.retroTheme||!isHexColor(val)) return;
+    if(!S.retroColors[S.retroTheme]) S.retroColors[S.retroTheme]={};
+    S.retroColors[S.retroTheme][key]=val.toLowerCase();
+    save(); applyRetro(); syncBackdrop();
+    var ci=$('[data-retro-color="'+key+'"]',body), hi=$('[data-retro-hex="'+key+'"]',body);
+    if(ci&&ci.value!==val.toLowerCase()) ci.value=val.toLowerCase();
+    if(hi&&document.activeElement!==hi) hi.value=val.toLowerCase();
+    var c=retroResolved(S.retroTheme), warn=$("#retro-contrast",body);
+    if(warn) warn.style.display=(retroContrast(c.ink,c.panel)<3||retroContrast(c.ink,c.bg)<2.2)?"":"none";
+  }
+  $$("[data-retro-color]",body).forEach(function(inp){
+    inp.addEventListener("input", function(){ retroSetColor(inp.getAttribute("data-retro-color"), inp.value); });
+  });
+  $$("[data-retro-hex]",body).forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var v=inp.value.trim();
+      if(v.charAt(0)!=="#") v="#"+v;
+      if(isHexColor(v)) retroSetColor(inp.getAttribute("data-retro-hex"), v);
+      else { inp.value=retroResolved(S.retroTheme)[inp.getAttribute("data-retro-hex")]; toast("色碼格式像 #3dff6e 這樣喔"); }
+    });
+  });
+  $$("[data-retro-swatch]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var parts=btn.getAttribute("data-retro-swatch").split(":");
+      retroSetColor(parts[0], parts[1]);
+    });
+  });
+  var retroReset=$("#retro-reset-colors",body);
+  if(retroReset) retroReset.addEventListener("click", function(){
+    if(S.retroTheme) S.retroColors[S.retroTheme]={};
+    save(); applyTheme(); RENDERERS.themes();
+    toast("已回復預設配色");
+  });
+
   $$("[data-wall-target]",body).forEach(function(btn){
     btn.addEventListener("click", function(){ wallTarget=btn.getAttribute("data-wall-target"); RENDERERS.themes(); });
   });
@@ -11644,6 +11995,10 @@ RENDERERS.settings=function(){
             return '<button type="button" class="tab'+(typingStyle()===o[0]?" on":"")+'" data-typing-style="'+o[0]+'" aria-pressed="'+(typingStyle()===o[0])+'">'+o[1]+'</button>';
           }).join("")
         +'</div><p class="muted" style="margin:0 2px 10px">點風格會先試聽兩下按鍵、一聲刪除鍵。</p>'
+        +'<div class="switch-row" style="border-bottom:0;padding-top:2px"><span class="sr-main"><b>打字音效音量</b>'
+        +'<div class="muted">跟氛圍音樂音量分開調整，放開滑桿會試聽一聲</div></span>'
+        +'<span class="chip" id="typing-vol-label">'+Math.round(typingVolume()*100)+'%</span></div>'
+        +'<input type="range" id="set-typing-volume" min="0" max="100" step="1" value="'+Math.round(typingVolume()*100)+'" aria-label="打字音效音量" style="margin:0 2px 10px;width:calc(100% - 4px)">'
       : "")
     +'<p class="muted" style="margin:2px 2px 10px">若聽不到聲音，請確認 iPhone 靜音開關已關閉。</p>'
     +'<div class="switch-row"><span class="sr-main"><b>主線桌寵</b><div class="muted">遊玩時貓咪浮在角落，點她打開小助手，可以拖動換位置</div></span>'
@@ -11836,6 +12191,18 @@ RENDERERS.settings=function(){
       previewTypingSound();
     });
   });
+  var typingVol=$("#set-typing-volume",body);
+  if(typingVol){
+    typingVol.addEventListener("input", function(){
+      S.typingVolume=Number(typingVol.value)/100;
+      var lbl=$("#typing-vol-label",body);
+      if(lbl) lbl.textContent=typingVol.value+"%";
+    });
+    typingVol.addEventListener("change", function(){
+      S.typingVolume=Number(typingVol.value)/100; save();
+      playTypingSound("key"); /* one preview key at the new volume */
+    });
+  }
   $("#set-story-pet",body).addEventListener("click", function(){
     S.petEnabled=S.petEnabled===false; save();
     RENDERERS.settings();
