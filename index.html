@@ -889,6 +889,89 @@ body[data-retro] .retro-preset.on{border-color:var(--r-accent);box-shadow:3px 3p
 body[data-retro] .retro-swatch{border-radius:0}
 .retro-swatch{border-radius:8px}
 .retro-hex{flex:0 0 96px;width:96px!important;padding:8px 9px!important;font-size:13px!important}
+
+/* 粉紅古早 (Y2K pink windows): same square pixel skeleton as the
+   other presets, recoloured cute — pink gingham wallpaper, pink
+   window title bars with decorative _ □ × controls, pixel hearts,
+   pink frames around white content, berry hard shadows and blocky
+   segmented progress bars. Colours still come from --r-* vars, so
+   the custom colour rows keep working on top of this layer. */
+body[data-retro="pink"] #screen::after{background:repeating-linear-gradient(0deg,rgba(138,33,68,.05) 0 1px,transparent 1px 3px)}
+body[data-retro="pink"] .wall{background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 14px,transparent 14px 28px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 14px,transparent 14px 28px),
+  repeating-linear-gradient(0deg,color-mix(in srgb,var(--r-accent) 16%,transparent) 0 2px,transparent 2px 28px),
+  repeating-linear-gradient(90deg,color-mix(in srgb,var(--r-accent) 16%,transparent) 0 2px,transparent 2px 28px)!important}
+body[data-retro="pink"] #lock .lock-time,body[data-retro="pink"] #home .home-clock{
+  text-shadow:4px 4px 0 color-mix(in srgb,var(--r-accent) 55%,transparent)}
+body[data-retro="pink"] #lock .lock-date,body[data-retro="pink"] #home .greet,
+body[data-retro="pink"] #home .home-date{text-shadow:none}
+body[data-retro="pink"] .app-label{background:color-mix(in srgb,#ffffff 72%,transparent)}
+body[data-retro="pink"] .widget,body[data-retro="pink"] #dock,
+body[data-retro="pink"] #slide,body[data-retro="pink"] #lock .lock-notice,
+body[data-retro="pink"] #toast,body[data-retro="pink"] #banner,body[data-retro="pink"] .dm-sheet{
+  background:var(--r-card);border-color:var(--r-accent);
+  box-shadow:4px 4px 0 color-mix(in srgb,var(--r-ink) 72%,transparent)}
+body[data-retro="pink"] #slide-knob{border-color:var(--r-ink)}
+body[data-retro="pink"] .app-icon .tile,body[data-retro="pink"] .tile-preview{
+  background:var(--r-card)!important;border-color:var(--r-accent);
+  box-shadow:3px 3px 0 var(--r-ink)}
+body[data-retro="pink"] .app-icon:active .tile{box-shadow:1px 1px 0 var(--r-ink)}
+body[data-retro="pink"] .app-icon .badge{border-color:var(--r-ink)}
+body[data-retro="pink"] .app-head{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--r-accent) 80%,#ffffff),var(--r-accent));
+  border-bottom:2px solid var(--r-ink);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
+body[data-retro="pink"] .app-head h2::before{content:"♥ "}
+body[data-retro="pink"] .app-head::after{content:"─ ▢ ✕";flex:0 0 auto;
+  background:var(--r-panel);color:var(--r-ink);border:2px solid var(--r-ink);
+  box-shadow:inset 2px 2px 0 rgba(255,255,255,.7),inset -2px -2px 0 color-mix(in srgb,var(--r-accent) 45%,transparent);
+  padding:1px 7px;font-size:11px;font-weight:800;letter-spacing:2px;line-height:1.5}
+body[data-retro="pink"] .app-head .head-act{background:var(--r-panel);color:var(--r-ink);
+  border:2px solid var(--r-ink);border-radius:0}
+body[data-retro="pink"] .card,body[data-retro="pink"] .mode-card,body[data-retro="pink"] .font-option,
+body[data-retro="pink"] .pack-card,body[data-retro="pink"] .choice-btn,body[data-retro="pink"] .script-card,
+body[data-retro="pink"] .place-card,body[data-retro="pink"] .font-preview-card,
+body[data-retro="pink"] .retro-preset{
+  border-color:var(--r-accent);
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--r-accent) 55%,transparent)}
+body[data-retro="pink"] .mode-card.on,body[data-retro="pink"] .font-option.on,
+body[data-retro="pink"] .pack-card.on,body[data-retro="pink"] .retro-preset.on{
+  border-color:var(--r-ink);box-shadow:3px 3px 0 var(--r-ink)}
+body[data-retro="pink"] .btn{border-color:var(--r-ink);
+  box-shadow:inset 2px 2px 0 rgba(255,255,255,.55),inset -2px -2px 0 rgba(138,33,68,.35),3px 3px 0 var(--r-ink)}
+body[data-retro="pink"] .btn.soft,body[data-retro="pink"] .btn.ghost,
+body[data-retro="pink"] .small-btn,body[data-retro="pink"] .tab{
+  background:var(--r-card);border-color:var(--r-accent)}
+body[data-retro="pink"] .tab.on{background:var(--r-accent);border-color:var(--r-ink)}
+body[data-retro="pink"] .chip,body[data-retro="pink"] .aff-chip,body[data-retro="pink"] .online-tag,
+body[data-retro="pink"] .ending-tag,body[data-retro="pink"] .dm-tag{border-color:var(--r-accent)}
+body[data-retro="pink"] .sec-title::before{content:"♥ ";color:var(--r-accent)}
+body[data-retro="pink"] textarea,body[data-retro="pink"] input[type=text],
+body[data-retro="pink"] input[type=number],body[data-retro="pink"] input[type=time],
+body[data-retro="pink"] select,body[data-retro="pink"] .chat-inputbar input{
+  border-color:var(--r-accent);box-shadow:inset 2px 2px 0 color-mix(in srgb,var(--r-accent) 22%,transparent)}
+body[data-retro="pink"] textarea:focus,body[data-retro="pink"] input:focus{border-color:var(--r-ink)}
+body[data-retro="pink"] .bubble{border-color:var(--r-accent);
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--r-accent) 45%,transparent)}
+body[data-retro="pink"] .bubble-row.me .bubble{border-color:var(--r-ink)}
+body[data-retro="pink"] .chat-inputbar,body[data-retro="pink"] .app-tabbar,
+body[data-retro="pink"] .wx-head,body[data-retro="pink"] .wx-search,
+body[data-retro="pink"] .wb-searchbar{border-color:var(--r-accent)}
+body[data-retro="pink"] .avatar{border-color:var(--r-accent);box-shadow:2px 2px 0 var(--r-ink)}
+body[data-retro="pink"] .toggle{border-color:var(--r-accent)}
+body[data-retro="pink"] .toggle i{border-color:var(--r-ink)}
+body[data-retro="pink"] .stat-bar,body[data-retro="pink"] .progress-track,
+body[data-retro="pink"] .dev-bar{height:12px;border-color:var(--r-accent);background:var(--r-card)}
+body[data-retro="pink"] .stat-bar i,body[data-retro="pink"] .progress-track i,
+body[data-retro="pink"] .dev-bar i{
+  background:repeating-linear-gradient(90deg,var(--r-accent) 0 8px,transparent 8px 11px)}
+body[data-retro="pink"] .list-row,body[data-retro="pink"] .switch-row,
+body[data-retro="pink"] .contact-row,body[data-retro="pink"] .check-row,
+body[data-retro="pink"] .track-row,body[data-retro="pink"] .hot-row,
+body[data-retro="pink"] .wx-row,body[data-retro="pink"] .wx-cell{
+  border-bottom-color:color-mix(in srgb,var(--r-accent) 55%,transparent)}
+body[data-retro="pink"] .retro-swatch,body[data-retro="pink"] input[type=color]{border-color:var(--r-accent)}
 </style>
 </head>
 <body data-theme="lilac">
@@ -1265,7 +1348,7 @@ function defaultState(){
     bgm:{enabled:false, volume:0.5, mode:"daily-piano"},
     showThink:true, thinkOpen:false,
     wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
-    retroTheme:"", retroColors:{window:{},terminal:{}},
+    retroTheme:"", retroColors:{window:{},terminal:{},pink:{}},
     fontChoice:"default", customFont:null,
     apiProfiles:null, activeApiId:null, apiYueqiDefaulted:false,
     apiUse:{story:null, chat:null},
@@ -1338,9 +1421,9 @@ function normalizeThemeState(){
     if(c.grad!==undefined && !/^[a-z]+$/.test(c.grad||"")) delete c.grad;
   });
   if(typeof S.iconPack!=="string" || !/^[a-z]+$/.test(S.iconPack)) S.iconPack="candy";
-  if(S.retroTheme!=="window" && S.retroTheme!=="terminal") S.retroTheme="";
-  if(!S.retroColors || typeof S.retroColors!=="object") S.retroColors={window:{},terminal:{}};
-  ["window","terminal"].forEach(function(pid){
+  if(S.retroTheme!=="window" && S.retroTheme!=="terminal" && S.retroTheme!=="pink") S.retroTheme="";
+  if(!S.retroColors || typeof S.retroColors!=="object") S.retroColors={window:{},terminal:{},pink:{}};
+  ["window","terminal","pink"].forEach(function(pid){
     var rc=S.retroColors[pid];
     if(!rc || typeof rc!=="object"){ S.retroColors[pid]={}; return; }
     ["bg","panel","ink","accent"].forEach(function(k){
@@ -1452,7 +1535,7 @@ function normalizeExtraState(){
   if(!S.unread||typeof S.unread!=="object") S.unread={};
   S.notifySound=S.notifySound!==false;
   S.typingSound=!!S.typingSound;
-  if(["snow","apple","soft","mech","typewriter"].indexOf(S.typingStyle)<0) S.typingStyle="snow";
+  if(["snow","apple","mechkey","soft","mech","typewriter"].indexOf(S.typingStyle)<0) S.typingStyle="snow";
   S.typingVolume=(typeof S.typingVolume==="number"&&isFinite(S.typingVolume))?clamp(S.typingVolume,0,1):0.7;
   /* 氛圍音樂 BGM: off by default; mode is a track id or "shuffle"
      (validated against the track list when the BGM code loads) */
@@ -2854,8 +2937,9 @@ function playNotifySound(opts){
    switch in 設定 → 一般. Default style is 踩雪 (snow-crunch ASMR
    keyboard: a short noise burst through a lowpass filter with a
    fast decay, plus a low muffled thump, pitch/strength jittered
-   per key); Apple 鍵盤 (crisp iOS-style key click), 柔和 /
-   機械鍵盤 / 打字機 are alternates. 踩雪 and Apple 鍵盤 play
+   per key); Apple 鍵盤 (crisp iOS-style key click), 經典鍵盤
+   (crisp classic mechanical keys), 柔和 / 機械鍵盤 / 打字機 are
+   alternates. 踩雪, Apple 鍵盤 and 經典鍵盤 play
    short samples served next to index.html, with a synthesized
    fallback so the offline single file keeps them. Only the
    conversational inputs count （通訊、微信、群聊、朋友圈/微博留言、
@@ -2875,7 +2959,7 @@ function typingVolume(){
     ?Math.max(0,Math.min(1,S.typingVolume)):0.7;
 }
 function typingStyle(){
-  return (["snow","apple","soft","mech","typewriter"].indexOf(S.typingStyle)>=0)
+  return (["snow","apple","mechkey","soft","mech","typewriter"].indexOf(S.typingStyle)>=0)
     ?S.typingStyle:"snow";
 }
 function ensureTypingAudio(){
@@ -2885,11 +2969,12 @@ function ensureTypingAudio(){
   var ctx=ensureNotifyAudioContext();
   if(ctx&&ctx.state==="suspended"){ try{ ctx.resume(); }catch(e){} }
   var ts=typingStyle();
-  if(ctx&&(ts==="snow"||ts==="apple")) preloadKeySamples(ctx,ts);
+  if(ctx&&(ts==="snow"||ts==="apple"||ts==="mechkey")) preloadKeySamples(ctx,ts);
   return ctx;
 }
-/* 踩雪 and Apple 鍵盤 use three short key samples each, served
-   next to index.html (bgm/softsnow1-3.mp3 / bgm/applekey1-3.mp3),
+/* 踩雪, Apple 鍵盤 and 經典鍵盤 use three short key samples each,
+   served next to index.html (bgm/softsnow4-6.mp3, the softer snow
+   set, / bgm/applekey1-3.mp3 / bgm/mechkey1-3.mp3),
    preloaded and decoded so a keystroke never waits on the
    network; each key picks one at random with a slight
    playbackRate jitter, delete sits lower. If the files are
@@ -2897,14 +2982,15 @@ function ensureTypingAudio(){
    stay as the fallback. Returns the load promise (or null when
    already loaded / backing off) so a style preview can wait for
    the real sample instead of previewing the fallback. */
-var keySampleBuffers={snow:null,apple:null},
+var keySampleBuffers={snow:null,apple:null,mechkey:null},
     keySamplePromises={}, keySampleRetryAt={};
 function preloadKeySamples(ctx,style){
   if(keySampleBuffers[style]||!window.fetch) return null;
   if(keySamplePromises[style]) return keySamplePromises[style];
   if(Date.now()<(keySampleRetryAt[style]||0)) return null;
-  var prefix=style==="apple"?"applekey":"softsnow";
-  var p=Promise.all([1,2,3].map(function(i){
+  var prefix=style==="apple"?"applekey":style==="mechkey"?"mechkey":"softsnow";
+  var nums=style==="snow"?[4,5,6]:[1,2,3];
+  var p=Promise.all(nums.map(function(i){
     return fetch("bgm/"+prefix+i+".mp3").then(function(r){
       if(!r.ok) throw new Error(prefix+" "+r.status);
       return r.arrayBuffer();
@@ -2986,14 +3072,14 @@ function playTypingSound(kind){ /* kind: "key" | "delete" | "enter" */
       src.connect(lp); lp.connect(g); g.connect(master);
       src.start(t0); src.stop(t0+dur+0.03);
     }
-    var sampleBufs=(style==="snow"||style==="apple")
+    var sampleBufs=(style==="snow"||style==="apple"||style==="mechkey")
       ?keySampleBuffers[style]:null;
     if(sampleBufs&&sampleBufs.length){
       var src=ctx.createBufferSource();
       src.buffer=sampleBufs[Math.floor(Math.random()*sampleBufs.length)];
-      /* Apple 鍵盤 keeps the jitter tight so the click stays
-         iOS-crisp; 踩雪 wanders a bit more. Delete sits lower. */
-      src.playbackRate.value=style==="apple"
+      /* Apple 鍵盤 / 經典鍵盤 keep the jitter tight so the click
+         stays crisp; 踩雪 wanders a bit more. Delete sits lower. */
+      src.playbackRate.value=(style==="apple"||style==="mechkey")
         ?(del?0.88+Math.random()*0.05
           :enter?0.93+Math.random()*0.04
           :0.97+Math.random()*0.06)
@@ -3014,7 +3100,7 @@ function playTypingSound(kind){ /* kind: "key" | "delete" | "enter" */
       crunch((del?480:enter?600:800)*spread, del?0.11:enter?0.18:0.16, del?0.08:0.1);
       clack((del?1900:2700)*jitter, del?0.03:0.05, 0.03, 0.8);
       blip("sine",(del?72:enter?84:105)*jitter, del?0.035:0.055, 0.075);
-    }else if(style==="mech"){
+    }else if(style==="mech"||style==="mechkey"){ /* 經典鍵盤 falls back to the synth mech click */
       clack((del?1150:enter?1500:2400)*jitter, del?0.10:0.13, 0.045, 0.9);
       blip("square",(del?180:enter?220:320)*jitter,0.018,0.03);
     }else if(style==="typewriter"){
@@ -3046,9 +3132,9 @@ function previewTypingSound(){
     }
   }
   /* sampled styles: give the tiny files a moment to decode so the
-     preview is the real 踩雪 / Apple 鍵盤 click, not the fallback */
+     preview is the real sampled click, not the fallback */
   var st=typingStyle();
-  if((st==="snow"||st==="apple")&&!keySampleBuffers[st]){
+  if((st==="snow"||st==="apple"||st==="mechkey")&&!keySampleBuffers[st]){
     var p=preloadKeySamples(ctx,st);
     if(p){
       Promise.race([p,new Promise(function(res){
@@ -6417,7 +6503,7 @@ var HELP_KB=[
 {keys:["新建劇本","自己寫劇本","創作劇本","寫劇本"],a:"新建劇本點「主線」列表最上面的「導入我的劇本／新建劇本」（工具箱最上面也有同一個入口），有五種方式：粘貼文遊指令、自己寫一個（AI 一鍵配置）、導入 JSON、簡易文字格式、表單編輯器。"},
 {keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"導入劇本點「主線」列表最上面的「導入我的劇本／新建劇本」：有指令就選「粘貼文遊指令」整段貼上；節點式 JSON 選「導入 JSON」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
 {keys:["熱搜"],a:"熱搜在「微博」裡：打開微博，推薦頁上方就有熱搜榜，點「更多熱搜」或「熱搜」分頁看完整榜單。榜單會跟著正在玩的劇本劇情變。微信「發現」裡的「看一看 · 微博熱搜」也能跳過去。"},
-{keys:["古早電腦","像素風","像素主題","老視窗","終端機","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題在桌面第二頁「主題工坊」→上方「古早電腦」分頁：一鍵套用整支手機，有「老視窗」（米白灰藍）和「終端機」（黑底綠字）兩種，套用後同一頁可以自己改主色、背景色、面板色和文字色（點色票或選色碼，即時生效），也有「回復預設配色」。想換回原本的樣子，在同一頁按「換回原本主題」就好，你原本的壁紙、圖標和字體設定都還在，不會被洗掉。"},
+{keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題在桌面第二頁「主題工坊」→上方「古早電腦」分頁：一鍵套用整支手機，有「老視窗」（米白灰藍）、「終端機」（黑底綠字）和「粉紅古早」（Y2K 粉紅視窗、像素愛心）三種，套用後同一頁可以自己改主色、背景色、面板色和文字色（點色票或選色碼，即時生效），也有「回復預設配色」。想換回原本的樣子，在同一頁按「換回原本主題」就好，你原本的壁紙、圖標和字體設定都還在，不會被洗掉。"},
 {keys:["圖標","圖示","icon"],a:"換圖標在桌面第二頁「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
 {keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"換主題在桌面第二頁「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
 {keys:["字體","字型","font","ttf","woff"],a:"換字體在桌面第二頁「主題工坊」→上方「字體」分頁：有內建字體可以選，也可以上傳自己的 ttf / otf / woff / woff2 字體檔。選了會先整支手機即時預覽，按「套用這個字體」才保存；同一頁有「恢復預設字體」。字體檔存在手機本機的大容量空間，完整的中文大字庫也放得下（上限 50 MB），重開還在。"},
@@ -6434,7 +6520,7 @@ var HELP_KB=[
 {keys:["主線","模擬器","劇本列表"],a:"劇本都在桌面第一頁「主線」（底部 Dock 也有）：內建劇本和你導入的劇本都在列表裡，點「開始」就能玩，進行中的會顯示回合數。新建或導入劇本點列表最上面的入口。"},
 {keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。每個聯絡人旁邊有「詳情」，裡面可以標記攻略對象、換他的頭像。"},
 {keys:["氛圍音樂","背景音樂","bgm","白噪音","粉紅噪音","雨聲","雷雨聲","海浪","火柴聲","下雪聲","營火","噪音"],a:"氛圍音樂在桌面第二頁「設定」往下滑的「氛圍音樂」區：開關預設關，自己打開才播；下面有五首氛圍曲（日常鋼琴、雨夜安靜、夢幻、空靈、治癒）和七種白噪音（白噪音、粉紅噪音、雨聲、雷雨聲、海浪、火柴聲、下雪聲），點任一首就播那首並循環，也可以選「隨機輪播」，音量在同一區調。聽歌 app 下面也有同一區，可以看目前曲目、暫停和切換。開著的時候解鎖進桌面就會開始播，切到背景或鎖屏可能被系統暫停，回到前景會自動續播。音樂是線上串流，離線單檔版沒有音樂檔時會提示並自動關閉，其他功能照常。"},
-{keys:["打字音效","打字聲音","鍵盤聲","按鍵音","打字機聲","Apple鍵盤","蘋果鍵盤","iPhone鍵盤"],a:"打字音效在桌面第二頁「設定」的「一般」區，預設關閉；打開後聊天（通訊、微信、群聊）、主線自由輸入、答疑助手打字時會有輕柔按鍵聲，刪除鍵比較低沉。開關下面可以選風格：踩雪（預設，就是那種踩雪 ASMR 鍵盤聲）、Apple 鍵盤（iPhone 那種短促清脆的咔嗒聲）、柔和、機械鍵盤、打字機，點了會先試聽，風格下面還有音量滑桿可以自己調大小（跟氛圍音樂音量分開）。它跟氛圍音樂、消息提示音是分開的開關，互不影響。"},
+{keys:["打字音效","打字聲音","鍵盤聲","按鍵音","打字機聲","Apple鍵盤","蘋果鍵盤","iPhone鍵盤","經典鍵盤","機械鍵盤聲"],a:"打字音效在桌面第二頁「設定」的「一般」區，預設關閉；打開後聊天（通訊、微信、群聊）、主線自由輸入、答疑助手打字時會有輕柔按鍵聲，刪除鍵比較低沉。開關下面可以選風格：踩雪（預設，就是那種踩雪 ASMR 鍵盤聲）、Apple 鍵盤（iPhone 那種短促清脆的咔嗒聲）、經典鍵盤（清脆的經典機械鍵盤聲）、柔和、機械鍵盤、打字機，點了會先試聽，風格下面還有音量滑桿可以自己調大小（跟氛圍音樂音量分開）。它跟氛圍音樂、消息提示音是分開的開關，互不影響。"},
 {keys:["聽歌","音樂","歌曲"],a:"聽歌在桌面第一頁「聽歌」（底部 Dock 也有），點歌單裡的歌就能播本機合成曲；往下滑還有「氛圍音樂」區（五首氛圍曲＋七種白噪音，含雷雨聲、火柴聲、下雪聲），可以看目前曲目、暫停和切換，開關和音量也在那裡，設定裡也有同一區。"},
 {keys:["家園"],a:"家園在桌面第一頁「家園」：可以餵小熊吃布丁、澆花、關燈看星星、一起休息，親密度和精力會跟著變。"},
 {keys:["外出","郵票"],a:"外出在桌面第二頁「外出」：點一個地點出去走走，心情會變好，去過的地方會收集成郵票。"},
@@ -6442,7 +6528,7 @@ var HELP_KB=[
 {keys:["電話","打電話","撥號"],a:"電話在桌面第一頁「電話」：上面「快速撥號」點角色名字就能打給他，或用下面的撥號盤輸入號碼。"},
 {keys:["下載","單檔","離線"],a:"下載單檔版在「設定」的「下載與備份」區，點「下載單檔版到手機」會存一個 HTML 檔，之後用瀏覽器打開就能離線玩（不要停在檔案預覽畫面）。"},
 {keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
-{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、柔和、機械鍵盤、打字機五種風格。四個互不影響。"},
+{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、經典鍵盤、柔和、機械鍵盤、打字機六種風格。四個互不影響。"},
 {keys:["改名字","角色名字","換名字"],a:"改我的名字在桌面第二頁「主題工坊」最下面的「角色名字」：輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換。"},
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本、世界書、角色卡都在裡面，往下滑就能看到各區。"},
@@ -9393,7 +9479,7 @@ function applyBootTheme(){
 }
 
 /* ---------- 古早電腦像素主題包 ----------
-   Whole-phone theme pack: 老視窗 / 終端機 presets restyle wallpaper,
+   Whole-phone theme pack: 老視窗 / 終端機 / 粉紅古早 presets restyle wallpaper,
    icons, panels, buttons and font in one tap; 換回原本主題 removes
    the override layer and the saved wallpaper/icon/font settings show
    through again untouched. Colours are preset + per-preset user
@@ -9405,7 +9491,9 @@ var RETRO_PRESETS={
   window:{name:"老視窗", desc:"米白面板、灰藍桌面、凸起按鈕，像老電腦的視窗",
     colors:{bg:"#6f8fa3", panel:"#ece9d8", ink:"#1c1c28", accent:"#000080"}},
   terminal:{name:"終端機", desc:"黑底綠字、掃描線，像深夜的指令列",
-    colors:{bg:"#050805", panel:"#0d150d", ink:"#3dff6e", accent:"#00c853"}}
+    colors:{bg:"#050805", panel:"#0d150d", ink:"#3dff6e", accent:"#00c853"}},
+  pink:{name:"粉紅古早", desc:"Y2K 粉紅視窗、像素愛心、粉色格紋，像千禧年的可愛電腦",
+    colors:{bg:"#ffd9e8", panel:"#fff6f9", ink:"#8a2144", accent:"#ef4f86"}}
 };
 var RETRO_COLOR_KEYS=[
   ["accent","主色","標題列、按鈕和重點"],
@@ -9414,7 +9502,8 @@ var RETRO_COLOR_KEYS=[
   ["ink","文字色","主要文字與邊框"]
 ];
 var RETRO_SWATCHES=["#000080","#008080","#6f8fa3","#ece9d8","#c0c0c0","#1c1c28",
-  "#050805","#0d150d","#3dff6e","#00c853","#ffb000","#ff6b5e","#e88ca0","#8f7cc4","#ffffff","#3a6ea5"];
+  "#050805","#0d150d","#3dff6e","#00c853","#ffb000","#ff6b5e","#e88ca0","#8f7cc4","#ffffff","#3a6ea5",
+  "#ef4f86","#ff8fb8","#ffd9e8","#fff6f9","#8a2144","#d6336c"];
 function retroResolved(pid){
   var base=RETRO_PRESETS[pid]?RETRO_PRESETS[pid].colors:RETRO_PRESETS.window.colors;
   var custom=(S.retroColors&&S.retroColors[pid])||{};
@@ -9458,7 +9547,7 @@ function ensureRetroFont(){
 }
 function applyRetro(){
   var pid=S.retroTheme;
-  if(pid!=="window"&&pid!=="terminal"){
+  if(pid!=="window"&&pid!=="terminal"&&pid!=="pink"){
     document.body.removeAttribute("data-retro");
     ["--r-bg","--r-panel","--r-ink","--r-accent","--r-accent-ink","--r-bg-ink","--r-muted","--r-card","--r-field"]
       .forEach(function(v){ document.body.style.removeProperty(v); });
@@ -9474,9 +9563,9 @@ function applyRetro(){
   st.setProperty("--r-ink",c.ink);
   st.setProperty("--r-accent",c.accent);
   st.setProperty("--r-accent-ink",retroReadableOn(c.accent));
-  st.setProperty("--r-bg-ink",retroReadableOn(c.bg));
-  st.setProperty("--r-muted",retroMix(c.ink,c.panel,0.42));
-  st.setProperty("--r-card",darkPanel?retroMix(c.panel,"#ffffff",0.07):"#fffdf4");
+  st.setProperty("--r-bg-ink",(pid==="pink"&&hexLuminance(c.bg)>0.55)?c.ink:retroReadableOn(c.bg));
+  st.setProperty("--r-muted",retroMix(c.ink,c.panel,pid==="pink"?0.28:0.42));
+  st.setProperty("--r-card",darkPanel?retroMix(c.panel,"#ffffff",0.07):(pid==="pink"?"#ffffff":"#fffdf4"));
   st.setProperty("--r-field",darkPanel?retroMix(c.panel,"#000000",0.45):"#ffffff");
 }
 function applyTheme(){
@@ -9854,11 +9943,13 @@ RENDERERS.themes=function(){
       +'<button type="button" class="btn ghost" id="icon-reset-all">還原全部圖標</button>';
   }else if(themeTab==="retro"){
     html+='<p class="muted" style="margin-top:0">整套一鍵套用的像素風主題：壁紙、圖標、按鈕、對話框和字體（俐方體 Cubic 11）一起變成古早電腦的樣子。換回原本主題後，你原本的壁紙、圖標和字體設定都還在。</p>'
-      +["window","terminal"].map(function(pid){
+      +["window","terminal","pink"].map(function(pid){
         var p=RETRO_PRESETS[pid], c=retroResolved(pid), on=S.retroTheme===pid;
+        var pinkPrev=pid==="pink";
         return '<button type="button" class="retro-preset'+(on?" on":"")+'" data-retro-pick="'+pid+'">'
-          +'<span class="retro-prev" style="background:'+c.bg+';display:block">'
-          +'<span class="rp-bar" style="background:'+c.accent+';color:'+retroReadableOn(c.accent)+'">▣ '+esc(p.name)+'<span style="margin-left:auto">─ ▢ ✕</span></span>'
+          +'<span class="retro-prev" style="background:'+c.bg+';display:block'
+          +(pinkPrev?';background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 12px,transparent 12px 24px),repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 12px,transparent 12px 24px)':"")+'">'
+          +'<span class="rp-bar" style="background:'+c.accent+';color:'+retroReadableOn(c.accent)+'">'+(pinkPrev?"♥ ":"▣ ")+esc(p.name)+(pinkPrev?" ♥":"")+'<span style="margin-left:auto">─ ▢ ✕</span></span>'
           +'<span class="rp-tiles"><i style="background:'+c.panel+';border:2px solid '+c.ink+'"></i><i style="background:'+c.panel+';border:2px solid '+c.ink+'"></i><i style="background:'+c.accent+';border:2px solid '+c.ink+'"></i></span>'
           +'<span class="rp-line" style="background:'+c.panel+';display:block"></span></span>'
           +'<span class="retro-meta"><span style="flex:1;min-width:0"><b>'+esc(p.name)+'</b>'
@@ -9870,7 +9961,7 @@ RENDERERS.themes=function(){
       var lowContrast=retroContrast(rc.ink,rc.panel)<3||retroContrast(rc.ink,rc.bg)<2.2;
       html+='<button type="button" class="btn block" id="retro-off">換回原本主題</button>'
         +'<div class="sec-title">自訂顏色（'+esc(RETRO_PRESETS[S.retroTheme].name)+'）</div>'
-        +'<p class="muted" style="margin-top:0">點色票、選顏色或輸入色碼，整支手機即時變色並自動保存；老視窗和終端機各自記自己的顏色。</p>'
+        +'<p class="muted" style="margin-top:0">點色票、選顏色或輸入色碼，整支手機即時變色並自動保存；三種配色各自記自己的顏色。</p>'
         +RETRO_COLOR_KEYS.map(function(kk){
           var key=kk[0];
           return '<div class="retro-color-row"><span class="rc-name">'+kk[1]+'</span>'
@@ -11991,7 +12082,7 @@ RENDERERS.settings=function(){
     +'<button type="button" class="toggle'+(S.typingSound?" on":"")+'" id="set-typing-sound" aria-label="打字音效開關" aria-pressed="'+(!!S.typingSound)+'"><i></i></button></div>'
     +(S.typingSound
       ? '<div class="tabs" style="margin:10px 0 4px">'
-        +[["snow","踩雪"],["apple","Apple 鍵盤"],["soft","柔和"],["mech","機械鍵盤"],["typewriter","打字機"]].map(function(o){
+        +[["snow","踩雪"],["apple","Apple 鍵盤"],["mechkey","經典鍵盤"],["soft","柔和"],["mech","機械鍵盤"],["typewriter","打字機"]].map(function(o){
             return '<button type="button" class="tab'+(typingStyle()===o[0]?" on":"")+'" data-typing-style="'+o[0]+'" aria-pressed="'+(typingStyle()===o[0])+'">'+o[1]+'</button>';
           }).join("")
         +'</div><p class="muted" style="margin:0 2px 10px">點風格會先試聽兩下按鍵、一聲刪除鍵。</p>'
