@@ -32,7 +32,7 @@ input,textarea,select{font-family:inherit}
 /* ===== phone frame ===== */
 #phone{position:relative;width:min(430px,100%);height:min(900px,100%);border-radius:52px;background:#17101f;padding:11px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 2px #3a2c4a}
 @media(max-width:560px){#phone{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none}}
-#screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#cdb9e8}
+#screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#4a3550}
 @media(max-width:560px){#screen{border-radius:0}}
 #notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:104px;height:27px;border-radius:999px;background:#17101f;z-index:60;pointer-events:none}
 @media(max-width:560px){#notch{display:none}}
@@ -65,7 +65,12 @@ body[data-icon-shape="square"] .app-icon .tile,body[data-icon-shape="square"] .t
 .tab-ic .tile-img{width:27px;height:27px;border-radius:8px}
 
 /* status bar */
-#statusbar{position:absolute;top:0;left:0;right:0;height:calc(46px + var(--sat));padding:calc(14px + var(--sat)) 26px 0;display:flex;justify-content:space-between;align-items:flex-start;color:#fff;font-size:14px;font-weight:700;z-index:55;pointer-events:none;text-shadow:0 1px 6px rgba(60,30,90,.35)}
+#statusbar{position:absolute;top:0;left:0;right:0;height:calc(46px + var(--sat));padding:calc(14px + var(--sat)) 26px 0;display:flex;justify-content:space-between;align-items:flex-start;color:#fff;font-size:14px;font-weight:700;z-index:55;pointer-events:none;text-shadow:0 1px 6px rgba(60,30,90,.35);opacity:0;transition:opacity .45s ease}
+body.splash-done #statusbar{opacity:1}
+/* neither wallpaper exists during the splash: both stay hidden until
+   the splash has completely left, then the lock wallpaper enters
+   together with the lock screen as its own second stage */
+body:not(.splash-done) #wall-home,body:not(.splash-done) #wall-lock{opacity:0;visibility:hidden}
 #statusbar .sicons{display:flex;gap:6px;align-items:center}
 #statusbar svg{display:block}
 /* the watchdog adds this when a real device status bar already overlays
@@ -80,28 +85,25 @@ body.has-device-status #statusbar{display:none}
    once as a data URI for the story pet so the single offline file
    needs no external image (the splash uses the full illustration) */
 .cat-photo{background-image:url(data:image/webp;base64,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);background-repeat:no-repeat;background-position:center;background-size:contain}
-/* boot / splash: the player's original full cat illustration (starry
+/* boot / splash: a stage of its own, fully separate from the lock
+   screen. The player's original full cat illustration (starry
    background and all, no cut-out) blooms in as a rounded-square card
    over a breathing themed halo, the calligraphy name arcs around it
-   letter by letter with
-   sparkles orbiting, then the whole layer lifts away into the lock
-   screen. Background colours come from --boot-* variables so the
-   splash follows the player's lock-screen theme (preset palettes
-   below; custom gradient / photo lock screens set them from JS);
-   the cat herself never changes colour. */
+   letter by letter with sparkles orbiting. Its background is its own
+   themed colour (--boot-* variables; preset palettes below, custom
+   gradients set them from JS) — the lock wallpaper, photo included,
+   is never used here and never shows through. When the animation
+   ends (or is tapped away) the splash leaves completely first, and
+   only then does the lock screen enter. The cat never changes colour. */
 #boot{z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;
   --boot-bg:linear-gradient(180deg,#2e2138,#4a3550 55%,#5d4066);--boot-ink:#f6efff;--boot-sub:rgba(243,234,253,.72);
   --boot-star:#fff3c4;
   --boot-glow:rgba(255,158,199,.5);--boot-bar:#ffb7d9;--boot-track:rgba(255,255,255,.18);
   background:var(--boot-bg);background-size:cover;background-position:center;color:var(--boot-ink);
-  transition:opacity .5s ease,transform .5s ease,visibility .5s}
-#boot.hidden{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-26px) scale(1.015)}
-/* a photo lock screen becomes the splash backdrop under a plum scrim,
-   so fading out lands on the very same photo, sharp and unscrimmed */
-#boot::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .6s ease;
-  background-image:linear-gradient(180deg,rgba(32,20,50,.46),rgba(32,20,50,.16) 45%,rgba(32,20,50,.52)),var(--boot-photo,none);
-  background-size:cover;background-position:center}
-#boot.has-photo::before{opacity:1}
+  transition:opacity .45s ease,transform .45s ease,visibility .45s}
+/* stage one exit: the splash fades and lifts away on its own, over
+   the plain stage backdrop — the lock screen is not underneath it */
+#boot.leaving,#boot.hidden{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-30px) scale(1.015)}
 #boot::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.26;
   background-image:radial-gradient(2px 2px at 14% 16%,currentColor,transparent),radial-gradient(1.6px 1.6px at 34% 9%,currentColor,transparent),radial-gradient(2.2px 2.2px at 62% 20%,currentColor,transparent),radial-gradient(1.5px 1.5px at 82% 11%,currentColor,transparent),radial-gradient(1.8px 1.8px at 90% 32%,currentColor,transparent),radial-gradient(1.5px 1.5px at 8% 40%,currentColor,transparent),radial-gradient(1.6px 1.6px at 74% 44%,currentColor,transparent),radial-gradient(1.4px 1.4px at 24% 78%,currentColor,transparent),radial-gradient(1.8px 1.8px at 86% 82%,currentColor,transparent)}
 #boot[data-boot-theme="peach"]{--boot-bg:linear-gradient(180deg,#fde8d8,#fbc9c0 55%,#f4a9b8);--boot-ink:#7a3049;--boot-sub:rgba(122,48,73,.68);--boot-star:#fff0f3;--boot-glow:rgba(232,140,160,.55);--boot-bar:#e88ca0;--boot-track:rgba(122,48,73,.16)}
@@ -159,6 +161,7 @@ body.has-device-status #statusbar{display:none}
 
 /* lock screen */
 #lock{z-index:30;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(96px + var(--sat)) 28px calc(30px + var(--sab))}
+#lock.lock-enter{opacity:0;visibility:visible;pointer-events:none;transform:translateY(24px)}
 body.has-device-status #lock{padding-top:calc(var(--sat) + 40px)}
 #lock .lock-date{font-size:17px;font-weight:600;text-shadow:0 1px 8px rgba(60,30,90,.4)}
 #lock .lock-time{font-size:86px;font-weight:800;line-height:1.05;letter-spacing:.01em;text-shadow:0 3px 18px rgba(60,30,90,.35);font-variant-numeric:tabular-nums}
@@ -683,10 +686,16 @@ select.wb-select:focus{border-color:#b388e8}
    boot screen. CSS alone now dismisses boot, reveals the lock screen and
    explains how to open the file for real. The main script adds body.ready
    as soon as boot/unlock handlers are wired, cancelling all of this. */
-#boot{animation:bootAutoHide .5s ease 2.2s forwards}
-@keyframes bootAutoHide{to{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-26px) scale(1.015)}}
-#lock{animation:lockAutoShow .45s ease 2.2s forwards}
-@keyframes lockAutoShow{to{opacity:1;visibility:visible;pointer-events:auto;transform:none}}
+#boot{animation:bootAutoHide .45s ease 2.2s forwards}
+@keyframes bootAutoHide{to{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-30px) scale(1.015)}}
+/* the lock stage starts only once the splash exit has finished
+   (2.2s + .45s), rising in with its wallpaper and the status bar */
+#lock{animation:lockAutoShow .45s ease 2.65s forwards}
+@keyframes lockAutoShow{from{opacity:0;visibility:visible;transform:translateY(24px)}to{opacity:1;visibility:visible;pointer-events:auto;transform:none}}
+#wall-lock{animation:wallLockAutoShow .45s ease 2.65s forwards}
+@keyframes wallLockAutoShow{to{opacity:1;visibility:visible}}
+#statusbar{animation:statusAutoShow .45s ease 2.65s forwards}
+@keyframes statusAutoShow{to{opacity:1}}
 #preview-help{position:absolute;left:18px;right:18px;top:50%;transform:translateY(-50%);z-index:80;
   background:rgba(255,251,255,.97);border:1px solid #eadff5;border-radius:24px;padding:20px 20px 14px;
   box-shadow:0 18px 44px rgba(50,25,85,.35);color:#43304f;opacity:0;visibility:hidden;pointer-events:none;
@@ -695,10 +704,10 @@ select.wb-select:focus{border-color:#b388e8}
 @keyframes previewHelpIn{to{opacity:1;visibility:visible;pointer-events:auto}}
 #preview-help h2{font-size:17px;margin:0 0 10px}
 #preview-help p{font-size:14px;line-height:1.75;margin:0 0 10px}
-body.ready #boot,body.ready #lock,body.ready #preview-help{animation:none}
+body.ready #boot,body.ready #lock,body.ready #wall-lock,body.ready #statusbar,body.ready #preview-help{animation:none}
 body.ready #preview-help{opacity:0;visibility:hidden;pointer-events:none}
 body.local-file #stage{padding:0}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}#boot *,#boot::before{animation-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}#boot *{animation-delay:0s!important}}
 </style>
 </head>
 <body data-theme="lilac">
@@ -819,6 +828,8 @@ body.local-file #stage{padding:0}
   <noscript><style>
     #boot{display:none!important}
     #lock{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;animation:none!important}
+    #wall-lock{opacity:1!important;visibility:visible!important;animation:none!important}
+    #statusbar{opacity:1!important;animation:none!important}
     #preview-help{display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;animation:none!important}
     #stage{padding:0!important}
   </style></noscript>
@@ -874,18 +885,17 @@ body.local-file #stage{padding:0}
   /* Splash colours: peek at the saved lock-screen theme before the
      main script runs, so the opening animation already wears the
      player's colours on the very first frame instead of flashing the
-     default lilac and swapping mid-animation. Only a preset name or
-     plain colours are written here — a photo lock screen's image is
-     applied by the main script (after it snapshots this file for
-     export), never baked into the markup. Any failure just leaves
-     the default palette. */
+     default lilac and swapping mid-animation. The splash is its own
+     stage with its own themed background: only a preset name or plain
+     colours are written here, and a photo lock screen's image is
+     never used as the splash backdrop. Any failure just leaves the
+     default palette. */
   try{
     var bootEl0=document.getElementById("boot");
     if(bootEl0){
       var bootVars=["--boot-bg","--boot-ink","--boot-sub",
-        "--boot-star","--boot-glow","--boot-bar","--boot-track","--boot-photo"];
+        "--boot-star","--boot-glow","--boot-bar","--boot-track"];
       for(var bi=0;bi<bootVars.length;bi++) bootEl0.style.removeProperty(bootVars[bi]);
-      bootEl0.className=bootEl0.className.replace(/\bhas-photo\b/g,"");
       bootEl0.setAttribute("data-boot-theme","lilac");
       var savedTheme=JSON.parse(window.localStorage.getItem("xiao-shou-ji-wen-you-ji-v1")||"null");
       var wall=savedTheme&&savedTheme.wallLock;
@@ -906,8 +916,10 @@ body.local-file #stage{padding:0}
         bootEl0.style.setProperty("--boot-glow",dark+"88");
         bootEl0.style.setProperty("--boot-bar",light?dark:"#fff3c4");
         bootEl0.style.setProperty("--boot-track",light?"rgba(67,48,79,.16)":"rgba(255,255,255,.22)");
-      }else if(wall&&wall.type==="photo"&&typeof wall.img==="string"&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(wall.img)){
+      }else if(wall&&wall.type==="photo"){
+        /* photo lock screen: the splash keeps its own plum stage */
         bootEl0.setAttribute("data-boot-theme","photo");
+        bootEl0.style.setProperty("--boot-bg","linear-gradient(180deg,#2e2138,#4a3550 55%,#5d4066)");
         bootEl0.style.setProperty("--boot-ink","#fff8f2");
         bootEl0.style.setProperty("--boot-sub","rgba(255,248,242,.78)");
         bootEl0.style.setProperty("--boot-star","#ff9ec7");
@@ -941,9 +953,18 @@ body.local-file #stage{padding:0}
     var boot=document.getElementById("boot");
     var lock=document.getElementById("lock");
     var help=document.getElementById("preview-help");
-    if(boot) boot.className += " hidden";
-    if(lock) lock.className = lock.className.replace(/\bhidden\b/g, "");
-    if(help) help.className += " show";
+    /* two clean stages, like the real flow: the splash leaves first,
+       and only once it is gone does the lock screen come in */
+    if(boot) boot.className += " leaving";
+    var exitMs=460;
+    try{ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) exitMs=50; }catch(e){}
+    setTimeout(function(){
+      if(window.__wenyouReady) return;
+      if(boot) boot.className += " hidden";
+      document.body.className += " splash-done";
+      if(lock) lock.className = lock.className.replace(/\bhidden\b/g, "");
+      if(help) help.className += " show";
+    }, exitMs);
   }
   setTimeout(fallback, 2800);
   var bootEl=document.getElementById("boot");
@@ -3257,10 +3278,17 @@ $("#greet").textContent=(h<6?"GOOD NIGHT":h<12?"GOOD MORNING":h<18?"GOOD AFTERNO
 setInterval(tickClock, 10000);
 
 /* ---------- boot & unlock ---------- */
+/* The splash and the lock screen are two separate stages. Stage one:
+   the splash leaves on its own (fade + lift) while the lock screen,
+   its wallpaper and the status bar are still nowhere on screen.
+   Stage two, only after the splash is completely gone: the lock
+   wallpaper fades in and the lock screen rises into place. Tapping
+   to skip runs the same sequence, just starting it early. */
+var bootLeaving=false;
 function showLock(){
-$("#boot").classList.add("hidden");
-$("#lock").classList.remove("hidden");
-$("#wall-lock").classList.remove("wall-off");
+if(bootLeaving) return;
+bootLeaving=true;
+var boot=$("#boot"), lock=$("#lock");
 var last=null;
 Object.keys(S.messages).forEach(function(cid){
 (S.messages[cid]||[]).forEach(function(m){ if(m.from==="them" && (!last||m.ts>last.ts)) last={cid:cid,text:m.text,ts:m.ts};});
@@ -3270,6 +3298,19 @@ var c=contactById(last.cid);
 $("#lock-notice-title").textContent=(c?c.name:"新訊息")+" · "+totalUnread()+" 則未讀";
 $("#lock-notice-body").textContent=last.text;
 }
+boot.classList.add("leaving");
+boot.setAttribute("aria-hidden","true");
+var exitMs=460;
+try{ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) exitMs=50; }catch(e){}
+setTimeout(function(){
+boot.classList.add("hidden");
+document.body.classList.add("splash-done");
+$("#wall-lock").classList.remove("wall-off");
+lock.classList.add("lock-enter");
+lock.classList.remove("hidden");
+void lock.offsetWidth; /* commit the enter start state before rising */
+requestAnimationFrame(function(){ lock.classList.remove("lock-enter"); });
+}, exitMs);
 }
 function unlock(){
 if(unlocked) return;
@@ -3280,9 +3321,9 @@ $("#home").classList.remove("hidden");
 renderHome(); renderTabbar();
 }
 $("#boot").addEventListener("click", showLock);
-/* splash runs about two seconds, then lifts into the lock screen;
-   tapping anywhere skips straight there (the click handler above),
-   and reduced-motion players are not made to wait at all */
+/* splash runs about two seconds, then leaves and hands over to the
+   lock screen; tapping anywhere skips to that handover (the click
+   handler above), and reduced-motion players are not made to wait */
 var bootDelay=1900;
 try{ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) bootDelay=450; }catch(e){}
 setTimeout(function(){ if(!unlocked &&!$("#boot").classList.contains("hidden")) showLock();}, bootDelay);
@@ -7670,14 +7711,15 @@ function applyWall(el,w){
   el.classList.toggle("has-photo", w.type==="photo"&&isSafeImgData(w.img));
   el.style.setProperty("--dim", String(w.dim||0));
 }
-/* The splash wears the lock screen's colours: preset themes use the
-   palettes in CSS, a custom gradient derives its ink from the two
-   colours' lightness, and a photo lock screen becomes the splash
-   backdrop itself so the fade into the lock screen is seamless.
-   Runs inside applyTheme, so changing the theme in 主題工坊 also
-   re-colours the next opening animation. */
+/* The splash is its own stage: it wears the theme's colours (preset
+   palettes in CSS; a custom gradient derives its ink from the two
+   colours' lightness), but a photo lock screen never becomes its
+   backdrop — the splash keeps its own plum stage and the photo only
+   appears when the lock screen itself enters. Runs inside
+   applyTheme, so changing the theme in 主題工坊 also re-colours the
+   next opening animation. */
 var BOOT_VARS=["--boot-bg","--boot-ink","--boot-sub",
-  "--boot-star","--boot-glow","--boot-bar","--boot-track","--boot-photo"];
+  "--boot-star","--boot-glow","--boot-bar","--boot-track"];
 function hexLuminance(hex){
   var r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
   return 0.2126*r+0.7152*g+0.0722*b;
@@ -7687,17 +7729,15 @@ function applyBootTheme(){
   if(!boot) return;
   var w=S.wallLock||{type:"preset",preset:"lilac"};
   BOOT_VARS.forEach(function(v){ boot.style.removeProperty(v); });
-  boot.classList.remove("has-photo");
   if(w.type==="photo"&&isSafeImgData(w.img)){
     boot.setAttribute("data-boot-theme","photo");
-    boot.style.setProperty("--boot-photo","url("+w.img+")");
+    boot.style.setProperty("--boot-bg","linear-gradient(180deg,#2e2138,#4a3550 55%,#5d4066)");
     boot.style.setProperty("--boot-ink","#fff8f2");
     boot.style.setProperty("--boot-sub","rgba(255,248,242,.78)");
     boot.style.setProperty("--boot-star","#ff9ec7");
     boot.style.setProperty("--boot-glow","rgba(255,183,217,.55)");
     boot.style.setProperty("--boot-bar","#ffb7d9");
     boot.style.setProperty("--boot-track","rgba(255,255,255,.28)");
-    boot.classList.add("has-photo");
   }else if(w.type==="gradient"&&isHexColor(w.c1)&&isHexColor(w.c2)){
     var light=(hexLuminance(w.c1)+hexLuminance(w.c2))/2>0.58;
     var dark=hexLuminance(w.c1)<=hexLuminance(w.c2)?w.c1:w.c2;
