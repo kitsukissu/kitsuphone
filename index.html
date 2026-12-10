@@ -2973,7 +2973,7 @@ function ensureTypingAudio(){
   return ctx;
 }
 /* 踩雪, Apple 鍵盤 and 經典鍵盤 use three short key samples each,
-   served next to index.html (bgm/softsnow4-6.mp3, the softer snow
+   served next to index.html (bgm/softsnow7-9.mp3, the softest snow
    set, / bgm/applekey1-3.mp3 / bgm/mechkey1-3.mp3),
    preloaded and decoded so a keystroke never waits on the
    network; each key picks one at random with a slight
@@ -2989,7 +2989,7 @@ function preloadKeySamples(ctx,style){
   if(keySamplePromises[style]) return keySamplePromises[style];
   if(Date.now()<(keySampleRetryAt[style]||0)) return null;
   var prefix=style==="apple"?"applekey":style==="mechkey"?"mechkey":"softsnow";
-  var nums=style==="snow"?[4,5,6]:[1,2,3];
+  var nums=style==="snow"?[7,8,9]:[1,2,3];
   var p=Promise.all(nums.map(function(i){
     return fetch("bgm/"+prefix+i+".mp3").then(function(r){
       if(!r.ok) throw new Error(prefix+" "+r.status);
@@ -8979,7 +8979,7 @@ var BGM_TRACKS=[
   {id:"pink-noise", group:"白噪音", name:"粉紅噪音", title:"", file:"bgm/pink-noise.mp3", desc:"比白噪音柔和、低沉一點", grad:"linear-gradient(145deg,#f5c8d8,#d97a9e)"},
   {id:"rain", group:"白噪音", name:"雨聲", title:"", file:"bgm/rain2.mp3", desc:"窗外下雨的聲音", grad:"linear-gradient(145deg,#8fd0f5,#4a90d9)"},
   {id:"thunderstorm", group:"白噪音", name:"雷雨聲", title:"", file:"bgm/thunderstorm.mp3", desc:"雨聲裡偶爾滾過雷聲", grad:"linear-gradient(145deg,#5a6b9e,#2f3a5e)"},
-  {id:"ocean", group:"白噪音", name:"海浪", title:"", file:"bgm/ocean2.mp3", desc:"海浪一波一波靠岸", grad:"linear-gradient(145deg,#7fd8d4,#2e9eb8)"},
+  {id:"ocean", group:"白噪音", name:"海浪", title:"", file:"bgm/ocean3.mp3", desc:"海浪一波一波靠岸", grad:"linear-gradient(145deg,#7fd8d4,#2e9eb8)"},
   {id:"fireplace", group:"白噪音", name:"火柴聲", title:"", file:"bgm/fireplace.mp3", desc:"營火劈啪，暖暖的", grad:"linear-gradient(145deg,#ffb36b,#e06a3b)"},
   {id:"snow", group:"白噪音", name:"下雪聲", title:"", file:"bgm/snow.mp3", desc:"雪落下來的安靜沙沙聲", grad:"linear-gradient(145deg,#d6ecff,#8fb8dd)"}
 ];
@@ -9261,7 +9261,8 @@ function bgmPanelHTML(){
       :shuffleOn?'<span class="chip">已選</span>':"")
     +'</button>'
     +'<p class="muted" style="margin:12px 2px 8px;line-height:1.7">點任一首就播那首並循環。切到背景或鎖屏時系統可能暫停，回到前景會自動續播。iPhone 上音量以機身按鍵為準。音樂是線上串流，離線單檔版沒有音樂檔時會提示並自動關閉，其他功能照常。</p>'
-    +'<p class="muted" style="margin:0 2px 8px;font-size:11.5px">音樂：Kevin MacLeod (incompetech.com) · CC BY 4.0</p>'
+    +'<p class="muted" style="margin:0 2px 2px;font-size:11.5px">音樂：Kevin MacLeod (incompetech.com) · CC BY 4.0</p>'
+    +'<p class="muted" style="margin:0 2px 8px;font-size:11.5px">海浪錄音：Dragon Studio</p>'
     +'</div>';
 }
 function bgmSettingsHTML(){
