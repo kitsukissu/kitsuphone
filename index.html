@@ -824,6 +824,9 @@ function defaultState(){
     weather:null, calendarEvents:[],
     wallets:{}, activeWalletKey:"",
     dmNotes:{free:{once:[],always:[]},scripts:{}},
+    proactive:{ mode:"normal", lastAt:0, lastByContact:{}, lastSeenAt:0,
+      lastActivityAt:0, advancesSince:0, lastSenderId:"", idleSentFor:0,
+      reminded:[], lastWeatherCond:"" },
     worldBooks:[], globalWorldBookId:"", scriptWorldBooks:{},
     characterCards:[],
     wechat:{ profile:{ name:"kitsu", gender:"未設定", region:"未設定", signature:"", wxid:"kitsu_phone", avatar:null },
@@ -1084,7 +1087,7 @@ function normalizeExtraState(){
   });
   if(typeof S.activeWalletKey!=="string"||!/^(free|builtin:[A-Za-z0-9_-]+|imported:\d+)?$/.test(S.activeWalletKey))
     S.activeWalletKey="";
-  /* pending @dm director notes, per AI context (free / each script):
+  /* pending 小助手 director notes, per AI context (free / each script):
      once notes are consumed by the next segment, always notes stay
      in the list and apply every turn until deleted */
   if(!S.dmNotes||typeof S.dmNotes!=="object"||Array.isArray(S.dmNotes))
@@ -1105,6 +1108,26 @@ function normalizeExtraState(){
     S.dmNotes.scripts[k]=cleanDmBox(S.dmNotes.scripts[k]);
     if(!S.dmNotes.scripts[k].once.length&&!S.dmNotes.scripts[k].always.length) delete S.dmNotes.scripts[k];
   });
+  /* 角色主動訊息 state: frequency mode + cooldown bookkeeping,
+     saved in localStorage and carried in the backup export */
+  var pa=(S.proactive&&typeof S.proactive==="object"&&!Array.isArray(S.proactive))?S.proactive:{};
+  function paNum(v){ return (typeof v==="number"&&isFinite(v)&&v>0)?Math.floor(v):0; }
+  var paBy={};
+  if(pa.lastByContact&&typeof pa.lastByContact==="object"&&!Array.isArray(pa.lastByContact)){
+    Object.keys(pa.lastByContact).slice(0,100).forEach(function(id){
+      if(/^[A-Za-z0-9_-]+$/.test(id)&&paNum(pa.lastByContact[id])) paBy[id]=paNum(pa.lastByContact[id]);
+    });
+  }
+  S.proactive={
+    mode:["off","low","normal"].indexOf(pa.mode)>=0?pa.mode:"normal",
+    lastAt:paNum(pa.lastAt), lastByContact:paBy,
+    lastSeenAt:paNum(pa.lastSeenAt), lastActivityAt:paNum(pa.lastActivityAt),
+    advancesSince:Math.min(99,paNum(pa.advancesSince)),
+    lastSenderId:cleanStr(pa.lastSenderId,60), idleSentFor:paNum(pa.idleSentFor),
+    reminded:Array.isArray(pa.reminded)?pa.reminded.filter(function(x){ return typeof x==="string"&&x; })
+      .map(function(x){ return x.slice(0,160); }).slice(-60):[],
+    lastWeatherCond:cleanStr(pa.lastWeatherCond,20)
+  };
 }
 /* one 查手機 content set: his messages / photos / notes / searches /
    recent apps. Shared by the backup sanitizer, the local generator
@@ -2194,9 +2217,11 @@ if(c.avatar&&isSafeImgData(c.avatar)) return '<img class="contact-avatar-img" sr
 if(c.bear) return bearSVG(size||40);
 return esc(c.name.charAt(0));
 }
-function pushMessage(contactId, from, text){
+function pushMessage(contactId, from, text, ts){
 if(!S.messages[contactId]) S.messages[contactId]=[];
-S.messages[contactId].push({from:from, text:text, ts:Date.now()});
+S.messages[contactId].push({from:from, text:text,
+  ts:(typeof ts==="number"&&isFinite(ts)&&ts>0)?ts:Date.now()});
+if(from==="me"&&typeof proactiveNoteActivity==="function") proactiveNoteActivity();
 var reading = (currentApp==="messages" && typeof openContactId!=="undefined" && openContactId===contactId)
   || (currentApp==="wechat" && typeof wechatChatId!=="undefined" && wechatChatId===contactId);
 if(from==="them" && !reading) S.unread[contactId]=(S.unread[contactId]||0)+1;
@@ -2316,6 +2341,7 @@ function bumpAffection(c, amount){
     toast("和"+c.name+"的好感度達到 "+affectionShowAt()+"，現在看得到數字了");
   else if(isRomanceTarget(c)&&before<phoneThreshold()&&after>=phoneThreshold())
     toast("和"+c.name+"的好感度達到 "+phoneThreshold()+"，可以查看他的手機了！");
+  if(typeof proactiveAffection==="function") proactiveAffection(c,before,after);
   return after;
 }
 /* story text that mentions a character counts as interacting with
@@ -3378,6 +3404,8 @@ bumpAffectionByTexts([{text:first.text||"", amount:1}]);
 rememberEvent(key, sc.title, "開始劇本《"+sc.title+"》："+(first.text||""), "", vars);
 mainlineView="play"; RENDERERS.mainline(); refreshProgressWidget();
 runActions(first.actions,{scriptKey:key,title:sc.title,script:sc});
+if(typeof proactiveStoryAdvance==="function")
+  proactiveStoryAdvance({opening:true,ending:!!first.ending,text:first.text||"",speaker:first.speaker||""});
 }
 function chooseOption(idx){
 var p=S.progress; if(!p||p.kind==="prompt") return;
@@ -3419,6 +3447,8 @@ rememberEvent(p.scriptKey, p.title, next.text, choice.text, p.vars);
 RENDERERS.mainline(); refreshProgressWidget();
 runActions((choice.actions||[]).concat(next.actions||[]),
 {scriptKey:p.scriptKey,title:p.title,script:found.script});
+if(typeof proactiveStoryAdvance==="function")
+  proactiveStoryAdvance({ending:!!next.ending,choice:choice.text,text:next.text||"",speaker:next.speaker||""});
 }
 function visibleChoices(node, vars){
 var out=[], seen={};
@@ -3439,14 +3469,14 @@ seen[c.text]=true; out.push(c);
 return out;
 }
 
-/* ----- @dm director notes -----
+/* ----- 小助手 director notes -----
    In AI modes (prompt scripts + free play) an input starting with
-   @dm is not the protagonist's action but a director note for the
+   the @dm shortcut is not the protagonist's action but a director note for the
    narrator: queued per context, stacked if sent several times, and
    consumed by the next generated segment only. With an API it is
    injected as a high-priority director note; local narration honours
    what it can (character entrance, weather, pacing, length). The
-   note itself is shown in the story flow as a DM tag, never written
+   note itself is shown in the story flow as a 小助手 tag, never written
    as the protagonist's line, and excluded from later API context. */
 function dmBox(key){
 if(!S.dmNotes||typeof S.dmNotes!=="object") S.dmNotes={free:{once:[],always:[]},scripts:{}};
@@ -3487,11 +3517,11 @@ function dmPendingChip(key){
 var b=dmBox(key), parts=[];
 if(b.always.length) parts.push("持續 "+b.always.length+" 條");
 if(b.once.length) parts.push("待用 "+b.once.length+" 條");
-return parts.length?'<span class="chip">DM 紙條：'+parts.join("・")+'</span>':"";
+return parts.length?'<span class="chip">小助手紙條：'+parts.join("・")+'</span>':"";
 }
 function dmPromptLine(dm){
 if(!dmHas(dm)) return "";
-var parts=["【導演指示（最高優先）】玩家以 @dm 給了導演指示，請在敘事中確實執行"
+var parts=["【小助手指示（最高優先）】玩家透過小助手給了導演指示，請在敘事中確實執行"
 +"（節奏、視角、出場人物、篇幅、避開的劇情等），但不要把指示寫成主角的台詞或行動，"
 +"也不要在敘事中覆述指示原文。已經發生的劇情與事實保留，只影響後續。"];
 if(dm.always.length)
@@ -3538,7 +3568,7 @@ var lines=[];
 (dm.always||[]).forEach(function(n){ lines=lines.concat(dmLocalLines(n,sc,true)); });
 return lines.length?"\n\n"+lines.join("\n\n"):"";
 }
-/* @DM panel: write a director note, choose 持續生效 or 只用一次,
+/* 小助手 panel: write a director note, choose 持續生效 or 只用一次,
    view/delete the persistent list. Own copy and styling. */
 var dmPanelKey=null, dmPanelMode="always", dmPanelShowList=false,
 dmPanelHooks=null, dmPanelDraft="";
@@ -3565,16 +3595,16 @@ return '<div class="dm-list-item"><span>'+esc(n)+'</span>'
 }).join("")
 : '<p class="muted">目前沒有持續生效的紙條。</p>';
 }
-o.innerHTML='<div class="dm-sheet" role="dialog" aria-label="導演紙條">'
+o.innerHTML='<div class="dm-sheet" role="dialog" aria-label="小助手紙條">'
 +'<div class="row" style="justify-content:space-between;align-items:center">'
-+'<h3 style="margin:0;font-size:19px">@DM · 給敘事者的紙條</h3>'
++'<h3 style="margin:0;font-size:19px">小助手 · 給敘事者的紙條</h3>'
 +'<button type="button" class="small-btn" data-dm-close aria-label="關閉">✕</button></div>'
-+'<p class="muted" style="line-height:1.75">想調整後面的走向就寫在這裡，例如讓誰多出場、節奏慢下來、少寫某種台詞。已經寫下的劇情不會被改動，紙條只影響接下來的回合。</p>'
++'<p class="muted" style="line-height:1.75">想調整後面的走向就寫在這裡，例如讓誰多出場、節奏慢下來、少寫某種台詞。已經寫下的劇情不會被改動，紙條只影響接下來的回合。也可以直接在輸入框打 @dm 開頭的內容當快捷方式，那種視為只用這次。</p>'
 +'<div class="row" style="flex-wrap:wrap"><span class="chip">持續生效中 '+box.always.length+' 條</span>'
 +(box.once.length?'<span class="chip">只用一次待用 '+box.once.length+' 條</span>':"")
 +'<button type="button" class="small-btn" data-dm-list>'+(dmPanelShowList?"收起清單":"查看清單")+'</button></div>'
 +listHTML
-+'<textarea id="dm-text" rows="4" placeholder="寫下你想調整的方向……" aria-label="導演指示內容" style="margin-top:12px">'+esc(dmPanelDraft)+'</textarea>'
++'<textarea id="dm-text" rows="4" placeholder="寫下你想調整的方向……" aria-label="小助手指示內容" style="margin-top:12px">'+esc(dmPanelDraft)+'</textarea>'
 +'<div class="dm-mode-row">'
 +'<button type="button" class="dm-mode'+(dmPanelMode==="always"?" on":"")+'" data-dm-mode="always"><b>一直記著</b><span>之後每個回合都會遵守</span></button>'
 +'<button type="button" class="dm-mode'+(dmPanelMode==="once"?" on":"")+'" data-dm-mode="once"><b>只用這次</b><span>下一個回合用完就丟掉</span></button>'
@@ -3847,6 +3877,8 @@ promptReroll={scriptKey:key, action:null, opening:true, snapshot:snapshot};
 promptBusy=false; save();
 rememberEvent(key, sc.title, r.text, "", {});
 if(currentApp==="mainline") RENDERERS.mainline();
+if(typeof proactiveStoryAdvance==="function"&&!opts.reroll)
+  proactiveStoryAdvance({opening:true,text:r.text});
 }
 if(apiConfigured()){
 promptBusy=true;
@@ -3882,11 +3914,11 @@ if(!action||promptBusy||!p||p.kind!=="prompt") return;
 var found=findScript(p.scriptKey); if(!found) return;
 var dmNote=dmNoteFromInput(action);
 if(dmNote!==null){
-if(!dmNote){ toast("在 @dm 後面寫下導演指示，例如：@dm 讓阿哲出場"); return; }
+if(!dmNote){ toast("小助手紙條還沒寫內容，先寫下想調整的方向"); return; }
 addDmNote(p.scriptKey,dmNote);
 p.log.push({who:"dm", text:dmNote, mode:"once"});
 save(); RENDERERS.mainline();
-toast("DM 指示已記下，下一個回合生效（可連續輸入疊加）");
+toast("小助手指示已記下，下一個回合生效（可連續輸入疊加）");
 return;
 }
 p.log.push({who:"me", text:action});
@@ -3911,6 +3943,8 @@ promptBusy=false; save();
 rememberEvent(p.scriptKey, p.title, r.text, action, {"回合":p.round});
 refreshProgressWidget();
 if(currentApp==="mainline") RENDERERS.mainline();
+if(typeof proactiveStoryAdvance==="function"&&!opts.reroll)
+  proactiveStoryAdvance({choice:action,text:r.text});
 }
 if(apiConfigured()){
 promptBusy=true;
@@ -3951,7 +3985,7 @@ if(mainlineView==="walletSetup"){ foot.innerHTML=""; renderWalletSetup(body); re
 if(mainlineView==="play" && S.progress && S.progress.kind==="prompt"){
 var pp=S.progress;
 var logHTML=pp.log.map(function(l,idx){
-if(l.who==="dm") return '<div><span class="dm-tag">DM 指示'+(l.mode==="always"?"（持續）":l.mode==="once"?"（只用一次）":"")+'：'+esc(l.text)+'</span></div>';
+if(l.who==="dm") return '<div><span class="dm-tag">小助手指示'+(l.mode==="always"?"（持續）":l.mode==="once"?"（只用一次）":"")+'：'+esc(l.text)+'</span></div>';
 if(l.who==="me") return '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>';
 var canReroll=idx===pp.log.length-1&&promptReroll&&promptReroll.scriptKey===pp.scriptKey;
 return '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
@@ -3978,7 +4012,7 @@ return '<button type="button" class="choice-btn" data-prompt-choice="'+esc(c)+'"
 +'<button type="button" class="btn ghost" data-ml="restart">重新開始</button>'
 +'<button type="button" class="btn soft" data-open-app="memory">看記憶宮殿</button></div>'
 +'<p class="muted">存檔與記憶會自動存在這台手機裡；劇情中認識的角色會加入通訊錄與微信，大事可能登上微博熱搜。</p>';
-foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="給導演指示">@DM</button><input type="text" id="prompt-input" placeholder="輸入你的行動，或 @dm 給導演指示" aria-label="輸入你的行動">'
+foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button><input type="text" id="prompt-input" placeholder="輸入你的行動，或點小助手給指示" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="prompt-send" '+(promptBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
 bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
@@ -4056,8 +4090,8 @@ body.innerHTML =
 +choicesHTML
 +'</div>'
 +(logHTML2?'<div class="sec-title">先前劇情</div><div class="card" style="padding-top:6px;padding-bottom:6px">'+logHTML2+'</div>':"")
-+'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="small-btn" data-dm-node>@DM 導演指示</button>'
-+'<span class="muted">固定節點劇本的文字是寫死的，@dm 在 AI 模式（指令劇本／自由文遊）才有效。</span></div>'
++'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="small-btn" data-dm-node>小助手</button>'
++'<span class="muted">固定節點劇本的文字是寫死的，小助手在 AI 模式（指令劇本／自由文遊）才有效。</span></div>'
 +'<p class="muted">進度與記憶會自動存在這台手機裡，關掉再開可以接著玩；關鍵事件也寫進了「記憶宮殿」。</p>';
 body.scrollTop=body.scrollHeight;
 $$("[data-ml-choice]",body).forEach(function(btn){
@@ -4072,7 +4106,7 @@ if(act==="restart") startScript(p.scriptKey);
 });
 $$("[data-dm-node]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
-toast("@DM 導演指示在 AI 模式（指令劇本／自由文遊）才有效，這個劇本是固定節點，文字改不了");
+toast("小助手在 AI 模式（指令劇本／自由文遊）才有效，這個劇本是固定節點，文字改不了");
 });
 });
 return;
@@ -4600,11 +4634,11 @@ if(!action || freeBusy) return;
 if(freeNeedsWalletSetup()){ toast("先確認自由文遊的起始金額再開始"); return; }
 var dmNote=dmNoteFromInput(action);
 if(dmNote!==null){
-if(!dmNote){ toast("在 @dm 後面寫下導演指示，例如：@dm 讓小葵出場"); return; }
+if(!dmNote){ toast("小助手紙條還沒寫內容，先寫下想調整的方向"); return; }
 addDmNote("free",dmNote);
 S.free.log.push({who:"dm", text:dmNote, mode:"once"});
 save(); RENDERERS.free();
-toast("DM 指示已記下，下一個回合生效（可連續輸入疊加）");
+toast("小助手指示已記下，下一個回合生效（可連續輸入疊加）");
 return;
 }
 ensureWallet("free",null);
@@ -4687,7 +4721,7 @@ return;
 var freeWallet=ensureWallet("free",null);
 var logHTML=f.log.length
 ? f.log.map(function(l,idx){
-if(l.who==="dm") return '<div><span class="dm-tag">DM 指示'+(l.mode==="always"?"（持續）":l.mode==="once"?"（只用一次）":"")+'：'+esc(l.text)+'</span></div>';
+if(l.who==="dm") return '<div><span class="dm-tag">小助手指示'+(l.mode==="always"?"（持續）":l.mode==="once"?"（只用一次）":"")+'：'+esc(l.text)+'</span></div>';
 if(l.who==="me") return '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>';
 var canReroll=idx===f.log.length-1&&freeReroll&&freeReroll.turn===f.turn;
 return '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
@@ -4712,7 +4746,7 @@ return '<button type="button" class="choice-btn" data-free-choice="'+esc(c)+'" '
 }).join("")+'</div>'
 +'<div class="row" style="margin-top:16px"><button type="button" class="btn ghost" data-free-reset>重新開局</button>'
 +'<button type="button" class="btn soft" data-open-app="memory">看記憶宮殿</button></div>';
-foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="給導演指示">@DM</button><input type="text" id="free-input" placeholder="輸入你的行動，或 @dm 給導演指示" aria-label="輸入你的行動">'
+foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button><input type="text" id="free-input" placeholder="輸入你的行動，或點小助手給指示" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="free-send" '+(freeBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
 bindWorldBookSelects(body, function(){ RENDERERS.free(); });
@@ -4824,7 +4858,8 @@ var HELP_KB=[
 {keys:["行事曆","日曆","行程","新增行程"],a:"行事曆在桌面第二頁「行事曆」：月曆上點某一天，就能看當天行程、新增或編輯刪除自己的行程；劇情約好的事會自動塞進行事曆並通知，今天的行程會顯示在主畫面天氣小工具右邊。"},
 {keys:["錢包","餘額","收支","起始金額","錢不夠"],a:"錢包在桌面第二頁「錢包」：每個劇本都有自己的錢包，餘額和收支紀錄分開存，不跨劇本共用，自由文遊也有自己的。開始劇本前會先依主角身分推斷起始金額（藝人、總裁給高額，學生、打工族給小額），顯示給你確認或修改；劇情收入和花費會記進收支紀錄，錢不夠的選項會標示不足並擋下。其他劇本的錢包可以在錢包 app 切換唯讀回顧。"},
 {keys:["重roll","重 roll","重新生成","不滿意","換一段"],a:"重 roll 在「自由文遊」和指令劇本的最新一段敘事下方，按「↻ 重 roll 這一段」就會用同一個行動重新生成一段取代它，只有最新一段可以，不限次數。被換掉那段造成的好感、錢包收支、記憶、熱搜、新聯絡人、行事曆和天氣變化都會先回滾，所以不能刷數值；接了自己的 API 時，每次重 roll 會重新呼叫一次 API（用你自己的額度），本機敘事則不花額度。"},
-{keys:["@dm","dm指示","導演指示","導演","紙條"],a:"@dm 是導演紙條：在「自由文遊」或指令劇本按輸入框旁邊的 @DM 按鈕，會打開紙條面板，寫下想調整的方向（例如讓誰多出場、節奏放慢），可以選「一直記著」（之後每個回合都遵守，清單可以查看和刪除）或「只用這次」（下一個回合用完就丟掉）；已經寫下的劇情不會被改動。也可以直接在輸入框打以 @dm 開頭的內容當快捷方式，那種視為只用一次。固定節點劇本的文字是寫死的，@dm 在那裡沒有效果，畫面上會有提示。"},
+{keys:["小助手","@dm","dm指示","導演指示","導演","紙條"],a:"小助手是給敘事者的紙條：在「自由文遊」或指令劇本按輸入框旁邊的「小助手」按鈕，會打開紙條面板，寫下想調整的方向（例如讓誰多出場、節奏放慢），可以選「一直記著」（之後每個回合都遵守，清單可以查看和刪除）或「只用這次」（下一個回合用完就丟掉）；已經寫下的劇情不會被改動。也可以直接在輸入框打以 @dm 開頭的內容當快捷方式，那種視為只用一次。固定節點劇本的文字是寫死的，小助手在那裡沒有效果，畫面上會有提示。"},
+{keys:["主動訊息","主動發消息","主動傳訊息","角色主動","後台運行","主動找我","補送"],a:"角色主動訊息在桌面第二頁「設定」的「角色主動訊息」區，可以選關閉、低或一般（預設一般）。正在玩的劇本角色會主動傳訊息給你：劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時都可能收到，進通訊與微信並跳通知，有頻率上限不會洗版，只限當下劇本的角色。小手機關閉期間不會真的運行，但下次打開時可能會補送一則像是離開期間傳來的訊息。"},
 {keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、記憶宮殿、天氣、行事曆、錢包、工具箱、主題工坊、存檔、設定。找不到的直接問我名字也行。"}
 ];
 function helpAnswerFor(text){
@@ -6615,10 +6650,13 @@ if(cond==="snow") t=Math.min(t,2);
 var h=(typeof humidity==="number"&&isFinite(humidity))
 ?clamp(Math.round(humidity),0,100)
 :Math.round((meta.hum[0]+meta.hum[1])/2);
+var prevCond=currentWeather().cond;
 S.weather={date:todayStr(),cond:cond,temp:t,humidity:h,source:source||"manual"};
 save();
 refreshWeatherWidget();
 if(currentApp==="weather") RENDERERS.weather();
+if(prevCond!==cond&&typeof proactiveWeatherChanged==="function")
+  proactiveWeatherChanged(prevCond,cond);
 return currentWeather();
 }
 function clearWeatherOverride(){
@@ -8500,6 +8538,429 @@ RENDERERS.memory=function(){
   if(cancelBtn) cancelBtn.addEventListener("click", function(){ editingNoteId=null; RENDERERS.memory(); });
 };
 
+/* ---------- 角色主動訊息 (proactive messages) ----------
+The cast of the script currently being played can message the
+player first: after story beats, after being ignored a while,
+when affection crosses a milestone, when a calendar appointment
+is near, or when the weather turns dramatic. Only the current
+script's characters, with a global + per-character cooldown so it
+never spams; frequency is player-set in 設定 (off / low / normal,
+default normal) and the bookkeeping lives in S.proactive
+(localStorage + backup). While the phone is open the message
+lands with an unread badge and a notification banner even inside
+another app. The phone does not really run while closed: on the
+next open, one catch-up message may be delivered with an earlier
+timestamp, as if it arrived while the player was away. With an
+API connected the text is generated in character from the recent
+story; otherwise local templates use the same context. */
+var proactivePending=false;
+var PROACTIVE_PERSONA={
+"小葵":"巷口小店的店員，元氣、愛笑，常提丁香拿鐵和店裡的新品",
+"諾諾":"星塵學院的學生，帶著貓頭鷹布丁，說話天真又認真，常提星塵祭排練",
+"房東":"房東，話不多、務實，關心店裡生意和租金",
+"雨夜書店":"雨夜書店的店員口吻，安靜神秘，提書、雨和借書期限",
+"風衣客人":"雨夜書店的風衣客人，話少克制，偶爾留一句意味深長的話",
+"市場阿姨":"市場阿姨，熱情爽朗，愛聊食材和日常小事"
+};
+function proactiveState(){
+if(!S.proactive||typeof S.proactive!=="object"||Array.isArray(S.proactive))
+S.proactive={mode:"normal",lastAt:0,lastByContact:{},lastSeenAt:0,lastActivityAt:0,
+advancesSince:0,lastSenderId:"",idleSentFor:0,reminded:[],lastWeatherCond:""};
+var st=S.proactive;
+if(!st.lastByContact||typeof st.lastByContact!=="object") st.lastByContact={};
+if(!Array.isArray(st.reminded)) st.reminded=[];
+return st;
+}
+function proactiveMode(){
+var m=proactiveState().mode;
+return (m==="off"||m==="low")?m:"normal";
+}
+function proactiveLimits(){
+return proactiveMode()==="low"
+? {global:8*60e3, per:30*60e3, idle:10*60e3, away:2*3600e3}
+: {global:2*60e3, per:10*60e3, idle:4*60e3, away:30*60e3};
+}
+function proactiveNoteActivity(){
+var st=proactiveState();
+st.lastActivityAt=Date.now();
+save();
+}
+function recentStoryTexts(n){
+var p=S.progress, out=[];
+if(!p||!Array.isArray(p.log)) return out;
+for(var i=p.log.length-1;i>=0&&out.length<n;i--){
+var l=p.log[i];
+if(l&&l.text&&l.who!=="dm"&&l.who!=="me") out.unshift(String(l.text));
+}
+return out;
+}
+function currentScriptCast(){
+var p=S.progress;
+if(!p) return {script:null,contacts:[]};
+var found=findScript(p.scriptKey);
+if(!found) return {script:null,contacts:[]};
+var sc=found.script, names=[];
+function add(n){
+n=String(n==null?"":n).trim().slice(0,40);
+if(n&&!NON_CONTACT_NAMES[n]&&n!=="答疑助手"&&n!=="慕斯"&&names.indexOf(n)<0) names.push(n);
+}
+(sc.characters||[]).forEach(add);
+(sc.targets||[]).forEach(add);
+if(sc.nodes) Object.keys(sc.nodes).forEach(function(k){ add(sc.nodes[k]&&sc.nodes[k].speaker);});
+allContacts().forEach(function(c){ if(c.fromScript===p.title) add(c.name);});
+var recent=recentStoryTexts(3).join("\n");
+allContacts().forEach(function(c){
+if(c.name.length>=2&&recent.indexOf(c.name)>=0) add(c.name);
+});
+var contacts=[];
+names.forEach(function(n){
+var c=ensureContact(n,p.title);
+if(c&&!isAssistantContact(c)&&contacts.indexOf(c)<0) contacts.push(c);
+});
+return {script:sc,contacts:contacts};
+}
+function proactivePersonaLine(c){
+if(c.cardId){
+var card=characterCardById(c.cardId);
+if(card) return cardPersonaText(card).slice(0,1500);
+}
+if(PROACTIVE_PERSONA[c.name]) return PROACTIVE_PERSONA[c.name];
+if(c.fromScript) return "《"+c.fromScript+"》裡的角色，和玩家在劇情中相識";
+return "和玩家相識的角色";
+}
+function pickProactiveContact(ctx,cast){
+var st=proactiveState(), limits=proactiveLimits(), now=Date.now();
+var latest=recentStoryTexts(1).join("");
+var targets=(cast.script&&cast.script.targets)||[];
+var best=null,bestScore=-1e9;
+cast.contacts.forEach(function(c){
+if(ctx.contactId&&c.id!==ctx.contactId) return;
+if(now-(st.lastByContact[c.id]||0)<limits.per) return;
+var score=Math.random()*10+affectionOf(c)/5;
+if(ctx.preferredName&&c.name===ctx.preferredName) score+=100;
+if(ctx.speaker&&c.name===ctx.speaker) score+=60;
+if(c.name.length>=2&&latest.indexOf(c.name)>=0) score+=40;
+if(targets.indexOf(c.name)>=0) score+=25;
+if(c.id===st.lastSenderId&&cast.contacts.length>1) score-=30;
+if(score>bestScore){ bestScore=score; best=c;}
+});
+return best;
+}
+function scheduleProactive(ctx,delayMs){
+if(proactiveMode()==="off"||proactivePending||!S.progress) return false;
+var st=proactiveState(), limits=proactiveLimits();
+if(Date.now()-st.lastAt<limits.global) return false;
+var cast=currentScriptCast();
+if(!cast.contacts.length) return false;
+var contact=pickProactiveContact(ctx,cast);
+if(!contact) return false;
+var scriptKey=S.progress.scriptKey;
+proactivePending=true;
+setTimeout(function(){ deliverProactive(ctx,contact,cast.script,scriptKey);},
+Math.max(0,delayMs||0));
+return true;
+}
+function deliverProactive(ctx,contact,script,scriptKey){
+proactivePending=false;
+if(proactiveMode()==="off") return;
+if(!S.progress||S.progress.scriptKey!==scriptKey) return;
+if(typeof promptBusy!=="undefined"&&promptBusy){
+proactivePending=true;
+setTimeout(function(){ deliverProactive(ctx,contact,script,scriptKey);},5000);
+return;
+}
+function send(text){
+text=String(text||"").trim().slice(0,300);
+if(!text) text=localProactiveText(ctx,contact,script);
+var st=proactiveState();
+pushMessage(contact.id,"them",text,ctx.ts||undefined);
+st.lastAt=Date.now();
+st.lastByContact[contact.id]=Date.now();
+st.lastSenderId=contact.id;
+st.advancesSince=0;
+if(ctx.remindKey&&st.reminded.indexOf(ctx.remindKey)<0){
+st.reminded.push(ctx.remindKey);
+if(st.reminded.length>60) st.reminded=st.reminded.slice(-60);
+}
+save();
+var reading=(currentApp==="messages"&&typeof openContactId!=="undefined"&&openContactId===contact.id)
+||(currentApp==="wechat"&&typeof wechatChatId!=="undefined"&&wechatChatId===contact.id);
+if(!ctx.catchup&&!reading) banner(contact.name,text,"messages");
+if(currentApp==="messages"&&RENDERERS.messages) RENDERERS.messages();
+if(currentApp==="wechat"&&RENDERERS.wechat) RENDERERS.wechat();
+}
+if(apiConfigured()){
+apiProactiveText(ctx,contact,script).then(send).catch(function(){
+send(localProactiveText(ctx,contact,script));
+});
+}else{
+send(localProactiveText(ctx,contact,script));
+}
+}
+function proactiveTriggerLine(ctx,contact){
+var p=S.progress;
+if(ctx.type==="story"||ctx.type==="ending")
+return ctx.type==="ending"
+? "故事剛告一段落（走到結局附近），你想主動找玩家說說話"
+: "劇情剛推進了一段"+(ctx.choice?"，玩家剛做了「"+ctx.choice+"」":"")+"，你對剛發生的事有反應，想主動傳訊息給玩家";
+if(ctx.type==="affection") return "你和玩家的關係最近明顯變近了，你忍不住想主動找他說話";
+if(ctx.type==="calendar"&&ctx.event)
+return "行事曆上「"+ctx.event.title+"」就在"+(ctx.event.date===todayStr()?"今天":"明天")
++(ctx.event.time?" "+ctx.event.time:"")+"，你來確認一下，也表達期待";
+if(ctx.type==="weather") return "天氣剛變成"+WEATHER_CONDS[ctx.weatherTo].name+"，你想提醒或關心玩家一句";
+if(ctx.type==="idle") return "玩家有一陣子沒理你了，你有點想他，主動傳訊息找他";
+if(ctx.type==="catchup") return "玩家離開了一陣子，這是你那段時間傳給他的訊息：想他、分享你這邊發生的小事，或接上之前的劇情";
+return "你想主動傳訊息給玩家";
+}
+function apiProactiveText(ctx,contact,script){
+var p=S.progress;
+var recent=recentStoryTexts(2).join("\n\n").slice(0,900);
+var hist=(S.messages[contact.id]||[]).slice(-6).map(function(m){
+return (m.from==="me"?"玩家：":"你：")+m.text;
+}).join("\n");
+var wbCtx=worldBookContext(p?p.scriptKey:"",recent+" "+contact.name);
+var system="你正在扮演角色「"+contact.name+"」，用繁體中文以第一人稱在聊天軟體裡主動傳一則訊息給玩家。"
++"像真人傳訊息：1-3 句、自然口語、符合角色性格，不要旁白、不要動作描寫括號、不要跳出角色，"
++"不要提到系統、AI、觸發條件或好感度數字。只輸出訊息本身，不要加名字前綴或引號。"
++"\n\n\n"+proactivePersonaLine(contact)
++(script?"\n\n《"+script.title+"》"+(script.description?"："+String(script.description).slice(0,300):""):"")
++(p&&p.place?"\n"+p.place:"")
++"\n"+weatherContextLine()
++(calendarContextLine()?"\n"+calendarContextLine():"")
++"\n"+affectionOf(contact)+"/100（數字越高越親近想念，越低越克制禮貌）"
++(wbCtx?"\n\n"+wbCtx:"");
+var user=(recent?"\n"+recent+"\n\n":"")
++(hist?"\n"+hist+"\n\n":"")
++""+proactiveTriggerLine(ctx,contact)+"。請寫出這則訊息。";
+return callChatAPI([{role:"system",content:system},{role:"user",content:user}])
+.then(function(content){
+var text=String(content||"").trim().split(/\n{2,}/)[0].trim();
+text=text.replace(new RegExp("^"+contact.name+"[:：]\\s*"),"")
+.replace(/^["「『]|["」』]$/g,"").trim();
+if(!text) throw new Error("empty");
+return text.slice(0,300);
+});
+}
+function localProactiveText(ctx,contact,script){
+var p=S.progress, aff=affectionOf(contact);
+var place=(p&&p.place)||"";
+var w=currentWeather(), wName=WEATHER_CONDS[w.cond].name;
+var story=ctx.text||recentStoryTexts(1).join("");
+var choice=String(ctx.choice||"").trim().slice(0,28);
+var title=script?script.title:(p?p.title:"");
+var pool=[];
+if(ctx.type==="calendar"&&ctx.event){
+var when=ctx.event.date===todayStr()?"今天":"明天";
+pool=[
+"提醒你一下，"+when+(ctx.event.time?" "+ctx.event.time+" ":"")+"「"+ctx.event.title+"」別忘了。我有點期待，你會準時來吧？",
+when+"就是「"+ctx.event.title+"」了，你準備好了嗎？我這邊都記著呢。",
+"「"+ctx.event.title+"」快到了，先來跟你確認一聲。到時候見，不許放我鴿子喔。"
+];
+}else if(ctx.type==="weather"){
+var byCond={
+rain:["外面下起雨了，你有帶傘嗎？別淋濕了，"+(place?place+"這邊":"我這邊")+"雨聲好大。",
+"下雨了。突然想起你，記得帶傘，路上小心一點。"],
+storm:["打雷了，雨下得好大。你在室內吧？先別出門，等雨小一點再說。",
+"外面雷雨交加的，你那邊還好嗎？聽到雷聲就想先確認你沒事。"],
+snow:["下雪了！"+(place?place:"外面")+"慢慢變白了。你有穿暖一點嗎？",
+"雪落下來了，世界好安靜。這種時候就想傳訊息給你。"],
+fog:["起霧了，遠處的燈都暈成一團。你出門的話走慢一點，我會擔心。",
+"霧好濃，什麼都看不清楚。你那邊也是嗎？小心一點。"],
+sunny:["雨停放晴了，陽光好舒服。剛剛那場雨，你沒淋到吧？",
+"天放晴了，心情也跟著亮起來。想找你說說話。"]
+};
+pool=byCond[ctx.weatherTo]||["天氣變了，現在是"+wName+"。你那邊還好嗎？"];
+}else if(ctx.type==="affection"){
+pool=aff>=60
+? ["不知道為什麼，最近跟你說話越來越自然了。……就想主動找你一次，不行嗎？",
+"我發現我開始會等你的訊息了。這句話你可別笑我。",
+"剛剛突然很想你，就傳了。你現在在做什麼？"]
+: ["最近跟你相處，感覺比以前熟了不少。沒什麼事，就是想打個招呼。",
+"嗯……突然想找你說說話。你最近還好嗎？"];
+}else if(ctx.type==="idle"){
+pool=aff>=60
+? ["你好久沒回我了……在忙嗎？我有點想你，看到記得回我一下。",
+"喂，你是不是把我忘了？"+(place?place+"這邊":"我這邊")+"一切都好，就是少了你說話。"]
+: ["你有一陣子沒消息了，還好嗎？"+(title?"《"+title+"》的故事還等著你呢。":""),
+"在忙嗎？沒什麼事，就是來確認一下你還在。"];
+}else if(ctx.type==="catchup"){
+var hours=Math.round((ctx.awayMs||0)/3600e3);
+var awayPhrase=hours>=24?"你不在的這段時間":hours>=2?"你離開的這幾個小時":"你不在的時候";
+pool=[
+awayPhrase+"我來找過你。"+(place?place+"這邊":"我這邊")+"今天是"+wName+"天，我一切都好，就是有點想你。等你看到，記得回我一下。",
+"你不在，我就自己待著想了想之前的事。"+(choice?"你「"+choice+"」那一幕，我到現在還記得。":"")+"回來了就跟我說一聲。",
+awayPhrase+"發生了一點小事，本來想馬上告訴你的。等你回來，我再慢慢說給你聽。"
+];
+}else if(ctx.type==="ending"){
+pool=[
+"故事好像告一段落了，但我還不想就這樣結束。你呢，之後還會來找我嗎？",
+"剛剛那一幕結束之後，我一直想著你。謝謝你陪我走到這裡。",
+"結局是結局，我們之間的事還沒完吧？有空傳訊息給我。"
+];
+}else{
+if(/雨|傘|淋濕/.test(story)) pool.push("剛剛那場雨，你沒淋到吧？我一直有點擔心，先來問你一聲。");
+if(contact.name==="諾諾"&&/布丁|貓頭鷹/.test(story)) pool.push("布丁剛剛又點頭了，我覺得它是在想你。你什麼時候再來？");
+if(contact.name==="小葵"&&/拿鐵|咖啡|小店|店裡/.test(story)) pool.push("店裡剛忙完一陣，突然想起你。下次來，我請你喝新品。");
+if((contact.name==="雨夜書店"||contact.name==="風衣客人")&&/書|書店|借書/.test(story)) pool.push("我剛把那本書放回架上，又想起你翻書的樣子。今晚還來嗎？");
+if(contact.name==="諾諾"&&/星|月亮|流星/.test(story)) pool.push("剛剛抬頭看到星星，就想起你。排練的事你別忘了，我等你。");
+if(/約|明天|週末|見面/.test(story)) pool.push("剛剛說好的事我都記著呢，你可別忘。先傳訊息跟你確認一下。");
+if(contact.name==="房東"&&/房東|租金|試營運/.test(story)) pool.push("試營運的事我都看在眼裡，人氣有起來就好。下午我過去看看，你別緊張，照常做就好。");
+if(contact.name==="市場阿姨"&&/市場|食材|進貨/.test(story)) pool.push("食材的事你放心，我幫你留了最新鮮的。剛剛那一幕，我還在想你挑東西的樣子呢。");
+if(/客人|人氣|排隊|限動/.test(story)) pool.push("剛剛店裡熱鬧起來了，我看著都替你高興。你現在還忙得過來嗎？");
+if(choice) pool.push("剛才那一幕我還在想——你「"+choice+"」的時候，我其實有點在意。後來你還好嗎？");
+if(place) pool.push("我還在"+place+"這邊，剛剛的事一直在腦子裡轉。你現在到哪了？");
+pool.push("剛剛發生的事，我越想越覺得應該來跟你說一聲。你現在方便說話嗎？");
+pool.push(aff>=60
+? "沒什麼事，就是突然很想你，傳個訊息給你。你在做什麼？"
+: "剛剛那一幕結束後，我想了想，還是來跟你打個招呼。你還好嗎？");
+if(w.cond==="rain"||w.cond==="storm") pool.push("外面"+wName+"，你記得帶傘。剛剛分開之後我就一直想提醒你。");
+}
+var lastMsgs=S.messages[contact.id]||[];
+var lastText=lastMsgs.length?lastMsgs[lastMsgs.length-1].text:"";
+var seed=0, seedStr=story+choice+contact.id+String((p&&p.round)||0);
+for(var i=0;i<seedStr.length;i++) seed=(seed*31+seedStr.charCodeAt(i))>>>0;
+var pickRange=(ctx.type==="story"&&pool.length>3)?3:pool.length;
+var text=pool[seed%pickRange];
+if(text===lastText&&pool.length>1) text=pool[(seed+1)%pool.length];
+return text;
+}
+function proactiveStoryAdvance(ctx){
+ctx=ctx||{};
+var st=proactiveState();
+st.lastActivityAt=Date.now();
+st.advancesSince=(st.advancesSince||0)+1;
+save();
+if(proactiveMode()==="off") return;
+var low=proactiveMode()==="low";
+var chance=low?0.22:0.45;
+if(ctx.opening) chance=low?0.12:0.3;
+if(ctx.ending) chance+=0.35;
+if(st.advancesSince>=(low?5:3)) chance=1;
+if(Math.random()>chance) return;
+scheduleProactive({type:ctx.ending?"ending":"story",choice:ctx.choice||"",
+text:ctx.text||"",speaker:ctx.speaker||""},
+low?12000+Math.random()*15000:5000+Math.random()*6000);
+}
+function proactiveAffection(c,before,after){
+if(proactiveMode()==="off"||!c||isAssistantContact(c)) return;
+var milestones=[affectionShowAt(),phoneThreshold(),80];
+var crossed=milestones.some(function(m){ return before<m&&after>=m;});
+if(!crossed||!S.progress) return;
+var cast=currentScriptCast();
+if(!cast.contacts.some(function(x){ return x.id===c.id;})) return;
+scheduleProactive({type:"affection",contactId:c.id,affectionValue:after},
+6000+Math.random()*6000);
+}
+function proactiveWeatherChanged(from,to){
+if(proactiveMode()==="off"||from===to||!S.progress) return;
+var dramatic=["rain","storm","snow","fog"].indexOf(to)>=0
+||((from==="storm"||from==="rain")&&to==="sunny");
+if(!dramatic) return;
+scheduleProactive({type:"weather",weatherFrom:from,weatherTo:to},
+9000+Math.random()*6000);
+}
+function proactiveCalendarCheck(){
+if(proactiveMode()==="off"||!S.progress) return false;
+var st=proactiveState(), cast=currentScriptCast();
+if(!cast.contacts.length) return false;
+var days=[todayStr(),addDaysStr(todayStr(),1)];
+for(var d=0;d<days.length;d++){
+var events=calendarEventsOn(days[d]);
+for(var i=0;i<events.length;i++){
+var ev=events[i];
+var key=ev.date+"|"+ev.title;
+if(st.reminded.indexOf(key)>=0) continue;
+var named=null;
+cast.contacts.forEach(function(c){
+if(!named&&c.name.length>=2
+&&((ev.title||"").indexOf(c.name)>=0||(ev.note||"").indexOf(c.name)>=0)) named=c.name;
+});
+var relevant=ev.source==="script"&&ev.scriptTitle===S.progress.title||!!named;
+if(!relevant) continue;
+return scheduleProactive({type:"calendar",event:ev,remindKey:key,
+preferredName:named||""},8000+Math.random()*6000);
+}
+}
+return false;
+}
+function proactiveIdleCheck(){
+if(proactiveMode()==="off"||!unlocked||!S.progress) return false;
+var st=proactiveState();
+if(!st.lastActivityAt){ st.lastActivityAt=Date.now(); save(); return false;}
+if(Date.now()-st.lastActivityAt<proactiveLimits().idle) return false;
+if(st.idleSentFor===st.lastActivityAt) return false;
+if(scheduleProactive({type:"idle"},1500)){
+st.idleSentFor=st.lastActivityAt;
+save();
+return true;
+}
+return false;
+}
+function proactiveCatchupCheck(){
+var st=proactiveState(), now=Date.now();
+if(!st.lastSeenAt){ st.lastSeenAt=now; save(); return;}
+var away=now-st.lastSeenAt;
+st.lastSeenAt=now;
+save();
+if(proactiveMode()==="off"||away<proactiveLimits().away||!S.progress) return;
+if(now-st.lastAt<proactiveLimits().global) return;
+scheduleProactive({type:"catchup",catchup:true,awayMs:away,
+ts:now-Math.round(away*0.45)},1800);
+}
+function proactiveTick(){
+var st=proactiveState();
+st.lastSeenAt=Date.now();
+save();
+if(!unlocked) return;
+if(!proactiveCalendarCheck()) proactiveIdleCheck();
+}
+function proactiveInit(){
+proactiveCatchupCheck();
+var st=proactiveState();
+if(!st.lastActivityAt){ st.lastActivityAt=Date.now(); save();}
+setInterval(proactiveTick,30000);
+document.addEventListener("visibilitychange",function(){
+if(document.hidden){
+proactiveState().lastSeenAt=Date.now();
+save();
+}else{
+proactiveCatchupCheck();
+}
+});
+window.addEventListener("pagehide",function(){
+proactiveState().lastSeenAt=Date.now();
+save();
+});
+}
+function proactiveSettingsHTML(){
+var mode=proactiveMode();
+var desc=mode==="off"?"已關閉：角色不會主動傳訊息給你。"
+:mode==="low"?"低頻率：偶爾才會主動找你，間隔拉得比較長。"
+:"一般：劇情有進展、隔一陣子沒理他等時機，角色會主動找你。";
+return '<div class="sec-title">角色主動訊息</div>'
++'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">'
++'正在玩的劇本角色會主動傳訊息給你——劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時，都可能收到，進通訊與微信並跳通知。有頻率上限，不會洗版；只限當下劇本的角色。</p>'
++'<div class="tabs" style="margin-bottom:8px">'
++[["off","關閉"],["low","低"],["normal","一般"]].map(function(o){
+return '<button type="button" class="tab'+(mode===o[0]?" on":"")+'" data-proactive-mode="'+o[0]+'">'+o[1]+'</button>';
+}).join("")
++'</div>'
++'<p class="muted" style="margin:0 0 8px">'+desc+'</p>'
++'<p class="muted" style="margin:0;line-height:1.75">小手機開著時（你在別的 app 裡也一樣）訊息會跳通知進來；小手機關閉期間不會真的運行，但下次打開時，可能會補送一則像是離開期間傳來的訊息。接了自己的 API 時，主動訊息會用你的 API 生成（用你的額度），沒接就用本機生成。</p>'
++'</div>';
+}
+function bindProactiveSettings(body,rerender){
+$$("[data-proactive-mode]",body).forEach(function(btn){
+btn.addEventListener("click",function(){
+proactiveState().mode=btn.getAttribute("data-proactive-mode");
+save();
+toast(proactiveMode()==="off"?"角色主動訊息已關閉"
+:proactiveMode()==="low"?"角色主動訊息：低頻率":"角色主動訊息：一般");
+if(rerender) rerender();
+});
+});
+}
+
 /* ---------- 存檔 ---------- */
 RENDERERS.saves=function(){
   var body=panelBody("saves"); panelFoot("saves").innerHTML="";
@@ -8517,7 +8978,7 @@ RENDERERS.saves=function(){
     +'</div>'
     +'<div class="sec-title">存檔快照</div>'+slotsHTML
     +'<div class="sec-title">整機備份</div>'
-    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像與查手機門檻、微信朋友圈與個人資訊、微博帖子與熱搜、記憶、導入的劇本、世界書、角色卡、天氣、行事曆、各劇本錢包、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像與查手機門檻、微信朋友圈與個人資訊、微博帖子與熱搜、記憶、導入的劇本、世界書、角色卡、天氣、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
@@ -8599,6 +9060,8 @@ RENDERERS.saves=function(){
         if(data.calendarEvents===undefined) S.calendarEvents=[];
         if(data.wallets===undefined) S.wallets={};
         if(data.activeWalletKey===undefined) S.activeWalletKey="";
+        if(data.proactive===undefined) S.proactive=defaultState().proactive;
+        if(data.dmNotes===undefined) S.dmNotes={free:{once:[],always:[]},scripts:{}};
         if(data.fontChoice===undefined) S.fontChoice="default";
         if(data.customFont===undefined) S.customFont=null;
         if(typeof cancelFontPreview==="function") cancelFontPreview();
@@ -8667,6 +9130,7 @@ RENDERERS.settings=function(){
 
     +'<div class="sec-title">查手機</div>'
     +thresholdControlHTML()
+    +proactiveSettingsHTML()
     +'<div class="sec-title">一般</div>'
     +'<div class="card" style="padding-top:6px;padding-bottom:6px">'
     +'<div class="switch-row"><span class="sr-main"><b>音樂聲音</b><div class="muted">聽歌與劇本觸發的音樂</div></span>'
@@ -8685,6 +9149,7 @@ RENDERERS.settings=function(){
     +'<p class="muted" style="text-align:center;margin-top:18px">小手機文遊機 · 單檔離線版</p>';
 
   bindThresholdControls(body, null);
+  bindProactiveSettings(body, function(){ RENDERERS.settings(); });
   function readApiFields(){
     return {
       name:$("#api-name",body).value.trim(),
@@ -8832,6 +9297,7 @@ seedSocial();
 tickClock();
 renderHome();
 renderTabbar();
+proactiveInit();
 </script>
 </body>
 </html>
