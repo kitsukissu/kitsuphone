@@ -1032,8 +1032,10 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.10-devpanel";
-var DEV_LOG_MAX = 300, DEV_LOG = [], DEV_LAST_API = null, devSaveFailAt = 0;
+var APP_BUILD = "2026.12.10-api-split";
+var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
+/* last API call result per use: story / chat / models (profile admin) */
+var DEV_LAST_API = {story:null, chat:null, models:null};
 function devLog(type, text){
   try{
     DEV_LOG.push({ts:Date.now(), type:String(type||"系統"),
@@ -1042,8 +1044,9 @@ function devLog(type, text){
     if(typeof devPanelNotify==="function") devPanelNotify();
   }catch(e){}
 }
-function devApiResult(ok, detail){
-  DEV_LAST_API = {ts:Date.now(), ok:!!ok, detail:String(detail||"").slice(0,300)};
+function devApiResult(ok, detail, use){
+  var slot=(use==="story"||use==="chat")?use:"models";
+  DEV_LAST_API[slot] = {ts:Date.now(), ok:!!ok, detail:String(detail||"").slice(0,300)};
 }
 window.addEventListener("error", function(e){
   if(e && e.target && e.target!==window) return; /* resource loads, not JS errors */
@@ -1138,6 +1141,7 @@ function defaultState(){
     wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
     fontChoice:"default", customFont:null,
     apiProfiles:null, activeApiId:null, apiYueqiDefaulted:false,
+    apiUse:{story:null, chat:null},
     progress:null, imported:[],
     messages:{}, unread:{},
     homeStats:{ affection:30, energy:70, night:false },
@@ -1859,10 +1863,30 @@ function preferYueqiDefault(){
 }
 normalizeApiProfiles();
 preferYueqiDefault();
+normalizeApiUse();
 function activeApi(){
   var found=null;
   S.apiProfiles.forEach(function(pr){ if(pr.id===S.activeApiId) found=pr; });
   return found || S.apiProfiles[0] || {id:"",name:"",base:"",key:"",model:""};
+}
+/* 用途指派：主線敘事與聊天社交可以各用一組 API 配置，S.apiUse
+   存的是配置 id（不含 Key，備份匯出原則不變）。第一次使用、
+   或指派的配置被刪掉時，兩邊都種子為目前選中的那組，
+   行為和分開指派之前完全相同；使用者不改就沒差別。 */
+function apiProfileById(id){
+  var found=null;
+  (S.apiProfiles||[]).forEach(function(pr){ if(pr.id===id) found=pr; });
+  return found;
+}
+function normalizeApiUse(){
+  if(!S.apiUse||typeof S.apiUse!=="object") S.apiUse={story:null,chat:null};
+  ["story","chat"].forEach(function(use){
+    if(!apiProfileById(S.apiUse[use])) S.apiUse[use]=activeApi().id;
+  });
+}
+function apiForUse(use){
+  if(use!=="story"&&use!=="chat") return activeApi();
+  return apiProfileById(S.apiUse&&S.apiUse[use])||activeApi();
 }
 
 /* ---------- builtin scripts + template (injected) ---------- */
@@ -2928,7 +2952,7 @@ prev=c.name;
 return {contact:c, text:text};
 });
 }
-if(typeof apiConfigured==="function"&&apiConfigured()
+if(typeof apiConfigured==="function"&&apiConfigured("chat")
 &&typeof callChatAPI==="function"){
 var members=groupMembers(g);
 var myName=(S.wechat.profile&&S.wechat.profile.name)||"玩家";
@@ -2956,7 +2980,7 @@ var user=(hist?"【最近的群聊】\n"+hist+"\n\n":"")
 :"玩家剛在群裡說：「"+String(userText||"")+"」\n請讓 "+who
 +" 回應玩家（也可以互相接話、可以 @ 對方），每人 1 句、最多 2 句，不要全員一起洗版。")
 +"\n只輸出訊息本身，每行一則，格式「名字：內容」，不要加其他說明。";
-callChatAPI([{role:"system",content:system},{role:"user",content:user}])
+callChatAPI([{role:"system",content:system},{role:"user",content:user}], {use:"chat"})
 .then(function(content){
 var lines=[];
 String(content||"").split(/\n+/).forEach(function(raw){
@@ -4254,11 +4278,14 @@ body.scrollTop=st;
 });
 }
 function callChatAPI(messages, opts){
-var t0=Date.now(), model=activeApi().model||"";
-return fetch(apiUrl("/chat/completions"), {
+var use=(opts&&(opts.use==="story"||opts.use==="chat"))?opts.use:"chat";
+var api=apiForUse(use);
+var useLabel=use==="story"?"主線":"聊天";
+var t0=Date.now(), model=api.model||"";
+return fetch(api.base.replace(/\/+$/,"")+"/chat/completions", {
 method:"POST",
-headers:{"Content-Type":"application/json","Authorization":"Bearer "+activeApi().key},
-body:JSON.stringify({model:activeApi().model, messages:messages, temperature:0.85})
+headers:{"Content-Type":"application/json","Authorization":"Bearer "+api.key},
+body:JSON.stringify({model:api.model, messages:messages, temperature:0.85})
 }).then(function(res){
 if(!res.ok) throw new Error("API 回應錯誤（HTTP "+res.status+"）");
 return res.json();
@@ -4266,12 +4293,12 @@ return res.json();
 var msg=data && data.choices && data.choices[0] && data.choices[0].message;
 var split=extractThink(msg&&msg.content, msg&&(msg.reasoning_content||msg.reasoning));
 if(!split.text) throw new Error("API 回應裡沒有內容");
-devApiResult(true,"模型 "+model+" · "+(Date.now()-t0)+"ms");
-devLog("API","呼叫成功 · "+model+" · "+(Date.now()-t0)+"ms");
+devApiResult(true,"模型 "+model+" · "+(Date.now()-t0)+"ms",use);
+devLog("API","呼叫成功（"+useLabel+"）· "+model+" · "+(Date.now()-t0)+"ms");
 return (opts&&opts.withThink)?{content:split.text, think:split.think}:split.text;
 }).catch(function(err){
-devApiResult(false,(err&&err.message)||"網路錯誤");
-devLog("錯誤","API 呼叫失敗："+((err&&err.message)||"網路錯誤"));
+devApiResult(false,(err&&err.message)||"網路錯誤",use);
+devLog("錯誤","API 呼叫失敗（"+useLabel+"）："+((err&&err.message)||"網路錯誤"));
 throw err;
 });
 }
@@ -4798,7 +4825,7 @@ function rerollBtnHTML(kind,busy){
 return '<div class="reroll-row"><button type="button" class="small-btn" data-reroll="'+kind+'"'
 +(busy?" disabled":"")+'>↻ 重 roll 這一段</button>'
 +'<span class="muted reroll-note">'
-+(apiConfigured()
++(apiConfigured("story")
 ?"每次重 roll 會重新呼叫一次你的 API（用你自己的額度）；被換掉那段的好感、錢包、記憶等變化會先回滾。"
 :"本機敘事重 roll 不花額度；被換掉那段的好感、錢包、記憶等變化會先回滾。")
 +'</span></div>';
@@ -4989,14 +5016,14 @@ if(currentApp==="mainline") RENDERERS.mainline();
 if(typeof proactiveStoryAdvance==="function"&&!opts.reroll)
   proactiveStoryAdvance({opening:true,text:r.text});
 }
-if(apiConfigured()){
+if(apiConfigured("story")){
 promptBusy=true;
 promptBusyText=opts.reroll?"正在重 roll 開場，重新請你的 API 寫……":"正在請你的 API 寫開場……";
 RENDERERS.mainline();
 callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""))+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
 {role:"user", content:"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
-], {withThink:true}).then(function(content){
+], {withThink:true, use:"story"}).then(function(content){
 applyOpening(parsePromptReply(content, sc, key));
 }).catch(function(err){
 if(opts.reroll){
@@ -5055,7 +5082,7 @@ if(currentApp==="mainline") RENDERERS.mainline();
 if(typeof proactiveStoryAdvance==="function"&&!opts.reroll)
   proactiveStoryAdvance({choice:action,text:r.text});
 }
-if(apiConfigured()){
+if(apiConfigured("story")){
 promptBusy=true;
 promptBusyText=opts.reroll?"正在重 roll，重新請你的 API 往下寫……":"正在請你的 API 往下寫……";
 save(); RENDERERS.mainline();
@@ -5067,7 +5094,7 @@ return (l.who==="me"?"玩家：":"敘事：")+l.text;
 callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, p.scriptKey, action+" "+recent)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
 {role:"user", content:digest+"【最近劇情】\n"+recent+"\n\n【玩家行動】"+action+"\n請往下敘事。"}
-], {withThink:true}).then(function(content){
+], {withThink:true, use:"story"}).then(function(content){
 applyResult(parsePromptReply(content, sc, p.scriptKey));
 }).catch(function(err){
 if(opts.reroll){
@@ -5105,7 +5132,7 @@ var pchoices=(pp.choices&&pp.choices.length)?pp.choices:["和身邊的人聊聊"
 body.innerHTML=
 '<div class="row" style="justify-content:space-between;margin-bottom:12px">'
 +'<button type="button" class="small-btn" data-ml="list">‹ 劇本列表</button>'
-+'<span class="muted">第 '+pp.round+' 回合 · '+(apiConfigured()?"你的 API 敘事":"本機敘事")+'</span></div>'
++'<span class="muted">第 '+pp.round+' 回合 · '+(apiConfigured("story")?"你的 API 敘事":"本機敘事")+'</span></div>'
 +'<h3 style="margin:0 0 10px;font-size:20px">'+esc(pp.title)+'</h3>'
 +'<div class="chips" style="margin-bottom:12px"><button type="button" class="chip" data-open-app="wallet">錢包 '
 +esc(formatMoney(ensureWallet(pp.scriptKey,(findScript(pp.scriptKey)||{}).script).balance,
@@ -5435,7 +5462,7 @@ if(!createDraft.writeIdea.trim()){
 createMsg={ok:false,text:"先寫下你想要的世界觀、人物或玩法，再按 AI 一鍵配置。"};
 RENDERERS.mainline(); return;
 }
-if(!apiConfigured()){
+if(!apiConfigured("story")){
 createDraft.writeGenerated=localExpandIdea(createDraft.writeTitle, createDraft.writeIdea, createDraft.orientation);
 createMsg={ok:true,text:"尚未接 API，已用本地簡易整理把想法擴寫成指令；到「設定」接上自己的 API 後，可以再按一次 AI 一鍵配置。"};
 RENDERERS.mainline(); showGenerated(); return;
@@ -5445,7 +5472,7 @@ var ol=orientationLine(createDraft.orientation);
 callChatAPI([
 {role:"system", content:"你是一位文遊（文字遊戲）劇本設計師。把玩家粗略的想法擴寫整理成一份完整、可直接使用的文遊指令，包含：世界觀、主要角色設定、玩法規則、數值或狀態（如果適用）、輸出格式（敘事長度、選項格式）。用繁體中文，只輸出指令本身，不要加說明或寒暄。"+(ol?"\n"+ol:"")},
 {role:"user", content:"劇本名稱："+(createDraft.writeTitle||"未命名")+"\n我的想法："+createDraft.writeIdea}
-]).then(function(content){
+], {use:"story"}).then(function(content){
 createBusy=false;
 createDraft.writeGenerated=content.trim();
 createMsg={ok:true,text:"AI 已把想法擴寫成完整指令，可以在下面再修改，確認後保存就能開玩。"};
@@ -5692,12 +5719,12 @@ var dmText2=applyDmLocal(dmNotes,null);
 if(dmText2) text+=dmText2;
 return {text:text, choices:FREE_CHOICES.slice()};
 }
-function apiConfigured(){
-  var a=activeApi();
+function apiConfigured(use){
+  var a=apiForUse(use);
   return !!(a.base && a.key && a.model);
 }
-function apiUrl(path){
-  return activeApi().base.replace(/\/+$/,"")+path;
+function apiUrl(path, use){
+  return apiForUse(use).base.replace(/\/+$/,"")+path;
 }
 function callOwnAPI(action, dmNotes){
 var digest=memoryDigest();
@@ -5718,10 +5745,11 @@ var user=(digest?"\n"+digest+"\n\n":"")
 +""+S.free.place+""+S.free.affinity+"\n"
 +(recent?"\n"+recent+"\n":"")
 +""+action+"\n請往下敘事。";
-return fetch(apiUrl("/chat/completions"), {
+var storyApi=apiForUse("story"), t0=Date.now();
+return fetch(apiUrl("/chat/completions","story"), {
 method:"POST",
-headers:{"Content-Type":"application/json","Authorization":"Bearer "+activeApi().key},
-body:JSON.stringify({model:activeApi().model, messages:[{role:"system",content:system},{role:"user",content:user}], temperature:0.85})
+headers:{"Content-Type":"application/json","Authorization":"Bearer "+storyApi.key},
+body:JSON.stringify({model:storyApi.model, messages:[{role:"system",content:system},{role:"user",content:user}], temperature:0.85})
 }).then(function(res){
 if(!res.ok) throw new Error("API 回應錯誤（HTTP "+res.status+"）");
 return res.json();
@@ -5729,12 +5757,18 @@ return res.json();
 var msg=data && data.choices && data.choices[0] && data.choices[0].message;
 var split=extractThink(msg&&msg.content, msg&&(msg.reasoning_content||msg.reasoning));
 if(!split.text) throw new Error("API 回應裡沒有敘事內容");
+devApiResult(true,"模型 "+storyApi.model+" · "+(Date.now()-t0)+"ms","story");
+devLog("API","呼叫成功（主線）· "+storyApi.model+" · "+(Date.now()-t0)+"ms");
 var parts=split.text.split(/\n-{3,}\n?/);
 var text=applyPromptDirectives(parts[0].trim(),{title:"自由文遊"},"free");
 var choices=[];
 if(parts[1]) choices=parts[1].split("\n").map(function(l){ return l.replace(/^[▸\-*\d.、\s]+/,"").trim();}).filter(Boolean).slice(0,4);
 if(!choices.length) choices=FREE_CHOICES.slice(0,3);
 return {text:text, choices:choices, think:split.think||undefined};
+}).catch(function(err){
+devApiResult(false,(err&&err.message)||"網路錯誤","story");
+devLog("錯誤","API 呼叫失敗（主線）："+((err&&err.message)||"網路錯誤"));
+throw err;
 });
 }
 var freeBusy=false, freeNotice="", freeWalletSetupPending=false, freeBusyText="正在請你的 API 往下寫……";
@@ -5783,7 +5817,7 @@ rememberEvent("free","自由文遊", result.text, action, {"好感":S.free.affin
 freeBusy=false;
 if(currentApp==="free") RENDERERS.free();
 }
-if(apiConfigured()){
+if(apiConfigured("story")){
 freeBusy=true;
 freeBusyText=opts.reroll?"正在重 roll，重新請你的 API 往下寫……":"正在請你的 API 往下寫……";
 RENDERERS.free();
@@ -5846,7 +5880,7 @@ return '<div class="card" style="margin:9px 0"><div class="story-text" style="fo
 }).join("")
 : '<div class="card"><div class="story-place">⌖ '+esc(f.place)+'</div><div class="story-text">'+esc(FREE_SCENES[0].open)+'</div>'
 +'<p class="muted" style="margin-bottom:0">輸入你想做的事，或點下面的選項，故事就會往下寫。'
-+(apiConfigured()?"目前使用你自己的 API 敘事，並會帶上記憶宮殿的內容。":"目前使用本機敘事；到「設定」接上自己的 API 後，會改用你的模型往下寫。")+'</p></div>';
++(apiConfigured("story")?"目前使用你自己的 API 敘事，並會帶上記憶宮殿的內容。":"目前使用本機敘事；到「設定」接上自己的 API 後，會改用你的模型往下寫。")+'</p></div>';
 var choices=(f.choices&&f.choices.length?f.choices:FREE_CHOICES);
 body.innerHTML='<div class="wb-pick-row"><span class="wb-pick-label">世界書</span>'+worldBookSelectHTML("global")
 +'<button type="button" class="small-btn" data-open-app="toolbox">管理</button></div>'
@@ -5854,7 +5888,7 @@ body.innerHTML='<div class="wb-pick-row"><span class="wb-pick-label">世界書</
 +'<span class="chip">好感 '+f.affinity+'</span><span class="chip">第 '+Math.max(f.turn,1)+' 回合</span>'
 +'<button type="button" class="chip" data-open-app="wallet">錢包 '
 +esc(formatMoney(freeWallet.balance,freeWallet.currency))+'</button>'
-+'<span class="chip">'+(apiConfigured()?"你的 API 敘事":"本機敘事")+'</span>'+dmPendingChip("free")+thinkChipHTML()+'</div>'
++'<span class="chip">'+(apiConfigured("story")?"你的 API 敘事":"本機敘事")+'</span>'+dmPendingChip("free")+thinkChipHTML()+'</div>'
 +(freeNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(freeNotice)+'</div>':"")
 +logHTML
 +(freeBusy?'<div class="card"><span class="muted">'+esc(freeBusyText)+'</span></div>':"")
@@ -5943,7 +5977,8 @@ var HELP_KB=[
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
 {keys:["世界書"],a:"世界書在桌面第二頁「工具箱」裡，往下滑到「世界書」那一區：可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
-{keys:["api","金鑰","key","中轉站","模型"],a:"API 在桌面第二頁「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。Key 只存在這台手機本機，備份匯出不會包含它。"},
+{keys:["api","金鑰","key","中轉站","模型"],a:"API 在桌面第二頁「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
+{keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在桌面第二頁「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、指令劇本敘事和 AI 一鍵配置等劇本生成，「聊天社交使用」管通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容和角色主動訊息。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
 {keys:["匯出劇本","導出劇本","分享劇本"],a:"匯出劇本在「主線」列表或桌面第二頁「工具箱」的「我的劇本」：每個自己做的劇本都有「匯出 JSON」，指令劇本和文字劇本還能「匯出文字檔」。匯出的檔案之後貼回導入就能再玩。"},
 {keys:["新建劇本","自己寫劇本","創作劇本","寫劇本"],a:"新建劇本點「主線」列表最上面的「導入我的劇本／新建劇本」（工具箱最上面也有同一個入口），有五種方式：粘貼文遊指令、自己寫一個（AI 一鍵配置）、導入 JSON、簡易文字格式、表單編輯器。"},
 {keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"導入劇本點「主線」列表最上面的「導入我的劇本／新建劇本」：有指令就選「粘貼文遊指令」整段貼上；節點式 JSON 選「導入 JSON」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
@@ -6028,7 +6063,7 @@ function replyToContact(c, userText, after){
   if(isAssistantContact(c)){
     var help=helpAnswerFor(userText);
     if(help){ setTimeout(function(){ deliver(help); }, 700); return; }
-    if(apiConfigured()){
+    if(apiConfigured("chat")){
       var ahist=(S.messages[c.id]||[]).slice(-10).map(function(m){
         return {role:m.from==="me"?"user":"assistant", content:m.text};
       });
@@ -6036,7 +6071,7 @@ function replyToContact(c, userText, after){
       var asystem="你是「"+assistantName()+"」，住在這支小手機裡的答疑助手，用繁體中文在聊天軟體裡回覆，1-3 句、簡短、講人話、口吻親切，不要旁白。"
         +"使用者問功能在哪、怎麼操作時，只能依照下面這份功能位置清單回答，指出在哪個 app 的哪裡，不可以自己編位置；清單裡沒有的就老實說不確定，並建議換個說法問。不是功能問題時就正常聊天，不要硬塞教學。"
         +"\n\n【功能位置清單】\n"+kbText;
-      callChatAPI([{role:"system",content:asystem}].concat(ahist)).then(function(content){
+      callChatAPI([{role:"system",content:asystem}].concat(ahist), {use:"chat"}).then(function(content){
         var text=String(content||"").trim();
         deliver(text||assistantLocalReply(userText));
       }).catch(function(){
@@ -6047,7 +6082,7 @@ function replyToContact(c, userText, after){
     setTimeout(function(){ deliver(assistantLocalReply(userText)); }, 900);
     return;
   }
-  if(card&&apiConfigured()){
+  if(card&&apiConfigured("chat")){
     var hist=(S.messages[c.id]||[]).slice(-10).map(function(m){
       return {role:m.from==="me"?"user":"assistant", content:m.text};
     });
@@ -6057,7 +6092,7 @@ function replyToContact(c, userText, after){
       +"回覆要像真人傳訊息：1-3 句、自然口語、符合角色的性格與口吻，不要旁白、不要動作描寫括號、不要跳出角色。"
       +"\n\n【角色設定】\n"+cardPersonaText(card)
       +(wbCtx?"\n\n"+wbCtx:"");
-    callChatAPI([{role:"system",content:system}].concat(hist)).then(function(content){
+    callChatAPI([{role:"system",content:system}].concat(hist), {use:"chat"}).then(function(content){
       var text=String(content||"").trim().replace(new RegExp("^"+card.name+"[:：]\\s*"),"");
       deliver(text||localCardReply(card,userText));
     }).catch(function(){
@@ -7405,7 +7440,7 @@ function apiPhoneContent(c, seed, done){
   callChatAPI([
     {role:"system",content:system},
     {role:"user",content:context+"\n\n請生成「"+c.name+"」手機裡的內容。"}
-  ]).then(function(content){
+  ], {use:"chat"}).then(function(content){
     var text=String(content||"").replace(/```(?:json)?/gi,"").trim();
     var start=text.indexOf("{"), end=text.lastIndexOf("}");
     if(start<0||end<=start) throw new Error("bad json");
@@ -7418,7 +7453,7 @@ function apiPhoneContent(c, seed, done){
 function generatePhoneContent(c, seed){
   checkBusyId=c.id; checkNotice="";
   RENDERERS.checkphone();
-  if(apiConfigured()){
+  if(apiConfigured("chat")){
     apiPhoneContent(c, seed, function(clean, err){
       checkBusyId=null;
       if(!clean){
@@ -7557,7 +7592,7 @@ function checkUnlockedHTML(c, content){
       }).join("")
     +(isAssistantContact(c)?""
       : '<button type="button" class="tab" data-check-regen="'+c.id+'">'
-        +(apiConfigured()?"用 API 重新生成":"換一批內容")+'</button>')
+        +(apiConfigured("chat")?"用 API 重新生成":"換一批內容")+'</button>')
     +'</div>'+html;
 }
 RENDERERS.checkphone=function(){
@@ -7594,7 +7629,7 @@ RENDERERS.checkphone=function(){
       : '<div class="card lock-card"><div class="lock-big">'+icon("sparkles",36)+'</div>'
         +'<h3 style="margin:0 0 8px;font-size:18px">正在打開他的手機……</h3>'
         +'<p class="muted" style="margin:0;line-height:1.75">'
-        +(apiConfigured()?"用你的 API 依他的人設與劇情生成內容，稍等一下。"
+        +(apiConfigured("chat")?"用你的 API 依他的人設與劇情生成內容，稍等一下。"
                         :"依他的人設與劇情整理內容，稍等一下。")
         +'</p></div>');
   }
@@ -7842,7 +7877,7 @@ function beginWalletSetup(key){
   mainlineView="walletSetup";
   if(currentApp!=="mainline") openApp("mainline");
   else RENDERERS.mainline();
-  var shouldAskApi=suggestion.source==="keyword"&&apiConfigured()
+  var shouldAskApi=suggestion.source==="keyword"&&apiConfigured("story")
     &&(sc.kind==="prompt"||!found.builtin);
   if(!shouldAskApi) return;
   var token=walletSetup.token;
@@ -7853,7 +7888,7 @@ function beginWalletSetup(key){
     {role:"system",content:"你幫文字遊戲估計主角開局時個人能自由動用的現金。只回 JSON，不要解釋。"},
     {role:"user",content:"劇本《"+sc.title+"》設定如下：\n"+excerpt
       +"\n請依主角身分給合理起始金額：藝人／總裁等高收入或顯赫身分給高額，學生／打工族給小額，一般人給中等。不要把公司資產算進個人錢包。只回 {\"amount\":數字,\"currency\":\"元\",\"reason\":\"一句話理由\"}。"}
-  ]).then(function(content){
+  ], {use:"story"}).then(function(content){
     if(!walletSetup||walletSetup.token!==token) return;
     walletSetup.busy=false;
     var jm=String(content||"").match(/\{[\s\S]*\}/);
@@ -10200,7 +10235,7 @@ else banner(contact.name,text,"messages");
 if(currentApp==="messages"&&RENDERERS.messages) RENDERERS.messages();
 if(currentApp==="wechat"&&RENDERERS.wechat) RENDERERS.wechat();
 }
-if(apiConfigured()){
+if(apiConfigured("chat")){
 apiProactiveText(ctx,contact,script).then(send).catch(function(){
 send(localProactiveText(ctx,contact,script));
 });
@@ -10243,7 +10278,7 @@ var system="你正在扮演角色「"+contact.name+"」，用繁體中文以第�
 var user=(recent?"\n"+recent+"\n\n":"")
 +(hist?"\n"+hist+"\n\n":"")
 +""+proactiveTriggerLine(ctx,contact)+"。請寫出這則訊息。";
-return callChatAPI([{role:"system",content:system},{role:"user",content:user}])
+return callChatAPI([{role:"system",content:system},{role:"user",content:user}], {use:"chat"})
 .then(function(content){
 var text=String(content||"").trim().split(/\n{2,}/)[0].trim();
 text=text.replace(new RegExp("^"+contact.name+"[:：]\\s*"),"")
@@ -10622,7 +10657,9 @@ RENDERERS.saves=function(){
         normalizeApiProfiles();
         S.apiProfiles.forEach(function(pr){ if(!pr.key && keepKeys[pr.id]) pr.key=keepKeys[pr.id]; });
         if(data.apiYueqiDefaulted===undefined) S.apiYueqiDefaulted=false;
+        if(data.apiUse===undefined) S.apiUse={story:null,chat:null};
         preferYueqiDefault();
+        normalizeApiUse();
         normalizeThemeState(); normalizeExtraState(); migrateAssistantRename(); seedAllAffection();
         wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; checkSelectedId=null;
         save(); applyTheme(); renderHome();
@@ -10707,15 +10744,25 @@ function devOverviewRows(){
   return rows;
 }
 function devApiRows(){
-  var cur=activeApi();
-  var rows=[["目前設定檔",cur.name||"未命名"],
-    ["Base URL",cur.base||"（未填）"],
-    ["模型",cur.model||"（未填）"],
-    ["API Key",cur.key?"已設定":"未設定"],
-    ["狀態",apiConfigured()?"已接上，敘事用這組 API":"未填完整，先用本機敘事"]];
-  rows.push(["最近一次呼叫",DEV_LAST_API
-    ?(devTime(DEV_LAST_API.ts)+" · "+(DEV_LAST_API.ok?"成功":"失敗")+" · "+DEV_LAST_API.detail)
-    :"這次開機後還沒有呼叫過"]);
+  var rows=[];
+  [["story","主線敘事"],["chat","聊天社交"]].forEach(function(pair){
+    var use=pair[0], label=pair[1], cur=apiForUse(use);
+    var last=DEV_LAST_API[use];
+    rows.push([label+"使用",cur.name||"未命名"],
+      [label+" Base URL",cur.base||"（未填）"],
+      [label+"模型",cur.model||"（未填）"],
+      [label+" API Key",cur.key?"已設定":"未設定"],
+      [label+"狀態",apiConfigured(use)?"已接上"
+        :"未填完整，先用本機"+(use==="story"?"敘事":"回覆")],
+      [label+"最近呼叫",last
+        ?(devTime(last.ts)+" · "+(last.ok?"成功":"失敗")+" · "+last.detail)
+        :"這次開機後還沒有呼叫過"]);
+  });
+  if(DEV_LAST_API.models){
+    var m=DEV_LAST_API.models;
+    rows.push(["模型清單最近呼叫",
+      devTime(m.ts)+" · "+(m.ok?"成功":"失敗")+" · "+m.detail]);
+  }
   return rows;
 }
 function devCountRows(){
@@ -10913,9 +10960,29 @@ RENDERERS.settings=function(){
     return '<button type="button" class="tab'+(on?" on":"")+'" data-api-profile="'+esc(pr.id)+'">'
       +esc(pr.name||"未命名")+(ready?" ✓":"")+'</button>';
   }).join("");
+  normalizeApiUse();
+  function apiUseOptions(use){
+    return S.apiProfiles.map(function(pr){
+      var ready=!!(pr.base&&pr.key&&pr.model);
+      return '<option value="'+esc(pr.id)+'"'+(pr.id===S.apiUse[use]?" selected":"")+'>'
+        +esc(pr.name||"未命名")+(pr.model?"（"+esc(pr.model)+"）":"")
+        +(ready?"":"（未填完整）")+'</option>';
+    }).join("");
+  }
+  var storyApi=apiForUse("story"), chatApi=apiForUse("chat");
   body.innerHTML=
     '<div class="sec-title">接自己的 API</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以保存多組 API 配置並切換，自由文遊、指令劇本與角色卡聊天會用目前選中的那組敘事，並帶上世界書、角色卡與記憶宮殿的內容。已預填三家中轉站的位址（可自行修改），預設選中 YueqiAI，Key 和模型請自己填；模型可以按「取得模型清單」用這組的位址和 Key 拉下拉清單選。設定只存在這台手機本機（localStorage），Key 不會顯示在其他畫面，也不會包含在備份匯出裡。沒填完整或呼叫失敗時，會自動退回本機敘事。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以保存多組 API 配置，再用下面的「用途指派」決定主線敘事與聊天社交各用哪一組（兩邊選同一組就跟以前一樣），並帶上世界書、角色卡與記憶宮殿的內容。已預填三家中轉站的位址（可自行修改），預設兩邊都用 YueqiAI，Key 和模型請自己填；模型可以按「取得模型清單」用這組的位址和 Key 拉下拉清單選。設定只存在這台手機本機（localStorage），Key 不會顯示在其他畫面，也不會包含在備份匯出裡。指派的那組沒填完整或呼叫失敗時，該邊會自動退回本機敘事／本機回覆，另一邊不受影響。</p>'
+    +'<b>用途指派</b>'
+    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">主線和聊天可以各用一組配置：例如主線用情感濃郁的模型、聊天用便宜快速的模型。</p>'
+    +'<label class="muted" for="api-use-story">主線敘事使用</label>'
+    +'<select class="wb-select" id="api-use-story" aria-label="主線敘事使用的 API 配置" style="margin:6px 0 4px">'+apiUseOptions("story")+'</select>'
+    +'<p class="muted" style="margin:0 0 10px">自由文遊、指令劇本敘事、AI 一鍵配置等劇本生成。</p>'
+    +'<label class="muted" for="api-use-chat">聊天社交使用</label>'
+    +'<select class="wb-select" id="api-use-chat" aria-label="聊天社交使用的 API 配置" style="margin:6px 0 4px">'+apiUseOptions("chat")+'</select>'
+    +'<p class="muted" style="margin:0 0 14px">通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容、角色主動訊息。</p>'
+    +'<b>編輯配置</b>'
+    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">點下面分頁切換要編輯的那組；實際用哪組由上面的用途指派決定。</p>'
     +'<div class="tabs" style="margin-bottom:6px">'+profileTabs
     +'<button type="button" class="tab" id="api-add">＋ 新增一組</button></div>'
     +'<label class="muted" for="api-name">配置名稱</label>'
@@ -10947,8 +11014,11 @@ RENDERERS.settings=function(){
     +'<button type="button" class="btn soft" id="api-test">測試連接</button>'
     +'<button type="button" class="btn danger" id="api-delete">刪除這組</button></div>'
     +(apiTestMsg?'<div class="'+(apiTestMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap">'+esc(apiTestMsg.text)+'</div>':"")
-    +'<p class="muted" style="margin-bottom:0">目前使用：'+esc(cur.name||"未命名")
-    +(apiConfigured()?"（模型 "+esc(cur.model)+"，自由文遊用這組敘事）":"（尚未填完整，自由文遊先用本機敘事）")+'</p></div>'
+    +'<p class="muted" style="margin-bottom:0">目前指派：主線敘事用「'+esc(storyApi.name||"未命名")+'」'
+    +(apiConfigured("story")?"（模型 "+esc(storyApi.model)+"）":"（尚未填完整，主線先用本機敘事）")
+    +'；聊天社交用「'+esc(chatApi.name||"未命名")+'」'
+    +(apiConfigured("chat")?"（模型 "+esc(chatApi.model)+"）":"（尚未填完整，聊天先用本機回覆）")
+    +'。正在編輯的是「'+esc(cur.name||"未命名")+'」這組。</p></div>'
 
     +'<div class="sec-title">查手機</div>'
     +thresholdControlHTML()
@@ -11000,12 +11070,23 @@ RENDERERS.settings=function(){
     save();
     return activeApi();
   }
+  [["#api-use-story","story","主線敘事"],["#api-use-chat","chat","聊天社交"]].forEach(function(pair){
+    var sel=$(pair[0],body);
+    if(!sel) return;
+    sel.addEventListener("change", function(){
+      saveCurrentProfile();
+      S.apiUse[pair[1]]=sel.value;
+      normalizeApiUse();
+      save(); apiTestMsg=null; RENDERERS.settings();
+      toast(pair[2]+"改用「"+(apiForUse(pair[1]).name||"這組 API")+"」");
+    });
+  });
   $$("[data-api-profile]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
       saveCurrentProfile();
       S.activeApiId=btn.getAttribute("data-api-profile");
       save(); apiTestMsg=null; RENDERERS.settings();
-      toast("已切換到 "+(activeApi().name||"這組 API"));
+      toast("正在編輯「"+(activeApi().name||"這組 API")+"」這組配置");
     });
   });
   $("#api-add",body).addEventListener("click", function(){
@@ -11016,16 +11097,23 @@ RENDERERS.settings=function(){
   });
   $("#api-delete",body).addEventListener("click", function(){
     var name=activeApi().name||"這組";
+    var wasUsed=!!(S.apiUse&&(S.apiUse.story===S.activeApiId||S.apiUse.chat===S.activeApiId));
     S.apiProfiles=S.apiProfiles.filter(function(pr){ return pr.id!==S.activeApiId; });
     if(!S.apiProfiles.length) S.apiProfiles=defaultApiProfiles();
     S.activeApiId=S.apiProfiles[0].id;
-    save(); apiTestMsg={ok:true,text:"已刪除「"+name+"」這組配置。"}; RENDERERS.settings();
+    normalizeApiUse();
+    save();
+    apiTestMsg={ok:true,text:"已刪除「"+name+"」這組配置。"
+      +(wasUsed?"它原本被指派給主線或聊天，已自動改用「"
+        +(apiForUse("story").name||"剩下的第一組")+"」／「"
+        +(apiForUse("chat").name||"剩下的第一組")+"」，可在上面用途指派重新選。":"")};
+    RENDERERS.settings();
   });
   $("#api-save",body).addEventListener("click", function(){
     var cfg=saveCurrentProfile();
-    apiTestMsg={ok:true, text:apiConfigured()
-      ? "「"+cfg.name+"」已儲存到本機。去「自由文遊」試試，敘事會用這組往下寫。"
-      : "已儲存，但這組還沒填完整（位址、Key、模型都要有），自由文遊會先用本機敘事。"};
+    apiTestMsg={ok:true, text:(cfg.base&&cfg.key&&cfg.model)
+      ? "「"+cfg.name+"」已儲存到本機。主線與聊天實際用哪組，看上面「用途指派」。"
+      : "已儲存，但這組還沒填完整（位址、Key、模型都要有）；被指派到的那邊會先用本機敘事／本機回覆。"};
     RENDERERS.settings();
   });
   function parseModelList(data){
@@ -11093,11 +11181,11 @@ RENDERERS.settings=function(){
     apiTestMsg={ok:true, text:"測試連接中……"}; RENDERERS.settings();
     fetchModelList(cfg, S.activeApiId)
       .then(function(models){
-        apiTestMsg={ok:true, text:"連接成功！「"+cfg.name+"」可以用，自由文遊會用模型「"+cfg.model+"」敘事。順便取得了 "+models.length+" 個模型，清單已保存，可在上面下拉選單換模型。"};
+        apiTestMsg={ok:true, text:"連接成功！「"+cfg.name+"」可以用（模型「"+cfg.model+"」）；主線與聊天實際用哪組，看上面「用途指派」。順便取得了 "+models.length+" 個模型，清單已保存，可在上面下拉選單換模型。"};
         if(currentApp==="settings") RENDERERS.settings();
       })
       .catch(function(err){
-        apiTestMsg={ok:false, text:"連接失敗（"+(err&&err.message?err.message:"網路錯誤")+"）。常見原因：位址或 Key 填錯、服務不支援瀏覽器跨域（CORS）、或該服務沒有 /models 端點。可以確認一下中轉站的 API 域名是否正確並修改上面的位址。設定已儲存；若自由文遊呼叫也失敗，會自動退回本機敘事，不會壞掉。"};
+        apiTestMsg={ok:false, text:"連接失敗（"+(err&&err.message?err.message:"網路錯誤")+"）。常見原因：位址或 Key 填錯、服務不支援瀏覽器跨域（CORS）、或該服務沒有 /models 端點。可以確認一下中轉站的 API 域名是否正確並修改上面的位址。設定已儲存；若實際呼叫也失敗，被指派到的那邊會自動退回本機敘事／本機回覆，不會壞掉。"};
         if(currentApp==="settings") RENDERERS.settings();
       });
   });
@@ -11136,7 +11224,7 @@ RENDERERS.settings=function(){
     if(!resetArmed){ resetArmed=true; e.target.textContent="確定要清除全部資料？再點一次"; return; }
     try{ window.localStorage.removeItem(LS_KEY); }catch(err){}
     cancelFontPreview(); clearCustomFontRuntime(); idbDeleteCustomFont();
-    S=defaultState(); S.apiProfiles=defaultApiProfiles(); S.activeApiId=S.apiProfiles[0].id; normalizeThemeState(); normalizeExtraState(); save(); applyTheme();
+    S=defaultState(); S.apiProfiles=defaultApiProfiles(); S.activeApiId=S.apiProfiles[0].id; normalizeApiUse(); normalizeThemeState(); normalizeExtraState(); save(); applyTheme();
     openContactId=null; mainlineView="list"; editingIndex=null; createMsg=null;
     wechatView="chats"; wechatChatId=null; momentCommentId=null; wxSearch="";
     weiboView="feed"; weiboQuery=""; weiboCommentId=null; weiboDraft="";
