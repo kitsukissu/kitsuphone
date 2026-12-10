@@ -4044,7 +4044,7 @@ checkphone:{name:"查手機", icon:"search", grad:"linear-gradient(145deg,#c9b8f
 music:{name:"聽歌", icon:"music", grad:"linear-gradient(145deg,#f58fb1,#d94a7a)"},
 homeapp:{name:"家園", icon:"home", grad:"linear-gradient(145deg,#ffd98f,#f0a84a)"},
 free:{name:"自由文遊", icon:"sparkles", grad:"linear-gradient(145deg,#a8c8f5,#6a7fd7)"},
-memory:{name:"記憶宮殿", icon:"memory", grad:"linear-gradient(145deg,#f5b8d9,#b85aa8)"},
+memory:{name:"故事寶盒", icon:"memory", grad:"linear-gradient(145deg,#f5b8d9,#b85aa8)"},
 toolbox:{name:"工具箱", icon:"wrench", grad:"linear-gradient(145deg,#b8d9a8,#6aa84f)"},
 themes:{name:"主題工坊", icon:"palette", grad:"linear-gradient(145deg,#f5d98f,#e08a4a)"},
 saves:{name:"存檔", icon:"save", grad:"linear-gradient(145deg,#a8d8f5,#4a7fd7)"},
@@ -4137,7 +4137,7 @@ if(typeof refreshWeatherWidget==="function") refreshWeatherWidget();
 function refreshBadges(){
 if(unlocked) renderHome();
 }
-var CHAR_STATUSES = ["在窗邊看月亮，等你開新劇本。","剛把存檔整理好，隨時可以繼續。","哼著歌，在記憶宮殿裡擦灰塵。","抱著熱可可，說今天適合推進主線。"];
+var CHAR_STATUSES = ["在窗邊看月亮，等你開新劇本。","剛把存檔整理好，隨時可以繼續。","哼著歌，在故事寶盒裡擦灰塵。","抱著熱可可，說今天適合推進主線。"];
 function refreshCharWidget(){
 $("#char-name").textContent = assistantName();
 var lockTitle=$("#lock-notice-title");
@@ -4501,7 +4501,7 @@ $$("[data-icon]").forEach(function(el){ el.innerHTML=icon(el.getAttribute("data-
 "use strict";
 /* ---------- script actions -> other apps ---------- */
 var APP_ALIASES = {"通訊":"messages","訊息":"messages","電話":"phone","音樂":"music","聽歌":"music","家園":"homeapp",
-"主線":"mainline","工具箱":"toolbox","世界書":"toolbox","角色卡":"toolbox","設定":"settings","記憶":"memory","記憶宮殿":"memory","外出":"outing",
+"主線":"mainline","工具箱":"toolbox","世界書":"toolbox","角色卡":"toolbox","設定":"settings","記憶":"memory","故事寶盒":"memory","記憶宮殿":"memory","外出":"outing",
 "遊戲大廳":"games","查手機":"checkphone","主題工坊":"themes","存檔":"saves","自由文遊":"free",
 "微信":"wechat","朋友圈":"wechat","微博":"weibo","熱搜":"weibo","天氣":"weather","行事曆":"calendar","日曆":"calendar","錢包":"wallet"};
 function runActions(actions, context){
@@ -5741,7 +5741,7 @@ return '<button type="button" class="choice-btn" data-prompt-choice="'+esc(c)+'"
 }).join("")+'</div>'
 +'<div class="row" style="margin-top:16px;flex-wrap:wrap">'
 +'<button type="button" class="btn ghost" data-ml="restart">重新開始</button>'
-+'<button type="button" class="btn soft" data-open-app="memory">看記憶宮殿</button></div>'
++'<button type="button" class="btn soft" data-open-app="memory">看故事寶盒</button></div>'
 +'<p class="muted">存檔與記憶會自動存在這台手機裡；劇情中認識的角色會加入通訊錄與微信，大事可能登上微博熱搜。</p>';
 foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button><input type="text" id="prompt-input" placeholder="輸入你的行動，或點小助手給指示" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="prompt-send" '+(promptBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
@@ -5825,7 +5825,7 @@ body.innerHTML =
 +(logHTML2?'<div class="sec-title">先前劇情</div><div class="card" style="padding-top:6px;padding-bottom:6px">'+logHTML2+'</div>':"")
 +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="small-btn" data-dm-node>小助手</button>'
 +'<span class="muted">固定節點劇本的文字是寫死的，小助手在 AI 模式（指令劇本／自由文遊）才有效。</span></div>'
-+'<p class="muted">進度與記憶會自動存在這台手機裡，關掉再開可以接著玩；關鍵事件也寫進了「記憶宮殿」。</p>';
++'<p class="muted">進度與記憶會自動存在這台手機裡，關掉再開可以接著玩；關鍵事件也寫進了「故事寶盒」。</p>';
 body.scrollTop=body.scrollHeight;
 $$("[data-ml-choice]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ chooseOption(Number(btn.getAttribute("data-ml-choice")));});
@@ -6474,7 +6474,7 @@ return '<div class="card" style="margin:9px 0"><div class="story-text" style="fo
 }).join("")
 : '<div class="card"><div class="story-place">⌖ '+esc(f.place)+'</div><div class="story-text">'+esc(FREE_SCENES[0].open)+'</div>'
 +'<p class="muted" style="margin-bottom:0">輸入你想做的事，或點下面的選項，故事就會往下寫。'
-+(apiConfigured("story")?"目前使用你自己的 API 敘事，並會帶上記憶宮殿的內容。":"目前使用本機敘事；到「設定」接上自己的 API 後，會改用你的模型往下寫。")+'</p></div>';
++(apiConfigured("story")?"目前使用你自己的 API 敘事，並會帶上故事寶盒的內容。":"目前使用本機敘事；到「設定」接上自己的 API 後，會改用你的模型往下寫。")+'</p></div>';
 var choices=(f.choices&&f.choices.length?f.choices:FREE_CHOICES);
 body.innerHTML='<div class="wb-pick-row"><span class="wb-pick-label">世界書</span>'+worldBookSelectHTML("global")
 +'<button type="button" class="small-btn" data-open-app="toolbox">管理</button></div>'
@@ -6490,7 +6490,7 @@ body.innerHTML='<div class="wb-pick-row"><span class="wb-pick-label">世界書</
 return '<button type="button" class="choice-btn" data-free-choice="'+esc(c)+'" '+(freeBusy?"disabled":"")+'>'+esc(c)+'</button>';
 }).join("")+'</div>'
 +'<div class="row" style="margin-top:16px"><button type="button" class="btn ghost" data-free-reset>重新開局</button>'
-+'<button type="button" class="btn soft" data-open-app="memory">看記憶宮殿</button></div>';
++'<button type="button" class="btn soft" data-open-app="memory">看故事寶盒</button></div>';
 foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button><input type="text" id="free-input" placeholder="輸入你的行動，或點小助手給指示" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="free-send" '+(freeBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
@@ -6998,7 +6998,7 @@ var HELP_KB=[
 {keys:["朋友圈"],a:"朋友圈在「微信」→底部「發現」→「朋友圈」：上面可以發新動態，下面的動態可以按讚和評論。換封面背景也在那一頁最上方。"},
 {keys:["微信頭像","微信大頭貼","微信名字","個人資訊","微信號","個性簽名"],a:"微信個人資料在「微信」→底部「我」→點最上面的個人資料列（或「個人資訊」）：大頭貼、名字、微信號、性別、地區、個性簽名都在那裡改，改完按「保存」。"},
 {keys:["發微博","微博"],a:"微博在桌面第一頁「微博」：底部中間的 ＋ 是發微博，推薦頁看大家的帖子，「熱搜」分頁看榜單，底部「我」看自己發過的。"},
-{keys:["記憶宮殿","記憶區","劇情記憶"],a:"記憶宮殿在桌面第二頁「記憶宮殿」（底部 Dock 也有）：上面是每個劇本自動記錄的劇情記憶，下面「我的記憶筆記」可以自己新增筆記，AI 敘事時會參考這些內容。"},
+{keys:["故事寶盒","記憶宮殿","記憶區","劇情記憶"],a:"故事寶盒在桌面第二頁「故事寶盒」（底部 Dock 也有）：上面是每個劇本自動記錄的劇情記憶，下面「我的記憶筆記」可以自己新增筆記，AI 敘事時會參考這些內容。"},
 {keys:["自由文遊"],a:"自由文遊在桌面第二頁「自由文遊」：輸入你想做的事或點選項，故事就往下寫；接了自己的 API 會用你的模型敘事，沒接就用本機敘事。最上面可以選要掛哪本世界書。"},
 {keys:["主線","模擬器","劇本列表"],a:"劇本都在桌面第一頁「主線」（底部 Dock 也有）：內建劇本和你導入的劇本都在列表裡，點「開始」就能玩，進行中的會顯示回合數。新建或導入劇本點列表最上面的入口。"},
 {keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。每個聯絡人旁邊有「詳情」，裡面可以標記攻略對象、換他的頭像。"},
@@ -7023,7 +7023,7 @@ var HELP_KB=[
 {keys:["重roll","重 roll","重新生成","不滿意","換一段"],a:"重 roll 在「自由文遊」和指令劇本的最新一段敘事下方，按「↻ 重 roll 這一段」就會用同一個行動重新生成一段取代它，只有最新一段可以，不限次數。被換掉那段造成的好感、錢包收支、記憶、熱搜、新聯絡人、行事曆和天氣變化都會先回滾，所以不能刷數值；接了自己的 API 時，每次重 roll 會重新呼叫一次 API（用你自己的額度），本機敘事則不花額度。"},
 {keys:["桌寵","貓咪桌寵","小助手","@dm","dm指示","導演指示","導演","紙條"],a:"小助手是給敘事者的紙條：在「自由文遊」或指令劇本按輸入框旁邊的「小助手」按鈕，或點遊玩畫面角落的貓咪桌寵，都會打開紙條面板，寫下想調整的方向（例如讓誰多出場、節奏放慢），可以選「一直記著」（之後每個回合都遵守，清單可以查看和刪除）或「只用這次」（下一個回合用完就丟掉）；已經寫下的劇情不會被改動。也可以直接在輸入框打以 @dm 開頭的內容當快捷方式，那種視為只用一次。桌寵可以拖動換位置，不想要可以在「設定」的「一般」區關掉「主線桌寵」。固定節點劇本的文字是寫死的，點桌寵會打開面板說明紙條在那裡沒有效果。"},
 {keys:["主動訊息","主動發消息","主動傳訊息","角色主動","後台運行","主動找我","補送"],a:"角色主動訊息在桌面第二頁「設定」的「角色主動訊息」區，可以選關閉、低或一般（預設一般）。正在玩的劇本角色會主動傳訊息給你：劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時都可能收到，進通訊與微信並跳通知，有微信群組時也可能在群裡說話（同一套頻率上限），有頻率上限不會洗版，只限當下劇本的角色。小手機關閉期間不會真的運行，但下次打開時可能會補送一則像是離開期間傳來的訊息。"},
-{keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、記憶宮殿、天氣、行事曆、錢包、工具箱、主題工坊、存檔、設定。找不到的直接問我名字也行。"}
+{keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、故事寶盒、天氣、行事曆、錢包、工具箱、主題工坊、存檔、設定。找不到的直接問我名字也行。"}
 ];
 function helpAnswerFor(text){
   var t=String(text||"").toLowerCase().replace(/\s+/g,"");
@@ -8196,7 +8196,7 @@ function startCall(c){
 var FORTUNES=[
   {level:"大吉", text:"今天適合推進主線，選項怎麼選都順。月亮站在你這邊。"},
   {level:"中吉", text:"會有小小的好消息從通訊裡傳來，記得點開看。"},
-  {level:"小吉", text:"適合整理記憶宮殿，把重要的事寫下來。"},
+  {level:"小吉", text:"適合整理故事寶盒，把重要的事寫下來。"},
   {level:"吉", text:"平穩的一天。喝杯熱的，慢慢玩就好。"},
   {level:"末吉", text:"先存檔再做重大選擇，穩一點沒壞處。"}
 ];
@@ -8385,7 +8385,7 @@ function assistantPhoneContent(){
    photos:["月亮","丁香拿鐵","書店的雨","向日葵","星塵祭","小熊與布丁"],
    notes:["買薄荷葉、向日葵、新的書籤","星塵祭排練：週五晚上七點大廳","記得幫小手機充電（它好像不會沒電？）","想寫一個關於雨夜書店的新劇本","有人問功能在哪，要指對地方"],
    searches:["丁香拿鐵怎麼做","不存在的夏天 這本書","貓頭鷹會點頭嗎","怎麼讓小店人氣變高","月亮今晚幾點最圓"],
-   apps:[{name:"主線",when:"最近使用"},{name:"微信",when:"最近使用"},{name:"微博",when:"最近使用"},{name:"通訊",when:"最近使用"},{name:"記憶宮殿",when:"最近使用"}]
+   apps:[{name:"主線",when:"最近使用"},{name:"微信",when:"最近使用"},{name:"微博",when:"最近使用"},{name:"通訊",when:"最近使用"},{name:"故事寶盒",when:"最近使用"}]
   };
 }
 function genericPhoneContent(c, seed){
@@ -11582,7 +11582,7 @@ RENDERERS.toolbox=function(){
   bindCharacterCardManager(body);
 };
 
-/* ---------- 記憶宮殿 ---------- */
+/* ---------- 故事寶盒 ---------- */
 var editingNoteId=null;
 RENDERERS.memory=function(){
   var body=panelBody("memory"); panelFoot("memory").innerHTML="";
@@ -11632,7 +11632,7 @@ RENDERERS.memory=function(){
     var text=$("#note-new-body",body).value.trim();
     if(!title&&!text){ toast("先寫一點內容吧"); return; }
     S.memory.notes.push({id:"n"+Date.now(), title:title||"未命名筆記", body:text, ts:Date.now()});
-    save(); RENDERERS.memory(); toast("已加入記憶宮殿");
+    save(); RENDERERS.memory(); toast("已加入故事寶盒");
   });
   $$("[data-note-edit]",body).forEach(function(btn){
     btn.addEventListener("click", function(){ editingNoteId=btn.getAttribute("data-note-edit"); RENDERERS.memory(); });
@@ -12160,7 +12160,7 @@ RENDERERS.saves=function(){
     +'</div>'
     +'<div class="sec-title">存檔快照</div>'+slotsHTML
     +'<div class="sec-title">整機備份</div>'
-    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子與熱搜、記憶、導入的劇本、世界書、角色卡、天氣、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子與熱搜、故事寶盒、導入的劇本、世界書、角色卡、天氣、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
@@ -12384,7 +12384,7 @@ function devCountRows(){
     ["世界書",(S.worldBooks||[]).length+" 本 · "+wbEntries+" 條目"],
     ["角色卡",(S.characterCards||[]).length],
     ["導入劇本",(S.imported||[]).length],
-    ["記憶條目",memEvents+" 則劇情記憶 · "
+    ["故事寶盒",memEvents+" 則劇情記憶 · "
       +(((S.memory&&S.memory.notes)||[]).length)+" 則筆記"],
     ["行事曆事件",(S.calendarEvents||[]).length],
     ["朋友圈動態",((S.wechat&&S.wechat.moments)||[]).length],
@@ -12573,7 +12573,7 @@ RENDERERS.settings=function(){
   var storyApi=apiForUse("story"), chatApi=apiForUse("chat");
   body.innerHTML=
     '<div class="sec-title">接自己的 API</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以保存多組 API 配置，再用下面的「用途指派」決定主線敘事與聊天社交各用哪一組（兩邊選同一組就跟以前一樣），並帶上世界書、角色卡與記憶宮殿的內容。已預填三家中轉站的位址（可自行修改），預設兩邊都用 YueqiAI，Key 和模型請自己填；模型可以按「取得模型清單」用這組的位址和 Key 拉下拉清單選。設定只存在這台手機本機（localStorage），Key 不會顯示在其他畫面，也不會包含在備份匯出裡。指派的那組沒填完整或呼叫失敗時，該邊會自動退回本機敘事／本機回覆，另一邊不受影響。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以保存多組 API 配置，再用下面的「用途指派」決定主線敘事與聊天社交各用哪一組（兩邊選同一組就跟以前一樣），並帶上世界書、角色卡與故事寶盒的內容。已預填三家中轉站的位址（可自行修改），預設兩邊都用 YueqiAI，Key 和模型請自己填；模型可以按「取得模型清單」用這組的位址和 Key 拉下拉清單選。設定只存在這台手機本機（localStorage），Key 不會顯示在其他畫面，也不會包含在備份匯出裡。指派的那組沒填完整或呼叫失敗時，該邊會自動退回本機敘事／本機回覆，另一邊不受影響。</p>'
     +'<b>用途指派</b>'
     +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">主線和聊天可以各用一組配置：例如主線用情感濃郁的模型、聊天用便宜快速的模型。</p>'
     +'<label class="muted" for="api-use-story">主線敘事使用</label>'
@@ -12666,7 +12666,7 @@ RENDERERS.settings=function(){
     +'<button type="button" class="btn soft" data-open-app="devstatus">'+icon("activity",17)+'開啟開發者狀態</button></div>'
 
     +'<div class="sec-title">危險區</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0">清除這台手機上的所有進度、訊息、記憶、導入劇本、世界書、角色卡與 API 設定，回到剛開機的樣子。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0">清除這台手機上的所有進度、訊息、故事寶盒、導入劇本、世界書、角色卡與 API 設定，回到剛開機的樣子。</p>'
     +'<button type="button" class="btn danger" id="set-reset">清除全部資料</button></div>'
     +'<p class="muted" style="text-align:center;margin-top:18px">Kitsukiss · 單檔離線版</p>';
 
