@@ -545,6 +545,106 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .num-grid{display:flex;gap:8px;flex-wrap:wrap}
 .num-btn{width:46px;height:46px;border-radius:14px;background:#fff;border:1.5px solid #e6d6f5;font-size:16px;font-weight:700}
 .num-btn:disabled{opacity:.35}
+
+/* mini games: 史萊姆 + 脆皮捏捏 */
+.mini-entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px}
+.mini-entry{display:block;width:100%;text-align:left;background:#fff;border:1px solid #eee2f8;border-radius:20px;
+  padding:12px 12px 13px;box-shadow:0 3px 12px rgba(120,85,170,.06);color:#43304f;min-height:44px}
+.mini-entry:active{transform:scale(.98)}
+.mini-entry-stage{height:96px;border-radius:15px;display:flex;align-items:flex-end;justify-content:center;
+  overflow:hidden;position:relative;margin-bottom:10px}
+.mini-entry-stage.slime-bg{background:repeating-linear-gradient(0deg,rgba(255,143,181,.42) 0 14px,transparent 14px 28px),repeating-linear-gradient(90deg,rgba(255,143,181,.42) 0 14px,transparent 14px 28px),#fff}
+.mini-entry-stage.squish-bg{background:linear-gradient(180deg,#fff0e6,#ffe9f2)}
+.mini-entry-stage svg{width:88px;height:88px;display:block}
+.mini-entry h3{margin:0 0 3px;font-size:16px}
+.mini-entry p{margin:0 0 8px;font-size:12.5px;color:#93839f;line-height:1.5}
+.mini-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.mini-head h3{margin:0;font-size:17px;flex:1;min-width:0}
+.mini-back{min-height:40px;padding:0 14px;border-radius:999px;background:#efe4fb;color:#7a55ad;
+  font-size:13.5px;font-weight:700;flex:0 0 auto}
+.mini-stage{position:relative;height:262px;border-radius:24px;overflow:hidden;margin-bottom:13px;
+  border:1px solid #eee2f8;background:linear-gradient(180deg,#e6f7ff 0%,#fdf3ff 62%,#eaf7ec 62.2%,#dff2e2 100%)}
+.mini-stage.slime-stage{background:repeating-linear-gradient(0deg,rgba(255,143,181,.40) 0 22px,transparent 22px 44px),repeating-linear-gradient(90deg,rgba(255,143,181,.40) 0 22px,transparent 22px 44px),#fff}
+.mini-stage.slime-stage::before{background:none}
+.mini-stage.squish-stage{background:linear-gradient(180deg,#fff6e8 0%,#ffeef5 62%,#f7e8d8 62.2%,#f1ddc8 100%)}
+.mini-stage::before{content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(179,136,232,.20) 2.2px,transparent 2.6px);
+  background-size:34px 34px;background-position:8px 10px}
+.mini-ground{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:196px;height:34px;
+  border-radius:50%;background:rgba(120,85,170,.14)}
+.mini-speech{position:absolute;top:14px;left:50%;transform:translateX(-50%);max-width:86%;z-index:4;
+  background:rgba(255,255,255,.96);border:1px solid #eadff5;border-radius:16px;padding:8px 14px;
+  font-size:13.5px;font-weight:700;color:#6d4b9e;text-align:center;line-height:1.5;
+  box-shadow:0 6px 16px rgba(70,40,110,.12)}
+.mini-combo{position:absolute;top:14px;right:12px;z-index:4;background:linear-gradient(135deg,#ff9ec7,#b388e8);
+  color:#fff;font-size:12.5px;font-weight:800;border-radius:999px;padding:5px 11px}
+.squish-toy{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:3;
+  padding:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.squish-toy svg{display:block}
+.slime-blob{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;width:248px;height:188px;
+  padding:0;background:none;border:0;cursor:grab;-webkit-tap-highlight-color:transparent;touch-action:none;
+  user-select:none;-webkit-user-select:none}
+.slime-blob:active{cursor:grabbing}
+.slime-blob svg{display:block;width:100%;height:100%;overflow:visible}
+.slime-blob-wrap{display:block;width:100%;height:100%;transform-origin:50% 88%;will-change:transform;
+  animation:slimeIdle 3.2s ease-in-out infinite}
+@keyframes slimeIdle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.975)}}
+.slime-blob-wrap.dragging{animation:none}
+.slime-blob-wrap.wobble{animation:slimeWobble .7s cubic-bezier(.3,.9,.35,1.2)}
+@keyframes slimeWobble{0%{transform:scale(1.14,.8)}30%{transform:scale(.93,1.1)}55%{transform:scale(1.07,.93)}
+  78%{transform:scale(.98,1.04)}100%{transform:scale(1,1)}}
+.slime-dent{position:absolute;z-index:4;width:74px;height:74px;border-radius:50%;pointer-events:none;opacity:0;
+  transform:translate(-50%,-50%) scale(.6);transition:opacity .18s,transform .18s;
+  background:radial-gradient(circle,rgba(255,255,255,.85) 0%,rgba(255,255,255,.25) 45%,transparent 70%)}
+.slime-dent.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.squish-svg-wrap{display:block;transform-origin:50% 88%;transition:transform .16s cubic-bezier(.3,.9,.35,1.3)}
+.squish-toy:active .squish-svg-wrap{transform:scale(1.15,.74)}
+.anim-squeeze .squish-svg-wrap{animation:squishRebound .45s cubic-bezier(.3,.9,.35,1.25)}
+@keyframes squishRebound{0%{transform:scale(1.15,.74)}40%{transform:scale(.93,1.09)}
+  70%{transform:scale(1.05,.96)}100%{transform:scale(1,1)}}
+.anim-burst .squish-svg-wrap{animation:squishBurst .55s cubic-bezier(.3,.9,.35,1.25)}
+@keyframes squishBurst{0%{transform:scale(1.22,.68)}45%{transform:scale(.9,1.16) translateY(-12px)}
+  75%{transform:scale(1.07,.94)}100%{transform:scale(1,1)}}
+.mini-particle{position:absolute;z-index:5;pointer-events:none;font-size:17px;line-height:1}
+.mini-particle.crumb{width:7px;height:7px;border-radius:2px}
+.mini-stat{margin-top:11px}
+.mini-stat:first-child{margin-top:0}
+.mini-stat .ms-label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#6d4b9e}
+.collect-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.collect-btn{background:#fdf9ff;border:2px solid #eee2f8;border-radius:16px;padding:10px 4px 8px;
+  text-align:center;color:#43304f;min-height:44px}
+.collect-btn svg{width:56px;height:56px;display:block;margin:0 auto 2px}
+.collect-btn b{display:block;font-size:13px}
+.collect-btn span{font-size:11.5px;color:#93839f;line-height:1.45;display:block}
+.collect-btn.on{border-color:#b388e8;background:#f3eaff}
+.collect-btn.locked{opacity:.55}
+.collect-btn.locked svg{filter:grayscale(.85)}
+@media(prefers-reduced-motion:reduce){
+  .slime-blob-wrap,.slime-blob-wrap.wobble,
+  .anim-squeeze .squish-svg-wrap,.anim-burst .squish-svg-wrap{animation:none}
+  .squish-svg-wrap{transition:none}
+}
+/* mini games under the retro themes: square pixel frames, hard shadows */
+body[data-retro] .mini-entry,body[data-retro] .mini-stage,body[data-retro] .collect-btn,body[data-retro] .mini-speech,body[data-retro] .mini-back,
+body[data-retro] .mini-entry-stage,body[data-retro] .mini-combo{
+  border-radius:0;border:2px solid var(--r-ink);box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+body[data-retro] .mini-entry,body[data-retro] .collect-btn,
+body[data-retro] .mini-speech{background:var(--r-card);color:var(--r-ink)}
+body[data-retro] .mini-entry p,body[data-retro] .collect-btn span,
+body[data-retro] .mini-stat .ms-label{color:var(--r-muted)}
+body[data-retro] .mini-back{background:var(--r-panel);color:var(--r-ink)}
+body[data-retro] .mini-stage{background:
+  repeating-linear-gradient(0deg,color-mix(in srgb,var(--r-accent) 14%,transparent) 0 2px,transparent 2px 28px),
+  repeating-linear-gradient(90deg,color-mix(in srgb,var(--r-accent) 14%,transparent) 0 2px,transparent 2px 28px),
+  var(--r-panel)}
+body[data-retro] .mini-stage::before{background:none}
+body[data-retro] .mini-ground{border-radius:0;background:color-mix(in srgb,var(--r-accent) 30%,transparent)}
+body[data-retro] .mini-entry-stage{background:var(--r-panel)}
+body[data-retro] .collect-btn.on{border-color:var(--r-accent);box-shadow:3px 3px 0 var(--r-accent)}
+body[data-retro] .mini-combo{background:var(--r-accent);color:var(--r-accent-ink)}
+body[data-retro="pink"] .mini-entry,body[data-retro="pink"] .mini-stage,body[data-retro="pink"] .collect-btn,
+body[data-retro="pink"] .mini-speech,body[data-retro="pink"] .mini-back,
+body[data-retro="pink"] .mini-entry-stage{border-color:var(--r-accent)}
 .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .aff-chip{display:inline-flex;align-items:center;gap:3px;background:#ffe3ef;color:#b03a68;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .aff-chip.locked{background:#efe9f5;color:#8a7a9e}
@@ -1549,6 +1649,8 @@ function defaultState(){
     homeStats:{ affection:30, energy:70, night:false },
     outing:{ stamps:[], mood:50 },
     gacha:[], saves:[],
+    miniGames:{ slime:{variant:"clear",unlocked:["clear"],total:0,pokes:0,stretches:0,kneads:0,byVariant:{}},
+                squish:{variant:"strawberry",unlocked:["strawberry"],total:0,byVariant:{},shell:100,bursts:0} },
     memory:{ scripts:{}, notes:[] },
     free:{ turn:0, place:"月台邊的小站", affinity:10, log:[], choices:[] },
     extraContacts:[], affection:{}, phoneCache:{},
@@ -2024,6 +2126,45 @@ function normalizeExtraState(){
       .map(function(x){ return x.slice(0,160); }).slice(-60):[],
     lastWeatherCond:cleanStr(pa.lastWeatherCond,20),
     lastGroupAt:paNum(pa.lastGroupAt)
+  };
+  /* 遊戲大廳小遊戲 （史萊姆 / 脆皮捏捏）: progress can arrive via an
+     imported backup; keep only plain numbers and id-shaped strings
+     here, the games code checks ids against its own variant lists */
+  var rawMini=(S.miniGames&&typeof S.miniGames==="object"&&!Array.isArray(S.miniGames))?S.miniGames:{};
+  function miniNum(v,min,max,fallback){
+    return (typeof v==="number"&&isFinite(v))?clamp(Math.floor(v),min,max):fallback;
+  }
+  function miniIds(v){
+    var seen={}, out=[];
+    if(Array.isArray(v)) v.forEach(function(id){
+      if(typeof id==="string"&&/^[a-z]+$/.test(id)&&!seen[id]){ seen[id]=1; out.push(id); }
+    });
+    return out.slice(0,12);
+  }
+  var rawSlime=(rawMini.slime&&typeof rawMini.slime==="object"&&!Array.isArray(rawMini.slime))?rawMini.slime:{};
+  var rawSquish=(rawMini.squish&&typeof rawMini.squish==="object"&&!Array.isArray(rawMini.squish))?rawMini.squish:{};
+  var squishBy={};
+  if(rawSquish.byVariant&&typeof rawSquish.byVariant==="object"&&!Array.isArray(rawSquish.byVariant)){
+    Object.keys(rawSquish.byVariant).slice(0,12).forEach(function(id){
+      if(/^[a-z]+$/.test(id)) squishBy[id]=miniNum(rawSquish.byVariant[id],0,999999,0);
+    });
+  }
+  var slimeBy={};
+  if(rawSlime.byVariant&&typeof rawSlime.byVariant==="object"&&!Array.isArray(rawSlime.byVariant)){
+    Object.keys(rawSlime.byVariant).slice(0,12).forEach(function(id){
+      if(/^[a-z]+$/.test(id)) slimeBy[id]=miniNum(rawSlime.byVariant[id],0,999999,0);
+    });
+  }
+  S.miniGames={
+    slime:{ variant:(typeof rawSlime.variant==="string"&&/^[a-z]+$/.test(rawSlime.variant))?rawSlime.variant:"clear",
+      unlocked:miniIds(rawSlime.unlocked),
+      total:miniNum(rawSlime.total,0,999999,0), pokes:miniNum(rawSlime.pokes,0,999999,0),
+      stretches:miniNum(rawSlime.stretches,0,999999,0), kneads:miniNum(rawSlime.kneads,0,999999,0),
+      byVariant:slimeBy },
+    squish:{ variant:(typeof rawSquish.variant==="string"&&/^[a-z]+$/.test(rawSquish.variant))?rawSquish.variant:"strawberry",
+      unlocked:miniIds(rawSquish.unlocked),
+      total:miniNum(rawSquish.total,0,999999,0), byVariant:squishBy,
+      shell:miniNum(rawSquish.shell,1,100,100), bursts:miniNum(rawSquish.bursts,0,999999,0) }
   };
 }
 /* one 查手機 content set: his messages / photos / notes / searches /
@@ -7302,11 +7443,13 @@ var HELP_KB=[
 {keys:["聽歌","音樂","歌曲"],a:"聽歌在桌面第一頁「聽歌」（底部 Dock 也有），點歌單裡的歌就能播本機合成曲；往下滑還有「氛圍音樂」區（五首氛圍曲＋七種白噪音，含雷雨聲、火柴聲、下雪聲），可以看目前曲目、暫停和切換，開關和音量也在那裡，設定裡也有同一區。"},
 {keys:["家園"],a:"家園在桌面第一頁「家園」：可以餵小熊吃布丁、澆花、關燈看星星、一起休息，親密度和精力會跟著變。"},
 {keys:["外出","郵票"],a:"外出在桌面第二頁「外出」：點一個地點出去走走，心情會變好，去過的地方會收集成郵票。"},
-{keys:["遊戲","抽籤","扭蛋"],a:"小遊戲在桌面第一頁「遊戲大廳」：抽籤、扭蛋、猜數字都在裡面。"},
+{keys:["遊戲","抽籤","扭蛋"],a:"小遊戲在桌面第一頁「遊戲大廳」：上面有玩泥的「史萊姆」和「脆皮捏捏」，下面還有抽籤、扭蛋、猜數字。"},
+{keys:["史萊姆","玩泥","史萊姆泥","戳史萊姆"],a:"史萊姆在桌面第一頁「遊戲大廳」最上面左邊，是玩泥療癒小遊戲：粉紅格紋桌布上有一坨透明史萊姆，點一點是戳、按住往外拉會拉長變形、來回揉會軟Q晃動，放開就果凍般回彈，還有吱吱、噗嘰的 ASMR 聲。累積互動次數會解鎖櫻花粉、蘇打藍、奶油、葡萄亮片、星空亮片等不同顏色與質地，在下面「史萊姆圖鑑」切換。聲音跟著設定裡的「消息提示音」開關，聽不到先確認 iPhone 靜音開關已關閉，進度都存在這台手機裡。"},
+{keys:["脆皮捏捏","捏捏","捏捏樂"],a:"脆皮捏捏在桌面第一頁「遊戲大廳」最上面右邊：按住捏捏玩具會壓扁變形，放開彈回來，還有喀滋喀滋的脆響和掉下來的脆皮屑。一直捏會讓脆皮完整度下降，降到零會「爆脆」然後長出新的脆皮；累積捏的次數會解鎖抹茶、巧克力、芋泥、蜂蜜、藍莓等不同款式，在下面「捏捏圖鑑」切換。脆響跟著設定裡的「消息提示音」開關，聽不到先確認 iPhone 靜音開關已關閉。"},
 {keys:["電話","打電話","撥號"],a:"電話在桌面第一頁「電話」：上面「快速撥號」點角色名字就能打給他，或用下面的撥號盤輸入號碼。"},
 {keys:["下載","單檔","離線"],a:"下載單檔版在「設定」的「下載與備份」區，點「下載單檔版到手機」會存一個 HTML 檔，之後用瀏覽器打開就能離線玩（不要停在檔案預覽畫面）。"},
 {keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
-{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、經典鍵盤、柔和、機械鍵盤、打字機六種風格。四個互不影響。"},
+{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、經典鍵盤、柔和、機械鍵盤、打字機六種風格。四個互不影響。遊戲大廳「脆皮捏捏」的脆響和史萊姆的吱吱聲跟著「消息提示音」開關，關掉就不出聲；若聽不到，請確認 iPhone 靜音開關已關閉。"},
 {keys:["改名字","角色名字","換名字"],a:"改我的名字在桌面第二頁「主題工坊」最下面的「角色名字」：輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換。"},
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本、世界書、角色卡都在裡面，往下滑就能看到各區。"},
@@ -8505,11 +8648,576 @@ var GACHA_POOL=[
   {name:"櫻花髮夾", color:"linear-gradient(145deg,#ffd9ec,#f276a8)"},
   {name:"薄荷糖盒", color:"linear-gradient(145deg,#b8ecd9,#2ea8a0)"}
 ];
-var gameState={fortune:null, gachaLast:null, guessTarget:1+Math.floor(Math.random()*9), guessTries:0, guessMsg:"我想了一個 1 到 9 的數字，猜猜看。"};
+var gameState={view:"lobby", fortune:null, gachaLast:null,
+  guessTarget:1+Math.floor(Math.random()*9), guessTries:0,
+  guessMsg:"我想了一個 1 到 9 的數字，猜猜看。",
+  slimeLine:"", squishLine:"", anim:null, particles:null, focusSel:null,
+  squishCombo:0, lastSquishAt:0, lastCrunchAt:0};
+
+/* ---------- 史萊姆 (ASMR 玩泥) + 脆皮捏捏 ----------
+   Two tactile mini games. Progress lives in S.miniGames (localStorage,
+   carried in the backup export like the rest of S). Sounds are
+   synthesized with WebAudio and follow the 消息提示音 switch, same
+   as the message chime; nothing plays when that switch is off. */
+var SLIME_VARIANTS=[
+  {id:"clear", name:"透明水晶", short:"透明", texture:"透明果凍", body:"#ffffff",
+   edge:"rgba(240,140,180,.9)", opacity:.38, gloss:.95, bubbles:true, cherry:true,
+   need:0, pitch:1.15, line:"透明得像水晶，戳下去吱吱的。"},
+  {id:"sakura", name:"櫻花粉", short:"櫻花粉", texture:"半透明果凍", body:"#ffb7d5",
+   edge:"#ff8fb5", opacity:.62, gloss:.9, bubbles:true,
+   need:25, pitch:1.05, line:"粉粉嫩嫩，拉起來像櫻花糖。"},
+  {id:"soda", name:"蘇打藍", short:"蘇打藍", texture:"半透明果凍", body:"#9fd4ff",
+   edge:"#5da9e9", opacity:.6, gloss:.9, bubbles:true,
+   need:60, pitch:1.1, line:"蘇打汽水味，泡泡咕嚕咕嚕。"},
+  {id:"cream", name:"奶油白", short:"奶油", texture:"奶油質地", body:"#fff1d6",
+   edge:"#e0b978", opacity:.96, gloss:.45, bubbles:false,
+   need:120, pitch:.85, line:"奶油一樣綿，揉起來噗嘰噗嘰。"},
+  {id:"grape", name:"葡萄亮片", short:"葡萄亮片", texture:"亮片果凍", body:"#c3a6f0",
+   edge:"#9678d9", opacity:.72, gloss:.85, glitter:"#ffe9a8",
+   need:200, pitch:.95, line:"葡萄紫裡閃著小亮片。"},
+  {id:"starry", name:"星空亮片", short:"星空亮片", texture:"亮片果凍", body:"#7d8fe0",
+   edge:"#5563b8", opacity:.82, gloss:.8, glitter:"#ffffff",
+   need:320, pitch:.9, line:"像把一小片星空捏在手裡。"}
+];
+var SQUISH_VARIANTS=[
+  {id:"strawberry", name:"草莓脆皮", short:"草莓", shell:"#ff8fb5", shellDark:"#e56b9c",
+   body:"#ffe3ee", accent:"#ff5c8a", crumb:"#ffb7c9", need:0, pitch:1, top:"berry"},
+  {id:"matcha", name:"抹茶脆皮", short:"抹茶", shell:"#9ccb86", shellDark:"#6aa84f",
+   body:"#eef6e3", accent:"#5d8f45", crumb:"#b8d9a0", need:25, pitch:.9, top:"leaf"},
+  {id:"choco", name:"巧克力脆皮", short:"巧克力", shell:"#a9744f", shellDark:"#7d4f2e",
+   body:"#f3e2d3", accent:"#5d3a22", crumb:"#c49a72", need:60, pitch:.78, top:"choc"},
+  {id:"taro", name:"芋泥脆皮", short:"芋泥", shell:"#c3a6e8", shellDark:"#9678c4",
+   body:"#f0e9fb", accent:"#8b6bb8", crumb:"#d9c8f5", need:120, pitch:.95, top:"flower"},
+  {id:"honey", name:"蜂蜜脆皮", short:"蜂蜜", shell:"#f5c86b", shellDark:"#d99a2b",
+   body:"#fff3d6", accent:"#e8a83e", crumb:"#ffd98f", need:200, pitch:1.08, top:"drop"},
+  {id:"blueberry", name:"藍莓脆皮", short:"藍莓", shell:"#8fa8e8", shellDark:"#5d76c4",
+   body:"#e6ecfd", accent:"#4a5fa5", crumb:"#b3c2f0", need:320, pitch:1.15, top:"blueberry"}
+];
+function miniVariant(list,id){
+  for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i];
+  return list[0];
+}
+function miniUnlockNews(list,total,unlocked){
+  var news=[];
+  list.forEach(function(v){
+    if(total>=v.need&&unlocked.indexOf(v.id)<0){ unlocked.push(v.id); news.push(v); }
+  });
+  return news;
+}
+function ensureMiniGames(){
+  var before=JSON.stringify(S.miniGames||null);
+  if(!S.miniGames||typeof S.miniGames!=="object") S.miniGames=defaultState().miniGames;
+  var mg=S.miniGames;
+  [["slime",SLIME_VARIANTS],["squish",SQUISH_VARIANTS]].forEach(function(pair){
+    var key=pair[0], list=pair[1];
+    if(!mg[key]||typeof mg[key]!=="object") mg[key]=defaultState().miniGames[key];
+    var g=mg[key];
+    if(!Array.isArray(g.unlocked)) g.unlocked=[];
+    g.unlocked=g.unlocked.filter(function(id){
+      return list.some(function(v){ return v.id===id; });
+    });
+    if(g.unlocked.indexOf(list[0].id)<0) g.unlocked.unshift(list[0].id);
+    if(g.unlocked.indexOf(g.variant)<0) g.variant=g.unlocked[0];
+    if(!g.byVariant||typeof g.byVariant!=="object") g.byVariant={};
+  });
+  miniUnlockNews(SLIME_VARIANTS,mg.slime.total||0,mg.slime.unlocked);
+  miniUnlockNews(SQUISH_VARIANTS,mg.squish.total||0,mg.squish.unlocked);
+  if(JSON.stringify(mg)!==before) save();
+  return mg;
+}
+function slimeSVG(v){
+  var bubbles=v.bubbles
+    ? '<circle cx="74" cy="104" r="7" fill="none" stroke="#fff" stroke-width="2.4" opacity=".75"/>'
+      +'<circle cx="96" cy="126" r="4.5" fill="none" stroke="#fff" stroke-width="2" opacity=".65"/>'
+      +'<circle cx="168" cy="112" r="6" fill="none" stroke="#fff" stroke-width="2.2" opacity=".7"/>'
+      +'<circle cx="146" cy="84" r="3.6" fill="#fff" opacity=".55"/>'
+      +'<circle cx="58" cy="132" r="3.4" fill="#fff" opacity=".5"/>'
+    : "";
+  var glitter="";
+  if(v.glitter){
+    [[70,96],[104,74],[142,104],[176,128],[88,136],[126,140],[160,72]].forEach(function(p){
+      glitter+='<path d="M'+p[0]+' '+(p[1]-6)+'l1.8 4.2L'+(p[0]+6)+' '+p[1]+'l-4.2 1.8L'+p[0]+' '+(p[1]+6)
+        +'l-1.8-4.2L'+(p[0]-6)+' '+p[1]+'l4.2-1.8z" fill="'+v.glitter+'" opacity=".9"/>';
+    });
+  }
+  var cherry=v.cherry
+    ? '<path d="M128 52c2-10 8-16 16-19" fill="none" stroke="#7d4f2e" stroke-width="3" stroke-linecap="round"/>'
+      +'<ellipse cx="150" cy="34" rx="10" ry="5.5" fill="#7fc98a" transform="rotate(-24 150 34)"/>'
+      +'<circle cx="126" cy="62" r="13" fill="#e83a4e"/>'
+      +'<ellipse cx="121" cy="57" rx="4.5" ry="3" fill="#fff" opacity=".85" transform="rotate(-24 121 57)"/>'
+    : "";
+  return '<svg viewBox="0 0 240 180" aria-hidden="true">'
+    +'<path d="M28 158C10 158 6 140 14 122 24 98 34 84 52 66 74 44 100 34 124 36'
+    +'c28 2 52 16 68 40 16 24 32 42 34 62 2 14-8 20-22 20z" fill="'+v.body+'" fill-opacity="'+v.opacity
+    +'" stroke="'+v.edge+'" stroke-width="3"/>'
+    +'<path d="M48 146c-12 0-16-10-10-24 8-18 20-34 38-46" fill="none" stroke="#fff" stroke-width="7"'
+    +' stroke-linecap="round" opacity="'+(v.gloss*.55)+'"/>'
+    +'<ellipse cx="96" cy="62" rx="30" ry="11" fill="#fff" opacity="'+(v.gloss*.65)
+    +'" transform="rotate(-16 96 62)"/>'
+    +'<path d="M168 66c14 10 26 26 32 44" fill="none" stroke="#fff" stroke-width="6"'
+    +' stroke-linecap="round" opacity="'+(v.gloss*.5)+'"/>'
+    +bubbles+glitter+cherry+'</svg>';
+}
+function squishTopSVG(v){
+  if(v.top==="berry") return '<circle cx="100" cy="24" r="12" fill="#ff5c8a"/>'
+    +'<ellipse cx="95" cy="19" rx="4" ry="2.6" fill="#fff" opacity=".8"/>'
+    +'<ellipse cx="108" cy="14" rx="8" ry="4.4" fill="#7fc98a" transform="rotate(-20 108 14)"/>';
+  if(v.top==="leaf") return '<ellipse cx="92" cy="22" rx="13" ry="6.5" fill="#7fc98a" transform="rotate(-28 92 22)"/>'
+    +'<ellipse cx="109" cy="20" rx="13" ry="6.5" fill="#5d8f45" transform="rotate(24 109 20)"/>';
+  if(v.top==="choc") return '<rect x="86" y="10" width="28" height="20" rx="4" fill="#5d3a22" transform="rotate(-12 100 20)"/>'
+    +'<path d="M93 12v17M103 11v17" stroke="#7d4f2e" stroke-width="2.4"/>';
+  if(v.top==="flower") return [0,72,144,216,288].map(function(a){
+      return '<ellipse cx="100" cy="13" rx="6" ry="9" fill="#d9c8f5" transform="rotate('+a+' 100 23)"/>';
+    }).join("")+'<circle cx="100" cy="23" r="5" fill="#ffe9a8"/>';
+  if(v.top==="drop") return '<path d="M100 6c7 10 11 15 11 21a11 11 0 1 1-22 0c0-6 4-11 11-21z" fill="#f5b83e"/>'
+    +'<ellipse cx="95" cy="26" rx="3.4" ry="5" fill="#fff" opacity=".7"/>';
+  return '<circle cx="100" cy="23" r="12" fill="#4a5fa5"/>'
+    +'<path d="M100 16l1.8 3.8 4.2.6-3 3 .7 4.1-3.7-2-3.7 2 .7-4.1-3-3 4.2-.6z" fill="#b3c2f0"/>';
+}
+function squishSVG(v,crackStage){
+  function crack(n,d){
+    return '<path d="'+d+'" fill="none" stroke="'+v.shellDark+'" stroke-width="2.6"'
+      +' stroke-linecap="round" opacity="'+(crackStage>=n?.85:0)+'"/>';
+  }
+  return '<svg viewBox="0 0 200 180" aria-hidden="true">'
+    +'<ellipse cx="66" cy="162" rx="17" ry="7" fill="'+v.shellDark+'" opacity=".55"/>'
+    +'<ellipse cx="134" cy="162" rx="17" ry="7" fill="'+v.shellDark+'" opacity=".55"/>'
+    +'<path d="M38 84h124v52c0 16-12 26-28 26H66c-16 0-28-10-28-26z" fill="'+v.body+'"/>'
+    +'<path d="M30 94C30 50 62 26 100 26c38 0 70 24 70 68-12-10-22 4-34-6-12 10-24-4-36 6'
+    +'-12-10-24 4-36-6-12 10-22-4-34 6z" fill="'+v.shell+'"/>'
+    +'<ellipse cx="72" cy="52" rx="20" ry="8" fill="#fff" opacity=".45" transform="rotate(-18 72 52)"/>'
+    +crack(1,"M100 36l-6 14 8 8")+crack(2,"M62 46l10 10-4 12")+crack(3,"M140 44l-10 12 6 10")
+    +squishTopSVG(v)
+    +'<circle cx="78" cy="122" r="4.6" fill="#43304f"/><circle cx="122" cy="122" r="4.6" fill="#43304f"/>'
+    +'<ellipse cx="100" cy="134" rx="6" ry="4.6" fill="none" stroke="#43304f" stroke-width="2.6"/>'
+    +'<circle cx="62" cy="134" r="7" fill="'+v.accent+'" opacity=".4"/>'
+    +'<circle cx="138" cy="134" r="7" fill="'+v.accent+'" opacity=".4"/></svg>';
+}
+/* synthesized tactile sounds; all follow the 消息提示音 switch */
+var miniNoiseBuffer=null, lastSqueakAt=0;
+function miniAudioCtx(){
+  if(!notifySoundEnabled()) return null;
+  var ctx=ensureNotifyAudioContext();
+  if(ctx&&ctx.state==="suspended"){ try{ ctx.resume(); }catch(e){} }
+  return ctx;
+}
+function miniNoise(ctx){
+  if(miniNoiseBuffer&&miniNoiseBuffer.sampleRate===ctx.sampleRate) return miniNoiseBuffer;
+  var len=Math.max(1,Math.floor(ctx.sampleRate*.3));
+  var buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i]=Math.random()*2-1;
+  miniNoiseBuffer=buf; return buf;
+}
+function miniPlay(build){
+  var ctx=miniAudioCtx();
+  if(!ctx) return false;
+  if(ctx.state!=="running"){
+    var p=null;
+    try{ p=ctx.resume(); }catch(e){}
+    if(p&&typeof p.then==="function")
+      p.then(function(){ if(ctx.state==="running") build(ctx); }).catch(function(){});
+    return true;
+  }
+  build(ctx); return true;
+}
+function miniMaster(ctx,level){
+  var master=ctx.createGain(); master.gain.value=level;
+  var comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-18; comp.knee.value=18; comp.ratio.value=6;
+  comp.attack.value=.002; comp.release.value=.12;
+  master.connect(comp); comp.connect(ctx.destination);
+  return master;
+}
+function playSlimePoke(pitch){ /* 噗嘰: wet squelch blip */
+  miniPlay(function(ctx){
+    var t0=ctx.currentTime+.001, master=miniMaster(ctx,1);
+    var osc=ctx.createOscillator(), g=ctx.createGain();
+    osc.type="sine";
+    osc.frequency.setValueAtTime(640*pitch,t0);
+    osc.frequency.exponentialRampToValueAtTime(230*pitch,t0+.15);
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(.07,t0+.015);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+.18);
+    osc.connect(g); g.connect(master); osc.start(t0); osc.stop(t0+.22);
+    var src=ctx.createBufferSource(); src.buffer=miniNoise(ctx);
+    var lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=900*pitch;
+    var ng=ctx.createGain();
+    ng.gain.setValueAtTime(.05,t0);
+    ng.gain.exponentialRampToValueAtTime(.0001,t0+.09);
+    src.connect(lp); lp.connect(ng); ng.connect(master);
+    src.start(t0); src.stop(t0+.12);
+  });
+}
+function playSlimeSqueak(pitch,amount){ /* 吱吱: pitch rises as it stretches */
+  var now=Date.now();
+  if(now-lastSqueakAt<110) return;
+  lastSqueakAt=now;
+  miniPlay(function(ctx){
+    var t0=ctx.currentTime+.001, master=miniMaster(ctx,1);
+    var base=(880+clamp(amount||0,0,1)*620)*pitch;
+    var osc=ctx.createOscillator(), g=ctx.createGain();
+    osc.type="triangle";
+    osc.frequency.setValueAtTime(base,t0);
+    osc.frequency.linearRampToValueAtTime(base*1.35,t0+.06);
+    osc.frequency.exponentialRampToValueAtTime(base*.72,t0+.16);
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(.03,t0+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+.18);
+    osc.connect(g); g.connect(master); osc.start(t0); osc.stop(t0+.22);
+  });
+}
+function playSlimeRelease(pitch){ /* soft pop as it springs back */
+  miniPlay(function(ctx){
+    var t0=ctx.currentTime+.001, master=miniMaster(ctx,1);
+    var osc=ctx.createOscillator(), g=ctx.createGain();
+    osc.type="sine";
+    osc.frequency.setValueAtTime(360*pitch,t0);
+    osc.frequency.exponentialRampToValueAtTime(780*pitch,t0+.11);
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(.055,t0+.014);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+.16);
+    osc.connect(g); g.connect(master); osc.start(t0); osc.stop(t0+.2);
+  });
+}
+function playCrunch(pitch,big){ /* 喀滋: staggered crisp noise bursts */
+  var now=Date.now();
+  if(now-gameState.lastCrunchAt<45) return;
+  gameState.lastCrunchAt=now;
+  miniPlay(function(ctx){
+    var t0=ctx.currentTime+.001, master=miniMaster(ctx,big?1.15:.95);
+    var bursts=big?11:7, i;
+    for(i=0;i<bursts;i++){
+      var src=ctx.createBufferSource(); src.buffer=miniNoise(ctx);
+      var bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=1.15;
+      bp.frequency.value=(1700+Math.random()*3700)*pitch;
+      var g=ctx.createGain(), st=t0+i*.017+Math.random()*.013;
+      var peak=(big?.15:.11)+Math.random()*.1;
+      g.gain.setValueAtTime(peak,st);
+      g.gain.exponentialRampToValueAtTime(.0001,st+.035+Math.random()*.035);
+      src.connect(bp); bp.connect(g); g.connect(master);
+      src.start(st); src.stop(st+.1);
+    }
+    var body=ctx.createBufferSource(); body.buffer=miniNoise(ctx);
+    var lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=680*pitch;
+    var bg=ctx.createGain();
+    bg.gain.setValueAtTime(big?.22:.16,t0);
+    bg.gain.exponentialRampToValueAtTime(.0001,t0+.15);
+    body.connect(lp); lp.connect(bg); bg.connect(master);
+    body.start(t0); body.stop(t0+.18);
+  });
+}
+function spawnMiniParticles(stage,kind,color,count){
+  if(!stage) return;
+  try{
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  }catch(e){}
+  for(var i=0;i<(count||6);i++){
+    var p=document.createElement("span");
+    p.className="mini-particle"+((kind==="crumb"||kind==="dot")?" crumb":"");
+    if(kind==="heart"){ p.textContent="♥"; p.style.color=color||"#ff8fb5"; }
+    else if(kind==="sparkle"){ p.textContent="✦"; p.style.color=color||"#f0b84a"; }
+    else{
+      p.style.background=color||"#ffb7c9";
+      if(kind==="dot") p.style.borderRadius="50%";
+    }
+    p.style.left=(42+Math.random()*16)+"%";
+    p.style.top=(38+Math.random()*14)+"%";
+    stage.appendChild(p);
+    if(p.animate){
+      var dx=(Math.random()-.5)*130, dy=kind==="crumb"?70+Math.random()*60:-(46+Math.random()*56);
+      var anim=p.animate([
+        {transform:"translate(0,0) scale(1)",opacity:1},
+        {transform:"translate("+dx+"px,"+dy+"px) scale(.55) rotate("+(Math.random()*160-80)+"deg)",opacity:0}
+      ],{duration:620+Math.random()*260,easing:"cubic-bezier(.2,.8,.3,1)"});
+      anim.onfinish=(function(el){ return function(){ el.remove(); }; })(p);
+    }else{
+      setTimeout((function(el){ return function(){ el.remove(); }; })(p),700);
+    }
+  }
+}
+function miniSoundHint(){
+  return notifySoundEnabled()
+    ? "聲音跟著「消息提示音」開關；若聽不到，請確認 iPhone 靜音開關已關閉。"
+    : "「消息提示音」目前關閉，不會出聲；到設定 → 一般打開就能聽到。";
+}
+function rerenderGames(focusSel){
+  var body=panelBody("games"), st=body?body.scrollTop:0;
+  gameState.focusSel=focusSel||null;
+  RENDERERS.games();
+  body=panelBody("games");
+  if(body) body.scrollTop=st;
+}
+function applyGameFocus(body){
+  if(!gameState.focusSel) return;
+  var el=$(gameState.focusSel,body);
+  gameState.focusSel=null;
+  if(el){ try{ el.focus({preventScroll:true}); }catch(e){ el.focus(); } }
+}
+function collectGridHTML(list,unlocked,current,total,attr){
+  return '<div class="collect-grid">'+list.map(function(v){
+    var got=unlocked.indexOf(v.id)>=0, on=v.id===current;
+    var svg=attr==="data-slime-variant"?slimeSVG(v):squishSVG(v,0);
+    return '<button type="button" class="collect-btn'+(on?" on":"")+(got?"":" locked")
+      +'" '+attr+'="'+v.id+'" aria-label="'+esc(v.name)+(got?(on?"，使用中":"，已收集"):"，尚未解鎖")+'">'
+      +svg+'<b>'+esc(v.short)+'</b><span>'
+      +(got?(on?"使用中":esc(v.texture||"已收集")):((attr==="data-slime-variant"?"再玩 ":"再捏 ")+Math.max(0,v.need-total)+" 次解鎖"))
+      +'</span></button>';
+  }).join("")+'</div>';
+}
+
+function renderSlimeGame(body,mg){
+  var sl=mg.slime, v=miniVariant(SLIME_VARIANTS,sl.variant);
+  var line=gameState.slimeLine||v.line;
+  body.innerHTML=
+    '<div class="mini-head"><button type="button" class="mini-back" data-mini-back>‹ 遊戲大廳</button>'
+    +'<h3>史萊姆</h3><span class="chip">'+esc(v.name)+' · '+esc(v.texture)+'</span></div>'
+    +'<div class="mini-stage slime-stage" id="slime-stage">'
+    +'<div class="mini-speech" id="slime-speech">'+esc(line)+'</div>'
+    +'<div class="mini-ground"></div><div class="slime-dent" id="slime-dent"></div>'
+    +'<button type="button" class="slime-blob" id="slime-blob" style="-webkit-touch-callout:none"'
+    +' aria-label="史萊姆：點一下戳，按住拖曳可以拉長和揉捏">'
+    +'<span class="slime-blob-wrap" id="slime-wrap">'+slimeSVG(v)+'</span></button></div>'
+    +'<div class="card"><div class="chips">'
+    +'<span class="chip" id="slime-total">已互動 '+sl.total+' 次</span>'
+    +'<span class="chip" id="slime-pokes">戳 '+sl.pokes+'</span>'
+    +'<span class="chip" id="slime-stretches">拉 '+sl.stretches+'</span>'
+    +'<span class="chip" id="slime-kneads">揉 '+sl.kneads+'</span></div>'
+    +'<p class="muted" style="margin:11px 0 0">點一點是戳、按住往外拉會拉長變形、來回揉會軟Q晃動，放開就果凍般回彈。'
+    +esc(miniSoundHint())+'</p></div>'
+    +'<div class="sec-title">史萊姆圖鑑 '+sl.unlocked.length+' / '+SLIME_VARIANTS.length+'</div>'
+    +'<div class="card">'+collectGridHTML(SLIME_VARIANTS,sl.unlocked,sl.variant,sl.total,"data-slime-variant")+'</div>';
+  $("[data-mini-back]",body).addEventListener("click",function(){
+    gameState.view="lobby"; rerenderGames();
+  });
+  $$("[data-slime-variant]",body).forEach(function(btn){
+    btn.addEventListener("click",function(e){
+      var id=btn.getAttribute("data-slime-variant");
+      var target=miniVariant(SLIME_VARIANTS,id);
+      if(sl.unlocked.indexOf(id)<0){
+        toast("再互動 "+Math.max(0,target.need-sl.total)+" 次解鎖「"+target.name+"」");
+        return;
+      }
+      sl.variant=id; gameState.slimeLine=target.line; save();
+      rerenderGames(e.detail===0?'[data-slime-variant="'+id+'"]':null);
+    });
+  });
+  var stage=$("#slime-stage",body), blob=$("#slime-blob",body),
+      wrap=$("#slime-wrap",body), dent=$("#slime-dent",body),
+      speech=$("#slime-speech",body);
+  var drag=null;
+  function setSpeech(t){ speech.textContent=t; gameState.slimeLine=t; }
+  function updateHud(){
+    $("#slime-total",body).textContent="已互動 "+sl.total+" 次";
+    $("#slime-pokes",body).textContent="戳 "+sl.pokes;
+    $("#slime-stretches",body).textContent="拉 "+sl.stretches;
+    $("#slime-kneads",body).textContent="揉 "+sl.kneads;
+    $$("[data-slime-variant]",body).forEach(function(btn){
+      var target=miniVariant(SLIME_VARIANTS,btn.getAttribute("data-slime-variant"));
+      if(sl.unlocked.indexOf(target.id)<0){
+        var sub=btn.querySelector("span");
+        if(sub) sub.textContent="再玩 "+Math.max(0,target.need-sl.total)+" 次解鎖";
+      }
+    });
+  }
+  function countAction(kind,extra){
+    var n=1+(extra||0);
+    sl.total+=n;
+    sl.byVariant[sl.variant]=(sl.byVariant[sl.variant]||0)+n;
+    if(kind==="poke") sl.pokes+=1;
+    else if(kind==="stretch") sl.stretches+=1;
+    var news=miniUnlockNews(SLIME_VARIANTS,sl.total,sl.unlocked);
+    save(); updateHud();
+    if(news.length){
+      toast("解鎖新史萊姆「"+news[news.length-1].name+"」");
+      setTimeout(function(){
+        if(currentApp==="games"&&gameState.view==="slime") rerenderGames();
+      },780);
+    }
+  }
+  blob.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+  blob.addEventListener("pointerdown",function(e){
+    if(drag) return;
+    try{ blob.setPointerCapture(e.pointerId); }catch(err){}
+    drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,
+      t0:Date.now(),maxDist:0,dirX:0,reversals:0,squeakDist:0};
+    wrap.classList.remove("wobble");
+    wrap.classList.add("dragging");
+    var r=stage.getBoundingClientRect();
+    dent.style.left=(e.clientX-r.left)+"px";
+    dent.style.top=(e.clientY-r.top)+"px";
+    dent.classList.add("on");
+    playSlimePoke(v.pitch);
+    e.preventDefault();
+  });
+  blob.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id) return;
+    var dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+    var dist=Math.sqrt(dx*dx+dy*dy);
+    drag.maxDist=Math.max(drag.maxDist,dist);
+    var segX=e.clientX-drag.lx;
+    if(Math.abs(segX)>7){
+      var dir=segX>0?1:-1;
+      if(drag.dirX&&dir!==drag.dirX) drag.reversals+=1;
+      drag.dirX=dir;
+    }
+    drag.lx=e.clientX; drag.ly=e.clientY;
+    var sx=1+Math.min(.42,Math.abs(dx)/300);
+    var sy=1+Math.min(.34,Math.abs(dy)/340)-Math.min(.18,Math.abs(dx)/720);
+    var skew=clamp(dx/15,-14,14);
+    wrap.style.transform="translate("+(dx*.22)+"px,"+(dy*.16)+"px) scale("+sx+","+Math.max(.62,sy)+") skewX("+skew+"deg)";
+    var r=stage.getBoundingClientRect();
+    dent.style.left=(e.clientX-r.left)+"px";
+    dent.style.top=(e.clientY-r.top)+"px";
+    if(dist>52&&dist>drag.squeakDist+36){
+      drag.squeakDist=dist;
+      playSlimeSqueak(v.pitch,clamp(dist/260,0,1));
+    }
+    e.preventDefault();
+  });
+  function endDrag(e){
+    if(!drag||e.pointerId!==drag.id) return;
+    var d=drag; drag=null;
+    wrap.style.transform="";
+    wrap.classList.remove("dragging");
+    wrap.classList.add("wobble");
+    wrap.addEventListener("animationend",function h(){
+      wrap.classList.remove("wobble");
+      wrap.removeEventListener("animationend",h);
+    });
+    dent.classList.remove("on");
+    if(d.maxDist<15&&Date.now()-d.t0<420){
+      setSpeech(pick(["噗嘰！戳出一個小坑。","吱——軟軟的。","戳一下，晃呀晃。"]));
+      spawnMiniParticles(stage,"dot","#ffffff",5);
+      countAction("poke",0);
+    }else{
+      var kneads=Math.min(3,Math.floor(d.reversals/2));
+      var stretched=d.maxDist>=64;
+      if(!stretched&&kneads===0) kneads=1;
+      sl.kneads+=kneads;
+      setSpeech(stretched
+        ? pick(["拉——長長的，吱吱吱。","拉到這麼長還沒斷！","像麥芽糖一樣拉絲。"])
+        : pick(["揉揉揉，噗嘰噗嘰。","揉成一團又攤開。","軟Q軟Q，好療癒。"]));
+      spawnMiniParticles(stage,"sparkle","#ffb7d5",6);
+      playSlimeRelease(v.pitch);
+      countAction(stretched?"stretch":"knead",Math.max(1,(stretched?1:0)+kneads)-1);
+    }
+  }
+  blob.addEventListener("pointerup",endDrag);
+  blob.addEventListener("pointercancel",endDrag);
+  blob.addEventListener("click",function(e){
+    if(e.detail!==0) return; /* keyboard poke; pointer taps counted above */
+    playSlimePoke(v.pitch);
+    wrap.classList.remove("wobble"); void wrap.offsetWidth;
+    wrap.classList.add("wobble");
+    setSpeech(pick(["噗嘰！戳出一個小坑。","吱——軟軟的。"]));
+    spawnMiniParticles(stage,"dot","#ffffff",5);
+    countAction("poke",0);
+  });
+  applyGameFocus(body);
+}
+
+function renderSquishGame(body,mg){
+  var sq=mg.squish, v=miniVariant(SQUISH_VARIANTS,sq.variant);
+  var crackStage=sq.shell>75?0:sq.shell>50?1:sq.shell>25?2:3;
+  var anim=gameState.anim; gameState.anim=null;
+  var line=gameState.squishLine||"捏我捏我，脆皮會喀滋喀滋。";
+  body.innerHTML=
+    '<div class="mini-head"><button type="button" class="mini-back" data-mini-back>‹ 遊戲大廳</button>'
+    +'<h3>脆皮捏捏</h3><span class="chip">'+esc(v.name)+'</span></div>'
+    +'<div class="mini-stage squish-stage" id="squish-stage">'
+    +'<div class="mini-speech">'+esc(line)+'</div>'
+    +(gameState.squishCombo>=5?'<div class="mini-combo">連捏 ×'+gameState.squishCombo+'</div>':"")
+    +'<div class="mini-ground"></div>'
+    +'<button type="button" class="squish-toy'+(anim?" anim-"+anim:"")+'" id="squish-toy"'
+    +' style="-webkit-touch-callout:none" aria-label="脆皮捏捏玩具，按住捏它">'
+    +'<span class="squish-svg-wrap" style="width:196px;height:177px">'+squishSVG(v,crackStage)+'</span></button></div>'
+    +'<div class="card"><div class="mini-stat"><div class="ms-label"><span>脆皮完整度</span><span>'+sq.shell+'%</span></div>'
+    +'<div class="stat-bar"><i style="width:'+sq.shell+'%"></i></div></div>'
+    +'<div class="chips" style="margin-top:12px">'
+    +'<span class="chip">已捏 '+sq.total+' 次</span>'
+    +'<span class="chip">這款 '+(sq.byVariant[sq.variant]||0)+' 次</span>'
+    +'<span class="chip">爆脆 '+sq.bursts+' 次</span></div>'
+    +'<p class="muted" style="margin:11px 0 0">按住會壓扁、放開彈回來，脆皮會慢慢裂開，裂到底就爆脆並長出新的。'
+    +esc(miniSoundHint())+'</p></div>'
+    +'<div class="sec-title">捏捏圖鑑 '+sq.unlocked.length+' / '+SQUISH_VARIANTS.length+'</div>'
+    +'<div class="card">'+collectGridHTML(SQUISH_VARIANTS,sq.unlocked,sq.variant,sq.total,"data-squish-variant")+'</div>';
+  $("[data-mini-back]",body).addEventListener("click",function(){
+    gameState.view="lobby"; gameState.squishCombo=0; rerenderGames();
+  });
+  $$("[data-squish-variant]",body).forEach(function(btn){
+    btn.addEventListener("click",function(e){
+      var id=btn.getAttribute("data-squish-variant");
+      var target=miniVariant(SQUISH_VARIANTS,id);
+      if(sq.unlocked.indexOf(id)<0){
+        toast("再捏 "+Math.max(0,target.need-sq.total)+" 次解鎖「"+target.name+"」");
+        return;
+      }
+      sq.variant=id; sq.shell=100; gameState.squishCombo=0;
+      gameState.squishLine="換成"+target.name+"，脆皮是新的。";
+      save();
+      rerenderGames(e.detail===0?'[data-squish-variant="'+id+'"]':null);
+    });
+  });
+  var toy=$("#squish-toy",body), soundAt=0;
+  toy.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+  toy.addEventListener("pointerdown",function(){
+    soundAt=Date.now();
+    playCrunch(v.pitch,false);
+  });
+  toy.addEventListener("click",function(e){
+    var now=Date.now();
+    if(now-soundAt>700) playCrunch(v.pitch,false); /* keyboard squeeze */
+    gameState.squishCombo=(now-gameState.lastSquishAt<1300)?gameState.squishCombo+1:1;
+    gameState.lastSquishAt=now;
+    sq.total+=1;
+    sq.byVariant[sq.variant]=(sq.byVariant[sq.variant]||0)+1;
+    sq.shell-=5;
+    var burst=sq.shell<=0;
+    if(burst){
+      sq.shell=100; sq.bursts+=1;
+      gameState.anim="burst";
+      gameState.particles={kind:"crumb",color:v.crumb,count:14};
+      gameState.squishLine=pick(["爆脆了！新的脆皮長回來了。","喀啦——整片脆皮爆開！"]);
+      setTimeout(function(){ playCrunch(v.pitch,true); },75);
+    }else{
+      gameState.anim="squeeze";
+      gameState.particles={kind:"crumb",color:v.crumb,count:6};
+      gameState.squishLine=gameState.squishCombo>=10
+        ? "連捏 "+gameState.squishCombo+" 下，喀滋喀滋停不下來！"
+        : pick(["喀滋！","脆脆的！","喀啦喀啦。","酥酥的～"]);
+    }
+    var news=miniUnlockNews(SQUISH_VARIANTS,sq.total,sq.unlocked);
+    save();
+    rerenderGames(e.detail===0?"#squish-toy":null);
+    if(news.length) toast("解鎖新款式「"+news[news.length-1].name+"」");
+  });
+  if(gameState.particles){
+    spawnMiniParticles($("#squish-stage",body),gameState.particles.kind,
+      gameState.particles.color,gameState.particles.count);
+    gameState.particles=null;
+  }
+  applyGameFocus(body);
+}
+
 RENDERERS.games=function(){
   var body=panelBody("games"); panelFoot("games").innerHTML="";
+  var mg=ensureMiniGames();
+  if(gameState.view==="slime"){ renderSlimeGame(body,mg); return; }
+  if(gameState.view==="squish"){ renderSquishGame(body,mg); return; }
+  var slimeV=miniVariant(SLIME_VARIANTS,mg.slime.variant);
+  var squishV=miniVariant(SQUISH_VARIANTS,mg.squish.variant);
   body.innerHTML=
-    '<div class="card" style="text-align:center"><h3 style="margin-top:0">今日抽籤</h3>'
+    '<div class="mini-entry-grid">'
+    +'<button type="button" class="mini-entry" data-mini-open="slime">'
+    +'<span class="mini-entry-stage slime-bg">'+slimeSVG(slimeV)+'</span>'
+    +'<h3>史萊姆</h3><p>戳、拉、揉透明史萊姆，吱吱療癒玩泥。</p>'
+    +'<span class="chip">已互動 '+mg.slime.total+' 次 · 圖鑑 '+mg.slime.unlocked.length+'/'+SLIME_VARIANTS.length+'</span></button>'
+    +'<button type="button" class="mini-entry" data-mini-open="squish">'
+    +'<span class="mini-entry-stage squish-bg">'+squishSVG(squishV,1)+'</span>'
+    +'<h3>脆皮捏捏</h3><p>捏脆皮玩具，喀滋喀滋掉脆屑。</p>'
+    +'<span class="chip">已捏 '+mg.squish.total+' 次 · 圖鑑 '+mg.squish.unlocked.length+'/'+SQUISH_VARIANTS.length+'</span></button>'
+    +'</div>'
+    +'<div class="card" style="text-align:center"><h3 style="margin-top:0">今日抽籤</h3>'
     +(gameState.fortune
       ? '<div class="fortune-slip"><div style="font-size:30px;font-weight:800;color:#b5762a">'+esc(gameState.fortune.level)+'</div><p style="margin:8px 0 0;line-height:1.7">'+esc(gameState.fortune.text)+'</p></div>'
       : '<p class="muted">搖一搖籤筒，看看今天的運勢。</p>')
@@ -8525,6 +9233,13 @@ RENDERERS.games=function(){
     +'<div class="num-grid">'+[1,2,3,4,5,6,7,8,9].map(function(n){
         return '<button type="button" class="num-btn" data-guess="'+n+'">'+n+'</button>';
       }).join("")+'</div></div>';
+  $$("[data-mini-open]",body).forEach(function(btn){
+    btn.addEventListener("click",function(){
+      gameState.view=btn.getAttribute("data-mini-open");
+      rerenderGames();
+      var b=panelBody("games"); if(b) b.scrollTop=0;
+    });
+  });
   $("#fortune-btn",body).addEventListener("click", function(){ gameState.fortune=pick(FORTUNES); RENDERERS.games(); });
   $("#gacha-btn",body).addEventListener("click", function(){
     gameState.gachaLast=pick(GACHA_POOL);
@@ -8545,7 +9260,6 @@ RENDERERS.games=function(){
     });
   });
 };
-
 /* ---------- 外出 ---------- */
 var PLACES=[
   {id:"cafe", name:"巷口咖啡館", icon:"coffee", desc:"丁香拿鐵和靠窗的位置", events:["你點了丁香拿鐵，店員在杯子上畫了一顆小月亮。","靠窗的位置剛好空著，陽光把桌子曬得暖暖的。","隔壁桌在討論一本小說，你偷偷記下了書名。"]},
@@ -13050,7 +13764,7 @@ RENDERERS.saves=function(){
     +'</div>'
     +'<div class="sec-title">存檔快照</div>'+slotsHTML
     +'<div class="sec-title">整機備份</div>'
-    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子與熱搜、故事寶盒、導入的劇本、世界書、角色卡、天氣（劇本與即時地點）、劇情時間、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子與熱搜、故事寶盒、導入的劇本、世界書、角色卡、天氣（劇本與即時地點）、劇情時間、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、遊戲大廳小遊戲進度、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
@@ -13143,6 +13857,7 @@ RENDERERS.saves=function(){
         if(data.activeWalletKey===undefined) S.activeWalletKey="";
         if(data.proactive===undefined) S.proactive=defaultState().proactive;
         if(data.dmNotes===undefined) S.dmNotes={free:{once:[],always:[]},scripts:{}};
+        if(data.miniGames===undefined) S.miniGames=defaultState().miniGames;
         if(data.fontChoice===undefined) S.fontChoice="default";
         if(data.customFont===undefined) S.customFont=null;
         if(data.chatBg===undefined) S.chatBg={global:null,per:{}};
