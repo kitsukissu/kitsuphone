@@ -16,7 +16,8 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
-body{font-family:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:#241a2e;color:#3d2c46;display:flex;flex-direction:column;height:100dvh;overflow:hidden;position:fixed;inset:0;touch-action:manipulation}
+:root{--app-font:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
+body{font-family:var(--app-font);background:#241a2e;color:#3d2c46;display:flex;flex-direction:column;height:100dvh;overflow:hidden;position:fixed;inset:0;touch-action:manipulation}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea,select{font-family:inherit}
 ::-webkit-scrollbar{width:0;height:0}
@@ -199,7 +200,7 @@ textarea{resize:vertical;line-height:1.6}
 .contact-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid #f0e6f9;min-height:64px}
 .contact-row .avatar{width:48px;height:48px;border-radius:16px;font-size:19px;font-weight:800;color:#8a5a2b}
 .contact-row .cr-main{flex:1;min-width:0}
-.contact-row .cr-name{font-weight:800;font-size:15.5px;display:flex;gap:7px;align-items:center}
+.contact-row .cr-name{font-weight:800;font-size:15.5px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .contact-row .cr-last{font-size:13px;color:#93839f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .unread-dot{min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ff4d6d;color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 .bubble-row{display:flex;margin:9px 0}
@@ -312,6 +313,27 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .num-btn{width:46px;height:46px;border-radius:14px;background:#fff;border:1.5px solid #e6d6f5;font-size:16px;font-weight:700}
 .num-btn:disabled{opacity:.35}
 .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.aff-chip{display:inline-flex;align-items:center;gap:3px;background:#ffe3ef;color:#b03a68;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.aff-chip.locked{background:#efe9f5;color:#8a7a9e}
+.aff-chip.open{background:#e0f5e6;color:#1e7a44}
+.check-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 4px;border-bottom:1px solid #f0e6f9;min-height:68px}
+.check-row .avatar{width:50px;height:50px;border-radius:16px;font-size:19px;font-weight:800;color:#8a5a2b}
+.check-row .cr-main{flex:1;min-width:0}
+.check-row .cr-name{font-weight:800;font-size:15.5px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.check-row .cr-last{font-size:13px;color:#93839f;margin-top:3px;line-height:1.5}
+.check-lock-ic{flex:0 0 auto;width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:#efe4fb;color:#8b6bb8}
+.check-lock-ic.open{background:#e0f5e6;color:#1e7a44}
+.lock-card{text-align:center;padding:30px 20px 24px}
+.lock-card .lock-big{width:84px;height:84px;border-radius:28px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#e6d9f7,#c9b8f5);color:#6d4b9e;box-shadow:inset 0 0 0 1px rgba(120,85,170,.2)}
+.phone-chat{margin-bottom:13px}
+.phone-chat h4{margin:0 0 8px;font-size:14.5px;color:#6d4b9e}
+.font-option{display:block;width:100%;text-align:left;background:#fff;border:2px solid #eee2f8;border-radius:18px;padding:13px 15px;margin-bottom:10px;color:#43304f}
+.font-option.on{border-color:#b388e8;background:#faf5ff}
+.font-option .fo-name{font-weight:800;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.font-option .fo-sample{display:block;font-size:17px;line-height:1.6;margin-top:5px}
+.font-option .muted{display:block;margin-top:2px}
+.font-preview-card{background:linear-gradient(150deg,#fff7fb,#f3eafd);border:1.5px dashed #d9bde8;border-radius:20px;padding:16px;margin-bottom:13px}
+.font-preview-card .fp-story{font-size:17px;line-height:1.85}
 .photo-tile{aspect-ratio:1;border-radius:14px;display:flex;align-items:flex-end;padding:8px;color:#fff;font-size:11.5px;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.35)}
 
 /* toast / banner */
@@ -522,7 +544,7 @@ body.local-file #stage{padding:0}
     <div class="lock-sub">WENYOU OS · SIMULATION</div>
     <button class="lock-notice" id="lock-notice" type="button">
       <span class="ln-ic" data-icon="message"></span>
-      <span><b id="lock-notice-title">慕斯</b><span id="lock-notice-body">醒啦？我把小手機充好電了，滑開就能玩。</span></span>
+      <span><b id="lock-notice-title">答疑助手</b><span id="lock-notice-body">醒啦？我把小手機充好電了，滑開就能玩。找不到功能在哪，傳訊息問我就行。</span></span>
     </button>
     <div class="spacer"></div>
     <div id="slide" role="button" aria-label="滑動解鎖">
@@ -544,7 +566,7 @@ body.local-file #stage{padding:0}
         <button class="widget char-widget" id="char-widget" type="button">
           <span class="avatar" id="char-avatar"></span>
           <span style="min-width:0">
-            <span class="cw-name"><span id="char-name">慕斯</span><span class="online-tag">在線</span></span>
+            <span class="cw-name"><span id="char-name">答疑助手</span><span class="online-tag">在線</span></span>
             <span class="cw-status" id="char-status">在窗邊看月亮，等你開新劇本。</span>
           </span>
         </button>
@@ -680,7 +702,8 @@ var ICONS = {
   user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   flame:'<path d="M12 3c1 3.5-3.5 5-3.5 8.5a3.5 3.5 0 0 0 7 0c0-1.5-.8-2.6-1.6-3.8C15.6 9.4 17 11 17 13.5A5.5 5.5 0 0 1 6.5 13C6.5 8.5 11 6.5 12 3z"/>',
   find:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',
-  camera:'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
+  camera:'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.2" r="1.4"/>'
 };
 function icon(name, size){
   return '<svg width="'+(size||26)+'" height="'+(size||26)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.sparkles)+'</svg>';
@@ -701,9 +724,10 @@ function bearSVG(size){
 var LS_KEY = "xiao-shou-ji-wen-you-ji-v1";
 function defaultState(){
   return {
-    theme:"lilac", charName:"慕斯", sound:true,
+    theme:"lilac", charName:"答疑助手", sound:true,
     wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
-    apiProfiles:null, activeApiId:null,
+    fontChoice:"default", customFont:null,
+    apiProfiles:null, activeApiId:null, apiYueqiDefaulted:false,
     progress:null, imported:[],
     messages:{}, unread:{},
     homeStats:{ affection:30, energy:70, night:false },
@@ -711,7 +735,7 @@ function defaultState(){
     gacha:[], saves:[],
     memory:{ scripts:{}, notes:[] },
     free:{ turn:0, place:"月台邊的小站", affinity:10, log:[], choices:[] },
-    extraContacts:[],
+    extraContacts:[], affection:{}, phoneCache:{},
     worldBooks:[], globalWorldBookId:"", scriptWorldBooks:{},
     characterCards:[],
     wechat:{ profile:{ name:"kitsu", gender:"未設定", region:"未設定", signature:"", wxid:"kitsu_phone", avatar:null },
@@ -766,6 +790,18 @@ function normalizeThemeState(){
   });
   if(typeof S.iconPack!=="string" || !/^[a-z]+$/.test(S.iconPack)) S.iconPack="candy";
   if(typeof S.iconShape!=="string" || !/^[a-z]+$/.test(S.iconShape)) S.iconShape="squircle";
+  if(["default","rounded","serif","kai","mono","custom"].indexOf(S.fontChoice)<0) S.fontChoice="default";
+  var cf=S.customFont;
+  if(!cf||typeof cf!=="object"||typeof cf.data!=="string"
+     ||!/^data:font\/(ttf|otf|woff|woff2);base64,[A-Za-z0-9+/=]+$/.test(cf.data)){
+    S.customFont=null;
+  }else{
+    S.customFont={ name:(typeof cf.name==="string"?cf.name.slice(0,80):"自傳字體")||"自傳字體",
+      format:cf.data.slice(10,cf.data.indexOf(";")),
+      size:(typeof cf.size==="number"&&isFinite(cf.size))?Math.max(0,Math.floor(cf.size)):0,
+      data:cf.data };
+  }
+  if(S.fontChoice==="custom"&&!S.customFont) S.fontChoice="default";
 }
 normalizeThemeState();
 /* dynamic contacts / wechat / weibo can also arrive via an imported
@@ -860,6 +896,73 @@ function normalizeExtraState(){
       avatar:isSafeImgData(c.avatar)?c.avatar:null,
       source:cleanStr(c.source,20), createdAt:typeof c.createdAt==="number"?c.createdAt:Date.now() };
   });
+  /* affection + 查手機 cache can arrive via an imported backup too */
+  if(!S.affection||typeof S.affection!=="object"||Array.isArray(S.affection)) S.affection={};
+  Object.keys(S.affection).forEach(function(id){
+    var v=S.affection[id];
+    if(!/^[A-Za-z0-9_-]+$/.test(id)||typeof v!=="number"||!isFinite(v)){ delete S.affection[id]; return; }
+    S.affection[id]=Math.max(0,Math.min(100,Math.round(v)));
+  });
+  if(!S.phoneCache||typeof S.phoneCache!=="object"||Array.isArray(S.phoneCache)) S.phoneCache={};
+  Object.keys(S.phoneCache).forEach(function(id){
+    var pc=S.phoneCache[id];
+    if(!/^[A-Za-z0-9_-]+$/.test(id)||!pc||typeof pc!=="object"){ delete S.phoneCache[id]; return; }
+    var clean=normalizePhoneContent(pc);
+    if(!clean){ delete S.phoneCache[id]; return; }
+    clean.source=pc.source==="api"?"api":"local";
+    clean.seed=typeof pc.seed==="number"&&isFinite(pc.seed)?Math.floor(pc.seed):0;
+    clean.generatedAt=typeof pc.generatedAt==="number"?pc.generatedAt:Date.now();
+    S.phoneCache[id]=clean;
+  });
+}
+/* one 查手機 content set: his messages / photos / notes / searches /
+   recent apps. Shared by the backup sanitizer, the local generator
+   and the API reply parser, so every source lands in the same shape.
+   Photo tiles keep a palette index, never raw CSS from a file/API. */
+function normalizePhoneContent(raw){
+  if(!raw||typeof raw!=="object") return null;
+  function strList(v,max,len){
+    if(!Array.isArray(v)) return [];
+    return v.filter(function(x){ return typeof x==="string"&&x.trim(); })
+      .map(function(x){ return x.trim().slice(0,len||160); }).slice(0,max);
+  }
+  var chats=[];
+  if(Array.isArray(raw.chats)){
+    raw.chats.slice(0,6).forEach(function(ch){
+      if(!ch||typeof ch!=="object") return;
+      var lines=[];
+      if(Array.isArray(ch.lines)){
+        ch.lines.slice(0,8).forEach(function(l){
+          if(l&&typeof l==="object"&&cleanStr(l.text,300).trim())
+            lines.push({from:l.from==="me"?"me":"them", text:cleanStr(l.text,300).trim()});
+          else if(typeof l==="string"&&l.trim())
+            lines.push({from:"them", text:l.trim().slice(0,300)});
+        });
+      }
+      if(lines.length) chats.push({with:cleanStr(ch.with,40).trim()||"朋友", lines:lines});
+    });
+  }
+  var photos=[];
+  if(Array.isArray(raw.photos)){
+    raw.photos.slice(0,9).forEach(function(ph,i){
+      if(typeof ph==="string"&&ph.trim()) photos.push({label:ph.trim().slice(0,24), grad:i%8});
+      else if(ph&&typeof ph==="object"&&cleanStr(ph.label,24).trim())
+        photos.push({label:cleanStr(ph.label,24).trim(),
+          grad:(typeof ph.grad==="number"&&isFinite(ph.grad))?Math.abs(Math.floor(ph.grad))%8:i%8});
+    });
+  }
+  var apps=[];
+  if(Array.isArray(raw.apps)){
+    raw.apps.slice(0,8).forEach(function(a){
+      if(typeof a==="string"&&a.trim()) apps.push({name:a.trim().slice(0,24), when:"最近使用"});
+      else if(a&&typeof a==="object"&&cleanStr(a.name,24).trim())
+        apps.push({name:cleanStr(a.name,24).trim(), when:cleanStr(a.when,24).trim()||"最近使用"});
+    });
+  }
+  var out={ chats:chats, photos:photos, notes:strList(raw.notes,8,200),
+    searches:strList(raw.searches,8,80), apps:apps };
+  if(!out.chats.length&&!out.notes.length&&!out.photos.length) return null;
+  return out;
 }
 normalizeExtraState();
 function save(){
@@ -1104,20 +1207,66 @@ function bindWorldBookSelects(root, after){
     });
   });
 }
-/* API profiles: presets for the user's relay stations; keys stay empty until the user fills them in */
+/* API profiles: presets for the user's relay stations, YueqiAI
+   first because it is the one they mainly use; keys stay empty
+   until the user fills them in */
 function defaultApiProfiles(){
   return [
-    {id:"eazydata", name:"EazyData", base:"https://eazydata.org/v1", key:"", model:""},
-    {id:"orangepie", name:"OrangePie", base:"https://i.orangepie.org/v1", key:"", model:""},
-    {id:"yueqiai", name:"YueqiAI", base:"https://yueqiai.top/v1", key:"", model:""}
+    {id:"yueqiai", name:"YueqiAI", base:"https://yueqiai.top/v1", key:"", model:"", models:[]},
+    {id:"eazydata", name:"EazyData", base:"https://eazydata.org/v1", key:"", model:"", models:[]},
+    {id:"orangepie", name:"OrangePie", base:"https://i.orangepie.org/v1", key:"", model:"", models:[]}
   ];
 }
-if(!Array.isArray(S.apiProfiles) || !S.apiProfiles.length){
-  S.apiProfiles=defaultApiProfiles();
+function cleanModelList(list){
+  if(!Array.isArray(list)) return [];
+  var seen={}, out=[];
+  list.forEach(function(m){
+    var id=(typeof m==="string")?m.trim()
+      :(m&&typeof m==="object"&&typeof m.id==="string")?m.id.trim():"";
+    if(id&&id.length<=160&&!seen[id]){ seen[id]=1; out.push(id); }
+  });
+  return out.slice(0,500);
 }
-if(!S.activeApiId || !S.apiProfiles.some(function(pr){ return pr.id===S.activeApiId; })){
-  S.activeApiId=S.apiProfiles[0].id;
+function normalizeApiProfiles(){
+  if(!Array.isArray(S.apiProfiles)||!S.apiProfiles.length){
+    S.apiProfiles=defaultApiProfiles();
+    return;
+  }
+  S.apiProfiles=S.apiProfiles.filter(function(pr){
+    return pr&&typeof pr==="object"&&typeof pr.id==="string"&&/^[A-Za-z0-9_-]+$/.test(pr.id);
+  }).slice(0,20).map(function(pr){
+    return { id:pr.id,
+      name:(typeof pr.name==="string"?pr.name.slice(0,60):"")||"未命名",
+      base:typeof pr.base==="string"?pr.base.slice(0,300):"",
+      key:typeof pr.key==="string"?pr.key.slice(0,500):"",
+      model:typeof pr.model==="string"?pr.model.slice(0,160):"",
+      models:cleanModelList(pr.models),
+      modelsAt:(typeof pr.modelsAt==="number"&&isFinite(pr.modelsAt))?pr.modelsAt:0 };
+  });
+  if(!S.apiProfiles.length) S.apiProfiles=defaultApiProfiles();
+  S.apiProfiles.sort(function(a,b){
+    return (a.id==="yueqiai"?0:1)-(b.id==="yueqiai"?0:1);
+  });
 }
+function preferYueqiDefault(){
+  var yueqi=null, active=null;
+  S.apiProfiles.forEach(function(pr){
+    if(pr.id==="yueqiai") yueqi=pr;
+    if(pr.id===S.activeApiId) active=pr;
+  });
+  if(!active){
+    S.activeApiId=(yueqi||S.apiProfiles[0]).id;
+    return;
+  }
+  /* one-time: old saves defaulted to EazyData; if that profile was
+     never configured, land on YueqiAI instead. A configured choice
+     is never overridden. */
+  if(!S.apiYueqiDefaulted&&yueqi&&active.id!=="yueqiai"&&!active.key&&!active.model)
+    S.activeApiId="yueqiai";
+  S.apiYueqiDefaulted=true;
+}
+normalizeApiProfiles();
+preferYueqiDefault();
 function activeApi(){
   var found=null;
   S.apiProfiles.forEach(function(pr){ if(pr.id===S.activeApiId) found=pr; });
@@ -1663,8 +1812,8 @@ function findScript(key){
 "use strict";
 /* ---------- contacts & messages ---------- */
 var CONTACTS = [
-{id:"muse", name:"慕斯", color:"linear-gradient(150deg,#fff3e2,#ffd9b8)", bear:true,
-replies:["嗯嗯，我有在聽。你剛剛那個選擇我記下來了。","要不要先去主線推進一回合？我陪你。","今天的月亮很圓，適合寫新劇本。","我把你的進度都收好啦，不會弄丟的。"]},
+{id:"muse", name:"答疑助手", color:"linear-gradient(150deg,#fff3e2,#ffd9b8)", bear:true,
+replies:["嗯嗯，我有在聽。找不到功能在哪也可以直接問我，像「世界書在哪」這樣。","要不要先去主線推進一回合？我陪你。","今天的月亮很圓，適合寫新劇本。","我把你的進度都收好啦，不會弄丟的。"]},
 {id:"xiaokui", name:"小葵", color:"linear-gradient(135deg,#ffd9ec,#ffb7d9)",
 replies:["哈哈哈真的假的！","下次去你店裡要請我喝新品喔。","我剛拍了一張超好看的夕陽，等下傳你。","你最近是不是又熬夜寫劇本了？"]},
 {id:"nuonuo", name:"諾諾", color:"linear-gradient(135deg,#d9c8ff,#b388e8)",
@@ -1684,11 +1833,18 @@ for(var i=0;i<card.name.length;i++) hash=(hash*31+card.name.charCodeAt(i))>>>0;
 return { id:card.id, name:card.name, color:CONTACT_COLORS[hash%CONTACT_COLORS.length],
   avatar:card.avatar||null, cardId:card.id, fromScript:"角色卡", replies:[] };
 }
+function assistantName(){ return (S.charName&&S.charName!=="慕斯")?S.charName:"答疑助手"; }
 function allContacts(){
-return CONTACTS.concat(S.extraContacts||[])
+return CONTACTS.map(function(c){
+  if(c.id!=="muse") return c;
+  var copy={}; Object.keys(c).forEach(function(k){ copy[k]=c[k]; });
+  copy.name=assistantName();
+  return copy;
+}).concat(S.extraContacts||[])
   .concat((S.characterCards||[]).map(cardContact));
 }
 function contactByName(name){
+if(name==="慕斯"||name==="答疑助手") return contactById("muse");
 var found=null;
 allContacts().forEach(function(c){ if(c.name===name) found=c;});
 return found;
@@ -1706,6 +1862,7 @@ return ["嗯，我在。剛剛那一幕我還記得。","你找我？說吧，�
 function ensureContact(name, fromScript){
 name=String(name==null?"":name).trim().slice(0,40);
 if(!name || NON_CONTACT_NAMES[name]) return null;
+if(name==="慕斯"||name==="答疑助手") return contactById("muse");
 var existing=contactByName(name);
 if(existing) return existing;
 var hash=0;
@@ -1714,6 +1871,7 @@ var c={ id:"c"+hash.toString(36)+Date.now().toString(36),
   name:name, color:CONTACT_COLORS[hash%CONTACT_COLORS.length],
   replies:defaultReplies(name), fromScript:fromScript||"" };
 S.extraContacts.push(c);
+seedAffection(c, 8);
 save(); refreshBadges();
 return c;
 }
@@ -1731,15 +1889,147 @@ if(from==="them" && !reading) S.unread[contactId]=(S.unread[contactId]||0)+1;
 save(); refreshBadges(); refreshCharWidget();
 }
 
+/* ---------- 好感度 (affection) ----------
+   Every contact has an affection score 0-100 in S.affection (saved
+   in localStorage, carried in the backup export). 答疑助手 is exempt:
+   always 100, phone and score fully open. Everyone else has two
+   gates for 查手機: below 20 the score shows as ？？？ and the phone
+   is locked; 20-59 the score is visible but the phone stays locked;
+   at 60 the phone opens. Chatting and story interaction nudge the
+   score up in small steps (diminishing near the top, capped 100). */
+var AFFECTION_SHOW_AT=20, AFFECTION_PHONE_AT=60;
+var BUILTIN_AFFECTION={ muse:100, xiaokui:35, nuonuo:32, landlord:14, bookstore:16 };
+function isAssistantContact(c){ return !!c && (c.id==="muse" || c.name==="答疑助手" || c.name==="慕斯"); }
+function chatHistoryScore(id){
+  var msgs=S.messages[id]||[], score=0;
+  msgs.forEach(function(m){ score += (m.from==="me" ? 2 : 1); });
+  return score;
+}
+/* old saves have no affection yet: seed a fair starting value from
+   how well you already know them, never a blanket zero */
+function seedAffection(c, freshValue){
+  if(!c) return 0;
+  if(!S.affection||typeof S.affection!=="object") S.affection={};
+  if(isAssistantContact(c)){ S.affection[c.id]=100; return 100; }
+  var cur=S.affection[c.id];
+  if(typeof cur==="number"&&isFinite(cur)) return clamp(Math.round(cur),0,100);
+  var v;
+  if(typeof freshValue==="number") v=freshValue;
+  else if(BUILTIN_AFFECTION[c.id]!==undefined)
+    v=BUILTIN_AFFECTION[c.id]+Math.min(15,chatHistoryScore(c.id));
+  else if(c.cardId) v=18+Math.min(32,chatHistoryScore(c.id));
+  else v=12+Math.min(38,chatHistoryScore(c.id));
+  v=clamp(Math.round(v),0,100);
+  S.affection[c.id]=v;
+  return v;
+}
+function affectionOf(c){
+  if(!c) return 0;
+  if(isAssistantContact(c)) return 100;
+  return seedAffection(c);
+}
+function affectionVisible(c){ return isAssistantContact(c)||affectionOf(c)>=AFFECTION_SHOW_AT; }
+function phoneUnlocked(c){ return isAssistantContact(c)||affectionOf(c)>=AFFECTION_PHONE_AT; }
+function affectionLabel(c){
+  if(!affectionVisible(c)) return "？？？";
+  return String(affectionOf(c));
+}
+function affectionChipHTML(c){
+  var v=affectionOf(c);
+  if(!affectionVisible(c)) return '<span class="aff-chip locked">好感 ？？？</span>';
+  return '<span class="aff-chip'+(phoneUnlocked(c)?" open":"")+'">好感 '+v+'</span>';
+}
+function bumpAffection(c, amount){
+  if(!c||isAssistantContact(c)||!amount) return affectionOf(c);
+  var before=affectionOf(c);
+  if(before>=100) return before;
+  var gain=amount;
+  if(before>=90) gain=Math.min(gain,1);
+  else if(before>=75) gain=Math.max(1,Math.ceil(gain/2));
+  var after=clamp(before+gain,0,100);
+  S.affection[c.id]=after;
+  save();
+  if(before<AFFECTION_SHOW_AT&&after>=AFFECTION_SHOW_AT)
+    toast("和"+c.name+"的好感度達到 "+AFFECTION_SHOW_AT+"，現在看得到數字了");
+  else if(before<AFFECTION_PHONE_AT&&after>=AFFECTION_PHONE_AT)
+    toast("和"+c.name+"的好感度達到 "+AFFECTION_PHONE_AT+"，可以查看他的手機了！");
+  return after;
+}
+/* story text that mentions a character counts as interacting with
+   them; several texts at once take the biggest single gain per
+   character so one scene cannot stack bonuses */
+function bumpAffectionByTexts(pairs){
+  var gains={};
+  (pairs||[]).forEach(function(pair){
+    var text=String(pair.text||"");
+    if(!text) return;
+    allContacts().slice()
+      .sort(function(a,b){ return b.name.length-a.name.length; })
+      .forEach(function(c){
+        if(isAssistantContact(c)||c.name.length<2) return;
+        if(text.indexOf(c.name)>=0)
+          gains[c.id]=Math.max(gains[c.id]||0, pair.amount||1);
+      });
+  });
+  Object.keys(gains).slice(0,4).forEach(function(id){
+    var c=contactById(id);
+    if(c) bumpAffection(c, gains[id]);
+  });
+}
+function seedAllAffection(){
+  allContacts().forEach(function(c){ seedAffection(c); });
+  save();
+}
+/* 慕斯 was renamed to 答疑助手: old saves keep the same contact id
+   ("muse") and chat history, just under the new name. A stray extra
+   contact or character card still carrying the old (or new) name is
+   merged into the assistant instead of showing up twice. */
+function migrateAssistantRename(){
+  if(!S.charName||S.charName==="慕斯") S.charName="答疑助手";
+  function mergeIntoAssistant(id){
+    if(!id||id==="muse") return;
+    var msgs=(S.messages&&S.messages[id])||[];
+    if(msgs.length){
+      S.messages.muse=((S.messages&&S.messages.muse)||[]).concat(msgs)
+        .sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+    }
+    if(!S.unread) S.unread={};
+    S.unread.muse=(S.unread.muse||0)+(S.unread[id]||0);
+    if(S.messages) delete S.messages[id];
+    delete S.unread[id];
+    if(S.affection) delete S.affection[id];
+    if(S.phoneCache) delete S.phoneCache[id];
+  }
+  S.extraContacts=(S.extraContacts||[]).filter(function(c){
+    if(c.name==="慕斯"||c.name==="答疑助手"){ mergeIntoAssistant(c.id); return false; }
+    return true;
+  });
+  S.characterCards=(S.characterCards||[]).filter(function(c){
+    if(c.name==="慕斯"||c.name==="答疑助手"){ mergeIntoAssistant(c.id); return false; }
+    return true;
+  });
+  function renameAuthor(list){
+    (list||[]).forEach(function(m){
+      if(m.name==="慕斯") m.name="答疑助手";
+      if(Array.isArray(m.likes)) m.likes=m.likes.map(function(n){ return n==="慕斯"?"答疑助手":n; });
+      (m.comments||[]).forEach(function(cm){ if(cm.name==="慕斯") cm.name="答疑助手"; });
+    });
+  }
+  if(S.wechat) renameAuthor(S.wechat.moments);
+  if(S.weibo) renameAuthor(S.weibo.posts);
+}
+migrateAssistantRename();
+seedAllAffection();
+
 /* ---------- 朋友圈 / 微博 shared bits (script actions land here) ---------- */
 function seedSocial(){
 if(!S.wechat.seeded){
 S.wechat.seeded=true;
 var now=Date.now();
 S.wechat.moments=[
-{id:"seed-m1",name:"小葵",text:"新品丁香拿鐵試喝成功！下次來店裡請你喝一杯，記得帶著好心情來。",ts:now-2*3600e3,likes:["諾諾","慕斯"],comments:[{name:"諾諾",text:"布丁說它也要一杯（無咖啡因版）",ts:now-3600e3}]},
+{id:"seed-m1",name:"小葵",text:"新品丁香拿鐵試喝成功！下次來店裡請你喝一杯，記得帶著好心情來。",ts:now-2*3600e3,likes:["諾諾","答疑助手"],comments:[{name:"諾諾",text:"布丁說它也要一杯（無咖啡因版）",ts:now-3600e3}]},
 {id:"seed-m2",name:"諾諾",text:"星塵祭排練第一天，布丁全程監工。流星雨合唱一定會成功的。",ts:now-26*3600e3,likes:["小葵"],comments:[]},
-{id:"seed-m3",name:"慕斯",text:"小手機充好電了。今晚的月亮很圓，適合開一本新劇本。",ts:now-50*3600e3,likes:["小葵","諾諾"],comments:[{name:"小葵",text:"我已經準備好零食了",ts:now-49*3600e3}]}
+{id:"seed-m3",name:"答疑助手",text:"小手機充好電了。今晚的月亮很圓，適合開一本新劇本。找不到功能在哪，問我就行。",ts:now-50*3600e3,likes:["小葵","諾諾"],comments:[{name:"小葵",text:"我已經準備好零食了",ts:now-49*3600e3}]}
 ];
 }
 if(!S.weibo.seeded){
@@ -1748,7 +2038,7 @@ var now2=Date.now();
 S.weibo.posts=[
 {id:"seed-w1",name:"諾諾",text:"#星塵祭# 排練表出來了！今年的壓軸是流星雨合唱，布丁也要上台，大家記得來看。",ts:now2-3*3600e3,likeBase:128,likes:[],comments:[{name:"小葵",text:"已經把那天空下來了！",ts:now2-2*3600e3}]},
 {id:"seed-w2",name:"小葵",text:"巷口小店的新品丁香拿鐵真的好好喝，路過的人都給我去試試。#丁香拿鐵#",ts:now2-9*3600e3,likeBase:86,likes:[],comments:[]},
-{id:"seed-w3",name:"雨夜書店",text:"今晚有雨，書店照常開門。借書期限是下一個雨季，請帶傘。",ts:now2-30*3600e3,likeBase:342,likes:[],comments:[{name:"慕斯",text:"那本《不存在的夏天》還在嗎？",ts:now2-29*3600e3}]}
+{id:"seed-w3",name:"雨夜書店",text:"今晚有雨，書店照常開門。借書期限是下一個雨季，請帶傘。",ts:now2-30*3600e3,likeBase:342,likes:[],comments:[{name:"答疑助手",text:"那本《不存在的夏天》還在嗎？",ts:now2-29*3600e3}]}
 ];
 }
 save();
@@ -2004,7 +2294,9 @@ renderTabbar();
 }
 var CHAR_STATUSES = ["在窗邊看月亮，等你開新劇本。","剛把存檔整理好，隨時可以繼續。","哼著歌，在記憶宮殿裡擦灰塵。","抱著熱可可，說今天適合推進主線。"];
 function refreshCharWidget(){
-$("#char-name").textContent = S.charName || "慕斯";
+$("#char-name").textContent = assistantName();
+var lockTitle=$("#lock-notice-title");
+if(lockTitle) lockTitle.textContent=assistantName();
 $("#char-avatar").innerHTML = bearSVG(46) + '<span class="dot"></span>';
 var last=null;
 Object.keys(S.messages).forEach(function(cid){
@@ -2061,6 +2353,8 @@ function panelBody(id){ return $("#panel-"+id+" [data-body]");}
 function panelFoot(id){ return $("#panel-"+id+" [data-foot-slot]");}
 function openApp(id){
 if(!APPS[id]) return;
+if(currentApp==="themes"&&id!=="themes"&&typeof cancelFontPreview==="function") cancelFontPreview();
+if(id==="checkphone"&&typeof checkSelectedId!=="undefined") checkSelectedId=null;
 if(currentApp && currentApp!==id) $("#panel-"+currentApp).classList.remove("open");
 currentApp=id;
 if(RENDERERS[id]) RENDERERS[id]();
@@ -2068,6 +2362,7 @@ $("#panel-"+id).classList.add("open");
 renderTabbar();
 }
 function closeApp(){
+if(currentApp==="themes"&&typeof cancelFontPreview==="function") cancelFontPreview();
 if(currentApp) $("#panel-"+currentApp).classList.remove("open");
 currentApp=null;
 renderHome(); renderTabbar();
@@ -2227,17 +2522,17 @@ setTimeout(function(){
 if(a.type==="message"){
 /* a sender who is not in the address book yet joins it on the spot */
 var c=ensureContact(a.sender, S.progress?S.progress.title:"")||contactByName(a.sender);
-if(c){ pushMessage(c.id,"them",a.body); banner(c.name, a.body, "messages");}
+if(c){ pushMessage(c.id,"them",a.body); bumpAffection(c,1); banner(c.name, a.body, "messages");}
 else banner(a.sender||"新訊息", a.body, "messages");
 }else if(a.type==="contact"){
 var nc=ensureContact(a.name||a.sender, S.progress?S.progress.title:"");
 if(nc) banner("新聯絡人", nc.name+" 已加入通訊錄與微信好友", "messages");
 }else if(a.type==="moment"){
 var mc=ensureContact(a.sender, S.progress?S.progress.title:"");
-if(mc&&a.body){ postMoment(mc.name,a.body); banner(mc.name+" 發了朋友圈", a.body, "wechat"); }
+if(mc&&a.body){ postMoment(mc.name,a.body); bumpAffection(mc,1); banner(mc.name+" 發了朋友圈", a.body, "wechat"); }
 }else if(a.type==="weibo"){
 var wc=ensureContact(a.sender, S.progress?S.progress.title:"");
-if(wc&&a.body){ postWeibo(wc.name,a.body); banner(wc.name+" 發了微博", a.body, "weibo"); }
+if(wc&&a.body){ postWeibo(wc.name,a.body); bumpAffection(wc,1); banner(wc.name+" 發了微博", a.body, "weibo"); }
 }else if(a.type==="hot"){
 var topic=pushHotTopic(a.topic,a.tag,a.heat);
 if(topic) banner("微博熱搜", "#"+topic+"# 衝上熱搜了", "weibo");
@@ -2475,7 +2770,8 @@ S.progress={scriptKey:key, title:sc.title, node:sc.start, vars:vars, round:1,
 place:first.place||"", ended:!!first.ending,
 log:[{text:first.text||"", choice:""}]};
 save();
-if(first.speaker) ensureContact(first.speaker, sc.title);
+if(first.speaker){ var fc=ensureContact(first.speaker, sc.title); if(fc) bumpAffection(fc,2); }
+bumpAffectionByTexts([{text:first.text||"", amount:1}]);
 rememberEvent(key, sc.title, "開始劇本《"+sc.title+"》："+(first.text||""), "", vars);
 mainlineView="play"; RENDERERS.mainline(); refreshProgressWidget();
 runActions(first.actions);
@@ -2493,7 +2789,11 @@ p.place=next.place||p.place; p.ended=!!next.ending;
 p.log.push({text:next.text, choice:choice.text});
 if(p.log.length>60) p.log=p.log.slice(-60);
 save();
-if(next.speaker) ensureContact(next.speaker, p.title);
+var speakerContact=next.speaker?ensureContact(next.speaker, p.title):null;
+bumpAffectionByTexts([{text:choice.text, amount:3},
+  {text:next.speaker||"", amount:2},{text:next.text||"", amount:1}]);
+if(speakerContact&&choice.text.indexOf(speakerContact.name)<0&&
+   (next.text||"").indexOf(speakerContact.name)<0) bumpAffection(speakerContact,2);
 rememberEvent(p.scriptKey, p.title, next.text, choice.text, p.vars);
 RENDERERS.mainline(); refreshProgressWidget();
 runActions((choice.actions||[]).concat(next.actions||[]));
@@ -2551,15 +2851,15 @@ grab(/【新角色[:：]\s*([^】]+)】/g, function(name){ ensureContact(name, s
 grab(/【熱搜[:：]\s*([^】]+)】/g, function(topic){ pushHotTopic(topic,"熱",""); });
 grab(/【訊息[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
 var c=ensureContact(name, sc.title);
-if(c){ pushMessage(c.id,"them",body); banner(c.name, body, "messages"); }
+if(c){ pushMessage(c.id,"them",body); bumpAffection(c,1); banner(c.name, body, "messages"); }
 });
 grab(/【朋友圈[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
 var c=ensureContact(name, sc.title);
-if(c) postMoment(c.name, body);
+if(c){ postMoment(c.name, body); bumpAffection(c,1); }
 });
 grab(/【微博[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
 var c=ensureContact(name, sc.title);
-if(c) postWeibo(c.name, body);
+if(c){ postWeibo(c.name, body); bumpAffection(c,1); }
 });
 return out.replace(/\n{3,}/g,"\n\n").trim();
 }
@@ -2630,6 +2930,7 @@ promptNotice="";
 function applyResult(r){
 p.log.push({who:"story", text:r.text});
 p.choices=r.choices;
+bumpAffectionByTexts([{text:action, amount:3},{text:r.text, amount:1}]);
 if(p.log.length>80) p.log=p.log.slice(-80);
 promptBusy=false; save();
 rememberEvent(p.scriptKey, p.title, r.text, action, {"回合":p.round});
@@ -3265,6 +3566,7 @@ freeNotice="";
 function applyResult(result, viaApi){
 S.free.log.push({who:"story", text:result.text});
 S.free.choices=result.choices;
+bumpAffectionByTexts([{text:action, amount:2},{text:result.text, amount:1}]);
 if(S.free.log.length>80) S.free.log=S.free.log.slice(-80);
 save();
 rememberEvent("free","自由文遊", result.text, action, {"好感":S.free.affinity,"地點":S.free.place,"回合":S.free.turn});
@@ -3334,7 +3636,7 @@ var openContactId=null, replyIdx={};
 function seedMessages(){
   if(Object.keys(S.messages).length) return;
   S.messages={
-    muse:[{from:"them", text:"醒啦？小手機充好電了。主線、自由文遊、記憶宮殿都在桌面上，慢慢玩。", ts:Date.now()-3600e3}],
+    muse:[{from:"them", text:"醒啦？小手機充好電了。我是答疑助手，找不到功能在哪就問我，像「世界書在哪」「怎麼導入角色卡」都可以；想聊天也行。", ts:Date.now()-3600e3}],
     xiaokui:[{from:"them", text:"今天店裡忙嗎？我下班去找你喝丁香拿鐵！", ts:Date.now()-7200e3}],
     nuonuo:[{from:"them", text:"星塵祭排練表我傳你了，布丁說它也要表演。", ts:Date.now()-86400e3}]
   };
@@ -3360,11 +3662,110 @@ function localCardReply(card, userText){
   ];
   return pick(templates);
 }
+/* ---------- 答疑助手：功能位置知識庫 ----------
+   Keyword-matched answers about where things live in this phone.
+   A matched entry is answered verbatim from here (even when an API
+   is connected) so locations can never be hallucinated; the API is
+   only used for unmatched questions and ordinary chat, with this
+   same list in its prompt. */
+var HELP_KB=[
+{keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
+{keys:["世界書"],a:"世界書在桌面第二頁「工具箱」裡，往下滑到「世界書」那一區：可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。掛載也在那裡選「全域掛載」；想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。"},
+{keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
+{keys:["api","金鑰","key","中轉站","模型"],a:"API 在桌面第二頁「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。Key 只存在這台手機本機，備份匯出不會包含它。"},
+{keys:["匯出劇本","導出劇本","分享劇本"],a:"匯出劇本在「主線」列表或桌面第二頁「工具箱」的「我的劇本」：每個自己做的劇本都有「匯出 JSON」，指令劇本和文字劇本還能「匯出文字檔」。匯出的檔案之後貼回導入就能再玩。"},
+{keys:["新建劇本","自己寫劇本","創作劇本","寫劇本"],a:"新建劇本點「主線」列表最上面的「導入我的劇本／新建劇本」（工具箱最上面也有同一個入口），有五種方式：粘貼文遊指令、自己寫一個（AI 一鍵配置）、導入 JSON、簡易文字格式、表單編輯器。"},
+{keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"導入劇本點「主線」列表最上面的「導入我的劇本／新建劇本」：有指令就選「粘貼文遊指令」整段貼上；節點式 JSON 選「導入 JSON」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
+{keys:["熱搜"],a:"熱搜在「微博」裡：打開微博，推薦頁上方就有熱搜榜，點「更多熱搜」或「熱搜」分頁看完整榜單。榜單會跟著正在玩的劇本劇情變。微信「發現」裡的「看一看 · 微博熱搜」也能跳過去。"},
+{keys:["圖標","圖示","icon"],a:"換圖標在桌面第二頁「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
+{keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"換主題在桌面第二頁「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
+{keys:["字體","字型","font","ttf","woff"],a:"換字體在桌面第二頁「主題工坊」→上方「字體」分頁：有內建字體可以選，也可以上傳自己的 ttf / otf / woff / woff2 字體檔。選了會先整支手機即時預覽，按「套用這個字體」才保存；同一頁有「恢復預設字體」。字體檔太大存不下時會明講，建議用 woff2 或子集化後的字體。"},
+{keys:["備份","匯出備份","導入備份","換手機"],a:"備份在桌面第二頁「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、好感度、世界書、角色卡都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
+{keys:["存檔","讀檔","快照"],a:"存檔在桌面第二頁「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
+{keys:["查手機","好感度","好感","解鎖手機"],a:"查手機在桌面第二頁「查手機」：打開先選要查誰。我的手機永遠全開；其他角色好感度不到 20 顯示「？？？」、手機鎖住，20–59 看得到數字但手機仍鎖，達到 60 才能看他的手機。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
+{keys:["朋友圈"],a:"朋友圈在「微信」→底部「發現」→「朋友圈」：上面可以發新動態，下面的動態可以按讚和評論。換封面背景也在那一頁最上方。"},
+{keys:["微信頭像","微信大頭貼","微信名字","個人資訊","微信號","個性簽名"],a:"微信個人資料在「微信」→底部「我」→點最上面的個人資料列（或「個人資訊」）：大頭貼、名字、微信號、性別、地區、個性簽名都在那裡改，改完按「保存」。"},
+{keys:["發微博","微博"],a:"微博在桌面第一頁「微博」：底部中間的 ＋ 是發微博，推薦頁看大家的帖子，「熱搜」分頁看榜單，底部「我」看自己發過的。"},
+{keys:["記憶宮殿","記憶區","劇情記憶"],a:"記憶宮殿在桌面第二頁「記憶宮殿」（底部 Dock 也有）：上面是每個劇本自動記錄的劇情記憶，下面「我的記憶筆記」可以自己新增筆記，AI 敘事時會參考這些內容。"},
+{keys:["自由文遊"],a:"自由文遊在桌面第二頁「自由文遊」：輸入你想做的事或點選項，故事就往下寫；接了自己的 API 會用你的模型敘事，沒接就用本機敘事。最上面可以選要掛哪本世界書。"},
+{keys:["主線","模擬器","劇本列表"],a:"劇本都在桌面第一頁「主線」（底部 Dock 也有）：內建劇本和你導入的劇本都在列表裡，點「開始」就能玩，進行中的會顯示回合數。新建或導入劇本點列表最上面的入口。"},
+{keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。"},
+{keys:["聽歌","音樂","歌曲"],a:"聽歌在桌面第一頁「聽歌」（底部 Dock 也有），點歌單裡的歌就能播。聲音開關在「設定」的「一般」裡。"},
+{keys:["家園"],a:"家園在桌面第一頁「家園」：可以餵小熊吃布丁、澆花、關燈看星星、一起休息，親密度和精力會跟著變。"},
+{keys:["外出","郵票"],a:"外出在桌面第二頁「外出」：點一個地點出去走走，心情會變好，去過的地方會收集成郵票。"},
+{keys:["遊戲","抽籤","扭蛋"],a:"小遊戲在桌面第一頁「遊戲大廳」：抽籤、扭蛋、猜數字都在裡面。"},
+{keys:["電話","打電話","撥號"],a:"電話在桌面第一頁「電話」：上面「快速撥號」點角色名字就能打給他，或用下面的撥號盤輸入號碼。"},
+{keys:["下載","單檔","離線"],a:"下載單檔版在「設定」的「下載與備份」區，點「下載單檔版到手機」會存一個 HTML 檔，之後用瀏覽器打開就能離線玩（不要停在檔案預覽畫面）。"},
+{keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
+{keys:["聲音","靜音"],a:"音樂聲音開關在「設定」的「一般」區，「音樂聲音」那一列的開關。"},
+{keys:["改名字","角色名字","換名字"],a:"改我的名字在桌面第二頁「主題工坊」最下面的「角色名字」：輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換。"},
+{keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
+{keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本、世界書、角色卡都在裡面，往下滑就能看到各區。"},
+{keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有音樂聲音、主題、下載與備份和危險區。"},
+{keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、記憶宮殿、工具箱、主題工坊、存檔、設定。找不到的直接問我名字也行。"}
+];
+function helpAnswerFor(text){
+  var t=String(text||"").toLowerCase().replace(/\s+/g,"");
+  if(!t) return null;
+  var best=null, bestScore=0;
+  HELP_KB.forEach(function(entry){
+    var score=0;
+    entry.keys.forEach(function(k){
+      if(t.indexOf(k.toLowerCase())>=0) score+=k.length;
+    });
+    if(score>bestScore){ bestScore=score; best=entry; }
+  });
+  if(!best) return null;
+  var asksWhere=/在哪|哪裡|哪邊|怎麼|如何|怎樣|找不到|找不著|沒看到|沒看見|去哪|教我|幫我|可以嗎|能不能|嗎[？?]?$|[？?]/.test(t);
+  var exactName=best.keys.some(function(k){ return t===k.toLowerCase(); });
+  var actionAsk=t.length<=14&&/換|改|導入|匯入|匯出|新增|刪除|設定|掛載|綁定|打開|查看/.test(t)
+    &&!/了|過|喜歡|好玩|難用|不錯|謝謝/.test(t);
+  if(asksWhere||exactName||actionAsk) return best.a;
+  return null;
+}
+function assistantLocalReply(userText){
+  var u=String(userText||"").trim();
+  if(/你是誰|介紹一下|你叫什麼|你的名字/.test(u))
+    return "我是"+assistantName()+"，住在這支小手機裡。找不到功能在哪就問我，像「世界書在哪」「怎麼導入角色卡」；想閒聊也完全可以。";
+  if(/^(你好|嗨|哈囉|hi|hello|早安|午安|晚安)/i.test(u))
+    return "嗨，我在。今天想玩劇本、整理世界書，還是先隨便聊聊？找不到功能也可以直接問我。";
+  if(/在哪|哪裡|怎麼|如何|怎樣|找不到|沒看到|沒看見/.test(u))
+    return "這個我先不亂指路，怕指錯地方。你可以換個說法問我，像「世界書在哪」「怎麼導入角色卡」「API 在哪設定」「怎麼換朋友圈背景」「存檔在哪」，我都答得出來。";
+  var reps=[
+    "嗯嗯，我有在聽。你剛剛說的我都記下來了。",
+    "要不要先去主線推進一回合？我陪你。",
+    "今天的月亮很圓，適合寫新劇本。",
+    "我把你的進度都收好啦，不會弄丟的。找不到功能在哪也可以問我喔。"
+  ];
+  return pick(reps);
+}
 function replyToContact(c, userText, after){
   var card=c.cardId?characterCardById(c.cardId):null;
   function deliver(text){
     pushMessage(c.id,"them",text);
     if(after) after();
+  }
+  if(isAssistantContact(c)){
+    var help=helpAnswerFor(userText);
+    if(help){ setTimeout(function(){ deliver(help); }, 700); return; }
+    if(apiConfigured()){
+      var ahist=(S.messages[c.id]||[]).slice(-10).map(function(m){
+        return {role:m.from==="me"?"user":"assistant", content:m.text};
+      });
+      var kbText=HELP_KB.map(function(e){ return "- "+e.a; }).join("\n");
+      var asystem="你是「"+assistantName()+"」，住在這支小手機裡的答疑助手，用繁體中文在聊天軟體裡回覆，1-3 句、簡短、講人話、口吻親切，不要旁白。"
+        +"使用者問功能在哪、怎麼操作時，只能依照下面這份功能位置清單回答，指出在哪個 app 的哪裡，不可以自己編位置；清單裡沒有的就老實說不確定，並建議換個說法問。不是功能問題時就正常聊天，不要硬塞教學。"
+        +"\n\n【功能位置清單】\n"+kbText;
+      callChatAPI([{role:"system",content:asystem}].concat(ahist)).then(function(content){
+        var text=String(content||"").trim();
+        deliver(text||assistantLocalReply(userText));
+      }).catch(function(){
+        deliver(assistantLocalReply(userText));
+      });
+      return;
+    }
+    setTimeout(function(){ deliver(assistantLocalReply(userText)); }, 900);
+    return;
   }
   if(card&&apiConfigured()){
     var hist=(S.messages[c.id]||[]).slice(-10).map(function(m){
@@ -3398,7 +3799,7 @@ RENDERERS.messages=function(){
     var c=contactById(openContactId);
     var msgs=S.messages[openContactId]||[];
     body.innerHTML='<div class="row" style="margin-bottom:8px"><button type="button" class="small-btn" data-msg-back>‹ 所有對話</button>'
-      +'<b style="font-size:16px">'+esc(c.name)+'</b><span class="online-tag">在線</span></div>'
+      +'<b style="font-size:16px">'+esc(c.name)+'</b><span class="online-tag">在線</span>'+affectionChipHTML(c)+'</div>'
       +(msgs.length?msgs.map(function(m){
           return '<div class="bubble-row'+(m.from==="me"?" me":"")+'"><div class="bubble">'+esc(m.text)+'</div></div>';
         }).join(""):'<p class="muted">還沒有訊息，傳一句打招呼吧。</p>');
@@ -3409,7 +3810,7 @@ RENDERERS.messages=function(){
     var input=$("#msg-input",foot);
     function send(){
       var v=input.value.trim(); if(!v) return; input.value="";
-      pushMessage(c.id,"me",v); RENDERERS.messages();
+      pushMessage(c.id,"me",v); bumpAffection(c,1); RENDERERS.messages();
       replyToContact(c, v, function(){
         if(currentApp==="messages") RENDERERS.messages();
       });
@@ -3426,7 +3827,7 @@ RENDERERS.messages=function(){
       var unread=S.unread[c.id]||0;
       return '<button type="button" class="contact-row" data-contact="'+c.id+'">'
         +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
-        +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+(unread?' <span class="unread-dot">'+unread+'</span>':"")+'</span>'
+        +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+(unread?' <span class="unread-dot">'+unread+'</span>':"")+affectionChipHTML(c)+'</span>'
         +'<span class="cr-last">'+esc(last?(last.from==="me"?"你：":"")+last.text:"點開開始聊天")+'</span></span></button>';
     }).join("");
   $$("[data-contact]",body).forEach(function(btn){
@@ -3494,7 +3895,7 @@ RENDERERS.wechat=function(){
     if(!c){ wechatView="chats"; RENDERERS.wechat(); return; }
     var msgs=S.messages[c.id]||[];
     body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-back>‹ 微信</button>'
-      +'<b>'+esc(c.name)+'</b><span style="width:52px"></span></div>'
+      +'<b>'+esc(c.name)+'</b>'+affectionChipHTML(c)+'</div>'
       +'<div style="padding-top:12px">'
       +(msgs.length?msgs.map(function(m){
           return '<div class="bubble-row'+(m.from==="me"?" me":"")+'">'
@@ -3511,7 +3912,7 @@ RENDERERS.wechat=function(){
     var input=$("#wx-input",foot);
     function send(){
       var v=input.value.trim(); if(!v) return; input.value="";
-      pushMessage(c.id,"me",v); RENDERERS.wechat();
+      pushMessage(c.id,"me",v); bumpAffection(c,1); RENDERERS.wechat();
       replyToContact(c, v, function(){
         if(currentApp==="wechat") RENDERERS.wechat();
       });
@@ -3631,6 +4032,8 @@ RENDERERS.wechat=function(){
         });
         momentCommentId=null; save(); RENDERERS.wechat();
         if(target&&!target.mine){
+          var momentAuthor=contactByName(target.name);
+          if(momentAuthor) bumpAffection(momentAuthor,1);
           setTimeout(function(){
             target.comments.push({name:target.name, text:pick(["謝謝你！","哈哈被你發現了","下次一起","你懂我"]), ts:Date.now()});
             save();
@@ -3705,7 +4108,7 @@ RENDERERS.wechat=function(){
       +'<div class="wx-list">'+allContacts().map(function(c){
           return '<button type="button" class="wx-row" data-wx-contact="'+c.id+'">'
             +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
-            +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+'</span>'
+            +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+affectionChipHTML(c)+'</span>'
             +'<span class="cr-last">'+esc(c.cardId?"角色卡好友":c.fromScript?("來自《"+c.fromScript+"》"):"微信好友")+'</span></span></button>';
         }).join("")+'</div>';
   }else if(wechatView==="discover"){
@@ -4013,7 +4416,12 @@ RENDERERS.phone=function(){
       +'<div class="card" style="text-align:left"><div class="story-text" style="font-size:15.5px" id="call-line">'+esc(callState.line)+'</div></div>'
       +'<button type="button" class="btn danger" id="call-end" style="min-width:150px">'+icon("phone",18)+'掛斷</button></div>';
     $("#call-end",body).addEventListener("click", function(){
-      clearInterval(callTimer); var name=callState.name; callState=null;
+      clearInterval(callTimer); var name=callState.name;
+      if(callState.contactId&&callState.seconds>=6){
+        var called=contactById(callState.contactId);
+        if(called) bumpAffection(called,2);
+      }
+      callState=null;
       toast("已結束與 "+name+" 的通話"); RENDERERS.phone();
     });
     return;
@@ -4048,7 +4456,7 @@ RENDERERS.phone=function(){
   });
 };
 function startCall(c){
-  callState={name:c.name, bear:!!c.bear, seconds:0, line:"（嘟——嘟——）"};
+  callState={name:c.name, bear:!!c.bear, contactId:c.id||null, seconds:0, line:"（嘟——嘟——）"};
   RENDERERS.phone();
   clearInterval(callTimer);
   callTimer=setInterval(function(){
@@ -4153,39 +4561,378 @@ RENDERERS.outing=function(){
   });
 };
 
-/* ---------- 查手機 ---------- */
-var checkTab="photos";
-RENDERERS.checkphone=function(){
-  var body=panelBody("checkphone"); panelFoot("checkphone").innerHTML="";
-  var tabs=[["photos","相簿"],["notes","備忘錄"],["search","搜尋紀錄"],["apps","最近使用"]];
-  var content="";
-  if(checkTab==="photos"){
-    var tiles=[["月亮","linear-gradient(145deg,#8f7cc4,#5a548c)"],["丁香拿鐵","linear-gradient(145deg,#d9b894,#b08a68)"],
-      ["書店的雨","linear-gradient(145deg,#8fa8c8,#5a7099)"],["向日葵","linear-gradient(145deg,#f7d774,#e8a83a)"],
-      ["星塵祭","linear-gradient(145deg,#a8c8f5,#6a7fd7)"],["小熊與布丁","linear-gradient(145deg,#ffd9b8,#c68b52)"]];
-    content='<div class="photo-grid">'+tiles.map(function(t){
-      return '<div class="photo-tile" style="background:'+t[1]+'">'+esc(t[0])+'</div>';
+/* ---------- 查手機 ----------
+   Pick whose phone to look at. 答疑助手 is always fully open;
+   everyone else is gated by affection: below 20 the score shows
+   as ？？？ and the phone is locked, 20-59 the score is visible
+   but the phone stays locked, at 60 the phone opens with content
+   generated from their persona and the story (the user's API when
+   connected, local templates otherwise), cached in S.phoneCache. */
+var checkTab="messages", checkSelectedId=null, checkBusyId=null, checkNotice="";
+var PHONE_GRADS=["linear-gradient(145deg,#8f7cc4,#5a548c)","linear-gradient(145deg,#d9b894,#b08a68)",
+"linear-gradient(145deg,#8fa8c8,#5a7099)","linear-gradient(145deg,#f7d774,#e8a83a)",
+"linear-gradient(145deg,#a8c8f5,#6a7fd7)","linear-gradient(145deg,#ffd9b8,#c68b52)",
+"linear-gradient(145deg,#ffb7d9,#e05a8f)","linear-gradient(145deg,#8fe3d4,#2ea8a0)"];
+function contactSourceLabel(c){
+  if(isAssistantContact(c)) return "答疑助手 · 無門檻";
+  if(c.cardId) return "角色卡角色";
+  if(c.fromScript) return "來自《"+c.fromScript+"》";
+  return "老朋友";
+}
+function checkStatusText(c){
+  var v=affectionOf(c);
+  if(isAssistantContact(c)) return "好感度 "+v+" · 手機全開";
+  if(v<AFFECTION_SHOW_AT) return "好感度 ？？？ · 手機鎖定";
+  if(v<AFFECTION_PHONE_AT) return "好感度 "+v+" · 還差 "+(AFFECTION_PHONE_AT-v)+" 解鎖手機";
+  return "好感度 "+v+" · 手機已解鎖";
+}
+function phoneHash(str){
+  var h=0;
+  for(var i=0;i<str.length;i++) h=(h*31+str.charCodeAt(i))>>>0;
+  return h;
+}
+function rotateList(list, seed){
+  if(!list.length) return list.slice();
+  var n=((seed%list.length)+list.length)%list.length;
+  return list.slice(n).concat(list.slice(0,n));
+}
+function personaBits(c){
+  var card=c.cardId?characterCardById(c.cardId):null;
+  var trait="";
+  if(card) trait=fillPlaceholders((card.personality||card.description||"").replace(/\s+/g," ").trim(), card.name);
+  var keywords=[];
+  if(card&&card.tags) keywords=keywords.concat(card.tags);
+  trait.split(/[，。、；：！？,.!?;:\n]/).forEach(function(part){
+    part=part.trim();
+    if(part.length>=2&&part.length<=10&&keywords.indexOf(part)<0) keywords.push(part);
+  });
+  if(c.fromScript&&c.fromScript!=="角色卡") keywords.push(c.fromScript);
+  if(!keywords.length) keywords=[c.name,"日常","月亮"];
+  var msgs=S.messages[c.id]||[];
+  var lastMe="", lastThem="";
+  msgs.forEach(function(m){ if(m.from==="me") lastMe=m.text; else lastThem=m.text; });
+  var moment="", post="";
+  (S.wechat.moments||[]).forEach(function(m){ if(m.name===c.name&&!moment) moment=m.text; });
+  (S.weibo.posts||[]).forEach(function(m){ if(m.name===c.name&&!post) post=m.text; });
+  var memoryLine="";
+  Object.keys(S.memory.scripts||{}).forEach(function(k){
+    (S.memory.scripts[k].events||[]).forEach(function(e){
+      if(e.indexOf(c.name)>=0) memoryLine=e;
+    });
+  });
+  return { card:card, trait:trait, keywords:keywords.slice(0,6),
+    script:(c.fromScript&&c.fromScript!=="角色卡")?c.fromScript:"",
+    lastMe:lastMe, lastThem:lastThem, moment:moment, post:post, memoryLine:memoryLine };
+}
+var BUILTIN_PHONE={
+xiaokui:{
+ chats:[{with:"諾諾",lines:[{from:"them",text:"丁香拿鐵的配方我試出來了，明天帶一杯給你"},{from:"me",text:"真的假的！那我把布丁的餅乾也帶去"},{from:"them",text:"成交，星塵祭排練完在巷口集合"}]},
+        {with:"店長",lines:[{from:"me",text:"週末的班我可以多排一天"},{from:"them",text:"辛苦了，新品試喝的反應很好"},{from:"me",text:"嘿嘿，我就知道丁香拿鐵會紅"}]}],
+ photos:["丁香拿鐵拉花","巷口的夕陽","新品試喝日","向日葵花束","店裡的窗邊","下班路上的雲"],
+ notes:["丁香拿鐵：丁香糖漿少半匙，奶泡要厚","週末多排一天班，記得帶布丁餅乾","想去看星塵祭的流星雨合唱","夕陽照片要洗出來貼在店裡"],
+ searches:["丁香拿鐵怎麼做","向日葵花語","巷口小店 人氣","星塵祭 排練時間","拉花圖案 簡單"],
+ apps:[{name:"微信",when:"剛剛"},{name:"相簿",when:"1小時前"},{name:"微博",when:"今天"},{name:"聽歌",when:"昨天"},{name:"通訊",when:"昨天"}]},
+nuonuo:{
+ chats:[{with:"小葵",lines:[{from:"me",text:"布丁今天又點頭了，它贊成我的排練表"},{from:"them",text:"哈哈哈布丁根本是監工"},{from:"me",text:"星塵祭的壓軸就靠流星雨合唱了"}]},
+        {with:"圖書館管理員",lines:[{from:"them",text:"三樓那本會自己翻頁的書又出現了"},{from:"me",text:"我下課就去看，布丁也想看"},{from:"them",text:"記得帶星塵粉，別讓它飛走"}]}],
+ photos:["布丁點頭瞬間","星塵祭排練","圖書館三樓","流星雨草稿","貓頭鷹羽毛","大廳的燈光"],
+ notes:["星塵祭排練：週五晚上七點大廳","布丁的餅乾要無咖啡因","流星雨合唱第二段再練三次","圖書館三樓的書，帶星塵粉"],
+ searches:["貓頭鷹會點頭嗎","星塵祭 流星雨合唱","會自己翻頁的書","小魔法 入門","布丁餅乾 食譜"],
+ apps:[{name:"微信",when:"剛剛"},{name:"主線",when:"今天"},{name:"相簿",when:"今天"},{name:"微博",when:"昨天"},{name:"聽歌",when:"昨天"}]},
+landlord:{
+ chats:[{with:"水電師傅",lines:[{from:"me",text:"三樓的水管週四下午能來看嗎"},{from:"them",text:"可以，我帶工具過去"},{from:"me",text:"好，費用照舊"}]},
+        {with:"巷口小店",lines:[{from:"them",text:"這個月生意不錯，謝謝您照顧"},{from:"me",text:"嗯，店顧好，租金的事好說"}]}],
+ photos:["三樓水管","巷口街景","修好的門鎖","院子裡的盆栽","舊鑰匙串","傍晚的屋頂"],
+ notes:["週四下午水電師傅看三樓水管","巷口小店租金下月再談","院子盆栽記得澆水","門鎖換好了，備用鑰匙在抽屜"],
+ searches:["水管漏水 修理","盆栽澆水 頻率","老房子保養","門鎖更換 費用"],
+ apps:[{name:"通訊",when:"剛剛"},{name:"微信",when:"今天"},{name:"相簿",when:"昨天"},{name:"電話",when:"昨天"}]},
+bookstore:{
+ chats:[{with:"常客",lines:[{from:"them",text:"那本《不存在的夏天》還在嗎"},{from:"me",text:"在的，今晚下雨的話書店會開門"},{from:"them",text:"好，我帶傘過去"}]},
+        {with:"出版社",lines:[{from:"me",text:"預約的書到了嗎"},{from:"them",text:"到了，借書期限是下一個雨季"},{from:"me",text:"收到，我會通知客人帶傘"}]}],
+ photos:["書店的雨","窗邊的書架","不存在的夏天","雨夜的招牌","舊書籤","打烊前的燈"],
+ notes:["借書期限：下一個雨季","《不存在的夏天》留給常客","下雨天照常開門，記得備傘","新到的書先上架窗邊"],
+ searches:["不存在的夏天 這本書","雨夜書店 營業時間","舊書保養","書籤收藏"],
+ apps:[{name:"通訊",when:"剛剛"},{name:"微博",when:"今天"},{name:"相簿",when:"昨天"},{name:"微信",when:"昨天"}]}
+};
+function assistantPhoneContent(){
+  return {
+   chats:[{with:"小葵",lines:[{from:"them",text:"新品丁香拿鐵試喝成功，下次請你喝"},{from:"me",text:"好啊，我把小手機充好電就去"},{from:"them",text:"記得帶著好心情來"}]},
+          {with:"諾諾",lines:[{from:"them",text:"布丁說它也要表演星塵祭"},{from:"me",text:"那我幫你們把排練表收好，不會弄丟的"}]}],
+   photos:["月亮","丁香拿鐵","書店的雨","向日葵","星塵祭","小熊與布丁"],
+   notes:["買薄荷葉、向日葵、新的書籤","星塵祭排練：週五晚上七點大廳","記得幫小手機充電（它好像不會沒電？）","想寫一個關於雨夜書店的新劇本","有人問功能在哪，要指對地方"],
+   searches:["丁香拿鐵怎麼做","不存在的夏天 這本書","貓頭鷹會點頭嗎","怎麼讓小店人氣變高","月亮今晚幾點最圓"],
+   apps:[{name:"主線",when:"最近使用"},{name:"微信",when:"最近使用"},{name:"微博",when:"最近使用"},{name:"通訊",when:"最近使用"},{name:"記憶宮殿",when:"最近使用"}]
+  };
+}
+function genericPhoneContent(c, seed){
+  var bits=personaBits(c);
+  var kw=bits.keywords, h=phoneHash(c.name)+seed*7;
+  function k(i){ return kw[(h+i)%kw.length]; }
+  var friends=allContacts().filter(function(x){ return x.id!==c.id; });
+  var f1=friends.length?friends[h%friends.length].name:"朋友";
+  var f2=friends.length>1?friends[(h+1)%friends.length].name:"店員";
+  var traitLine=bits.trait?(bits.trait.length>60?bits.trait.slice(0,60)+"…":bits.trait):"";
+  var chats=[
+    {with:f1,lines:[
+      {from:"them",text:"你最近都在忙什麼？"},
+      {from:"me",text:bits.script?("還在《"+bits.script+"》那邊，"+k(0)+"的事還沒弄完"):("就"+k(0)+"那些事，慢慢來")},
+      {from:"them",text:"那下次見面慢慢聊"},
+      {from:"me",text:traitLine?("好啊。"+traitLine):"好啊，我記著呢"}]},
+    {with:f2,lines:[
+      {from:"me",text:bits.moment?("我剛發的那條你看到了嗎，"+bits.moment.slice(0,24)):"明天那件事別忘了"},
+      {from:"them",text:"看到了，拍得不錯"},
+      {from:"me",text:"嘿嘿，"+k(1)+"果然還是要親眼看"}]}
+  ];
+  var photoLabels=[k(0)+"隨手拍",k(1)+"的日常",bits.script?("《"+bits.script+"》那天"):"巷口的夕陽",
+    k(2), "窗邊的光", k(3)+"紀念", "下班路上的雲", "今天的月亮"];
+  var notes=[
+    traitLine?("關於自己："+traitLine):("記得把"+k(0)+"的事處理完"),
+    bits.script?("《"+bits.script+"》還沒結束，下一步要想清楚"):"這週要把欠著的事清一清",
+    bits.lastMe?("他上次說：「"+bits.lastMe.slice(0,30)+"」，要回"):"有空主動傳訊息給在意的人",
+    bits.memoryLine?("別忘了："+bits.memoryLine.slice(0,40)):("買"+k(1)+"相關的東西，別又忘記"),
+    "睡前把明天的事寫下來"
+  ];
+  var searches=[k(0)+" 怎麼弄", k(1)+" 推薦", bits.script?(bits.script+" 後續"):"今晚月亮幾點最圓",
+    k(2)+" 在哪買", "怎麼把話說得好聽一點"];
+  var apps=[{name:"微信",when:"剛剛"},{name:"通訊",when:"今天"},{name:"相簿",when:"今天"},
+    {name:"微博",when:"昨天"},{name:"聽歌",when:"昨天"}];
+  return { chats:chats,
+    photos:rotateList(photoLabels,seed).slice(0,6).map(function(label,i){ return {label:label,grad:(h+i)%8}; }),
+    notes:rotateList(notes,seed), searches:rotateList(searches,seed), apps:apps };
+}
+function localPhoneContent(c, seed){
+  seed=seed||0;
+  var base=BUILTIN_PHONE[c.id];
+  if(!base) return genericPhoneContent(c, seed);
+  return { chats:base.chats,
+    photos:rotateList(base.photos,seed).slice(0,6).map(function(label,i){ return {label:label,grad:(phoneHash(c.id)+i)%8}; }),
+    notes:rotateList(base.notes,seed), searches:rotateList(base.searches,seed), apps:base.apps };
+}
+function storePhoneContent(c, content, source, seed){
+  var clean=normalizePhoneContent(content);
+  if(!clean) return null;
+  clean.source=source; clean.seed=seed||0; clean.generatedAt=Date.now();
+  if(!S.phoneCache||typeof S.phoneCache!=="object") S.phoneCache={};
+  S.phoneCache[c.id]=clean;
+  save();
+  return clean;
+}
+function apiPhoneContent(c, seed, done){
+  var bits=personaBits(c);
+  var persona=bits.card?cardPersonaText(bits.card)
+    :(bits.trait||((c.replies||[]).join(" ")));
+  var context=[
+    "角色名字："+c.name,
+    persona?("人設："+persona.slice(0,2500)):"",
+    bits.script?("他來自劇本《"+bits.script+"》"):"",
+    bits.memoryLine?("最近劇情："+bits.memoryLine):"",
+    bits.moment?("他最近的朋友圈："+bits.moment):"",
+    bits.post?("他最近的微博："+bits.post):"",
+    bits.lastThem?("他最近傳給玩家的訊息："+bits.lastThem):""
+  ].filter(Boolean).join("\n");
+  var system="你負責生成一位角色手機裡的日常內容，用繁體中文，內容要像他本人：符合人設口吻、和劇情有關、生活化，不要旁白。"
+    +"只輸出一個 JSON 物件，不要加說明或 code fence，格式："
+    +'{"chats":[{"with":"對方名字","lines":[{"from":"me","text":"他說的話"},{"from":"them","text":"對方說的話"}]}],'
+    +'"photos":["相簿照片標籤"],"notes":["備忘錄"],"searches":["搜尋紀錄"],"apps":[{"name":"App名","when":"剛剛"}]}'
+    +"chats 給 2 段、每段 3-4 句（from me 是他本人、them 是對方）；photos 6 個短標籤；notes 4-5 條；searches 5 條；apps 5 個。";
+  callChatAPI([
+    {role:"system",content:system},
+    {role:"user",content:context+"\n\n請生成「"+c.name+"」手機裡的內容。"}
+  ]).then(function(content){
+    var text=String(content||"").replace(/```(?:json)?/gi,"").trim();
+    var start=text.indexOf("{"), end=text.lastIndexOf("}");
+    if(start<0||end<=start) throw new Error("bad json");
+    var parsed=JSON.parse(text.slice(start,end+1));
+    var clean=storePhoneContent(c, parsed, "api", seed);
+    if(!clean) throw new Error("empty");
+    done(clean, null);
+  }).catch(function(err){ done(null, err); });
+}
+function generatePhoneContent(c, seed){
+  checkBusyId=c.id; checkNotice="";
+  RENDERERS.checkphone();
+  if(apiConfigured()){
+    apiPhoneContent(c, seed, function(clean, err){
+      checkBusyId=null;
+      if(!clean){
+        clean=storePhoneContent(c, localPhoneContent(c, seed), "local", seed);
+        checkNotice="你的 API 生成失敗，已改用本機模板依他的人設生成。";
+      }
+      if(currentApp==="checkphone"&&checkSelectedId===c.id) RENDERERS.checkphone();
+    });
+  }else{
+    setTimeout(function(){
+      checkBusyId=null;
+      storePhoneContent(c, localPhoneContent(c, seed), "local", seed);
+      if(currentApp==="checkphone"&&checkSelectedId===c.id) RENDERERS.checkphone();
+    }, 450);
+  }
+}
+function phoneContentFor(c){
+  if(isAssistantContact(c)){
+    var a=assistantPhoneContent();
+    a.photos=a.photos.map(function(label,i){ return {label:label,grad:i%8}; });
+    a.source="local"; a.seed=0;
+    return a;
+  }
+  var cached=S.phoneCache&&S.phoneCache[c.id];
+  if(cached) return cached;
+  if(checkBusyId!==c.id) generatePhoneContent(c, 0);
+  return null;
+}
+function checkPickerHTML(){
+  return '<p class="muted" style="margin-top:0">想查誰的手機？選一個角色。'+esc(assistantName())
+    +'無門檻全開；其他角色好感度不到 '+AFFECTION_SHOW_AT+' 顯示「？？？」，達到 '+AFFECTION_PHONE_AT+' 才能看他的手機。</p>'
+    +allContacts().map(function(c){
+      var open=phoneUnlocked(c);
+      return '<button type="button" class="check-row" data-check-contact="'+c.id+'">'
+        +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,44)+'</span>'
+        +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+affectionChipHTML(c)+'</span>'
+        +'<span class="cr-last">'+esc(contactSourceLabel(c))+' · '+esc(checkStatusText(c))+'</span></span>'
+        +'<span class="check-lock-ic'+(open?" open":"")+'">'+icon(open?"search":"lock",20)+'</span></button>';
+    }).join("");
+}
+function checkAffectionCardHTML(c){
+  var v=affectionOf(c);
+  if(!affectionVisible(c)){
+    return '<div class="card"><div class="row" style="justify-content:space-between"><b>好感度</b>'
+      +'<span class="muted">？？？</span></div>'
+      +'<div class="stat-bar"><i style="width:0%"></i></div>'
+      +'<p class="muted" style="margin:8px 0 0">還不夠熟，數字先保密。多和他聊天、在劇情中互動，好感度達到 '
+      +AFFECTION_SHOW_AT+' 後就看得到了。</p></div>';
+  }
+  return '<div class="card"><div class="row" style="justify-content:space-between"><b>好感度</b>'
+    +'<span class="muted">'+v+' / 100</span></div>'
+    +'<div class="stat-bar"><i style="width:'+v+'%"></i></div>'
+    +'<p class="muted" style="margin:8px 0 0">'+esc(checkStatusText(c))+'</p></div>';
+}
+function checkLockedHTML(c){
+  var v=affectionOf(c);
+  var title, bodyText;
+  if(v<AFFECTION_SHOW_AT){
+    title="還看不到他的好感度";
+    bodyText="好感度顯示為「？？？」，他的手機也還鎖著。多和他聊天、在劇情中互動來提升好感；好感度達到 "
+      +AFFECTION_SHOW_AT+" 後能看到數字，達到 "+AFFECTION_PHONE_AT+" 就能查看他的手機。";
+  }else{
+    title="他的手機還鎖著";
+    bodyText="好感度達到 "+AFFECTION_PHONE_AT+" 才能查看他的手機（目前 "+v+"）。還差 "
+      +(AFFECTION_PHONE_AT-v)+"，多和他聊天、在劇情中互動就會慢慢上去。";
+  }
+  return '<div class="card lock-card"><div class="lock-big">'+icon("lock",38)+'</div>'
+    +'<h3 style="margin:0 0 8px;font-size:19px">'+esc(title)+'</h3>'
+    +'<p class="muted" style="margin:0;line-height:1.75">'+esc(bodyText)+'</p>'
+    +'<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:16px">'
+    +'<button type="button" class="btn" data-check-chat="'+c.id+'">去和他聊天</button>'
+    +'<button type="button" class="btn soft" data-open-app="mainline">去主線推進劇情</button></div></div>';
+}
+function checkUnlockedHTML(c, content){
+  var tabs=[["messages","訊息"],["photos","相簿"],["notes","備忘錄"],["search","搜尋紀錄"],["apps","最近使用"]];
+  var html="";
+  if(checkTab==="messages"){
+    var mine=(S.messages[c.id]||[]).slice(-8);
+    if(mine.length){
+      html+='<div class="phone-chat"><h4>與你的對話</h4>'
+        +mine.map(function(m){
+          return '<div class="bubble-row'+(m.from==="me"?" me":"")+'"><div class="bubble">'+esc(m.text)+'</div></div>';
+        }).join("")+'</div>';
+    }
+    html+=content.chats.map(function(ch){
+      return '<div class="phone-chat"><h4>和「'+esc(ch.with)+'」的對話</h4>'
+        +ch.lines.map(function(l){
+          return '<div class="bubble-row'+(l.from==="me"?" me":"")+'"><div class="bubble">'+esc(l.text)+'</div></div>';
+        }).join("")+'</div>';
+    }).join("");
+    if(!html) html='<p class="muted">訊息紀錄是空的。</p>';
+  }else if(checkTab==="photos"){
+    html='<div class="photo-grid">'+content.photos.map(function(ph){
+      return '<div class="photo-tile" style="background:'+PHONE_GRADS[ph.grad%8]+'">'+esc(ph.label)+'</div>';
     }).join("")+'</div><p class="muted">都是最近拍的，構圖意外的好。</p>';
   }else if(checkTab==="notes"){
-    content=["買薄荷葉、向日葵、新的書籤","星塵祭排練：週五晚上七點大廳","記得幫小手機充電（它好像不會沒電？）","想寫一個關於雨夜書店的新劇本"]
-      .map(function(n){ return '<div class="card" style="padding:13px 16px">'+esc(n)+'</div>'; }).join("");
+    html=content.notes.map(function(n){
+      return '<div class="card" style="padding:13px 16px">'+esc(n)+'</div>';
+    }).join("")||'<p class="muted">備忘錄是空的。</p>';
   }else if(checkTab==="search"){
-    content=["丁香拿鐵怎麼做","不存在的夏天 這本書","貓頭鷹會點頭嗎","怎麼讓小店人氣變高","月亮今晚幾點最圓"]
-      .map(function(n){ return '<div class="list-row"><span style="color:#b388e8">'+icon("search",20)+'</span><span class="lr-main">'+esc(n)+'</span></div>'; }).join("");
+    html=content.searches.map(function(n){
+      return '<div class="list-row"><span style="color:#b388e8">'+icon("search",20)+'</span>'
+        +'<span class="lr-main">'+esc(n)+'</span></div>';
+    }).join("")||'<p class="muted">沒有搜尋紀錄。</p>';
   }else{
-    var recent=["mainline","wechat","weibo","messages","memory"];
-    content=recent.map(function(id){
-      return '<div class="list-row"><span class="sc-ic" style="width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;'+iconTileStyle(id)+'">'+iconTileInner(id,21)+'</span>'
-        +'<span class="lr-main"><span class="lr-title">'+APPS[id].name+'</span><div class="lr-sub">最近使用</div></span>'
-        +'<button type="button" class="small-btn" data-open-app="'+id+'">打開</button></div>';
-    }).join("");
+    html=content.apps.map(function(a){
+      var appId=null;
+      Object.keys(APPS).forEach(function(id){ if(APPS[id].name===a.name) appId=id; });
+      return '<div class="list-row"><span class="lr-main"><span class="lr-title">'+esc(a.name)+'</span>'
+        +'<div class="lr-sub">'+esc(a.when||"最近使用")+'</div></span>'
+        +(appId&&isAssistantContact(c)
+          ? '<button type="button" class="small-btn" data-open-app="'+appId+'">打開</button>' : "")
+        +'</div>';
+    }).join("")||'<p class="muted">沒有最近使用的 App。</p>';
   }
-  body.innerHTML='<p class="muted" style="margin-top:0">這是 '+esc(S.charName||"慕斯")+' 的手機，經過同意可以看。內容都是日常小事。</p>'
+  var sourceNote=isAssistantContact(c)
+    ? "這是"+c.name+"的手機，無門檻全開，內容都是日常小事。"
+    : "這是"+c.name+"的手機，好感度 "+affectionOf(c)+"，已經解鎖。內容依他的人設與劇情生成"
+      +(content.source==="api"?"（你的 API 生成）":"（本機模板生成）")+"。";
+  return '<p class="muted" style="margin-top:0">'+esc(sourceNote)+'</p>'
+    +(checkNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(checkNotice)+'</div>':"")
     +'<div class="tabs">'+tabs.map(function(t){
         return '<button type="button" class="tab'+(checkTab===t[0]?" on":"")+'" data-check-tab="'+t[0]+'">'+t[1]+'</button>';
-      }).join("")+'</div>'+content;
+      }).join("")
+    +(isAssistantContact(c)?""
+      : '<button type="button" class="tab" data-check-regen="'+c.id+'">'
+        +(apiConfigured()?"用 API 重新生成":"換一批內容")+'</button>')
+    +'</div>'+html;
+}
+RENDERERS.checkphone=function(){
+  var body=panelBody("checkphone"); panelFoot("checkphone").innerHTML="";
+  var c=checkSelectedId?contactById(checkSelectedId):null;
+  if(!c){
+    checkSelectedId=null;
+    body.innerHTML=checkPickerHTML();
+    $$("[data-check-contact]",body).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        checkSelectedId=btn.getAttribute("data-check-contact");
+        checkTab="messages"; checkNotice="";
+        RENDERERS.checkphone();
+      });
+    });
+    return;
+  }
+  var head='<div class="row" style="margin-bottom:12px;flex-wrap:wrap">'
+    +'<button type="button" class="small-btn" data-check-back>‹ 選角色</button>'
+    +'<span class="avatar" style="width:42px;height:42px;border-radius:14px;font-size:17px;font-weight:800;color:#8a5a2b;background:'+c.color+'">'
+    +contactAvatarHTML(c,36)+'</span>'
+    +'<b style="font-size:17px">'+esc(c.name)+'</b>'+affectionChipHTML(c)+'</div>'
+    +checkAffectionCardHTML(c);
+  if(!phoneUnlocked(c)){
+    body.innerHTML=head+checkLockedHTML(c);
+  }else{
+    var content=phoneContentFor(c);
+    body.innerHTML=head+(content
+      ? checkUnlockedHTML(c, content)
+      : '<div class="card lock-card"><div class="lock-big">'+icon("sparkles",36)+'</div>'
+        +'<h3 style="margin:0 0 8px;font-size:18px">正在打開他的手機……</h3>'
+        +'<p class="muted" style="margin:0;line-height:1.75">'
+        +(apiConfigured()?"用你的 API 依他的人設與劇情生成內容，稍等一下。"
+                        :"依他的人設與劇情整理內容，稍等一下。")
+        +'</p></div>');
+  }
+  var back=$("[data-check-back]",body);
+  if(back) back.addEventListener("click", function(){
+    checkSelectedId=null; checkNotice=""; RENDERERS.checkphone();
+  });
   $$("[data-check-tab]",body).forEach(function(btn){
     btn.addEventListener("click", function(){ checkTab=btn.getAttribute("data-check-tab"); RENDERERS.checkphone(); });
+  });
+  var chatBtn=$("[data-check-chat]",body);
+  if(chatBtn) chatBtn.addEventListener("click", function(){
+    var id=chatBtn.getAttribute("data-check-chat");
+    openContactId=id;
+    S.unread[id]=0; save(); refreshBadges();
+    openApp("messages");
+  });
+  var regen=$("[data-check-regen]",body);
+  if(regen) regen.addEventListener("click", function(){
+    var cached=S.phoneCache&&S.phoneCache[c.id];
+    generatePhoneContent(c, ((cached&&cached.seed)||0)+1);
   });
 };
 
@@ -4291,7 +5038,7 @@ RENDERERS.homeapp=function(){
   $$("[data-home-act]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
       var act=btn.getAttribute("data-home-act");
-      if(act==="feed"){ hs.affection=clamp(hs.affection+6,0,100); homeMsg=esc(S.charName||"慕斯")+" 抱著布丁，幸福得瞇起眼睛：「你怎麼知道我最喜歡這個。」"; }
+      if(act==="feed"){ hs.affection=clamp(hs.affection+6,0,100); homeMsg=esc(assistantName())+" 抱著布丁，幸福得瞇起眼睛：「你怎麼知道我最喜歡這個。」"; }
       if(act==="water"){ hs.affection=clamp(hs.affection+3,0,100); homeMsg="薄荷葉被水珠洗得亮晶晶，整個房間都是清新的味道。"; }
       if(act==="lamp"){ hs.night=!hs.night; homeMsg=hs.night?"燈關了，窗外的月亮和星星一起進到房間裡。":"燈亮起來，房間恢復了暖黃色的日常。"; }
       if(act==="rest"){ hs.energy=clamp(hs.energy+18,0,100); hs.affection=clamp(hs.affection+2,0,100); homeMsg="你們靠著沙發休息了一會兒，什麼都不做，也很好。"; }
@@ -4335,6 +5082,114 @@ function applyTheme(){
   applyWall($("#wall-home"), S.wallHome);
   document.body.setAttribute("data-theme", S.wallHome.preset||"lilac");
   document.body.setAttribute("data-icon-shape", S.iconShape||"squircle");
+  applyFont();
+}
+
+/* ---------- 字體 (builtin stacks + uploaded font file) ----------
+   The whole phone reads --app-font, so one variable restyles the
+   status bar, app names, chat and story text together. An uploaded
+   font (ttf/otf/woff/woff2) is kept as a base64 data URL in
+   S.customFont: saved in localStorage and carried in the backup.
+   Picking a font previews it live first; only 套用 writes it. */
+var BUILTIN_FONTS=[
+{id:"default", name:"預設字體", desc:"手機原本的黑體",
+ stack:'"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif'},
+{id:"rounded", name:"圓體感", desc:"圓潤柔和，適合日常聊天",
+ stack:'ui-rounded,"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif'},
+{id:"serif", name:"明體", desc:"書卷氣，劇情閱讀很有感",
+ stack:'"Songti TC","Songti SC","PMingLiU","SimSun","Noto Serif TC",serif'},
+{id:"kai", name:"楷體", desc:"手寫感，像寫在紙上",
+ stack:'"Kaiti TC","Kaiti SC","DFKai-SB","KaiTi","Noto Serif TC",serif'},
+{id:"mono", name:"等寬字體", desc:"整齊俐落，數字對齊",
+ stack:'ui-monospace,"SF Mono",Menlo,Consolas,"PingFang TC",monospace'}
+];
+var fontPreview=null; /* {choice, customFont?} not yet applied */
+var fontMsg=null;
+function builtinFont(id){
+  var f=null;
+  BUILTIN_FONTS.forEach(function(x){ if(x.id===id) f=x; });
+  return f||BUILTIN_FONTS[0];
+}
+function fontStackFor(choice, customFont){
+  if(choice==="custom"&&customFont)
+    return '"KitsuCustomFont","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif';
+  return builtinFont(choice).stack;
+}
+function injectCustomFontFace(customFont){
+  var el=document.getElementById("custom-font-face");
+  if(!customFont){ if(el) el.remove(); return; }
+  if(!el){
+    el=document.createElement("style");
+    el.id="custom-font-face";
+    document.head.appendChild(el);
+  }
+  var format=customFont.format==="ttf"?"truetype"
+    :customFont.format==="otf"?"opentype":customFont.format;
+  el.textContent='@font-face{font-family:"KitsuCustomFont";src:url('+customFont.data+') format("'
+    +format+'");font-display:swap}';
+}
+function applyFont(){
+  var choice=fontPreview?fontPreview.choice:S.fontChoice;
+  var customFont=fontPreview&&fontPreview.customFont?fontPreview.customFont:S.customFont;
+  if(choice==="custom"&&customFont) injectCustomFontFace(customFont);
+  else if(S.customFont) injectCustomFontFace(S.customFont);
+  else injectCustomFontFace(null);
+  document.documentElement.style.setProperty("--app-font", fontStackFor(choice, customFont));
+}
+function cancelFontPreview(){
+  if(!fontPreview) return;
+  fontPreview=null;
+  applyFont();
+}
+function formatBytes(n){
+  if(!n&&n!==0) return "";
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return Math.round(n/102.4)/10+" KB";
+  return Math.round(n/104857.6)/10+" MB";
+}
+function fontFormatOf(file){
+  var m=String(file&&file.name||"").toLowerCase().match(/\.(ttf|otf|woff2|woff)$/);
+  return m?m[1]:null;
+}
+function fontMagicOk(bytes, format){
+  if(bytes.length<4) return false;
+  var tag=String.fromCharCode(bytes[0],bytes[1],bytes[2],bytes[3]);
+  if(format==="woff") return tag==="wOFF";
+  if(format==="woff2") return tag==="wOF2";
+  if(format==="otf") return tag==="OTTO";
+  return (bytes[0]===0&&bytes[1]===1&&bytes[2]===0&&bytes[3]===0)
+    ||tag==="true"||tag==="typ1"||tag==="OTTO";
+}
+function readFontFile(file, cb){
+  var format=fontFormatOf(file);
+  if(!format){ cb(null,"只支援 ttf / otf / woff / woff2 字體檔喔。"); return; }
+  var reader=new FileReader();
+  reader.onerror=function(){ cb(null,"這個檔案讀不進來，換一個試試。"); };
+  reader.onload=function(){
+    var buf=reader.result, bytes=new Uint8Array(buf);
+    if(!fontMagicOk(bytes, format)){
+      cb(null,"這個檔案看起來不是真的 "+format+" 字體，確認一下副檔名和檔案內容。");
+      return;
+    }
+    function finish(){
+      var bin="";
+      for(var i=0;i<bytes.length;i+=8192)
+        bin+=String.fromCharCode.apply(null, bytes.slice(i,i+8192));
+      cb({ name:String(file.name||"自傳字體").replace(/\.[^.]+$/,"").slice(0,80)||"自傳字體",
+        format:format, size:file.size,
+        data:"data:font/"+format+";base64,"+btoa(bin) }, null);
+    }
+    if(typeof FontFace!=="undefined"&&document.fonts){
+      try{
+        new FontFace("KitsuFontTest", buf).load().then(finish, function(){
+          cb(null,"這個字體檔載入失敗，可能是檔案損壞或格式不支援，換一個試試。");
+        });
+        return;
+      }catch(e){ /* fall through to magic-byte check only */ }
+    }
+    finish();
+  };
+  reader.readAsArrayBuffer(file);
 }
 /* shrink + center-crop an uploaded photo so it fits localStorage */
 function processImageFile(file,outW,outH,focusY,cb){
@@ -4357,7 +5212,7 @@ function processImageFile(file,outW,outH,focusY,cb){
   img.src=url;
 }
 
-var themeTab="wall";        /* wall | icons */
+var themeTab="wall";        /* wall | icons | font */
 var wallTarget="lock";      /* lock | home */
 var wallSync=false;         /* apply wallpaper changes to both surfaces */
 var wallFocus=0.5;          /* photo crop focus: 0 top, .5 center, 1 bottom */
@@ -4387,7 +5242,8 @@ RENDERERS.themes=function(){
   var cur=wallOf(wallTarget);
   var html='<div class="tabs">'
     +'<button type="button" class="tab'+(themeTab==="wall"?" on":"")+'" data-theme-tab="wall">鎖屏與桌布</button>'
-    +'<button type="button" class="tab'+(themeTab==="icons"?" on":"")+'" data-theme-tab="icons">App 圖標</button></div>';
+    +'<button type="button" class="tab'+(themeTab==="icons"?" on":"")+'" data-theme-tab="icons">App 圖標</button>'
+    +'<button type="button" class="tab'+(themeTab==="font"?" on":"")+'" data-theme-tab="font">字體</button></div>';
 
   if(themeTab==="wall"){
     var miniIcons=HOME_PAGES[0].map(function(id){ return tilePreviewHTML(id,20); }).join("");
@@ -4433,7 +5289,7 @@ RENDERERS.themes=function(){
       +'<p class="muted" style="margin-top:0">照片太亮、時間和圖標看不清時，把遮罩拉高一點。目前 '+Math.round((cur.dim||0)*100)+'%（只影響'+(wallTarget==="lock"?"鎖屏":"桌面")+'）。</p>'
 
       +'<button type="button" class="btn ghost" id="wall-reset">還原鎖屏＋桌布為預設</button>';
-  }else{
+  }else if(themeTab==="icons"){
     var packSample=function(p){
       var tiles;
       if(p.palette) tiles=p.palette.slice(0,4);
@@ -4481,10 +5337,59 @@ RENDERERS.themes=function(){
       +'<p class="muted" style="margin-bottom:0">選圖案或顏色會移除已上傳的圖片；顏色選好後圖案會以白色顯示在上面。</p>'
       +'</div>'
       +'<button type="button" class="btn ghost" id="icon-reset-all">還原全部圖標</button>';
+  }else{
+    var previewChoice=fontPreview?fontPreview.choice:S.fontChoice;
+    var pendingCustom=fontPreview&&fontPreview.customFont?fontPreview.customFont:null;
+    var shownCustom=pendingCustom||S.customFont;
+    var currentFontName=(S.fontChoice==="custom"&&S.customFont)
+      ? S.customFont.name : builtinFont(S.fontChoice).name;
+    var previewFontName=previewChoice==="custom"&&shownCustom
+      ? shownCustom.name : builtinFont(previewChoice).name;
+    html+='<div class="font-preview-card">'
+      +'<div class="muted" style="margin-bottom:6px">'
+      +(fontPreview
+        ? '預覽中：「'+esc(previewFontName)+'」（整支手機都先換給你看，按套用才保存）'
+        : '目前使用：「'+esc(currentFontName)+'」')
+      +'</div>'
+      +'<div class="fp-story">月亮很圓，適合開一本新劇本。<br>「你找我，我都會認真回。」</div>'
+      +'<div class="muted" style="margin-top:8px">主線 · 通訊 · 微信 · 查手機 · ABC abc 0123</div></div>'
+      +(fontMsg?'<div class="'+(fontMsg.ok?"ok-box":"err-box")+'" style="margin:0 0 13px">'+esc(fontMsg.text)+'</div>':"")
+      +'<div class="sec-title" style="margin-top:0">內建字體</div>'
+      +BUILTIN_FONTS.map(function(f){
+        return '<button type="button" class="font-option'+(previewChoice===f.id?" on":"")+'" data-font-choice="'+f.id+'">'
+          +'<span class="fo-name">'+esc(f.name)
+          +(S.fontChoice===f.id?'<span class="chip">目前使用</span>':"")
+          +(fontPreview&&previewChoice===f.id?'<span class="chip">預覽中</span>':"")
+          +'</span><span class="muted">'+esc(f.desc)+'</span>'
+          +'<span class="fo-sample" style=\'font-family:'+f.stack+'\'>月亮很圓，適合寫新劇本。</span></button>';
+      }).join("")
+      +'<div class="sec-title">上傳自己的字體</div>'
+      +(shownCustom
+        ? '<button type="button" class="font-option'+(previewChoice==="custom"?" on":"")+'" data-font-choice="custom">'
+          +'<span class="fo-name">'+esc(shownCustom.name)
+          +(S.fontChoice==="custom"&&!pendingCustom?'<span class="chip">目前使用</span>':"")
+          +(pendingCustom?'<span class="chip">預覽中</span>':"")
+          +'</span><span class="muted">自傳字體 · '+esc(shownCustom.format)+' · '+formatBytes(shownCustom.size)+'</span>'
+          +'<span class="fo-sample" style=\'font-family:'+fontStackFor("custom",shownCustom)+'\'>月亮很圓，適合寫新劇本。</span></button>'
+        : "")
+      +'<label class="btn" style="cursor:pointer">'+icon("upload",17)+'上傳字體檔（ttf / otf / woff / woff2）'
+      +'<input type="file" id="font-file" accept=".ttf,.otf,.woff,.woff2" style="display:none"></label>'
+      +'<p class="muted" style="line-height:1.75">上傳後會先整支手機即時預覽，按「套用這個字體」才保存，下次打開還在，也會包含在備份裡。'
+      +'字體存在手機本機空間，完整的中文大字庫常有好幾 MB，可能存不下；存不下時我會明講，不會默默失敗。'
+      +'建議用 woff2，或先把字體子集化（只留常用字）再上傳，通常小很多也存得下。</p>'
+      +(fontPreview
+        ? '<div class="row" style="flex-wrap:wrap;margin-bottom:12px">'
+          +'<button type="button" class="btn" id="font-apply">套用這個字體</button>'
+          +'<button type="button" class="btn ghost" id="font-cancel">取消預覽</button></div>'
+        : "")
+      +'<div class="row" style="flex-wrap:wrap">'
+      +'<button type="button" class="btn soft" id="font-restore">恢復預設字體</button>'
+      +(S.customFont?'<button type="button" class="btn danger" id="font-delete-custom">刪除自傳字體</button>':"")
+      +'</div>';
   }
 
   html+='<div class="sec-title">角色名字</div>'
-    +'<div class="row"><input type="text" id="char-name-input" value="'+esc(S.charName||"慕斯")+'" maxlength="12" aria-label="角色名字" style="flex:1">'
+    +'<div class="row"><input type="text" id="char-name-input" value="'+esc(assistantName())+'" maxlength="12" aria-label="角色名字" style="flex:1">'
     +'<button type="button" class="btn" id="char-name-save">儲存</button></div>'
     +'<p class="muted">桌面小組件和通訊裡顯示的名字。</p>';
   body.innerHTML=html;
@@ -4614,6 +5519,79 @@ RENDERERS.themes=function(){
   if(resetAll) resetAll.addEventListener("click", function(){
     S.customIcons={}; S.iconPack="candy"; S.iconShape="squircle";
     refreshIcons("全部圖標已還原為預設");
+  });
+
+  $$("[data-font-choice]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var choice=btn.getAttribute("data-font-choice");
+      if(choice==="custom"&&!S.customFont&&!(fontPreview&&fontPreview.customFont)) return;
+      fontPreview={choice:choice,
+        customFont:(fontPreview&&fontPreview.customFont)||null};
+      fontMsg=null;
+      applyFont(); RENDERERS.themes();
+    });
+  });
+  var fontFile=$("#font-file",body);
+  if(fontFile) fontFile.addEventListener("change", function(e){
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    toast("字體讀取中……");
+    readFontFile(file, function(customFont, err){
+      if(!customFont){
+        fontMsg={ok:false, text:err||"這個字體檔讀不進來，換一個試試。"};
+        RENDERERS.themes();
+        return;
+      }
+      fontPreview={choice:"custom", customFont:customFont};
+      var big=customFont.size>1500*1024;
+      fontMsg={ok:!big, text:"已載入「"+customFont.name+"」（"+formatBytes(customFont.size)
+        +"），整支手機正在預覽。按「套用這個字體」保存。"
+        +(big?"這個檔案偏大，完整字庫可能存不進本機空間；套用時存不下我會明講，建議改用 woff2 或子集化後的字體。":"")};
+      applyFont(); RENDERERS.themes();
+    });
+  });
+  var fontApply=$("#font-apply",body);
+  if(fontApply) fontApply.addEventListener("click", function(){
+    if(!fontPreview) return;
+    var prevChoice=S.fontChoice, prevCustom=S.customFont;
+    if(fontPreview.customFont) S.customFont=fontPreview.customFont;
+    S.fontChoice=fontPreview.choice;
+    if(!save()){
+      var size=S.customFont?S.customFont.size:0;
+      S.fontChoice=prevChoice; S.customFont=prevCustom;
+      fontMsg={ok:false, text:"這個字體"+(size?"（"+formatBytes(size)+"）":"")
+        +"存不進這台手機的本機空間，所以沒有套用成功，現在還是預覽狀態，離開主題工坊就會恢復。"
+        +"建議換 woff2 格式，或先把字體子集化（只留常用字）讓檔案變小；也可以先匯出備份、刪掉一些舊照片再試。"};
+      applyFont(); RENDERERS.themes();
+      toast("字體太大了，存不進去");
+      return;
+    }
+    var appliedName=S.fontChoice==="custom"&&S.customFont
+      ? S.customFont.name : builtinFont(S.fontChoice).name;
+    fontPreview=null;
+    fontMsg={ok:true, text:"已套用「"+appliedName+"」，整支手機都換好了，下次打開還在。"};
+    applyFont(); RENDERERS.themes();
+    toast("字體已換成「"+appliedName+"」");
+  });
+  var fontCancel=$("#font-cancel",body);
+  if(fontCancel) fontCancel.addEventListener("click", function(){
+    cancelFontPreview(); fontMsg=null; RENDERERS.themes();
+  });
+  var fontRestore=$("#font-restore",body);
+  if(fontRestore) fontRestore.addEventListener("click", function(){
+    fontPreview=null;
+    S.fontChoice="default";
+    save(); applyFont();
+    fontMsg={ok:true, text:"已恢復預設字體。"+(S.customFont?"自傳字體還留著，隨時可以再選它。":"")};
+    RENDERERS.themes(); toast("已恢復預設字體");
+  });
+  var fontDelete=$("#font-delete-custom",body);
+  if(fontDelete) fontDelete.addEventListener("click", function(){
+    fontPreview=null;
+    S.customFont=null;
+    if(S.fontChoice==="custom") S.fontChoice="default";
+    save(); applyFont();
+    fontMsg={ok:true, text:"自傳字體已刪除，本機空間空出來了。"};
+    RENDERERS.themes(); toast("自傳字體已刪除");
   });
 
   $("#char-name-save",body).addEventListener("click", function(){
@@ -4960,6 +5938,11 @@ function bindWorldBookManager(body){
 
 /* ---------- 角色卡管理 ---------- */
 function addCharacterCard(parsed, avatar, source){
+  if(parsed.name==="慕斯"||parsed.name==="答疑助手"){
+    toolboxMsg={ok:false, text:"「"+parsed.name+"」是這支手機內建的答疑助手，已經在通訊和微信裡了，不用再導入一張同名角色卡。"};
+    toast("答疑助手已經在通訊裡了");
+    return null;
+  }
   var existing=null;
   (S.characterCards||[]).forEach(function(c){ if(c.name===parsed.name) existing=c; });
   var card=existing||{ id:uid("card"), createdAt:Date.now() };
@@ -4971,7 +5954,7 @@ function addCharacterCard(parsed, avatar, source){
   if(avatar) card.avatar=avatar;
   else if(!existing) card.avatar=null;
   card.source=source||"json";
-  if(!existing) S.characterCards.push(card);
+  if(!existing){ S.characterCards.push(card); seedAffection(cardContact(card), 15); }
   var quotaNote="";
   if(!save()&&card.avatar){
     card.avatar=null; save();
@@ -5131,7 +6114,7 @@ function characterCardManagerHTML(){
     var html='<div class="card"><div class="row" style="align-items:flex-start">'
       +'<span class="avatar" style="width:52px;height:52px;border-radius:16px;font-size:20px;font-weight:800;color:#8a5a2b;background:'+contact.color+'">'
       +contactAvatarHTML(contact,52)+'</span>'
-      +'<span style="flex:1;min-width:0"><b style="font-size:16px">'+esc(c.name)+'</b>'
+      +'<span style="flex:1;min-width:0"><b style="font-size:16px">'+esc(c.name)+'</b> '+affectionChipHTML(contact)
       +(c.tags&&c.tags.length?' <span class="chip">'+esc(c.tags.slice(0,3).join(" · "))+'</span>':"")
       +'<div class="muted" style="margin-top:3px">'+esc(excerpt.slice(0,80))+(excerpt.length>80?"…":"")+'</div>'
       +'</span></div>'
@@ -5189,6 +6172,8 @@ function bindCharacterCardManager(body){
       var card=characterCardById(id);
       S.characterCards=S.characterCards.filter(function(c){ return c.id!==id; });
       delete S.messages[id]; delete S.unread[id];
+      if(S.affection) delete S.affection[id];
+      if(S.phoneCache) delete S.phoneCache[id];
       if(cardViewingId===id) cardViewingId=null;
       if(openContactId===id) openContactId=null;
       if(wechatChatId===id){ wechatChatId=null; wechatView="chats"; }
@@ -5382,7 +6367,7 @@ RENDERERS.saves=function(){
     +'</div>'
     +'<div class="sec-title">存檔快照</div>'+slotsHTML
     +'<div class="sec-title">整機備份</div>'
-    +'<p class="muted">把進度、訊息、通訊錄新角色、微信朋友圈與個人資訊、微博帖子與熱搜、記憶、導入的劇本、世界書、角色卡和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、微信朋友圈與個人資訊、微博帖子與熱搜、記憶、導入的劇本、世界書、角色卡、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
@@ -5424,11 +6409,17 @@ RENDERERS.saves=function(){
         (S.apiProfiles||[]).forEach(function(pr){ if(pr.key) keepKeys[pr.id]=pr.key; });
         var d=defaultState();
         for(var k in d){ if(data[k]!==undefined) S[k]=data[k]; }
-        if(!Array.isArray(S.apiProfiles)||!S.apiProfiles.length) S.apiProfiles=defaultApiProfiles();
+        if(data.affection===undefined) S.affection={};
+        if(data.phoneCache===undefined) S.phoneCache={};
+        if(data.fontChoice===undefined) S.fontChoice="default";
+        if(data.customFont===undefined) S.customFont=null;
+        if(typeof cancelFontPreview==="function") cancelFontPreview();
+        normalizeApiProfiles();
         S.apiProfiles.forEach(function(pr){ if(!pr.key && keepKeys[pr.id]) pr.key=keepKeys[pr.id]; });
-        if(!S.apiProfiles.some(function(pr){ return pr.id===S.activeApiId; })) S.activeApiId=S.apiProfiles[0].id;
-        normalizeThemeState(); normalizeExtraState();
-        wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null;
+        if(data.apiYueqiDefaulted===undefined) S.apiYueqiDefaulted=false;
+        preferYueqiDefault();
+        normalizeThemeState(); normalizeExtraState(); migrateAssistantRename(); seedAllAffection();
+        wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; checkSelectedId=null;
         save(); applyTheme(); renderHome(); renderTabbar();
         toast("備份已導入"); RENDERERS.saves();
       }catch(err){ toast("備份檔案格式不對，導入失敗"); }
@@ -5438,7 +6429,7 @@ RENDERERS.saves=function(){
 };
 
 /* ---------- 設定 (incl. own API) ---------- */
-var apiTestMsg=null;
+var apiTestMsg=null, apiModelsBusy=false;
 RENDERERS.settings=function(){
   var body=panelBody("settings"); panelFoot("settings").innerHTML="";
   var cur=activeApi();
@@ -5450,7 +6441,7 @@ RENDERERS.settings=function(){
   }).join("");
   body.innerHTML=
     '<div class="sec-title">接自己的 API</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以保存多組 API 配置並切換，自由文遊、指令劇本與角色卡聊天會用目前選中的那組敘事，並帶上世界書、角色卡與記憶宮殿的內容。已預填三家中轉站的位址（可自行修改），Key 和模型請自己填。設定只存在這台手機本機（localStorage），Key 不會顯示在其他畫面，也不會包含在備份匯出裡。沒填完整或呼叫失敗時，會自動退回本機敘事。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以保存多組 API 配置並切換，自由文遊、指令劇本與角色卡聊天會用目前選中的那組敘事，並帶上世界書、角色卡與記憶宮殿的內容。已預填三家中轉站的位址（可自行修改），預設選中 YueqiAI，Key 和模型請自己填；模型可以按「取得模型清單」用這組的位址和 Key 拉下拉清單選。設定只存在這台手機本機（localStorage），Key 不會顯示在其他畫面，也不會包含在備份匯出裡。沒填完整或呼叫失敗時，會自動退回本機敘事。</p>'
     +'<div class="tabs" style="margin-bottom:6px">'+profileTabs
     +'<button type="button" class="tab" id="api-add">＋ 新增一組</button></div>'
     +'<label class="muted" for="api-name">配置名稱</label>'
@@ -5460,7 +6451,24 @@ RENDERERS.settings=function(){
     +'<label class="muted" for="api-key">API Key</label>'
     +'<input type="password" id="api-key" placeholder="貼上這組的 Key" value="'+esc(cur.key||"")+'" autocomplete="off" style="margin:6px 0 12px;width:100%;border:1.5px solid #e2d2f2;border-radius:14px;padding:12px 14px;font-size:15px;background:#fff;color:#3d2c46;outline:none">'
     +'<label class="muted" for="api-model">模型名稱</label>'
-    +'<input type="text" id="api-model" placeholder="填中轉站提供的模型名" value="'+esc(cur.model||"")+'" autocomplete="off" style="margin:6px 0 14px">'
+    +'<div class="row" style="align-items:stretch;margin:6px 0 8px">'
+    +'<input type="text" id="api-model" placeholder="填中轉站提供的模型名，或拉清單選" value="'+esc(cur.model||"")+'" autocomplete="off" style="flex:1;min-width:0">'
+    +'<button type="button" class="btn soft" id="api-models-fetch" style="flex:0 0 auto"'+(apiModelsBusy?" disabled":"")+'>'
+    +(apiModelsBusy?"拉取中……":(cur.models&&cur.models.length?"重新取得模型清單":"取得模型清單"))+'</button></div>'
+    +(cur.models&&cur.models.length
+      ? '<select class="wb-select" id="api-model-select" aria-label="從清單選擇模型" style="margin-bottom:8px">'
+        +'<option value="">從清單選模型（共 '+cur.models.length+' 個'+(cur.model?"，目前選中："+esc(cur.model):"")+'）</option>'
+        +(cur.model&&cur.models.indexOf(cur.model)<0
+          ? '<option value="'+esc(cur.model)+'" selected>'+esc(cur.model)+'（目前選中，不在清單裡）</option>' : "")
+        +cur.models.map(function(m){
+            return '<option value="'+esc(m)+'"'+(m===cur.model?" selected":"")+'>'
+              +esc(m)+(m===cur.model?" ✓ 目前選中":"")+'</option>';
+          }).join("")
+        +'</select>'
+        +'<p class="muted" style="margin:0 0 12px">清單已跟著這組配置保存'
+        +(cur.modelsAt?("（"+esc(new Date(cur.modelsAt).toLocaleString())+" 拉取）"):"")
+        +'，下次打開不用重拉；也可以隨時按上面重新取得。上面欄位仍可手動打字。</p>'
+      : '<p class="muted" style="margin:0 0 12px">填好位址和 Key 後按「取得模型清單」，就能從下拉選單選模型，不用手打；拉不到也可以直接在上面打字。</p>')
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="api-save">儲存這組設定</button>'
     +'<button type="button" class="btn soft" id="api-test">測試連接</button>'
     +'<button type="button" class="btn danger" id="api-delete">刪除這組</button></div>'
@@ -5472,7 +6480,7 @@ RENDERERS.settings=function(){
     +'<div class="card" style="padding-top:6px;padding-bottom:6px">'
     +'<div class="switch-row"><span class="sr-main"><b>音樂聲音</b><div class="muted">聽歌與劇本觸發的音樂</div></span>'
     +'<button type="button" class="toggle'+(S.sound?" on":"")+'" id="set-sound" aria-label="音樂聲音開關"><i></i></button></div>'
-    +'<div class="switch-row" style="border-bottom:0"><span class="sr-main"><b>主題（鎖屏／桌布／圖標）</b><div class="muted">鎖屏：'+esc(wallLabel(S.wallLock))+' · 桌布：'+esc(wallLabel(S.wallHome))+'</div></span>'
+    +'<div class="switch-row" style="border-bottom:0"><span class="sr-main"><b>主題（鎖屏／桌布／圖標／字體）</b><div class="muted">鎖屏：'+esc(wallLabel(S.wallLock))+' · 桌布：'+esc(wallLabel(S.wallHome))+'</div></span>'
     +'<button type="button" class="small-btn" data-open-app="themes">更換</button></div></div>'
 
     +'<div class="sec-title">下載與備份</div>'
@@ -5512,7 +6520,7 @@ RENDERERS.settings=function(){
   $("#api-add",body).addEventListener("click", function(){
     saveCurrentProfile();
     var id="api"+Date.now();
-    S.apiProfiles.push({id:id, name:"新配置", base:"", key:"", model:""});
+    S.apiProfiles.push({id:id, name:"新配置", base:"", key:"", model:"", models:[]});
     S.activeApiId=id; save(); apiTestMsg=null; RENDERERS.settings();
   });
   $("#api-delete",body).addEventListener("click", function(){
@@ -5529,19 +6537,66 @@ RENDERERS.settings=function(){
       : "已儲存，但這組還沒填完整（位址、Key、模型都要有），自由文遊會先用本機敘事。"};
     RENDERERS.settings();
   });
+  function parseModelList(data){
+    if(Array.isArray(data)) return cleanModelList(data);
+    if(data&&Array.isArray(data.data)) return cleanModelList(data.data);
+    if(data&&Array.isArray(data.models)) return cleanModelList(data.models);
+    return [];
+  }
+  function fetchModelList(cfg, profileId){
+    return fetch(cfg.base.replace(/\/+$/,"")+"/models",
+      {headers:{"Authorization":"Bearer "+cfg.key}})
+      .then(function(res){
+        if(!res.ok) throw new Error("HTTP "+res.status);
+        return res.json().catch(function(){ return {}; });
+      })
+      .then(function(data){
+        var models=parseModelList(data);
+        if(!models.length) throw new Error("回傳裡沒有模型清單");
+        S.apiProfiles.forEach(function(pr){
+          if(pr.id===profileId){ pr.models=models; pr.modelsAt=Date.now(); }
+        });
+        save();
+        return models;
+      });
+  }
+  var modelSelect=$("#api-model-select",body);
+  if(modelSelect) modelSelect.addEventListener("change", function(){
+    if(!modelSelect.value) return;
+    $("#api-model",body).value=modelSelect.value;
+    var cfg=saveCurrentProfile();
+    apiTestMsg={ok:true, text:"已選模型「"+cfg.model+"」並儲存到「"+cfg.name+"」這組配置。"};
+    RENDERERS.settings();
+  });
+  $("#api-models-fetch",body).addEventListener("click", function(){
+    var cfg=saveCurrentProfile();
+    if(!cfg.base||!cfg.key){
+      apiTestMsg={ok:false, text:"先填好這組的 API 位址和 Key，再按「取得模型清單」。模型名稱可以先空著，拉到清單再選。"}; RENDERERS.settings(); return;
+    }
+    var profileId=S.activeApiId;
+    apiModelsBusy=true;
+    apiTestMsg={ok:true, text:"正在向「"+cfg.name+"」取得模型清單……"}; RENDERERS.settings();
+    fetchModelList(cfg, profileId).then(function(models){
+      apiModelsBusy=false;
+      apiTestMsg={ok:true, text:"已取得 "+models.length+" 個模型，清單已跟著這組配置保存。點下面的下拉選單選一個，選中的會標 ✓。"};
+      if(currentApp==="settings") RENDERERS.settings();
+    }).catch(function(err){
+      apiModelsBusy=false;
+      apiTestMsg={ok:false, text:"模型清單拉取失敗（"+(err&&err.message?err.message:"網路錯誤")
+        +"）。常見原因：中轉站不支援 /models 端點、被 CORS 擋下、或位址／Key 填錯。沒關係，模型名稱欄位仍可手動打字，照常儲存使用"
+        +((activeApi().models&&activeApi().models.length)?"；之前拉到的清單也還留著。":"。")};
+      if(currentApp==="settings") RENDERERS.settings();
+    });
+  });
   $("#api-test",body).addEventListener("click", function(){
     var cfg=saveCurrentProfile();
     if(!cfg.base||!cfg.key||!cfg.model){
       apiTestMsg={ok:false, text:"請先把這組的 API 位址、Key、模型名稱都填好再測試。"}; RENDERERS.settings(); return;
     }
     apiTestMsg={ok:true, text:"測試連接中……"}; RENDERERS.settings();
-    fetch(apiUrl("/models"), {headers:{"Authorization":"Bearer "+cfg.key}})
-      .then(function(res){
-        if(!res.ok) throw new Error("HTTP "+res.status);
-        return res.json().catch(function(){ return {}; });
-      })
-      .then(function(){
-        apiTestMsg={ok:true, text:"連接成功！「"+cfg.name+"」可以用，自由文遊會用模型「"+cfg.model+"」敘事。"};
+    fetchModelList(cfg, S.activeApiId)
+      .then(function(models){
+        apiTestMsg={ok:true, text:"連接成功！「"+cfg.name+"」可以用，自由文遊會用模型「"+cfg.model+"」敘事。順便取得了 "+models.length+" 個模型，清單已保存，可在上面下拉選單換模型。"};
         if(currentApp==="settings") RENDERERS.settings();
       })
       .catch(function(err){
@@ -5563,7 +6618,7 @@ RENDERERS.settings=function(){
     openContactId=null; mainlineView="list"; editingIndex=null; createMsg=null;
     wechatView="chats"; wechatChatId=null; momentCommentId=null; wxSearch="";
     weiboView="feed"; weiboQuery=""; weiboCommentId=null; weiboDraft="";
-    wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; toolboxMsg=null;
+    wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; toolboxMsg=null; checkSelectedId=null;
     stopMusic();
     closeApp(); toast("已清除全部資料，回到剛開機的樣子");
   });
