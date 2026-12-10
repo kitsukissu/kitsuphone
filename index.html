@@ -301,6 +301,20 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .list-row .lr-sub{font-size:12.5px;color:#93839f;margin-top:2px;line-height:1.5}
 .small-btn{min-height:38px;padding:0 13px;border-radius:999px;background:#efe4fb;color:#7a55ad;font-size:13px;font-weight:700;flex:0 0 auto}
 .small-btn.danger{background:#ffe3ea;color:#c93a5e}
+.reroll-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #e6d6f5}
+.reroll-note{font-size:12px;line-height:1.6;flex:1;min-width:180px}
+.dm-tag{display:inline-block;margin:9px 0;padding:7px 12px;border:1.5px dashed #b388e8;border-radius:999px;background:#f3eaff;color:#6d45a8;font-size:13px;line-height:1.55}
+.dm-btn{flex:0 0 auto;align-self:center}
+#dm-overlay{position:absolute;inset:0;z-index:65;background:rgba(43,28,64,.45);display:none;align-items:flex-end}
+#dm-overlay.show{display:flex}
+.dm-sheet{background:#faf6ff;width:100%;max-height:88%;overflow:auto;border-radius:28px 28px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(50,25,85,.35)}
+.dm-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.dm-mode{text-align:left;background:#fff;border:1.5px solid #e2d2f2;border-radius:16px;padding:12px 14px;color:#3d2c46}
+.dm-mode b{display:block;font-size:15px;margin-bottom:3px}
+.dm-mode span{font-size:12.5px;color:#8a739e;line-height:1.5}
+.dm-mode.on{border-color:#b388e8;background:#f3eaff}
+.dm-list-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #eadff5;border-radius:14px;padding:10px 12px;margin-top:8px}
+.dm-list-item span{flex:1;min-width:0;font-size:14px;line-height:1.55}
 .switch-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid #f0e6f9}
 .switch-row .sr-main{flex:1}
 .toggle{flex:0 0 auto;width:54px;height:32px;border-radius:99px;background:#e2d2f2;position:relative;transition:background .25s;padding:0}
@@ -335,6 +349,56 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .font-preview-card{background:linear-gradient(150deg,#fff7fb,#f3eafd);border:1.5px dashed #d9bde8;border-radius:20px;padding:16px;margin-bottom:13px}
 .font-preview-card .fp-story{font-size:17px;line-height:1.85}
 .photo-tile{aspect-ratio:1;border-radius:14px;display:flex;align-items:flex-end;padding:8px;color:#fff;font-size:11.5px;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.35)}
+.target-chip{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#ffd9ec,#e3c8ff);color:#7a3d6e;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.avatar-upload{position:relative;cursor:pointer}
+.avatar-upload input{display:none}
+.avatar-cam{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#8b6bb8;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff;z-index:2;pointer-events:none}
+.avatar-cam svg{width:11px;height:11px}
+.row-main-btn{flex:1;min-width:0;text-align:left;padding:0}
+.cr-last{display:block}
+.detail-head{text-align:center;padding:22px 16px 18px}
+.detail-avatar{width:96px;height:96px;border-radius:30px;font-size:36px;font-weight:800;color:#8a5a2b;margin:0 auto}
+.threshold-row{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
+.threshold-row input[type=range]{flex:1;min-width:0}
+.threshold-num{width:78px!important;flex:0 0 auto;text-align:center;padding:9px 8px!important}
+/* weather widget + weather / calendar apps */
+.weather-widget{display:flex;align-items:stretch;gap:0;padding:10px 8px}
+.weather-widget button{display:flex;align-items:center;gap:9px;text-align:left;padding:4px 10px;min-height:48px;color:#43304f}
+.weather-widget .ww-main{flex:1.15;min-width:0}
+.weather-widget .ww-cal{flex:1;min-width:0;border-left:1px solid rgba(138,90,43,.22)}
+.weather-widget .ww-ic{flex:0 0 auto;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#8fd0f5,#4a90d9)}
+.weather-widget .ww-cal .ww-ic{background:linear-gradient(145deg,#ff9ec7,#c86dd7)}
+.weather-widget .ww-temp{font-size:21px;font-weight:800;line-height:1.1}
+.weather-widget .ww-sub{font-size:12px;opacity:.82;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weather-widget .ww-cal-title{font-size:13.5px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:760px){.weather-widget{padding:7px 6px}.weather-widget button{min-height:42px}.weather-widget .ww-ic{width:36px;height:36px}}
+.wx-today{text-align:center;padding:24px 16px 18px}
+.wx-today .wx-big-ic{width:88px;height:88px;border-radius:28px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:#fff}
+.wx-today .wx-temp{font-size:46px;font-weight:800;line-height:1.05}
+.forecast-row{display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px solid #f0e6f9}
+.forecast-row .fc-ic{flex:0 0 auto;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dow{text-align:center;font-size:12px;font-weight:800;color:#93839f;padding:4px 0}
+.cal-day{position:relative;min-height:52px;border-radius:14px;background:#fff;border:1.5px solid #f0e6f9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;font-weight:700;color:#43304f;padding:4px 0}
+.cal-day.other{opacity:.38}
+.cal-day.today{border-color:#b388e8}
+.cal-day.selected{background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;border-color:transparent}
+.cal-dots{display:flex;gap:3px;min-height:6px}
+.cal-dots i{width:6px;height:6px;border-radius:50%;background:#b388e8;display:block}
+.cal-dots i.script{background:#ff5e8a}
+.cal-day.selected .cal-dots i{background:#fff}
+input[type=time]{width:100%;border:1.5px solid #e2d2f2;border-radius:14px;padding:12px 14px;font-size:15px;background:#fff;color:#3d2c46;outline:none;font-family:inherit}
+/* per-script wallet */
+.wallet-hero{text-align:center;padding:24px 16px 18px;background:linear-gradient(145deg,#fff7e8,#ffe3ec)}
+.wallet-hero .wallet-ic{width:76px;height:76px;border-radius:24px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#f6c453,#e08a4a);box-shadow:0 10px 24px rgba(224,138,74,.3)}
+.wallet-balance{font-size:38px;font-weight:800;line-height:1.15;color:#43304f;overflow-wrap:anywhere}
+.wallet-tx{display:flex;gap:11px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid #f0e6f9}
+.wallet-tx:last-child{border-bottom:0}
+.wallet-tx .tx-amt{flex:0 0 auto;font-weight:800;text-align:right}
+.wallet-tx .tx-in{color:#1e8a54}.wallet-tx .tx-out{color:#c93a5e}
+.wallet-setup-amount{font-size:22px!important;font-weight:800;text-align:center}
+.choice-btn:disabled{opacity:.58;cursor:not-allowed}
+.choice-blocked{display:block;margin-top:5px;font-size:12.5px;font-weight:700;color:#c93a5e}
 
 /* toast / banner */
 #banner{position:absolute;top:52px;left:14px;right:14px;z-index:70;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:12px 15px;display:flex;gap:11px;align-items:flex-start;box-shadow:0 14px 34px rgba(50,25,85,.3);transform:translateY(-140%);transition:transform .45s cubic-bezier(.3,.85,.3,1);text-align:left;width:calc(100% - 28px)}
@@ -570,6 +634,18 @@ body.local-file #stage{padding:0}
             <span class="cw-status" id="char-status">在窗邊看月亮，等你開新劇本。</span>
           </span>
         </button>
+        <div class="widget weather-widget" id="weather-widget">
+          <button class="ww-main" id="weather-widget-main" type="button" aria-label="打開天氣">
+            <span class="ww-ic" id="ww-icon"></span>
+            <span style="min-width:0"><span class="ww-temp" id="ww-temp">--°</span>
+            <span class="ww-sub" id="ww-cond" style="display:block">天氣載入中</span></span>
+          </button>
+          <button class="ww-cal" id="weather-widget-cal" type="button" aria-label="打開行事曆">
+            <span class="ww-ic" id="ww-cal-icon"></span>
+            <span style="min-width:0"><span class="ww-cal-title" id="ww-cal-title">今天行程</span>
+            <span class="ww-sub" id="ww-cal-sub" style="display:block">載入中</span></span>
+          </button>
+        </div>
         <button class="widget progress-widget" id="progress-widget" type="button">
           <span class="pw-top"><span>主線進度</span><span id="pw-round">尚未開始</span></span>
           <span class="pw-title" id="pw-title">挑一個模擬器開始吧</span>
@@ -593,6 +669,7 @@ body.local-file #stage{padding:0}
     <span style="min-width:0"><b id="banner-title">通知</b><span id="banner-body"></span></span>
   </button>
   <div id="toast" role="status"></div>
+  <div id="dm-overlay"></div>
   <div id="preview-help" role="alert">
     <h2>這裡是預覽，點不動是正常的</h2>
     <p>你現在是用「檔案」或網盤的預覽打開它，預覽只會顯示畫面、不會執行程式，所以按鈕沒有反應，不是檔案壞掉。</p>
@@ -703,7 +780,14 @@ var ICONS = {
   flame:'<path d="M12 3c1 3.5-3.5 5-3.5 8.5a3.5 3.5 0 0 0 7 0c0-1.5-.8-2.6-1.6-3.8C15.6 9.4 17 11 17 13.5A5.5 5.5 0 0 1 6.5 13C6.5 8.5 11 6.5 12 3z"/>',
   find:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',
   camera:'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-  lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.2" r="1.4"/>'
+  lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.2" r="1.4"/>',
+  cloud:'<path d="M7 18h10.5a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.6 11 3.8 3.8 0 0 0 7 18z"/>',
+  rain:'<path d="M7 15h10.5a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.6 8 3.8 3.8 0 0 0 7 15z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/>',
+  storm:'<path d="M7 14h10.5a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.6 7 3.8 3.8 0 0 0 7 14z"/><path d="M12.5 14.5L10 18h2.6L11 21.5"/>',
+  snow:'<path d="M7 14h10.5a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.6 7 3.8 3.8 0 0 0 7 14z"/><path d="M8.5 17.5h.01M12.5 19.5h.01M16.5 17.5h.01M10.5 21h.01M14.5 21h.01"/>',
+  fog:'<path d="M7 13h10.5a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.6 6 3.8 3.8 0 0 0 7 13z"/><path d="M5 17h14M7 20.5h10"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 17.5h.01M12 17.5h.01"/>',
+  wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 8h13a3 3 0 0 1 3 3v2h-4.5a2.5 2.5 0 0 1 0-5H20"/><path d="M16.8 13.5h.01"/>'
 };
 function icon(name, size){
   return '<svg width="'+(size||26)+'" height="'+(size||26)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.sparkles)+'</svg>';
@@ -736,6 +820,10 @@ function defaultState(){
     memory:{ scripts:{}, notes:[] },
     free:{ turn:0, place:"月台邊的小站", affinity:10, log:[], choices:[] },
     extraContacts:[], affection:{}, phoneCache:{},
+    romanceMarks:{}, customAvatars:{}, checkPhoneThreshold:60,
+    weather:null, calendarEvents:[],
+    wallets:{}, activeWalletKey:"",
+    dmNotes:{free:{once:[],always:[]},scripts:{}},
     worldBooks:[], globalWorldBookId:"", scriptWorldBooks:{},
     characterCards:[],
     wechat:{ profile:{ name:"kitsu", gender:"未設定", region:"未設定", signature:"", wxid:"kitsu_phone", avatar:null },
@@ -792,14 +880,22 @@ function normalizeThemeState(){
   if(typeof S.iconShape!=="string" || !/^[a-z]+$/.test(S.iconShape)) S.iconShape="squircle";
   if(["default","rounded","serif","kai","mono","custom"].indexOf(S.fontChoice)<0) S.fontChoice="default";
   var cf=S.customFont;
-  if(!cf||typeof cf!=="object"||typeof cf.data!=="string"
-     ||!/^data:font\/(ttf|otf|woff|woff2);base64,[A-Za-z0-9+/=]+$/.test(cf.data)){
+  /* customFont in localStorage is metadata only ({name,format,size,
+     stored:"idb"}); the font file itself lives in IndexedDB. A legacy
+     {data:"data:font/...;base64,..."} shape (old saves / old backups)
+     is kept as-is here and migrated to IndexedDB at startup. */
+  var cfDataOk=!!(cf&&typeof cf==="object"&&typeof cf.data==="string"
+     &&/^data:font\/(ttf|otf|woff|woff2);base64,[A-Za-z0-9+/=]+$/.test(cf.data));
+  var cfMetaOk=!!(cf&&typeof cf==="object"&&cf.stored==="idb"
+     &&["ttf","otf","woff","woff2"].indexOf(cf.format)>=0);
+  if(!cfDataOk&&!cfMetaOk){
     S.customFont=null;
   }else{
     S.customFont={ name:(typeof cf.name==="string"?cf.name.slice(0,80):"自傳字體")||"自傳字體",
-      format:cf.data.slice(10,cf.data.indexOf(";")),
-      size:(typeof cf.size==="number"&&isFinite(cf.size))?Math.max(0,Math.floor(cf.size)):0,
-      data:cf.data };
+      format:cfDataOk?cf.data.slice(10,cf.data.indexOf(";")):cf.format,
+      size:(typeof cf.size==="number"&&isFinite(cf.size))?Math.max(0,Math.floor(cf.size)):0 };
+    if(cfDataOk) S.customFont.data=cf.data;
+    else S.customFont.stored="idb";
   }
   if(S.fontChoice==="custom"&&!S.customFont) S.fontChoice="default";
 }
@@ -875,12 +971,14 @@ function normalizeExtraState(){
             order:typeof e.order==="number"&&isFinite(e.order)?e.order:ei };
         }) };
   });
+  /* 有世界書就一定掛一本：舊存檔的未掛載狀態（全域空著、
+     劇本綁了舊的無書標記）在這裡清掉，改掛現有的書；一本都沒有時才空著 */
   if(typeof S.globalWorldBookId!=="string"||!S.worldBooks.some(function(b){ return b.id===S.globalWorldBookId; }))
-    S.globalWorldBookId="";
+    S.globalWorldBookId=S.worldBooks.length?S.worldBooks[S.worldBooks.length-1].id:"";
   if(!S.scriptWorldBooks||typeof S.scriptWorldBooks!=="object"||Array.isArray(S.scriptWorldBooks)) S.scriptWorldBooks={};
   Object.keys(S.scriptWorldBooks).forEach(function(k){
     var v=S.scriptWorldBooks[k];
-    if(v!=="__none"&&!S.worldBooks.some(function(b){ return b.id===v; })) delete S.scriptWorldBooks[k];
+    if(!S.worldBooks.some(function(b){ return b.id===v; })) delete S.scriptWorldBooks[k];
   });
   if(!Array.isArray(S.characterCards)) S.characterCards=[];
   S.characterCards=S.characterCards.filter(function(c){
@@ -913,6 +1011,99 @@ function normalizeExtraState(){
     clean.seed=typeof pc.seed==="number"&&isFinite(pc.seed)?Math.floor(pc.seed):0;
     clean.generatedAt=typeof pc.generatedAt==="number"?pc.generatedAt:Date.now();
     S.phoneCache[id]=clean;
+  });
+  /* 攻略對象標記 / 玩家自換頭像 / 查手機門檻 also arrive via backup */
+  if(typeof S.checkPhoneThreshold!=="number"||!isFinite(S.checkPhoneThreshold)) S.checkPhoneThreshold=60;
+  S.checkPhoneThreshold=Math.max(10,Math.min(100,Math.round(S.checkPhoneThreshold)));
+  if(!S.romanceMarks||typeof S.romanceMarks!=="object"||Array.isArray(S.romanceMarks)) S.romanceMarks={};
+  Object.keys(S.romanceMarks).forEach(function(id){
+    if(!/^[A-Za-z0-9_-]+$/.test(id)||typeof S.romanceMarks[id]!=="boolean") delete S.romanceMarks[id];
+  });
+  if(!S.customAvatars||typeof S.customAvatars!=="object"||Array.isArray(S.customAvatars)) S.customAvatars={};
+  Object.keys(S.customAvatars).forEach(function(id){
+    if(!/^[A-Za-z0-9_-]+$/.test(id)||!isSafeImgData(S.customAvatars[id])) delete S.customAvatars[id];
+  });
+  /* world weather override (today only) + calendar events */
+  var w=S.weather;
+  if(!w||typeof w!=="object"||typeof w.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(w.date)
+     ||["sunny","cloudy","overcast","rain","storm","snow","fog"].indexOf(w.cond)<0){
+    S.weather=null;
+  }else{
+    S.weather={ date:w.date, cond:w.cond,
+      temp:(typeof w.temp==="number"&&isFinite(w.temp))?Math.round(w.temp):null,
+      humidity:(typeof w.humidity==="number"&&isFinite(w.humidity))?Math.max(0,Math.min(100,Math.round(w.humidity))):null,
+      source:["manual","script"].indexOf(w.source)>=0?w.source:"manual" };
+  }
+  if(!Array.isArray(S.calendarEvents)) S.calendarEvents=[];
+  S.calendarEvents=S.calendarEvents.filter(function(e){
+    return e&&typeof e==="object"&&typeof e.date==="string"
+      &&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&cleanStr(e.title,80).trim();
+  }).slice(0,500).map(function(e){
+    return { id:(typeof e.id==="string"&&/^[A-Za-z0-9_-]+$/.test(e.id))?e.id:uid("cal"),
+      date:e.date,
+      time:(typeof e.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time))?e.time:"",
+      title:cleanStr(e.title,80).trim(), note:cleanStr(e.note,300),
+      source:e.source==="script"?"script":"mine",
+      scriptTitle:cleanStr(e.scriptTitle,80) };
+  });
+  /* wallets are per script (plus "free"); never one shared balance */
+  if(!S.wallets||typeof S.wallets!=="object"||Array.isArray(S.wallets)) S.wallets={};
+  Object.keys(S.wallets).slice(100).forEach(function(k){ delete S.wallets[k]; });
+  Object.keys(S.wallets).forEach(function(key){
+    var w=S.wallets[key];
+    if(!/^(free|builtin:[A-Za-z0-9_-]+|imported:\d+)$/.test(key)||!w||typeof w!=="object"||Array.isArray(w)){
+      delete S.wallets[key]; return;
+    }
+    function moneyNum(v,fallback){
+      return (typeof v==="number"&&isFinite(v))?Math.max(0,Math.round(v)):fallback;
+    }
+    var txs=Array.isArray(w.transactions)?w.transactions:[];
+    S.wallets[key]={
+      scriptKey:key,
+      title:cleanStr(w.title,80)||(key==="free"?"自由文遊":key),
+      balance:moneyNum(w.balance,0),
+      startingBalance:moneyNum(w.startingBalance,moneyNum(w.balance,0)),
+      currency:cleanStr(w.currency,12)||"元",
+      moneyVar:cleanStr(w.moneyVar,30),
+      startingReason:cleanStr(w.startingReason,300),
+      setupHash:cleanStr(w.setupHash,80),
+      createdAt:typeof w.createdAt==="number"?w.createdAt:Date.now(),
+      updatedAt:typeof w.updatedAt==="number"?w.updatedAt:Date.now(),
+      transactions:txs.filter(function(t){
+        return t&&typeof t==="object"&&typeof t.amount==="number"&&isFinite(t.amount)&&t.amount!==0;
+      }).slice(-300).map(function(t){
+        return { id:(typeof t.id==="string"&&/^[A-Za-z0-9_-]+$/.test(t.id))?t.id:uid("tx"),
+          ts:typeof t.ts==="number"?t.ts:Date.now(),
+          amount:Math.round(t.amount),
+          balanceAfter:moneyNum(t.balanceAfter,0),
+          label:cleanStr(t.label,120)||"劇情收支",
+          note:cleanStr(t.note,300),
+          source:cleanStr(t.source,30)||"story" };
+      })
+    };
+  });
+  if(typeof S.activeWalletKey!=="string"||!/^(free|builtin:[A-Za-z0-9_-]+|imported:\d+)?$/.test(S.activeWalletKey))
+    S.activeWalletKey="";
+  /* pending @dm director notes, per AI context (free / each script):
+     once notes are consumed by the next segment, always notes stay
+     in the list and apply every turn until deleted */
+  if(!S.dmNotes||typeof S.dmNotes!=="object"||Array.isArray(S.dmNotes))
+    S.dmNotes={free:{once:[],always:[]},scripts:{}};
+  function cleanDmList(v){
+    return Array.isArray(v)?v.filter(function(x){ return typeof x==="string"&&x.trim(); })
+      .map(function(x){ return x.trim().slice(0,300); }).slice(-30):[];
+  }
+  function cleanDmBox(v){
+    if(Array.isArray(v)) return {once:cleanDmList(v).slice(-10),always:[]};
+    if(!v||typeof v!=="object") return {once:[],always:[]};
+    return {once:cleanDmList(v.once).slice(-10),always:cleanDmList(v.always)};
+  }
+  S.dmNotes.free=cleanDmBox(S.dmNotes.free);
+  if(!S.dmNotes.scripts||typeof S.dmNotes.scripts!=="object"||Array.isArray(S.dmNotes.scripts)) S.dmNotes.scripts={};
+  Object.keys(S.dmNotes.scripts).forEach(function(k){
+    if(!/^(builtin:[A-Za-z0-9_-]+|imported:\d+)$/.test(k)){ delete S.dmNotes.scripts[k]; return; }
+    S.dmNotes.scripts[k]=cleanDmBox(S.dmNotes.scripts[k]);
+    if(!S.dmNotes.scripts[k].once.length&&!S.dmNotes.scripts[k].always.length) delete S.dmNotes.scripts[k];
   });
 }
 /* one 查手機 content set: his messages / photos / notes / searches /
@@ -1035,14 +1226,21 @@ function worldBookById(id){
   (S.worldBooks||[]).forEach(function(b){ if(b.id===id) found=b; });
   return found;
 }
+/* the book mounted globally: the chosen one, or (old saves / first
+   book just added) the most recently added book. Null only when
+   the player has no world book at all. */
+function globalWorldBook(){
+  var book=worldBookById(S.globalWorldBookId);
+  if(book) return book;
+  var books=S.worldBooks||[];
+  return books.length?books[books.length-1]:null;
+}
 function effectiveWorldBook(scriptKey){
   if(scriptKey&&S.scriptWorldBooks&&Object.prototype.hasOwnProperty.call(S.scriptWorldBooks,scriptKey)){
-    var bound=S.scriptWorldBooks[scriptKey];
-    if(bound==="__none") return null;
-    var book=worldBookById(bound);
+    var book=worldBookById(S.scriptWorldBooks[scriptKey]);
     if(book) return book;
   }
-  return worldBookById(S.globalWorldBookId);
+  return globalWorldBook();
 }
 function keyMatches(key, text){
   if(!key||!text) return false;
@@ -1165,19 +1363,20 @@ function parseCharacterCardData(data){
 }
 function worldBookSelectHTML(kind, scriptKey){
   var books=S.worldBooks||[];
-  var globalBook=worldBookById(S.globalWorldBookId);
+  if(!books.length)
+    return '<span class="muted" style="flex:1;min-width:0;line-height:1.6">還沒有世界書，去工具箱新增／導入一本，就會自動掛上；沒有書也能照常開玩。</span>';
+  var globalBook=globalWorldBook();
   var opts="";
   if(kind==="global"){
-    opts+='<option value=""'+(!S.globalWorldBookId?" selected":"")+'>不掛世界書</option>';
     books.forEach(function(b){
-      opts+='<option value="'+esc(b.id)+'"'+(S.globalWorldBookId===b.id?" selected":"")+'>'+esc(b.name)+'（'+b.entries.length+' 條）</option>';
+      opts+='<option value="'+esc(b.id)+'"'+(globalBook&&globalBook.id===b.id?" selected":"")+'>'+esc(b.name)+'（'+b.entries.length+' 條）</option>';
     });
     return '<select class="wb-select" data-wb-global aria-label="全域掛載的世界書">'+opts+'</select>';
   }
   var bound=(S.scriptWorldBooks&&Object.prototype.hasOwnProperty.call(S.scriptWorldBooks,scriptKey))
     ?S.scriptWorldBooks[scriptKey]:"";
-  opts+='<option value=""'+(bound===""?" selected":"")+'>跟隨全域'+(globalBook?"（"+esc(globalBook.name)+"）":"（未掛）")+'</option>';
-  opts+='<option value="__none"'+(bound==="__none"?" selected":"")+'>不掛世界書</option>';
+  if(!worldBookById(bound)) bound="";
+  opts+='<option value=""'+(bound===""?" selected":"")+'>跟隨全域（'+esc(globalBook.name)+'）</option>';
   books.forEach(function(b){
     opts+='<option value="'+esc(b.id)+'"'+(bound===b.id?" selected":"")+'>'+esc(b.name)+'（'+b.entries.length+' 條）</option>';
   });
@@ -1186,10 +1385,10 @@ function worldBookSelectHTML(kind, scriptKey){
 function bindWorldBookSelects(root, after){
   $$("[data-wb-global]",root).forEach(function(sel){
     sel.addEventListener("change", function(){
-      S.globalWorldBookId=sel.value||"";
+      if(worldBookById(sel.value)) S.globalWorldBookId=sel.value;
       save();
-      var b=worldBookById(S.globalWorldBookId);
-      toast(b?"全域世界書已掛上《"+b.name+"》":"已取消全域世界書");
+      var b=globalWorldBook();
+      toast(b?"全域世界書已掛上《"+b.name+"》":"還沒有世界書");
       if(after) after();
     });
   });
@@ -1201,8 +1400,7 @@ function bindWorldBookSelects(root, after){
       else S.scriptWorldBooks[key]=sel.value;
       save();
       var b=effectiveWorldBook(key);
-      toast(sel.value==="__none"?"這個劇本不掛世界書"
-        :b?"這個劇本的世界書：《"+b.name+"》":"這個劇本跟隨全域（目前未掛）");
+      toast(b?"這個劇本的世界書：《"+b.name+"》":"還沒有世界書，去工具箱新增一本吧");
       if(after) after();
     });
   });
@@ -1343,7 +1541,7 @@ var BUILTIN_SCRIPTS = [
     description: "經營一家巷口小店：進貨、招呼客人、應付房東，把人氣衝上去。",
     icon: "store",
     variables: { 金幣: 120, 人氣: 10, 心情: 50 },
-    characters: ["小葵", "市場阿姨", "房東"],
+    characters: ["小葵", "市場阿姨", "房東"], targets: ["小葵"],
     hotsearch: {
       default: [
         { topic: "巷口小店試營運最後一天", tag: "新", heat: "86萬" },
@@ -1412,7 +1610,8 @@ var BUILTIN_SCRIPTS = [
       noon: {
         text: "中午十二點，店裡坐了七成滿。靠窗的客人把丁香拿鐵拍了又拍，角落的大學生攤開筆記，吧檯邊的老先生照例點了最便宜的那杯，卻把零錢留在了小費罐裡。你在櫃檯和桌子之間穿梭，圍裙口袋裡的手機忽然震了一下。\n\n是房東傳來的訊息，短短一行：「下午三點我過去看看，試營運成績就看今天了。」你的心跳快了一拍，差點把手裡的杯子放歪。\n\n還有三個小時。店裡的笑聲和杯盤聲交織在一起，你告訴自己：先把眼前的每一位客人顧好，其他的，交給今天的努力。",
         place: "店內・中午",
-        actions: [{ type: "hot", topic: "巷口小店中午坐滿了", tag: "熱", heat: "212萬" }],
+        actions: [{ type: "hot", topic: "巷口小店中午坐滿了", tag: "熱", heat: "212萬" },
+          { type: "calendar", title: "房東來店裡看試營運成績", date: "今天", time: "15:00" }],
         choices: [
           { text: "深呼吸，繼續把每位客人顧好", goto: "afternoon", effects: { 心情: 5 },
             actions: [{ type: "message", sender: "房東", body: "下午三點我過去看看，試營運成績就看今天了。" }] },
@@ -1459,8 +1658,8 @@ var BUILTIN_SCRIPTS = [
     title: "雨夜書店",
     description: "在只在雨夜開門的書店打工，每本書都藏著一個客人的秘密。",
     icon: "book",
-    variables: { 線索: 0, 好感: 10, 膽量: 30 },
-    characters: ["風衣客人", "雨夜書店"],
+    variables: { 線索: 0, 好感: 10, 膽量: 30 }, startMoney: 3000, currency: "元",
+    characters: ["風衣客人", "雨夜書店"], targets: ["風衣客人"],
     hotsearch: {
       default: [
         { topic: "雨夜書店今晚開門嗎", tag: "新", heat: "118萬" },
@@ -1489,6 +1688,7 @@ var BUILTIN_SCRIPTS = [
     start: "start",
     nodes: {
       start: {
+        weather: "雨",
         text: "雨下得正大，雨點敲在鐵皮屋簷上，像有人在樓上撒了一把豆子。你收起傘，推開「雨夜書店」那扇沉重的木門，門鈴發出一聲沙啞的輕響，舊紙和木頭的味道迎面而來。\n\n店裡只亮著櫃檯上一盞綠罩檯燈。老闆不在，檯燈下壓著一張紙條，字跡工整得像印刷的：「今晚有位客人會來找一本不存在的書，不要讓他失望。」\n\n你把紙條讀了三遍，抬頭看向一排排在昏暗中沉默的書架。窗外雨聲如瀑，今晚注定不會是普通的一晚。",
         place: "雨夜書店",
         choices: [
@@ -1569,8 +1769,8 @@ var BUILTIN_SCRIPTS = [
     title: "星塵學院",
     description: "轉學到魔法學院的第一週：上課、交朋友，準備星塵祭的演出。",
     icon: "sparkles",
-    variables: { 魔力: 20, 學分: 0, 好感: 10 },
-    characters: ["諾諾"],
+    variables: { 魔力: 20, 學分: 0, 好感: 10 }, startMoney: 2000, currency: "元",
+    characters: ["諾諾"], targets: ["諾諾"],
     hotsearch: {
       default: [
         { topic: "星塵學院轉學生來了", tag: "新", heat: "92萬" },
@@ -1654,7 +1854,8 @@ var BUILTIN_SCRIPTS = [
       festival: {
         text: "星塵祭當晚，大廳的穹頂灑滿星光，銀河在頭頂緩緩流淌，全校師生擠滿了座位，連畫像們都從走廊探出頭來。布丁脖子上繫著一個小小的蝴蝶結，蹲在後台的譜架上，神情莊重得像要上戰場。\n\n「下一組，流星雨合唱。」主持人的聲音落下，燈光暗了下來。諾諾站在你身邊，在黑暗中小聲說：「別緊張，跟著星塵走就好。你只要記得，我們是一起的。」\n\n音樂響起的第一個音符，穹頂的星星一顆一顆亮了起來。輪到你了。",
         place: "星塵祭大廳",
-        actions: [{ type: "hot", topic: "星塵祭今晚開演", tag: "熱", heat: "388萬" }],
+        actions: [{ type: "hot", topic: "星塵祭今晚開演", tag: "熱", heat: "388萬" },
+          { type: "calendar", title: "星塵祭演出", date: "今天", time: "19:00", note: "流星雨合唱壓軸，布丁也要上台" }],
         choices: [
           { text: "把所有魔力凝成一盞大燈", goto: "ending_star", condition: "魔力>=35" },
           { text: "和諾諾一起完成流星雨合唱", goto: "ending_friend", condition: "好感>=30" },
@@ -1697,8 +1898,102 @@ function parseActions(arr){
     else if(a.type==="hot"||a.type==="hotsearch"||a.type==="trending")
       actions.push({type:"hot", topic:typeof a.topic==="string"?a.topic:typeof a.title==="string"?a.title:body,
         tag:typeof a.tag==="string"?a.tag:"熱", heat:typeof a.heat==="string"?a.heat:""});
+    else if(a.type==="weather")
+      actions.push({type:"weather",
+        weather:typeof a.weather==="string"?a.weather:typeof a.condition==="string"?a.condition
+          :typeof a.cond==="string"?a.cond:body||sender,
+        temp:typeof a.temp==="number"?a.temp:undefined,
+        humidity:typeof a.humidity==="number"?a.humidity:undefined});
+    else if(a.type==="calendar"||a.type==="event"||a.type==="schedule")
+      actions.push({type:"calendar",
+        title:typeof a.title==="string"?a.title:sender||body,
+        date:typeof a.date==="string"?a.date:typeof a.when==="string"?a.when
+          :typeof a.day==="string"?a.day:undefined,
+        days:typeof a.days==="number"?a.days:undefined,
+        time:typeof a.time==="string"?a.time:"",
+        note:typeof a.note==="string"?a.note:(typeof a.title==="string"?body:"")});
+    else if(a.type==="money"||a.type==="wallet"||a.type==="income"||a.type==="expense"||a.type==="spend"||a.type==="earn"){
+      var amt=typeof a.amount==="number"?a.amount:typeof a.money==="number"?a.money
+        :typeof a.value==="number"?a.value:undefined;
+      if(amt!==undefined&&(a.type==="expense"||a.type==="spend")) amt=-Math.abs(amt);
+      if(amt!==undefined&&(a.type==="income"||a.type==="earn")) amt=Math.abs(amt);
+      actions.push({type:"money", amount:amt,
+        label:typeof a.label==="string"?a.label:typeof a.title==="string"?a.title:sender||body||"劇情收支",
+        note:typeof a.note==="string"?a.note:""});
+    }
   });
   return actions;
+}
+function isTargetFlagValue(v){
+  return v===true||v===1||(typeof v==="string"&&/^(true|yes|攻略|攻略對象|target|romance)$/i.test(v.trim()));
+}
+/* a script marks its 攻略對象 either per character
+   ({name:"阿哲", target:true} / 攻略:true / role:"攻略對象" / tags)
+   or with a top-level targets / 攻略對象 list; both are recognised
+   for node scripts and prompt scripts alike */
+function characterEntryIsTarget(c){
+  if(!isRecord(c)) return false;
+  if(isTargetFlagValue(c.target)||isTargetFlagValue(c.isTarget)||isTargetFlagValue(c.romanceTarget)
+     ||isTargetFlagValue(c.romance)||isTargetFlagValue(c.loveInterest)
+     ||isTargetFlagValue(c["攻略"])||isTargetFlagValue(c["攻略對象"])) return true;
+  var role=[c.role,c.type,c.kind,c.tag].filter(function(x){ return typeof x==="string"; }).join(" ");
+  if(/攻略/.test(role)||/\b(target|romance|love interest)\b/i.test(role)) return true;
+  if(Array.isArray(c.tags)&&c.tags.some(function(t){
+    return typeof t==="string"&&(/攻略/.test(t)||/^(target|romance)$/i.test(t.trim()));
+  })) return true;
+  return false;
+}
+function parseScriptCharacters(data){
+  var characters=[], targets=[];
+  function addChar(name,isTarget){
+    name=String(name==null?"":name).trim().slice(0,40);
+    if(!name) return;
+    if(characters.indexOf(name)<0) characters.push(name);
+    if(isTarget&&targets.indexOf(name)<0) targets.push(name);
+  }
+  if(Array.isArray(data.characters)) data.characters.forEach(function(c){
+    if(typeof c==="string") addChar(c,false);
+    else if(isRecord(c)) addChar(c.name, characterEntryIsTarget(c));
+  });
+  [data.targets,data.romanceTargets,data.loveInterests,data["攻略對象"],data["攻略"]].forEach(function(list){
+    if(typeof list==="string") addChar(list,true);
+    else if(Array.isArray(list)) list.forEach(function(c){
+      addChar(typeof c==="string"?c:(isRecord(c)?c.name:""), true);
+    });
+  });
+  return {characters:characters, targets:targets};
+}
+function parseMoneyAmount(v){
+  if(typeof v==="number"&&isFinite(v)) return Math.round(v);
+  if(typeof v!=="string") return undefined;
+  var t=v.replace(/,/g,"").trim();
+  var m=t.match(/^(-?\d+(?:\.\d+)?)\s*(萬|万|k|K)?/);
+  if(!m) return undefined;
+  var n=Number(m[1]);
+  if(m[2]==="萬"||m[2]==="万") n*=10000;
+  if(m[2]==="k"||m[2]==="K") n*=1000;
+  return Math.round(n);
+}
+function declaredStartMoney(data){
+  if(!isRecord(data)) return undefined;
+  var fields=["startMoney","startingMoney","initialMoney","startBalance","startingBalance",
+    "money","cash","walletBalance","起始金額","初始金額","起始金錢","初始金錢","錢包金額"];
+  for(var i=0;i<fields.length;i++){
+    var v=parseMoneyAmount(data[fields[i]]);
+    if(v!==undefined&&v>=0) return v;
+  }
+  if(isRecord(data.wallet)){
+    var wv=parseMoneyAmount(data.wallet.balance!==undefined?data.wallet.balance
+      :data.wallet.amount!==undefined?data.wallet.amount:data.wallet.startMoney);
+    if(wv!==undefined&&wv>=0) return wv;
+  }
+  return undefined;
+}
+function declaredCurrency(data){
+  if(!isRecord(data)) return undefined;
+  var v=data.currency||data.unit||data["貨幣"]||data["單位"]
+    ||(isRecord(data.wallet)?(data.wallet.currency||data.wallet.unit):"");
+  return (typeof v==="string"&&v.trim())?v.trim().slice(0,12):undefined;
 }
 function parseScript(raw){
   var errors=[], data;
@@ -1710,15 +2005,13 @@ function parseScript(raw){
     var promptText=typeof data.prompt==="string"?data.prompt:typeof data.instruction==="string"?data.instruction:"";
     if(!promptText.trim()) errors.push("指令劇本缺少 prompt（文遊指令）");
     if(errors.length) return {errors:errors.slice(0,8)};
-    var pchars=[];
-    if(Array.isArray(data.characters)) data.characters.forEach(function(c){
-      if(typeof c==="string"&&c.trim()) pchars.push(c.trim());
-      else if(isRecord(c)&&typeof c.name==="string"&&c.name.trim()) pchars.push(c.name.trim());
-    });
+    var pparsed=parseScriptCharacters(data);
     return {script:{title:title, description:typeof data.description==="string"?data.description:"",
       icon:typeof data.icon==="string"?data.icon:"sparkles", kind:"prompt", prompt:promptText,
       orientation:typeof data.orientation==="string"?data.orientation:"",
-      idea:typeof data.idea==="string"?data.idea:"", variables:{}, characters:pchars,
+      idea:typeof data.idea==="string"?data.idea:"", variables:{}, characters:pparsed.characters, targets:pparsed.targets,
+      weather:typeof data.weather==="string"?data.weather:typeof data["天氣"]==="string"?data["天氣"]:undefined,
+      startMoney:declaredStartMoney(data), currency:declaredCurrency(data),
       hotsearch:(Array.isArray(data.hotsearch)||isRecord(data.hotsearch))?data.hotsearch:undefined}, errors:[]};
   }
   var variables={};
@@ -1746,8 +2039,28 @@ function parseScript(raw){
         condition:typeof rc.condition==="string"?rc.condition:undefined, actions:actions.length?actions:undefined});
     });
     var nodeActions=parseActions(rn.actions);
+    var nodeWeather=typeof rn.weather==="string"?rn.weather
+      :typeof rn["天氣"]==="string"?rn["天氣"]:undefined;
+    if(nodeWeather) nodeActions.push({type:"weather",weather:nodeWeather});
+    var nodeCal=rn.calendar!==undefined?rn.calendar:rn["行事曆"];
+    if(nodeCal!==undefined)
+      nodeActions=nodeActions.concat(parseActions(
+        (Array.isArray(nodeCal)?nodeCal:[nodeCal]).map(function(e){
+          if(typeof e==="string") return {type:"calendar",title:e};
+          var copy={}; if(isRecord(e)) Object.keys(e).forEach(function(k){ copy[k]=e[k]; });
+          copy.type="calendar"; return copy;
+        })));
+    var nodeMoney=rn.money!==undefined?rn.money:rn.wallet!==undefined?rn.wallet:rn["錢包"];
+    if(nodeMoney!==undefined)
+      nodeActions=nodeActions.concat(parseActions(
+        (Array.isArray(nodeMoney)?nodeMoney:[nodeMoney]).map(function(e){
+          if(typeof e==="number") return {type:"money",amount:e,label:"劇情收支"};
+          var copy={}; if(isRecord(e)) Object.keys(e).forEach(function(k){ copy[k]=e[k]; });
+          copy.type="money"; return copy;
+        })));
     nodes[id]={text:text, speaker:typeof rn.speaker==="string"?rn.speaker:undefined,
       place:typeof rn.place==="string"?rn.place:undefined, choices:choices.length?choices:undefined,
+      weather:nodeWeather,
       actions:nodeActions.length?nodeActions:undefined, ending:rn.ending===true};
   });
   var start = typeof data.start==="string" ? data.start : (entries[0]?entries[0][0]:"");
@@ -1758,14 +2071,13 @@ function parseScript(raw){
     if(!node.ending && (!node.choices||!node.choices.length)) errors.push("場景「"+id+"」沒有選項也沒標 ending，玩家會卡住");
   });
   if(errors.length) return {errors:errors.slice(0,8)};
-  var characters=[];
-  if(Array.isArray(data.characters)) data.characters.forEach(function(c){
-    if(typeof c==="string"&&c.trim()) characters.push(c.trim());
-    else if(isRecord(c)&&typeof c.name==="string"&&c.name.trim()) characters.push(c.name.trim());
-  });
+  var parsedChars=parseScriptCharacters(data);
   return {script:{title:title, description:typeof data.description==="string"?data.description:"",
     icon:typeof data.icon==="string"?data.icon:"book", variables:variables, start:start, nodes:nodes,
-    characters:characters, hotsearch:(Array.isArray(data.hotsearch)||isRecord(data.hotsearch))?data.hotsearch:
+    characters:parsedChars.characters, targets:parsedChars.targets,
+    weather:typeof data.weather==="string"?data.weather:typeof data["天氣"]==="string"?data["天氣"]:undefined,
+    startMoney:declaredStartMoney(data), currency:declaredCurrency(data),
+    hotsearch:(Array.isArray(data.hotsearch)||isRecord(data.hotsearch))?data.hotsearch:
       (Array.isArray(data.trending)||isRecord(data.trending))?data.trending:undefined}, errors:[]};
 }
 function evalCondition(cond, vars){
@@ -1876,6 +2188,8 @@ save(); refreshBadges();
 return c;
 }
 function contactAvatarHTML(c,size){
+var custom=(c&&S.customAvatars)?S.customAvatars[c.id]:null;
+if(custom&&isSafeImgData(custom)) return '<img class="contact-avatar-img" src="'+esc(custom)+'" alt="">';
 if(c.avatar&&isSafeImgData(c.avatar)) return '<img class="contact-avatar-img" src="'+esc(c.avatar)+'" alt="">';
 if(c.bear) return bearSVG(size||40);
 return esc(c.name.charAt(0));
@@ -1889,15 +2203,64 @@ if(from==="them" && !reading) S.unread[contactId]=(S.unread[contactId]||0)+1;
 save(); refreshBadges(); refreshCharWidget();
 }
 
-/* ---------- 好感度 (affection) ----------
+/* ---------- 好感度 (affection) + 攻略對象 ----------
    Every contact has an affection score 0-100 in S.affection (saved
-   in localStorage, carried in the backup export). 答疑助手 is exempt:
-   always 100, phone and score fully open. Everyone else has two
-   gates for 查手機: below 20 the score shows as ？？？ and the phone
-   is locked; 20-59 the score is visible but the phone stays locked;
-   at 60 the phone opens. Chatting and story interaction nudge the
-   score up in small steps (diminishing near the top, capped 100). */
-var AFFECTION_SHOW_AT=20, AFFECTION_PHONE_AT=60;
+   in localStorage, carried in the backup export). 查手機 only lists
+   攻略對象 plus 答疑助手 (the teaching assistant, always fully open).
+   A 攻略對象 is either marked by a script (builtin targets, or an
+   imported script's target/攻略 flags) or marked by the player in a
+   contact's detail page; the player's mark/unmark (S.romanceMarks)
+   wins over the script's. The phone unlock threshold is player-set
+   (S.checkPhoneThreshold, default 60, range 10-100); the score stops
+   showing as ？？？ at half of it. Chatting and story interaction
+   nudge the score up in small steps (capped 100). */
+function phoneThreshold(){
+  var v=S.checkPhoneThreshold;
+  return (typeof v==="number"&&isFinite(v))?clamp(Math.round(v),10,100):60;
+}
+function affectionShowAt(){ return Math.round(phoneThreshold()/2); }
+function scriptTargetNames(){
+  var names=[];
+  function add(list){
+    if(Array.isArray(list)) list.forEach(function(n){
+      if(typeof n==="string"&&n.trim()&&names.indexOf(n.trim())<0) names.push(n.trim());
+    });
+  }
+  BUILTIN_SCRIPTS.forEach(function(sc){ add(sc.targets); });
+  (S.imported||[]).forEach(function(sc){ if(sc) add(sc.targets); });
+  return names;
+}
+function isScriptRomanceTarget(c){
+  if(!c||isAssistantContact(c)) return false;
+  if(scriptTargetNames().indexOf(c.name)>=0) return true;
+  if(c.cardId){
+    var card=null;
+    (S.characterCards||[]).forEach(function(x){ if(x.id===c.cardId) card=x; });
+    if(card&&Array.isArray(card.tags)&&card.tags.some(function(t){
+      return typeof t==="string"&&(/攻略/.test(t)||/^(target|romance)$/i.test(t.trim()));
+    })) return true;
+  }
+  return false;
+}
+function isRomanceTarget(c){
+  if(!c||isAssistantContact(c)) return false;
+  if(S.romanceMarks&&Object.prototype.hasOwnProperty.call(S.romanceMarks,c.id))
+    return !!S.romanceMarks[c.id];
+  return isScriptRomanceTarget(c);
+}
+function romanceChipHTML(c){
+  return isRomanceTarget(c)?'<span class="target-chip">攻略對象</span>':"";
+}
+function setRomanceMark(c,on){
+  if(!c||isAssistantContact(c)) return;
+  if(!S.romanceMarks||typeof S.romanceMarks!=="object") S.romanceMarks={};
+  S.romanceMarks[c.id]=!!on;
+  save();
+}
+function customAvatarOf(c){
+  var v=(c&&S.customAvatars)?S.customAvatars[c.id]:null;
+  return isSafeImgData(v)?v:null;
+}
 var BUILTIN_AFFECTION={ muse:100, xiaokui:35, nuonuo:32, landlord:14, bookstore:16 };
 function isAssistantContact(c){ return !!c && (c.id==="muse" || c.name==="答疑助手" || c.name==="慕斯"); }
 function chatHistoryScore(id){
@@ -1928,8 +2291,8 @@ function affectionOf(c){
   if(isAssistantContact(c)) return 100;
   return seedAffection(c);
 }
-function affectionVisible(c){ return isAssistantContact(c)||affectionOf(c)>=AFFECTION_SHOW_AT; }
-function phoneUnlocked(c){ return isAssistantContact(c)||affectionOf(c)>=AFFECTION_PHONE_AT; }
+function affectionVisible(c){ return isAssistantContact(c)||affectionOf(c)>=affectionShowAt(); }
+function phoneUnlocked(c){ return isAssistantContact(c)||affectionOf(c)>=phoneThreshold(); }
 function affectionLabel(c){
   if(!affectionVisible(c)) return "？？？";
   return String(affectionOf(c));
@@ -1949,10 +2312,10 @@ function bumpAffection(c, amount){
   var after=clamp(before+gain,0,100);
   S.affection[c.id]=after;
   save();
-  if(before<AFFECTION_SHOW_AT&&after>=AFFECTION_SHOW_AT)
-    toast("和"+c.name+"的好感度達到 "+AFFECTION_SHOW_AT+"，現在看得到數字了");
-  else if(before<AFFECTION_PHONE_AT&&after>=AFFECTION_PHONE_AT)
-    toast("和"+c.name+"的好感度達到 "+AFFECTION_PHONE_AT+"，可以查看他的手機了！");
+  if(before<affectionShowAt()&&after>=affectionShowAt())
+    toast("和"+c.name+"的好感度達到 "+affectionShowAt()+"，現在看得到數字了");
+  else if(isRomanceTarget(c)&&before<phoneThreshold()&&after>=phoneThreshold())
+    toast("和"+c.name+"的好感度達到 "+phoneThreshold()+"，可以查看他的手機了！");
   return after;
 }
 /* story text that mentions a character counts as interacting with
@@ -1980,6 +2343,145 @@ function seedAllAffection(){
   allContacts().forEach(function(c){ seedAffection(c); });
   save();
 }
+
+/* ---------- 查手機門檻 / NPC 頭像 / 聯絡人詳情 (shared) ----------
+   The threshold control lives in 查手機 and in 設定; both write
+   S.checkPhoneThreshold. Any contact's avatar can be replaced with
+   the player's own photo (S.customAvatars, same upload/compress
+   pipeline as the wechat avatar) from the contact detail page or
+   the 查手機 list; contactAvatarHTML prefers it everywhere, and
+   removing it falls back to the card art / initial / bear. */
+function thresholdControlHTML(){
+  var v=phoneThreshold();
+  return '<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap">'
+    +'<b>查手機解鎖門檻</b><span class="chip">好感度 <span data-threshold-val>'+v+'</span></span></div>'
+    +'<div class="threshold-row">'
+    +'<input type="range" min="10" max="100" step="1" value="'+v+'" data-threshold-range aria-label="查手機解鎖門檻（好感度，10 到 100）">'
+    +'<input type="number" class="threshold-num" min="10" max="100" step="1" value="'+v+'" data-threshold-num aria-label="查手機解鎖門檻數字">'
+    +'</div>'
+    +'<p class="muted" style="margin:0;line-height:1.7">攻略對象的好感度達到這個數字就能查他的手機；'
+    +'達到一半（<span data-threshold-show>'+affectionShowAt()+'</span>）時，好感數字會從「？？？」變成可見。'
+    +'範圍 10–100，自己設，設定會保存。</p></div>';
+}
+function bindThresholdControls(body, rerender){
+  function apply(v, done){
+    v=clamp(Math.round(Number(v)||60),10,100);
+    S.checkPhoneThreshold=v;
+    save();
+    $$("[data-threshold-val]",body).forEach(function(el){ el.textContent=v; });
+    $$("[data-threshold-show]",body).forEach(function(el){ el.textContent=affectionShowAt(); });
+    $$("[data-threshold-range]",body).forEach(function(el){ el.value=v; });
+    $$("[data-threshold-num]",body).forEach(function(el){ el.value=v; });
+    if(done&&rerender) rerender();
+  }
+  $$("[data-threshold-range]",body).forEach(function(el){
+    el.addEventListener("input", function(){ apply(el.value,false); });
+    el.addEventListener("change", function(){ apply(el.value,true); });
+  });
+  $$("[data-threshold-num]",body).forEach(function(el){
+    el.addEventListener("change", function(){ apply(el.value,true); });
+  });
+}
+function avatarUploadHTML(c,size,cls,style){
+  return '<label class="avatar avatar-upload '+(cls||"")+'" style="background:'+c.color+';'+(style||"")+'"'
+    +' title="點頭像更換'+esc(c.name)+'的頭像">'
+    +contactAvatarHTML(c,size)
+    +'<span class="avatar-cam">'+icon("camera",11)+'</span>'
+    +'<input type="file" accept="image/*" data-avatar-file="'+c.id+'" aria-label="上傳'+esc(c.name)+'的新頭像">'
+    +'</label>';
+}
+function bindAvatarInputs(body, rerender){
+  $$("[data-avatar-file]",body).forEach(function(input){
+    input.addEventListener("change", function(e){
+      var file=e.target.files&&e.target.files[0];
+      input.value="";
+      if(!file) return;
+      var c=contactById(input.getAttribute("data-avatar-file"));
+      if(!c) return;
+      toast("圖片處理中……");
+      processImageFile(file,256,256,0.5,function(dataUrl){
+        if(!dataUrl){ toast("這張圖片讀不進來，換一張試試"); return; }
+        if(!S.customAvatars||typeof S.customAvatars!=="object") S.customAvatars={};
+        var prev=S.customAvatars[c.id];
+        S.customAvatars[c.id]=dataUrl;
+        if(!save()){
+          if(prev) S.customAvatars[c.id]=prev; else delete S.customAvatars[c.id];
+          toast("手機儲存空間不足，這張圖存不進去"); return;
+        }
+        toast("已更換"+c.name+"的頭像，通訊、微信、查手機都換好了");
+        if(rerender) rerender();
+      });
+    });
+  });
+  $$("[data-avatar-restore]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var c=contactById(btn.getAttribute("data-avatar-restore"));
+      if(!c) return;
+      if(S.customAvatars) delete S.customAvatars[c.id];
+      save();
+      toast("已恢復"+c.name+"的預設頭像");
+      if(rerender) rerender();
+    });
+  });
+}
+function contactDetailHTML(c){
+  var assistant=isAssistantContact(c), target=isRomanceTarget(c), scriptTarget=isScriptRomanceTarget(c);
+  var markedByPlayer=!!(S.romanceMarks&&S.romanceMarks[c.id]===true);
+  var markNote;
+  if(assistant) markNote="答疑助手是教學助手，查手機無門檻全開，不用標記。找不到功能在哪，傳訊息問他就行。";
+  else if(target&&scriptTarget&&!markedByPlayer)
+    markNote="劇本標記的攻略對象，已經在查手機列表裡；好感度達到你設的門檻（目前 "+phoneThreshold()+"）就能查他的手機。";
+  else if(target)
+    markNote="你標記的攻略對象，已經在查手機列表裡；好感度達到你設的門檻（目前 "+phoneThreshold()+"）就能查他的手機。";
+  else if(scriptTarget)
+    markNote="他本來是劇本標記的攻略對象，你取消了標記，所以不在查手機列表裡。重新標記就會回來。";
+  else
+    markNote="還不是攻略對象，不會出現在查手機列表。標記後就能在查手機裡選他，好感度達到你設的門檻（目前 "+phoneThreshold()+"）才打得開他的手機。";
+  return '<div class="card detail-head">'
+    +avatarUploadHTML(c,84,"detail-avatar")
+    +'<h3 style="margin:12px 0 6px;font-size:20px">'+esc(c.name)+'</h3>'
+    +'<div class="row" style="justify-content:center;flex-wrap:wrap">'
+    +affectionChipHTML(c)+romanceChipHTML(c)
+    +(assistant?'<span class="target-chip">無門檻全開</span>':"")+'</div>'
+    +'<p class="muted" style="margin:8px 0 0">'+esc(contactSourceLabel(c))+' · '+esc(checkStatusText(c))+'</p>'
+    +'<p class="muted" style="margin:4px 0 0">點頭像可以上傳你自己的圖片換掉他，通訊、微信、查手機會一起換。</p>'
+    +'<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:14px">'
+    +'<label class="btn soft" style="cursor:pointer">換頭像'
+    +'<input type="file" accept="image/*" data-avatar-file="'+c.id+'" style="display:none" aria-label="上傳'+esc(c.name)+'的新頭像"></label>'
+    +(customAvatarOf(c)?'<button type="button" class="btn ghost" data-avatar-restore="'+c.id+'">恢復預設頭像</button>':"")
+    +'<button type="button" class="btn" data-detail-chat="'+c.id+'">傳訊息</button>'
+    +'</div></div>'
+    +'<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><b>攻略對象</b>'
+    +(assistant?'<span class="chip">教學助手</span>'
+      :target?'<span class="target-chip">已標記</span>':'<span class="chip">未標記</span>')
+    +'</div>'
+    +'<p class="muted" style="margin:8px 0 12px;line-height:1.7">'+esc(markNote)+'</p>'
+    +'<div class="row" style="flex-wrap:wrap">'
+    +(assistant?"":'<button type="button" class="btn '+(target?"danger":"")+'" data-detail-mark="'+c.id+'">'
+      +(target?"取消攻略對象標記":"標記為攻略對象")+'</button>')
+    +((assistant||target)?'<button type="button" class="btn soft" data-detail-check="'+c.id+'">去查他的手機</button>':"")
+    +'</div></div>';
+}
+function bindContactDetail(body,c,opts){
+  opts=opts||{};
+  bindAvatarInputs(body,opts.rerender);
+  var mark=$("[data-detail-mark]",body);
+  if(mark) mark.addEventListener("click", function(){
+    var on=!isRomanceTarget(c);
+    setRomanceMark(c,on);
+    toast(on?("已把"+c.name+"標記為攻略對象，去查手機就能選他")
+            :("已取消"+c.name+"的攻略對象標記"));
+    if(opts.rerender) opts.rerender();
+  });
+  var chat=$("[data-detail-chat]",body);
+  if(chat&&opts.chat) chat.addEventListener("click", function(){ opts.chat(c); });
+  var check=$("[data-detail-check]",body);
+  if(check) check.addEventListener("click", function(){
+    checkSelectedId=c.id; checkTab="messages"; checkNotice="";
+    openApp("checkphone");
+  });
+}
+
 /* 慕斯 was renamed to 答疑助手: old saves keep the same contact id
    ("muse") and chat history, just under the new name. A stray extra
    contact or character card still carrying the old (or new) name is
@@ -1999,6 +2501,8 @@ function migrateAssistantRename(){
     delete S.unread[id];
     if(S.affection) delete S.affection[id];
     if(S.phoneCache) delete S.phoneCache[id];
+    if(S.romanceMarks) delete S.romanceMarks[id];
+    if(S.customAvatars) delete S.customAvatars[id];
   }
   S.extraContacts=(S.extraContacts||[]).filter(function(c){
     if(c.name==="慕斯"||c.name==="答疑助手"){ mergeIntoAssistant(c.id); return false; }
@@ -2201,11 +2705,14 @@ memory:{name:"記憶宮殿", icon:"memory", grad:"linear-gradient(145deg,#f5b8d9
 toolbox:{name:"工具箱", icon:"wrench", grad:"linear-gradient(145deg,#b8d9a8,#6aa84f)"},
 themes:{name:"主題工坊", icon:"palette", grad:"linear-gradient(145deg,#f5d98f,#e08a4a)"},
 saves:{name:"存檔", icon:"save", grad:"linear-gradient(145deg,#a8d8f5,#4a7fd7)"},
-settings:{name:"設定", icon:"gear", grad:"linear-gradient(145deg,#c9c9d9,#7a7a99)"}
+settings:{name:"設定", icon:"gear", grad:"linear-gradient(145deg,#c9c9d9,#7a7a99)"},
+weather:{name:"天氣", icon:"cloud", grad:"linear-gradient(145deg,#8fd0f5,#4a90d9)"},
+calendar:{name:"行事曆", icon:"calendar", grad:"linear-gradient(145deg,#ff9ec7,#c86dd7)"},
+wallet:{name:"錢包", icon:"wallet", grad:"linear-gradient(145deg,#f6c453,#e08a4a)"}
 };
 var HOME_PAGES = [
 ["mainline","messages","wechat","weibo","phone","games","music","homeapp"],
-["free","outing","checkphone","memory","toolbox","themes","saves","settings"]
+["free","outing","checkphone","memory","weather","calendar","wallet","toolbox","themes","saves","settings"]
 ];
 var DOCK = ["messages","mainline","music","memory"];
 var TABBAR = [
@@ -2236,7 +2743,7 @@ var ICON_GRADS=[
 {id:"brown",css:"linear-gradient(145deg,#d9b894,#8a5a33)"},{id:"gray",css:"linear-gradient(145deg,#c9c9d9,#6e6e85)"},
 {id:"black",css:"linear-gradient(145deg,#4a4a55,#17171d)"},{id:"cream",css:"linear-gradient(145deg,#fff3e2,#f0c98f)",fg:"#8a5a2b"}
 ];
-var ICON_GLYPHS=["book","message","wechat","weibo","phone","game","compass","music","home","palette","sparkles","memory","heart","moon","sun","star","coffee","leaf","store","bell","key","search","find","flame","user","camera","wrench","save","gear","send"];
+var ICON_GLYPHS=["book","message","wechat","weibo","phone","game","compass","music","home","palette","sparkles","memory","heart","moon","sun","star","coffee","leaf","store","bell","key","search","find","flame","user","camera","wrench","save","gear","send","cloud","rain","storm","snow","fog","calendar","wallet"];
 ICONS.star='<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>';
 function iconConfig(id){ return (S.customIcons&&S.customIcons[id])||{}; }
 function iconPack(){ var f=null; ICON_PACKS.forEach(function(p){ if(p.id===S.iconPack) f=p; }); return f||ICON_PACKS[0]; }
@@ -2287,6 +2794,7 @@ return '<button type="button" data-page="'+i+'" class="'+(i===homePage?"on":"")+
 }).join("");
 applyHomePage(false);
 refreshCharWidget(); refreshProgressWidget();
+if(typeof refreshWeatherWidget==="function") refreshWeatherWidget();
 }
 function refreshBadges(){
 if(unlocked) renderHome();
@@ -2355,6 +2863,7 @@ function openApp(id){
 if(!APPS[id]) return;
 if(currentApp==="themes"&&id!=="themes"&&typeof cancelFontPreview==="function") cancelFontPreview();
 if(id==="checkphone"&&typeof checkSelectedId!=="undefined") checkSelectedId=null;
+if(id==="wallet"&&typeof walletViewKey!=="undefined") walletViewKey=currentWalletKey();
 if(currentApp && currentApp!==id) $("#panel-"+currentApp).classList.remove("open");
 currentApp=id;
 if(RENDERERS[id]) RENDERERS[id]();
@@ -2391,6 +2900,7 @@ $("#lock-time").textContent=t;
 $("#lock-date").textContent=dateStr;
 $("#home-clock").textContent=t;
 $("#home-date").innerHTML="星期"+WEEK[d.getDay()]+"<br>"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+if(typeof refreshWeatherWidget==="function") refreshWeatherWidget();
 var h=d.getHours();
 $("#greet").textContent=(h<6?"GOOD NIGHT":h<12?"GOOD MORNING":h<18?"GOOD AFTERNOON":"GOOD EVENING")+" · SYSTEM ONLINE";
 }
@@ -2507,6 +3017,8 @@ document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
 })();
 $("#char-widget").addEventListener("click", function(){ openApp("messages");});
 $("#progress-widget").addEventListener("click", function(){ openApp("mainline");});
+$("#weather-widget-main").addEventListener("click", function(){ openApp("weather");});
+$("#weather-widget-cal").addEventListener("click", function(){ openApp("calendar");});
 $$("[data-icon]").forEach(function(el){ el.innerHTML=icon(el.getAttribute("data-icon"), el.id==="slide-knob"?26:20);});
 </script>
 <script>
@@ -2515,8 +3027,12 @@ $$("[data-icon]").forEach(function(el){ el.innerHTML=icon(el.getAttribute("data-
 var APP_ALIASES = {"通訊":"messages","訊息":"messages","電話":"phone","音樂":"music","聽歌":"music","家園":"homeapp",
 "主線":"mainline","工具箱":"toolbox","世界書":"toolbox","角色卡":"toolbox","設定":"settings","記憶":"memory","記憶宮殿":"memory","外出":"outing",
 "遊戲大廳":"games","查手機":"checkphone","主題工坊":"themes","存檔":"saves","自由文遊":"free",
-"微信":"wechat","朋友圈":"wechat","微博":"weibo","熱搜":"weibo"};
-function runActions(actions){
+"微信":"wechat","朋友圈":"wechat","微博":"weibo","熱搜":"weibo","天氣":"weather","行事曆":"calendar","日曆":"calendar","錢包":"wallet"};
+function runActions(actions, context){
+var ctx=context||{};
+var actionKey=ctx.scriptKey||(S.progress?S.progress.scriptKey:"free");
+var actionTitle=ctx.title||(S.progress?S.progress.title:"自由文遊");
+var actionScript=ctx.script||(findScript(actionKey)||{}).script;
 (actions||[]).forEach(function(a, i){
 setTimeout(function(){
 if(a.type==="message"){
@@ -2541,6 +3057,23 @@ banner(a.sender||"通知", a.body, null);
 }else if(a.type==="music"){
 playTrackByName(a.track||"小店午後");
 banner("正在播放", a.track||"小店午後", "music");
+}else if(a.type==="weather"){
+var w=setWeather(a.weather,"script",a.temp,a.humidity);
+if(w) banner("天氣變化","劇情裡的天氣變成「"+WEATHER_CONDS[w.cond].name+"」，"+w.temp+"°C","weather");
+}else if(a.type==="calendar"){
+addCalendarEvent({title:a.title,date:a.date,days:a.days,time:a.time,note:a.note,
+source:"script",scriptTitle:actionTitle},true);
+}else if(a.type==="money"){
+var amount=parseMoneyAmount(a.amount);
+if(amount){
+var result=transactWallet(actionKey,amount,a.label||"劇情收支",a.note||"","action",actionScript);
+if(result.ok) banner(amount>0?"錢包收入":"錢包支出",
+(a.label||"劇情收支")+" "+(amount>0?"+":"−")+formatMoney(Math.abs(amount),result.wallet.currency)
++"，餘額 "+formatMoney(result.wallet.balance,result.wallet.currency),"wallet");
+else banner("錢包不足","《"+actionTitle+"》的錢包只剩 "
++formatMoney(result.wallet.balance,result.wallet.currency)+"，不夠付 "
++formatMoney(result.needed,result.wallet.currency),"wallet");
+}
 }else if(a.type==="openApp"){
 var id=APP_ALIASES[a.app]||a.app;
 if(APPS[id]) openApp(id);
@@ -2565,7 +3098,7 @@ choices:[{text:"", goto:"ending", effects:""}]},
 ];
 }
 formScenes=defaultFormScenes();
-var promptBusy=false, promptNotice="";
+var promptBusy=false, promptNotice="", promptBusyText="正在請你的 API 往下寫……";
 
 function orientationLine(o){
 if(o==="GL") return "性向設定：GL（女女戀愛向），主要角色與感情線以女性角色之間的關係為主。";
@@ -2597,6 +3130,34 @@ if(bi>i){ nb["imported:"+(bi-1)]=S.scriptWorldBooks[k]; return; }
 nb[k]=S.scriptWorldBooks[k];
 });
 S.scriptWorldBooks=nb;
+}
+if(S.wallets){
+var nw={};
+Object.keys(S.wallets).forEach(function(k){
+if(k.indexOf("imported:")===0){
+var wi=Number(k.slice(9));
+if(wi===i) return;
+if(wi>i){ var nk="imported:"+(wi-1); nw[nk]=S.wallets[k]; nw[nk].scriptKey=nk; return; }
+}
+nw[k]=S.wallets[k];
+});
+S.wallets=nw;
+if(S.activeWalletKey&&S.activeWalletKey.indexOf("imported:")===0){
+var ai=Number(S.activeWalletKey.slice(9));
+S.activeWalletKey=ai===i?"":ai>i?"imported:"+(ai-1):S.activeWalletKey;
+}
+}
+if(S.dmNotes&&S.dmNotes.scripts){
+var nd={};
+Object.keys(S.dmNotes.scripts).forEach(function(k){
+if(k.indexOf("imported:")===0){
+var di=Number(k.slice(9));
+if(di===i) return;
+if(di>i){ nd["imported:"+(di-1)]=S.dmNotes.scripts[k]; return; }
+}
+nd[k]=S.dmNotes.scripts[k];
+});
+S.dmNotes.scripts=nd;
 }
 save(); refreshProgressWidget();
 toast("已刪除《"+(sc?sc.title:"")+"》");
@@ -2658,9 +3219,17 @@ if(scenes.length) formScenes=scenes;
 }
 function saveImportedScript(script, startNow){
 var idx;
-if(editingIndex!==null&&S.imported[editingIndex]){ idx=editingIndex; S.imported[idx]=script;}
+if(editingIndex!==null&&S.imported[editingIndex]){
+idx=editingIndex;
+if((!script.targets||!script.targets.length)&&S.imported[idx].targets) script.targets=S.imported[idx].targets;
+if(!script.weather&&S.imported[idx].weather) script.weather=S.imported[idx].weather;
+if(script.startMoney===undefined&&S.imported[idx].startMoney!==undefined) script.startMoney=S.imported[idx].startMoney;
+if(!script.currency&&S.imported[idx].currency) script.currency=S.imported[idx].currency;
+S.imported[idx]=script;
+}
 else{ S.imported.push(script); idx=S.imported.length-1;}
 editingIndex=null;
+(script.targets||[]).forEach(function(name){ ensureContact(name, script.title); });
 save();
 rememberEvent("imported:"+idx, script.title, "保存了自己的劇本《"+script.title+"》", "", script.variables||{});
 toast("已保存《"+script.title+"》");
@@ -2679,6 +3248,7 @@ return effects;
 }
 function parseTextScript(title, raw){
 var errors=[], scenes=[], cur=null;
+var scriptWeather="", scriptStartMoney, scriptCurrency="";
 String(raw||"").split("\n").forEach(function(line){
 var t=line.trim();
 var head=t.match(/^#\s*(?:場景\s*)?(.+)$/);
@@ -2689,6 +3259,29 @@ return;
 }
 if(!cur){ if(t) errors.push("第一行要先寫「#場景 名稱」"); return;}
 if(/^@結局/.test(t)){ cur.ending=true; return;}
+var weatherM=t.match(/^@(?:天氣|weather)[:：]\s*(.+)$/i);
+if(weatherM){
+if(!cur||cur.textLines.length) scriptWeather=weatherM[1].trim();
+else cur.weather=weatherM[1].trim();
+return;
+}
+var moneyStartM=t.match(/^@(?:起始金額|初始金額|startMoney)[:：]\s*(.+)$/i);
+if(moneyStartM){ scriptStartMoney=parseMoneyAmount(moneyStartM[1]); return;}
+var currencyM=t.match(/^@(?:貨幣|單位|currency)[:：]\s*(.+)$/i);
+if(currencyM){ scriptCurrency=currencyM[1].trim().slice(0,12); return;}
+var calM=t.match(/^@(?:行事曆|calendar)[:：]\s*(.+)$/i);
+if(calM){
+var calParts=calM[1].split("|").map(function(x){ return x.trim();});
+cur.actions=(cur.actions||[]).concat([{type:"calendar",title:calParts[0],
+date:calParts[1]||undefined,time:calParts[2]||"",note:calParts[3]||""}]);
+return;
+}
+var walletM=t.match(/^@(?:錢包|wallet)[:：]\s*([+-]?[\d,]+(?:\.\d+)?\s*(?:萬|万)?)\s*(?:\|(.+))?$/i);
+if(walletM){
+cur.actions=(cur.actions||[]).concat([{type:"money",
+amount:parseMoneyAmount(walletM[1]),label:(walletM[2]||"劇情收支").trim()}]);
+return;
+}
 var placeM=t.match(/^@(?:地點|place)[:：]\s*(.+)$/i);
 if(placeM){ cur.place=placeM[1].trim(); return;}
 var spkM=t.match(/^@(?:說話者|speaker)[:：]\s*(.+)$/i);
@@ -2717,11 +3310,14 @@ var nodes={};
 scenes.forEach(function(sc){
 nodes[sc.name]={ text:sc.textLines.join("\n").trim(),
 place:sc.place||undefined, speaker:sc.speaker||undefined,
+weather:sc.weather||undefined, actions:sc.actions||undefined,
 choices:sc.choices.length?sc.choices:undefined,
 ending:sc.ending||!sc.choices.length};
 });
 var result=parseScript(JSON.stringify({ title:title, description:"文字格式自製劇本",
-icon:"book", variables:{}, start:scenes[0].name, nodes:nodes}));
+icon:"book", variables:{}, start:scenes[0].name, nodes:nodes,
+weather:scriptWeather||undefined,startMoney:scriptStartMoney,
+currency:scriptCurrency||undefined}));
 return result;
 }
 function localExpandIdea(title, idea, orientation){
@@ -2759,12 +3355,19 @@ return String(content);
 }
 
 /* ----- playing a script ----- */
-function startScript(key){
+function startScript(key, opts){
 var found=findScript(key); if(!found) return;
 var sc=found.script;
+if(!opts||!opts.walletConfirmed){ beginWalletSetup(key); return; }
 (sc.characters||[]).forEach(function(name){ ensureContact(name, sc.title);});
+var setup=opts.walletSetup||inferStartingWallet(sc);
+setup.hash=setup.hash||walletSetupHash(sc);
+createWallet(key,sc.title,setup,"起始金額");
+walletViewKey=key;
+if(sc.weather) setWeather(sc.weather,"script");
 if(sc.kind==="prompt"){ startPromptScript(key, sc); return;}
 var vars={}; Object.keys(sc.variables||{}).forEach(function(k){ vars[k]=sc.variables[k];});
+if(setup.moneyVar) vars[setup.moneyVar]=S.wallets[key].balance;
 var first=sc.nodes[sc.start]||{};
 S.progress={scriptKey:key, title:sc.title, node:sc.start, vars:vars, round:1,
 place:first.place||"", ended:!!first.ending,
@@ -2774,7 +3377,7 @@ if(first.speaker){ var fc=ensureContact(first.speaker, sc.title); if(fc) bumpAff
 bumpAffectionByTexts([{text:first.text||"", amount:1}]);
 rememberEvent(key, sc.title, "開始劇本《"+sc.title+"》："+(first.text||""), "", vars);
 mainlineView="play"; RENDERERS.mainline(); refreshProgressWidget();
-runActions(first.actions);
+runActions(first.actions,{scriptKey:key,title:sc.title,script:sc});
 }
 function chooseOption(idx){
 var p=S.progress; if(!p||p.kind==="prompt") return;
@@ -2782,7 +3385,25 @@ var found=findScript(p.scriptKey); if(!found) return;
 var node=found.script.nodes[p.node]; if(!node) return;
 var visible=visibleChoices(node,p.vars);
 var choice=visible[idx]; if(!choice) return;
-p.vars=applyEffects(p.vars, choice.effects);
+var wallet=ensureWallet(p.scriptKey,found.script);
+var moneyDelta=choiceMoneyDelta(choice,wallet);
+if(!evalCondition(choice.condition,p.vars)){
+toast("這個選項的條件還沒達成"); return;
+}
+if(moneyDelta<0&&wallet.balance+moneyDelta<0){
+toast("錢包不足：需要 "+formatMoney(-moneyDelta,wallet.currency)
++"，目前只有 "+formatMoney(wallet.balance,wallet.currency)); return;
+}
+var nonMoneyEffects={};
+Object.keys(choice.effects||{}).forEach(function(k){
+if(MONEY_VAR_NAMES.indexOf(k)<0) nonMoneyEffects[k]=choice.effects[k];
+});
+p.vars=applyEffects(p.vars, nonMoneyEffects);
+if(moneyDelta){
+var tx=transactWallet(p.scriptKey,moneyDelta,choice.text,"劇情選項","choice",found.script);
+if(!tx.ok){ toast("錢包不足，這個選項不能選"); return; }
+}
+syncWalletToProgress(p.scriptKey);
 p.node=choice.goto; p.round+=1;
 var next=found.script.nodes[p.node]||{text:"（場景不存在）",ending:true};
 p.place=next.place||p.place; p.ended=!!next.ending;
@@ -2796,34 +3417,321 @@ if(speakerContact&&choice.text.indexOf(speakerContact.name)<0&&
    (next.text||"").indexOf(speakerContact.name)<0) bumpAffection(speakerContact,2);
 rememberEvent(p.scriptKey, p.title, next.text, choice.text, p.vars);
 RENDERERS.mainline(); refreshProgressWidget();
-runActions((choice.actions||[]).concat(next.actions||[]));
+runActions((choice.actions||[]).concat(next.actions||[]),
+{scriptKey:p.scriptKey,title:p.title,script:found.script});
 }
 function visibleChoices(node, vars){
 var out=[], seen={};
 (node.choices||[]).forEach(function(c){
-if(!evalCondition(c.condition, vars)) return;
 if(seen[c.text]) return;
+if(!evalCondition(c.condition, vars)){
+var parts=String(c.condition||"").split(/&&| and /i);
+var moneyOnly=parts.length&&parts.every(function(part){
+var m=part.trim().match(/^(.+?)\s*(>=|<=|==|!=|>|<)\s*(.+)$/);
+if(!m) return true;
+if(evalCondition(part.trim(),vars)) return true;
+return MONEY_VAR_NAMES.indexOf(m[1].trim())>=0;
+});
+if(!moneyOnly) return;
+}
 seen[c.text]=true; out.push(c);
 });
 return out;
 }
 
+/* ----- @dm director notes -----
+   In AI modes (prompt scripts + free play) an input starting with
+   @dm is not the protagonist's action but a director note for the
+   narrator: queued per context, stacked if sent several times, and
+   consumed by the next generated segment only. With an API it is
+   injected as a high-priority director note; local narration honours
+   what it can (character entrance, weather, pacing, length). The
+   note itself is shown in the story flow as a DM tag, never written
+   as the protagonist's line, and excluded from later API context. */
+function dmBox(key){
+if(!S.dmNotes||typeof S.dmNotes!=="object") S.dmNotes={free:{once:[],always:[]},scripts:{}};
+function box(v){
+if(Array.isArray(v)) return {once:v,always:[]};
+if(!v||typeof v!=="object") return {once:[],always:[]};
+if(!Array.isArray(v.once)) v.once=[];
+if(!Array.isArray(v.always)) v.always=[];
+return v;
+}
+if(key==="free"){ S.dmNotes.free=box(S.dmNotes.free); return S.dmNotes.free; }
+if(!S.dmNotes.scripts||typeof S.dmNotes.scripts!=="object") S.dmNotes.scripts={};
+S.dmNotes.scripts[key]=box(S.dmNotes.scripts[key]);
+return S.dmNotes.scripts[key];
+}
+function dmQueue(key){ return dmBox(key).once; }
+function dmAlways(key){ return dmBox(key).always; }
+function dmNoteFromInput(text){
+var m=String(text||"").trim().match(/^@dm(?![A-Za-z])\s*[:：]?\s*([\s\S]*)$/i);
+if(!m) return null;
+return m[1].trim();
+}
+function addDmNote(key,note,always){
+var list=always?dmBox(key).always:dmBox(key).once;
+list.push(String(note).slice(0,300));
+var cap=always?30:10;
+if(list.length>cap) list.splice(0,list.length-cap);
+save();
+}
+function takeDmNotes(key){
+var b=dmBox(key);
+var once=b.once.slice();
+b.once=[];
+return {once:once, always:b.always.slice()};
+}
+function dmHas(dm){ return !!(dm&&((dm.once&&dm.once.length)||(dm.always&&dm.always.length))); }
+function dmPendingChip(key){
+var b=dmBox(key), parts=[];
+if(b.always.length) parts.push("持續 "+b.always.length+" 條");
+if(b.once.length) parts.push("待用 "+b.once.length+" 條");
+return parts.length?'<span class="chip">DM 紙條：'+parts.join("・")+'</span>':"";
+}
+function dmPromptLine(dm){
+if(!dmHas(dm)) return "";
+var parts=["【導演指示（最高優先）】玩家以 @dm 給了導演指示，請在敘事中確實執行"
++"（節奏、視角、出場人物、篇幅、避開的劇情等），但不要把指示寫成主角的台詞或行動，"
++"也不要在敘事中覆述指示原文。已經發生的劇情與事實保留，只影響後續。"];
+if(dm.always.length)
+parts.push("持續生效（每個回合都遵守）：\n"
++dm.always.map(function(n,i){ return (i+1)+". "+n; }).join("\n"));
+if(dm.once.length)
+parts.push("只用這一次（僅本回合）：\n"
++dm.once.map(function(n,i){ return (i+1)+". "+n; }).join("\n"));
+return parts.join("\n");
+}
+function dmLocalLines(note, sc, styleOnly){
+var lines=[];
+var wm=note.match(/(雷雨|多雲|晴天|雨天|雪天|陰天|霧|晴|雨|雪|陰)/);
+if(wm&&/(天氣|變|下|放晴|轉)/.test(note)){
+var w=setWeather(wm[1],"script");
+if(w&&!styleOnly) lines.push("天色說變就變——"+weatherAtmosphereLine());
+}
+var cm=note.match(/讓\s*([^\s，。、！？]{2,6}?)(?:出場|出現|登場|到場|來)/);
+var name=cm?cm[1]:null;
+if(!name){
+allContacts().forEach(function(c){
+if(!name&&c.name.length>=2&&note.indexOf(c.name)>=0&&/(出場|出現|登場|到場|來|見)/.test(note)) name=c.name;
+});
+}
+if(name){
+var c=ensureContact(name, sc?sc.title:"自由文遊");
+if(c&&!styleOnly) lines.push(c.name+" 也在這時出現了，目光正好和你對上，故事的空氣跟著一緊。");
+}
+if(/放慢|慢一點|節奏慢|慢慢來/.test(note))
+lines.push(pick(["時間像是被放慢了，每一個細節都被拉長，連呼吸都變得清晰。",
+"這一刻走得很慢，慢到能聽見自己的心跳，和遠處若有似無的聲音。"]));
+else if(/加快|快一點|節奏快|推進/.test(note))
+lines.push(pick(["事情一件接著一件，節奏明顯快了起來，沒有太多喘息的空檔。",
+"局面迅速往前滾動，你幾乎是被推著走進下一幕。"]));
+if(/寫長|長一點|詳細|多寫/.test(note))
+lines.push(pick(["這一幕被細細描摹：光線、聲音、每個人臉上細微的表情，都在你眼前慢慢展開，像一幅還沒乾透的畫。",
+"周圍的一切都被仔細放大——空氣的味道、衣料摩擦的輕響、遠處模糊的交談聲，全都清晰得不像話。"]));
+return lines;
+}
+function applyDmLocal(dm, sc){
+if(!dmHas(dm)) return "";
+var lines=[];
+(dm.once||[]).forEach(function(n){ lines=lines.concat(dmLocalLines(n,sc,false)); });
+(dm.always||[]).forEach(function(n){ lines=lines.concat(dmLocalLines(n,sc,true)); });
+return lines.length?"\n\n"+lines.join("\n\n"):"";
+}
+/* @DM panel: write a director note, choose 持續生效 or 只用一次,
+   view/delete the persistent list. Own copy and styling. */
+var dmPanelKey=null, dmPanelMode="always", dmPanelShowList=false,
+dmPanelHooks=null, dmPanelDraft="";
+function openDmPanel(key, hooks){
+dmPanelKey=key; dmPanelHooks=hooks||{};
+dmPanelMode="always"; dmPanelShowList=false; dmPanelDraft="";
+renderDmPanel();
+}
+function closeDmPanel(){
+var o=$("#dm-overlay");
+if(o){ o.classList.remove("show"); o.innerHTML=""; }
+dmPanelKey=null; dmPanelHooks=null;
+}
+function renderDmPanel(){
+var o=$("#dm-overlay");
+if(!o||!dmPanelKey) return;
+var box=dmBox(dmPanelKey);
+var listHTML="";
+if(dmPanelShowList){
+listHTML=box.always.length
+? box.always.map(function(n,i){
+return '<div class="dm-list-item"><span>'+esc(n)+'</span>'
++'<button type="button" class="small-btn danger" data-dm-del="'+i+'">刪除</button></div>';
+}).join("")
+: '<p class="muted">目前沒有持續生效的紙條。</p>';
+}
+o.innerHTML='<div class="dm-sheet" role="dialog" aria-label="導演紙條">'
++'<div class="row" style="justify-content:space-between;align-items:center">'
++'<h3 style="margin:0;font-size:19px">@DM · 給敘事者的紙條</h3>'
++'<button type="button" class="small-btn" data-dm-close aria-label="關閉">✕</button></div>'
++'<p class="muted" style="line-height:1.75">想調整後面的走向就寫在這裡，例如讓誰多出場、節奏慢下來、少寫某種台詞。已經寫下的劇情不會被改動，紙條只影響接下來的回合。</p>'
++'<div class="row" style="flex-wrap:wrap"><span class="chip">持續生效中 '+box.always.length+' 條</span>'
++(box.once.length?'<span class="chip">只用一次待用 '+box.once.length+' 條</span>':"")
++'<button type="button" class="small-btn" data-dm-list>'+(dmPanelShowList?"收起清單":"查看清單")+'</button></div>'
++listHTML
++'<textarea id="dm-text" rows="4" placeholder="寫下你想調整的方向……" aria-label="導演指示內容" style="margin-top:12px">'+esc(dmPanelDraft)+'</textarea>'
++'<div class="dm-mode-row">'
++'<button type="button" class="dm-mode'+(dmPanelMode==="always"?" on":"")+'" data-dm-mode="always"><b>一直記著</b><span>之後每個回合都會遵守</span></button>'
++'<button type="button" class="dm-mode'+(dmPanelMode==="once"?" on":"")+'" data-dm-mode="once"><b>只用這次</b><span>下一個回合用完就丟掉</span></button>'
++'</div>'
++'<button type="button" class="btn block" data-dm-submit>把紙條交給敘事者</button>'
++'</div>';
+o.classList.add("show");
+o.onclick=function(e){ if(e.target===o) closeDmPanel(); };
+var ta=$("#dm-text",o);
+if(ta) ta.addEventListener("input", function(){ dmPanelDraft=ta.value; });
+$$("[data-dm-close]",o).forEach(function(b){
+b.addEventListener("click", closeDmPanel);
+});
+$$("[data-dm-list]",o).forEach(function(b){
+b.addEventListener("click", function(){ dmPanelShowList=!dmPanelShowList; renderDmPanel(); });
+});
+$$("[data-dm-mode]",o).forEach(function(b){
+b.addEventListener("click", function(){ dmPanelMode=b.getAttribute("data-dm-mode"); renderDmPanel(); });
+});
+$$("[data-dm-del]",o).forEach(function(b){
+b.addEventListener("click", function(){
+dmBox(dmPanelKey).always.splice(Number(b.getAttribute("data-dm-del")),1);
+save(); renderDmPanel();
+if(dmPanelHooks&&dmPanelHooks.change) dmPanelHooks.change();
+toast("已刪除這條持續紙條");
+});
+});
+$$("[data-dm-submit]",o).forEach(function(b){
+b.addEventListener("click", function(){
+var note=(ta?ta.value:"").trim();
+if(!note){ toast("先在紙條上寫下想調整的方向"); return; }
+var always=dmPanelMode==="always";
+addDmNote(dmPanelKey,note,always);
+if(dmPanelHooks&&dmPanelHooks.add) dmPanelHooks.add(note,always);
+closeDmPanel();
+toast(always?"紙條已加入持續清單，之後每個回合都會遵守":"紙條記下了，下一個回合生效");
+});
+});
+}
+
+/* ----- AI 敘事重 roll -----
+   Every generated segment (prompt scripts + free play, API or local)
+   is preceded by a snapshot of everything that segment can change:
+   progress/free state, contacts, affection, messages, memory,
+   moments/weibo/hot topics, calendar, weather and wallets.
+   Re-rolling restores that snapshot first, so the discarded
+   segment's side effects are rolled back and it never enters memory
+   or later API context; then the same player input is generated
+   again. Only the latest segment can be re-rolled, unlimited times
+   (rollback means it cannot farm stats). If regeneration fails, the
+   discarded state is restored so the original segment is kept. */
+var promptReroll=null, freeReroll=null;
+function cloneJSON(v){ return v===undefined?undefined:JSON.parse(JSON.stringify(v)); }
+function takeRerollSnapshot(){
+return cloneJSON({
+progress:S.progress, free:S.free,
+extraContacts:S.extraContacts, affection:S.affection,
+messages:S.messages, unread:S.unread, phoneCache:S.phoneCache,
+memory:S.memory,
+moments:(S.wechat&&S.wechat.moments)||[],
+weiboPosts:(S.weibo&&S.weibo.posts)||[],
+weiboPushed:(S.weibo&&S.weibo.pushed)||[],
+calendarEvents:S.calendarEvents, weather:S.weather,
+wallets:S.wallets, activeWalletKey:S.activeWalletKey, dmNotes:S.dmNotes
+});
+}
+function restoreRerollSnapshot(snap){
+if(!snap) return;
+var s=cloneJSON(snap);
+S.progress=s.progress; S.free=s.free;
+S.extraContacts=s.extraContacts||[]; S.affection=s.affection||{};
+S.messages=s.messages||{}; S.unread=s.unread||{}; S.phoneCache=s.phoneCache||{};
+S.memory=s.memory||{scripts:{},notes:[]};
+if(!S.wechat) S.wechat={profile:{},moments:[],seeded:false};
+S.wechat.moments=s.moments||[];
+if(!S.weibo) S.weibo={posts:[],pushed:[],seeded:false};
+S.weibo.posts=s.weiboPosts||[]; S.weibo.pushed=s.weiboPushed||[];
+S.calendarEvents=s.calendarEvents||[]; S.weather=s.weather||null;
+S.wallets=s.wallets||{}; S.activeWalletKey=s.activeWalletKey||"";
+var curDmAlways={free:dmAlways("free").slice(),scripts:{}};
+Object.keys((S.dmNotes&&S.dmNotes.scripts)||{}).forEach(function(k){
+curDmAlways.scripts[k]=dmAlways(k).slice();
+});
+S.dmNotes=s.dmNotes||{free:{once:[],always:[]},scripts:{}};
+dmBox("free").always=curDmAlways.free;
+Object.keys(curDmAlways.scripts).forEach(function(k){
+dmBox(k).always=curDmAlways.scripts[k];
+});
+}
+function refreshAfterReroll(){
+save(); refreshBadges(); refreshCharWidget();
+refreshProgressWidget(); refreshWeatherWidget();
+}
+function rerollBtnHTML(kind,busy){
+return '<div class="reroll-row"><button type="button" class="small-btn" data-reroll="'+kind+'"'
++(busy?" disabled":"")+'>↻ 重 roll 這一段</button>'
++'<span class="muted reroll-note">'
++(apiConfigured()
+?"每次重 roll 會重新呼叫一次你的 API（用你自己的額度）；被換掉那段的好感、錢包、記憶等變化會先回滾。"
+:"本機敘事重 roll 不花額度；被換掉那段的好感、錢包、記憶等變化會先回滾。")
++'</span></div>';
+}
+function rerollPrompt(){
+if(promptBusy||!promptReroll||!S.progress||S.progress.kind!=="prompt") return;
+if(promptReroll.scriptKey!==S.progress.scriptKey) return;
+var log=S.progress.log||[];
+var last=log[log.length-1];
+if(!last||last.who!=="story") return;
+var found=findScript(S.progress.scriptKey); if(!found) return;
+var info=promptReroll;
+var discardedState=takeRerollSnapshot();
+var discardedText=last.text;
+restoreRerollSnapshot(info.snapshot);
+promptNotice="";
+refreshAfterReroll();
+var opts={reroll:true, discardedText:discardedText, discardedState:discardedState};
+if(info.opening) generatePromptOpening(info.scriptKey, found.script, opts);
+else generatePromptTurn(info.action, opts);
+}
+function rerollFree(){
+if(freeBusy||!freeReroll||freeReroll.turn!==S.free.turn) return;
+var log=S.free.log||[];
+var last=log[log.length-1];
+if(!last||last.who!=="story") return;
+var info=freeReroll;
+var discardedState=takeRerollSnapshot();
+var discardedText=last.text;
+restoreRerollSnapshot(info.snapshot);
+freeNotice="";
+refreshAfterReroll();
+generateFreeTurn(info.action,{reroll:true, discardedText:discardedText, discardedState:discardedState});
+}
+
 /* ----- prompt （文遊指令） scripts ----- */
-function localPromptOpening(sc, scriptKey){
+function localPromptOpening(sc, scriptKey, avoidText){
 var intro=(sc.description||"").trim();
 if(!intro&&sc.prompt) intro=sc.prompt.replace(/\s+/g," ").slice(0,160);
 var note=worldBookLocalNote(scriptKey, sc.title+" "+intro);
+var middles=[
+"你站在故事的起點，周圍的一切都還帶著新鮮的氣息——人物、地點、還沒說出口的秘密，都在等你踏出第一步。",
+"你睜開眼睛，故事已經悄悄開始了。身邊的人和事都還陌生，但有什麼正在醞釀，等你伸手去碰。",
+"一切都還沒有定下來：相遇、選擇、還沒揭開的伏筆，都排在你面前，等你決定先走向哪一個。"
+];
+var pool=middles.filter(function(m){ return !avoidText||avoidText.indexOf(m)<0; });
 return "《"+sc.title+"》開始了。\n\n"+(intro?intro+"\n\n":"")
-+"你站在故事的起點，周圍的一切都還帶著新鮮的氣息——人物、地點、還沒說出口的秘密，都在等你踏出第一步。"
++pick(pool.length?pool:middles)
++weatherAtmosphereLine()
 +(note?"\n\n"+note:"")+"\n\n接下來，你想做什麼？";
 }
-function localPromptNarrate(action, sc, scriptKey){
+function localPromptNarrate(action, sc, scriptKey, avoidText, dmNotes){
 var templates=[
 "你決定「"+action+"」。這個決定像一顆小石子落進水裡，漣漪一圈圈擴散開來：有人抬起頭看你，有人的表情變了，空氣裡的氣氛也跟著微妙地轉了方向。故事沒有停下來等你猶豫，它順著你的選擇，往前走了一大步。",
 "「"+action+"」——你付諸行動的瞬間，周圍的細節忽然都清晰起來：光線的角度、遠處的聲音、身邊人欲言又止的神情。事情朝著意想不到的方向發展了一步，而你隱約感覺到，這一步會被記得很久。",
 "你做了「"+action+"」。短暫的安靜之後，回應來了，比你預想的更直接、也更真實。命運的齒輪咔噠轉了一格，新的局面在你面前展開，等你決定下一步要把故事帶去哪裡。"
 ];
-var text=pick(templates);
+var pool=templates.filter(function(t){ return !avoidText||avoidText.indexOf(t.slice(0,24))!==0; });
+var text=pick(pool.length?pool:templates);
 var meet=String(action).match(/認識(?:了)?\s*([^\s，。、！？]{2,6})/);
 if(meet){
 var c=ensureContact(meet[1], sc.title);
@@ -2836,16 +3744,24 @@ if(S.progress.log[li].who==="story"){ lastStory=S.progress.log[li].text; break; 
 }
 }
 var scan=action+" "+lastStory;
+if(((S.progress&&S.progress.round)||1)%3===1) text+="\n\n"+weatherAtmosphereLine();
+var moneyNote=localMoneyFromAction(scriptKey,sc,action);
+if(moneyNote) text+="\n\n"+moneyNote;
 var wbNote=worldBookLocalNote(scriptKey, scan);
 var chNote=characterLocalNote(scan);
 if(wbNote) text+="\n\n"+wbNote;
 if(chNote) text+="\n\n"+chNote;
+var dmText=applyDmLocal(dmNotes,sc);
+if(dmText) text+=dmText;
 return {text:text, choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"]};
 }
-function applyPromptDirectives(text, sc){
+function applyPromptDirectives(text, sc, scriptKey){
 var out=String(text||"");
+var key=scriptKey||(S.progress?S.progress.scriptKey:"free");
 function grab(re, fn){
-out=out.replace(re, function(m, a, b){ fn((a||"").trim(), (b||"").trim()); return ""; });
+out=out.replace(re, function(m, a, b, c, d){
+fn((a||"").trim(), (b||"").trim(), (c||"").trim(), (d||"").trim()); return "";
+});
 }
 grab(/【新角色[:：]\s*([^】]+)】/g, function(name){ ensureContact(name, sc.title); });
 grab(/【熱搜[:：]\s*([^】]+)】/g, function(topic){ pushHotTopic(topic,"熱",""); });
@@ -2861,6 +3777,27 @@ grab(/【微博[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
 var c=ensureContact(name, sc.title);
 if(c){ postWeibo(c.name, body); bumpAffection(c,1); }
 });
+grab(/【天氣[:：]\s*([^】]+)】/g, function(cond){
+var w=setWeather(cond,"script");
+if(w) banner("天氣變化","劇情裡的天氣變成「"+WEATHER_CONDS[w.cond].name+"」，"+w.temp+"°C","weather");
+});
+grab(/【行事曆[:：]\s*([^|】]+)(?:\|([^|】]*))?(?:\|([^|】]*))?(?:\|([^】]*))?】/g,
+function(title, date, time, note){
+addCalendarEvent({title:title,date:date||undefined,time:time,note:note,
+source:"script",scriptTitle:sc.title},true);
+});
+grab(/【(?:錢包|收入|支出)[:：]\s*([+-]?[\d,]+(?:\.\d+)?\s*(?:萬|万)?)\s*(?:\|([^】]*))?】/g,
+function(rawAmount, label){
+var amount=parseMoneyAmount(rawAmount);
+if(!amount) return;
+var result=transactWallet(key,amount,label||"劇情收支","","directive",sc);
+if(result.ok) banner(amount>0?"錢包收入":"錢包支出",
+(label||"劇情收支")+" "+(amount>0?"+":"−")+formatMoney(Math.abs(amount),result.wallet.currency)
++"，餘額 "+formatMoney(result.wallet.balance,result.wallet.currency),"wallet");
+else banner("錢包不足","《"+sc.title+"》的錢包只剩 "
++formatMoney(result.wallet.balance,result.wallet.currency)+"，不夠付 "
++formatMoney(result.needed,result.wallet.currency),"wallet");
+});
 return out.replace(/\n{3,}/g,"\n\n").trim();
 }
 function promptSystemPrompt(sc, scriptKey, scanText){
@@ -2871,14 +3808,18 @@ var wbCtx=worldBookContext(scriptKey, scanText||"");
 if(wbCtx) parts.push(wbCtx);
 var chCtx=characterContext(scanText||"", sc.characters||[]);
 if(chCtx) parts.push(chCtx);
+parts.push(weatherContextLine());
+var calCtx=calendarContextLine();
+if(calCtx) parts.push(calCtx);
+parts.push(walletContextLine(scriptKey,sc));
 parts.push("用繁體中文敘事，每回合 250-450 字，有描寫、有對話、有氛圍，不要替玩家做決定。");
 parts.push("敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
-parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】。這些標記不要出現在敘事正文裡。");
+parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。");
 return parts.join("\n\n");
 }
-function parsePromptReply(content, sc){
+function parsePromptReply(content, sc, scriptKey){
 var parts=String(content||"").split(/\n-{3,}\n?/);
-var text=applyPromptDirectives(parts[0], sc);
+var text=applyPromptDirectives(parts[0], sc, scriptKey);
 var choices=[];
 if(parts[1]) choices=parts[1].split("\n").map(function(l){
 return l.replace(/^[▸\-*\d.、\s]+/,"").trim();
@@ -2889,33 +3830,49 @@ return {text:text, choices:choices};
 function startPromptScript(key, sc){
 S.progress={scriptKey:key, title:sc.title, kind:"prompt", node:"", vars:{}, round:1,
 place:"", ended:false, log:[], choices:[]};
-promptNotice="";
+promptNotice=""; promptReroll=null; takeDmNotes(key);
 save();
 rememberEvent(key, sc.title, "開始指令劇本《"+sc.title+"》", "", {});
 mainlineView="play"; RENDERERS.mainline(); refreshProgressWidget();
-if(apiConfigured()){
-promptBusy=true; RENDERERS.mainline();
-callChatAPI([
-{role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""))},
-{role:"user", content:"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
-]).then(function(content){
-var r=parsePromptReply(content, sc);
+generatePromptOpening(key, sc, null);
+}
+function generatePromptOpening(key, sc, opts){
+opts=opts||{};
+var snapshot=takeRerollSnapshot();
+var dmNotes=takeDmNotes(key);
+function applyOpening(r){
 S.progress.log.push({who:"story", text:r.text});
 S.progress.choices=r.choices;
+promptReroll={scriptKey:key, action:null, opening:true, snapshot:snapshot};
 promptBusy=false; save();
 rememberEvent(key, sc.title, r.text, "", {});
 if(currentApp==="mainline") RENDERERS.mainline();
+}
+if(apiConfigured()){
+promptBusy=true;
+promptBusyText=opts.reroll?"正在重 roll 開場，重新請你的 API 寫……":"正在請你的 API 寫開場……";
+RENDERERS.mainline();
+callChatAPI([
+{role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""))+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
+{role:"user", content:"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
+]).then(function(content){
+applyOpening(parsePromptReply(content, sc, key));
 }).catch(function(err){
-promptNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已改用本機敘事開場。可到「設定」檢查 API。";
-S.progress.log.push({who:"story", text:localPromptOpening(sc, key)});
-S.progress.choices=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"];
-promptBusy=false; save();
+if(opts.reroll){
+restoreRerollSnapshot(opts.discardedState);
+promptBusy=false;
+promptNotice="重 roll 失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已保留原本的開場。";
+refreshAfterReroll();
 if(currentApp==="mainline") RENDERERS.mainline();
+return;
+}
+promptNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已改用本機敘事開場。可到「設定」檢查 API。";
+applyOpening({text:localPromptOpening(sc, key)+applyDmLocal(dmNotes,sc),
+choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"]});
 });
 }else{
-S.progress.log.push({who:"story", text:localPromptOpening(sc, key)});
-S.progress.choices=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"];
-save(); RENDERERS.mainline();
+applyOpening({text:localPromptOpening(sc, key, opts.discardedText)+applyDmLocal(dmNotes,sc),
+choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"]});
 }
 }
 function promptAct(action){
@@ -2923,38 +3880,66 @@ action=(action||"").trim();
 var p=S.progress;
 if(!action||promptBusy||!p||p.kind!=="prompt") return;
 var found=findScript(p.scriptKey); if(!found) return;
-var sc=found.script;
+var dmNote=dmNoteFromInput(action);
+if(dmNote!==null){
+if(!dmNote){ toast("在 @dm 後面寫下導演指示，例如：@dm 讓阿哲出場"); return; }
+addDmNote(p.scriptKey,dmNote);
+p.log.push({who:"dm", text:dmNote, mode:"once"});
+save(); RENDERERS.mainline();
+toast("DM 指示已記下，下一個回合生效（可連續輸入疊加）");
+return;
+}
 p.log.push({who:"me", text:action});
 p.round+=1;
 promptNotice="";
+generatePromptTurn(action, null);
+}
+function generatePromptTurn(action, opts){
+opts=opts||{};
+var p=S.progress;
+var found=findScript(p.scriptKey); if(!found) return;
+var sc=found.script;
+var snapshot=takeRerollSnapshot();
+var dmNotes=takeDmNotes(p.scriptKey);
 function applyResult(r){
 p.log.push({who:"story", text:r.text});
 p.choices=r.choices;
 bumpAffectionByTexts([{text:action, amount:3},{text:r.text, amount:1}]);
 if(p.log.length>80) p.log=p.log.slice(-80);
+promptReroll={scriptKey:p.scriptKey, action:action, opening:false, snapshot:snapshot};
 promptBusy=false; save();
 rememberEvent(p.scriptKey, p.title, r.text, action, {"回合":p.round});
 refreshProgressWidget();
 if(currentApp==="mainline") RENDERERS.mainline();
 }
 if(apiConfigured()){
-promptBusy=true; save(); RENDERERS.mainline();
+promptBusy=true;
+promptBusyText=opts.reroll?"正在重 roll，重新請你的 API 往下寫……":"正在請你的 API 往下寫……";
+save(); RENDERERS.mainline();
 var mem=S.memory.scripts[p.scriptKey];
 var digest=mem&&mem.events.length?("【已發生的事】"+mem.events.slice(-8).join(" / ")+"\n\n"):"";
-var recent=p.log.slice(-10).map(function(l){
+var recent=p.log.filter(function(l){ return l.who!=="dm"; }).slice(-10).map(function(l){
 return (l.who==="me"?"玩家：":"敘事：")+l.text;
 }).join("\n");
 callChatAPI([
-{role:"system", content:promptSystemPrompt(sc, p.scriptKey, action+" "+recent)},
+{role:"system", content:promptSystemPrompt(sc, p.scriptKey, action+" "+recent)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
 {role:"user", content:digest+"【最近劇情】\n"+recent+"\n\n【玩家行動】"+action+"\n請往下敘事。"}
 ]).then(function(content){
-applyResult(parsePromptReply(content, sc));
+applyResult(parsePromptReply(content, sc, p.scriptKey));
 }).catch(function(err){
+if(opts.reroll){
+restoreRerollSnapshot(opts.discardedState);
+promptBusy=false;
+promptNotice="重 roll 失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已保留原本的段落。";
+refreshAfterReroll();
+if(currentApp==="mainline") RENDERERS.mainline();
+return;
+}
 promptNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），這一回合已改用本機敘事。";
-applyResult(localPromptNarrate(action, sc, p.scriptKey));
+applyResult(localPromptNarrate(action, sc, p.scriptKey, null, dmNotes));
 });
 }else{
-applyResult(localPromptNarrate(action, sc, p.scriptKey));
+applyResult(localPromptNarrate(action, sc, p.scriptKey, opts.discardedText, dmNotes));
 }
 }
 
@@ -2962,12 +3947,15 @@ applyResult(localPromptNarrate(action, sc, p.scriptKey));
 RENDERERS.mainline=function(){
 var body=panelBody("mainline"), foot=panelFoot("mainline");
 if(mainlineView==="create"){ foot.innerHTML=""; renderCreator(body); return;}
+if(mainlineView==="walletSetup"){ foot.innerHTML=""; renderWalletSetup(body); return;}
 if(mainlineView==="play" && S.progress && S.progress.kind==="prompt"){
 var pp=S.progress;
-var logHTML=pp.log.map(function(l){
-return l.who==="me"
-? '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>'
-: '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div></div>';
+var logHTML=pp.log.map(function(l,idx){
+if(l.who==="dm") return '<div><span class="dm-tag">DM 指示'+(l.mode==="always"?"（持續）":l.mode==="once"?"（只用一次）":"")+'：'+esc(l.text)+'</span></div>';
+if(l.who==="me") return '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>';
+var canReroll=idx===pp.log.length-1&&promptReroll&&promptReroll.scriptKey===pp.scriptKey;
+return '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
++(canReroll?rerollBtnHTML("prompt",promptBusy):"")+'</div>';
 }).join("");
 var pchoices=(pp.choices&&pp.choices.length)?pp.choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周"];
 body.innerHTML=
@@ -2975,11 +3963,14 @@ body.innerHTML=
 +'<button type="button" class="small-btn" data-ml="list">‹ 劇本列表</button>'
 +'<span class="muted">第 '+pp.round+' 回合 · '+(apiConfigured()?"你的 API 敘事":"本機敘事")+'</span></div>'
 +'<h3 style="margin:0 0 10px;font-size:20px">'+esc(pp.title)+'</h3>'
++'<div class="chips" style="margin-bottom:12px"><button type="button" class="chip" data-open-app="wallet">錢包 '
++esc(formatMoney(ensureWallet(pp.scriptKey,(findScript(pp.scriptKey)||{}).script).balance,
+ensureWallet(pp.scriptKey,(findScript(pp.scriptKey)||{}).script).currency))+'</button>'+dmPendingChip(pp.scriptKey)+'</div>'
 +'<div class="wb-pick-row"><span class="wb-pick-label">世界書</span>'+worldBookSelectHTML("bind",pp.scriptKey)
 +'<button type="button" class="small-btn" data-open-app="toolbox">管理</button></div>'
 +(promptNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(promptNotice)+'</div>':"")
 +(logHTML||'<div class="card"><span class="muted">正在請你的 API 寫開場……</span></div>')
-+(promptBusy&&pp.log.length?'<div class="card"><span class="muted">正在請你的 API 往下寫……</span></div>':"")
++(promptBusy&&pp.log.length?'<div class="card"><span class="muted">'+esc(promptBusyText)+'</span></div>':"")
 +'<div style="margin-top:14px">'+pchoices.map(function(c){
 return '<button type="button" class="choice-btn" data-prompt-choice="'+esc(c)+'" '+(promptBusy?"disabled":"")+'>'+esc(c)+'</button>';
 }).join("")+'</div>'
@@ -2987,12 +3978,15 @@ return '<button type="button" class="choice-btn" data-prompt-choice="'+esc(c)+'"
 +'<button type="button" class="btn ghost" data-ml="restart">重新開始</button>'
 +'<button type="button" class="btn soft" data-open-app="memory">看記憶宮殿</button></div>'
 +'<p class="muted">存檔與記憶會自動存在這台手機裡；劇情中認識的角色會加入通訊錄與微信，大事可能登上微博熱搜。</p>';
-foot.innerHTML='<div class="chat-inputbar"><input type="text" id="prompt-input" placeholder="輸入你的行動……" aria-label="輸入你的行動">'
+foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="給導演指示">@DM</button><input type="text" id="prompt-input" placeholder="輸入你的行動，或 @dm 給導演指示" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="prompt-send" '+(promptBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
 bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
 $$("[data-prompt-choice]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ promptAct(btn.getAttribute("data-prompt-choice"));});
+});
+$$("[data-reroll]",body).forEach(function(btn){
+btn.addEventListener("click", function(){ rerollPrompt();});
 });
 $$("[data-ml]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
@@ -3005,6 +3999,17 @@ var pinput=$("#prompt-input",foot), psend=$("#prompt-send",foot);
 function psubmit(){ var v=pinput.value; pinput.value=""; promptAct(v);}
 if(psend) psend.addEventListener("click", psubmit);
 if(pinput) pinput.addEventListener("keydown", function(e){ if(e.key==="Enter") psubmit();});
+$$("[data-dm-btn]",foot).forEach(function(btn){
+btn.addEventListener("click", function(){
+openDmPanel(pp.scriptKey,{
+add:function(note,always){
+if(S.progress) S.progress.log.push({who:"dm",text:note,mode:always?"always":"once"});
+save(); RENDERERS.mainline();
+},
+change:function(){ RENDERERS.mainline(); }
+});
+});
+});
 return;
 }
 foot.innerHTML="";
@@ -3017,11 +4022,21 @@ var varsHTML=Object.keys(p.vars).map(function(k){
 return '<span class="chip">'+esc(k)+' '+esc(p.vars[k])+'</span>';
 }).join("");
 var choices=visibleChoices(node,p.vars);
+var playWallet=ensureWallet(p.scriptKey,found.script);
+syncWalletToProgress(p.scriptKey);
 var choicesHTML = p.ended
 ? '<div style="margin-top:18px" class="row"><button type="button" class="btn" data-ml="restart">再玩一次</button>'
 +'<button type="button" class="btn soft" data-ml="list">換一本劇本</button></div>'
 : choices.map(function(c,i){
-return '<button type="button" class="choice-btn" data-ml-choice="'+i+'">'+esc(c.text)+'</button>';
+var delta=choiceMoneyDelta(c,playWallet);
+var blocked="";
+if(delta<0&&playWallet.balance+delta<0)
+blocked="錢包不足：需要 "+formatMoney(-delta,playWallet.currency)
++"，目前只有 "+formatMoney(playWallet.balance,playWallet.currency);
+else if(!evalCondition(c.condition,p.vars)) blocked="條件還沒達成";
+return '<button type="button" class="choice-btn" data-ml-choice="'+i+'"'
++(blocked?" disabled":"")+'>'+esc(c.text)
++(blocked?'<span class="choice-blocked">'+esc(blocked)+'</span>':"")+'</button>';
 }).join("");
 var logHTML2=p.log.slice(0,-1).slice(-6).map(function(l){
 return '<div class="log-item">'+(l.choice?'<b>▸ '+esc(l.choice)+'</b><br>':"")+esc(l.text)+'</div>';
@@ -3031,7 +4046,8 @@ body.innerHTML =
 +'<button type="button" class="small-btn" data-ml="list">‹ 劇本列表</button>'
 +'<span class="muted">第 '+p.round+' 回合</span></div>'
 +'<h3 style="margin:0 0 10px;font-size:20px">'+esc(p.title)+'</h3>'
-+(varsHTML?'<div class="chips" style="margin-bottom:14px">'+varsHTML+'</div>':"")
++'<div class="chips" style="margin-bottom:10px"><button type="button" class="chip" data-open-app="wallet">錢包 '
++esc(formatMoney(playWallet.balance,playWallet.currency))+'</button>'+varsHTML+'</div>'
 +'<div class="card">'
 +(p.ended?'<span class="ending-tag">結局</span>':"")
 +(node.place?'<div class="story-place">⌖ '+esc(node.place)+'</div>':"")
@@ -3040,6 +4056,8 @@ body.innerHTML =
 +choicesHTML
 +'</div>'
 +(logHTML2?'<div class="sec-title">先前劇情</div><div class="card" style="padding-top:6px;padding-bottom:6px">'+logHTML2+'</div>':"")
++'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="small-btn" data-dm-node>@DM 導演指示</button>'
++'<span class="muted">固定節點劇本的文字是寫死的，@dm 在 AI 模式（指令劇本／自由文遊）才有效。</span></div>'
 +'<p class="muted">進度與記憶會自動存在這台手機裡，關掉再開可以接著玩；關鍵事件也寫進了「記憶宮殿」。</p>';
 body.scrollTop=body.scrollHeight;
 $$("[data-ml-choice]",body).forEach(function(btn){
@@ -3050,6 +4068,11 @@ btn.addEventListener("click", function(){
 var act=btn.getAttribute("data-ml");
 if(act==="list"){ mainlineView="list"; RENDERERS.mainline();}
 if(act==="restart") startScript(p.scriptKey);
+});
+});
+$$("[data-dm-node]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+toast("@DM 導演指示在 AI 模式（指令劇本／自由文遊）才有效，這個劇本是固定節點，文字改不了");
 });
 });
 return;
@@ -3065,6 +4088,9 @@ return '<div class="card script-card">'
 +(sc.kind==="prompt"?' <span class="chip">文遊指令</span>':"")
 +(isCurrent?' <span class="chip">進行中 · 第 '+S.progress.round+' 回合</span>':"")+'</h3>'
 +'<p>'+esc(scriptExcerpt(sc))+'</p>'
++((S.wallets&&S.wallets[it.key])
+? '<span class="chip" style="margin-top:7px">錢包 '+esc(formatMoney(S.wallets[it.key].balance,S.wallets[it.key].currency))+'</span>'
+: '<span class="chip" style="margin-top:7px">錢包：開局時依主角身分設定</span>')
 +'<span class="row" style="margin-top:11px;flex-wrap:wrap">'
 +(isCurrent
 ? '<button type="button" class="btn" data-ml-continue>繼續玩</button><button type="button" class="btn ghost" data-ml-start="'+esc(it.key)+'">重新開始</button>'
@@ -3089,7 +4115,7 @@ body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：�
 +'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px"><span class="wb-pick-label">全域世界書</span>'
 +worldBookSelectHTML("global")
 +'<button type="button" class="small-btn" data-open-app="toolbox">管理世界書／角色卡</button></div>'
-+'<p class="muted" style="margin:0">AI 模式（指令劇本、自由文遊）會自動帶入常駐條目與被關鍵字觸發的條目；每個劇本也可以在下面各自綁一本，綁定的優先於全域。</p></div>'
++'<p class="muted" style="margin:0">有世界書時一定會掛一本（預設全域那本，可以換）；AI 模式（指令劇本、自由文遊）會自動帶入常駐條目與被關鍵字觸發的條目；每個劇本也可以在下面各自綁一本，綁定的優先於全域。還沒有世界書也能照常開玩，去工具箱新增／導入一本就會自動掛上。</p></div>'
 +cards
 +'<button type="button" class="btn soft block" data-open-app="free">自由文遊：自己輸入行動往下寫</button>';
 bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
@@ -3174,9 +4200,9 @@ html+='<div class="field-label">劇本 JSON</div>'
 +'<label class="btn soft" style="cursor:pointer">選檔案導入<input type="file" id="cj-file" accept=".json,.txt,application/json,text/plain" style="display:none"></label>'
 +'<button type="button" class="btn ghost" id="cj-template">填入範本</button></div>'
 +'<div class="card" style="margin-top:14px"><p class="muted" style="margin:0;line-height:1.85">'
-+'<b>title</b> 劇本名、<b>variables</b> 初始數值、<b>start</b> 起始場景、<b>nodes</b> 場景表、<b>characters</b> 角色名單（自動加入通訊錄）、<b>hotsearch</b> 這個劇本的微博熱搜。<br>'
-+'每個場景有 <b>text</b>，可選 <b>speaker</b>（說話者，會自動加入通訊錄）、<b>place</b>、<b>choices</b>、<b>actions</b> 或 <b>ending:true</b>。<br>'
-+'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>hot</b>（推上熱搜）、<b>notice</b>、<b>music</b>、<b>openApp</b>。</p></div>'
++'<b>title</b> 劇本名、<b>variables</b> 初始數值、<b>start</b> 起始場景、<b>nodes</b> 場景表、<b>characters</b> 角色名單（自動加入通訊錄）、<b>hotsearch</b> 這個劇本的微博熱搜。可選 <b>weather</b>（開局天氣）、<b>startMoney</b>（錢包起始金額）、<b>currency</b>（貨幣單位）；沒寫起始金額會依主角身分推斷，開局前可改。<br>'
++'每個場景有 <b>text</b>，可選 <b>speaker</b>（說話者，會自動加入通訊錄）、<b>place</b>、<b>weather</b>、<b>calendar</b>、<b>money</b>、<b>choices</b>、<b>actions</b> 或 <b>ending:true</b>。<br>'
++'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>hot</b>（推上熱搜）、<b>weather</b>（改天氣）、<b>calendar</b>（加行程）、<b>money</b>（錢包收支）、<b>notice</b>、<b>music</b>、<b>openApp</b>。</p></div>'
 +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">導入並開始玩</button>'
 +'<button type="button" class="btn soft" data-create-save="only">只導入</button></div>';
 }else if(createMode==="text"){
@@ -3188,7 +4214,7 @@ html+='<div class="field-label">劇本名稱</div>'
 +'<div class="card" style="margin-top:14px"><p class="muted" style="margin:0;line-height:1.9">'
 +'<b>#場景 名稱</b> 開一個新場景，下面寫內文（可以很多行）。<br>'
 +'<b>- 選項文字 → 目標場景</b> 一行一個選項，箭頭後面是跳去的場景名。<br>'
-+'可選：<b>@地點：走廊</b>、<b>@說話者：諾諾</b>（說話者會自動加入通訊錄）、<b>@結局</b>。<br>'
++'可選：<b>@地點：走廊</b>、<b>@說話者：諾諾</b>（說話者會自動加入通訊錄）、<b>@天氣：雨</b>、<b>@起始金額：5000</b>、<b>@行事曆：市集|週六|10:00</b>、<b>@錢包：+1000|獎金</b>、<b>@結局</b>。<br>'
 +'沒有選項的場景會自動當成結局。選項後面加 <b>[效果 人氣+5,心情-2]</b> 可以改數值。</p></div>'
 +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">保存並開始玩</button>'
 +'<button type="button" class="btn soft" data-create-save="only">只保存</button></div>';
@@ -3493,9 +4519,10 @@ if(/吃|喝|買|點餐|咖啡|茶/.test(text)) return "eat";
 if(/等|休息|坐|睡|停/.test(text)) return "wait";
 return "generic";
 }
-function localNarrate(action){
+function localNarrate(action, avoidText, dmNotes){
 var cat=freeCategory(action);
-var text=pick(FREE_BEATS[cat]);
+var beatPool=FREE_BEATS[cat].filter(function(b){ return !avoidText||avoidText.indexOf(b)<0; });
+var text=pick(beatPool.length?beatPool:FREE_BEATS[cat]);
 if(cat==="go" && Math.random()<0.45){
 var scene=pick(FREE_SCENES);
 S.free.place=scene.place;
@@ -3507,10 +4534,15 @@ for(var fi=S.free.log.length-1;fi>=0;fi--){
 if(S.free.log[fi].who==="story"){ lastFree=S.free.log[fi].text; break; }
 }
 var freeScan=action+" "+lastFree+" "+S.free.place;
+if(S.free.turn%3===1) text+="\n\n"+weatherAtmosphereLine();
+var freeMoneyNote=localMoneyFromAction("free",null,action);
+if(freeMoneyNote) text+="\n\n"+freeMoneyNote;
 var wbNote2=worldBookLocalNote("", freeScan);
 var chNote2=characterLocalNote(freeScan);
 if(wbNote2) text+="\n\n"+wbNote2;
 if(chNote2) text+="\n\n"+chNote2;
+var dmText2=applyDmLocal(dmNotes,null);
+if(dmText2) text+=dmText2;
 return {text:text, choices:FREE_CHOICES.slice()};
 }
 function apiConfigured(){
@@ -3520,15 +4552,21 @@ function apiConfigured(){
 function apiUrl(path){
   return activeApi().base.replace(/\/+$/,"")+path;
 }
-function callOwnAPI(action){
+function callOwnAPI(action, dmNotes){
 var digest=memoryDigest();
-var recent=S.free.log.slice(-10).map(function(l){ return (l.who==="me"?"玩家：":"敘事：")+l.text;}).join("\n");
+var recent=S.free.log.filter(function(l){ return l.who!=="dm"; }).slice(-10).map(function(l){ return (l.who==="me"?"玩家：":"敘事：")+l.text;}).join("\n");
 var system="你是一個文字遊戲（文遊）的敘事者，用繁體中文寫作。根據玩家的行動把故事往下寫一小段（120-220字），保持人物與地點一致，文風溫柔有畫面感，不要替玩家做決定。最後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。";
 var freeScanText=action+" "+recent+" "+S.free.place;
 var wbCtxFree=worldBookContext("", freeScanText);
 if(wbCtxFree) system+="\n\n"+wbCtxFree;
 var chCtxFree=characterContext(freeScanText);
 if(chCtxFree) system+="\n\n"+chCtxFree;
+system+="\n\n"+weatherContextLine();
+var calCtxFree=calendarContextLine();
+if(calCtxFree) system+="\n\n"+calCtxFree;
+system+="\n\n"+walletContextLine("free",null);
+if(dmHas(dmNotes)) system+="\n\n"+dmPromptLine(dmNotes);
+system+="\n劇情讓天氣改變時，在敘事最後另起一行寫【天氣：雨】；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）。";
 var user=(digest?"\n"+digest+"\n\n":"")
 +""+S.free.place+""+S.free.affinity+"\n"
 +(recent?"\n"+recent+"\n":"")
@@ -3544,55 +4582,116 @@ return res.json();
 var content=data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
 if(!content) throw new Error("API 回應裡沒有敘事內容");
 var parts=String(content).split(/\n-{3,}\n?/);
-var text=parts[0].trim();
+var text=applyPromptDirectives(parts[0].trim(),{title:"自由文遊"},"free");
 var choices=[];
 if(parts[1]) choices=parts[1].split("\n").map(function(l){ return l.replace(/^[▸\-*\d.、\s]+/,"").trim();}).filter(Boolean).slice(0,4);
 if(!choices.length) choices=FREE_CHOICES.slice(0,3);
 return {text:text, choices:choices};
 });
 }
-var freeBusy=false, freeNotice="";
+var freeBusy=false, freeNotice="", freeWalletSetupPending=false, freeBusyText="正在請你的 API 往下寫……";
+function freeNeedsWalletSetup(){
+return freeWalletSetupPending||((!S.free.turn&&!S.free.log.length)
+&&!(S.wallets&&S.wallets.free));
+}
 function freeAct(action){
 action=(action||"").trim();
 if(!action || freeBusy) return;
-if(S.free.turn===0 &&!S.free.log.length){
+if(freeNeedsWalletSetup()){ toast("先確認自由文遊的起始金額再開始"); return; }
+var dmNote=dmNoteFromInput(action);
+if(dmNote!==null){
+if(!dmNote){ toast("在 @dm 後面寫下導演指示，例如：@dm 讓小葵出場"); return; }
+addDmNote("free",dmNote);
+S.free.log.push({who:"dm", text:dmNote, mode:"once"});
+save(); RENDERERS.free();
+toast("DM 指示已記下，下一個回合生效（可連續輸入疊加）");
+return;
+}
+ensureWallet("free",null);
+S.activeWalletKey="free";
+if(S.free.turn===0 &&!S.free.log.some(function(l){ return l.who==="story"; })){
 var scene=FREE_SCENES[0];
 S.free.place=scene.place;
-S.free.log.push({who:"story", text:scene.open});
+S.free.log.unshift({who:"story", text:scene.open});
 }
 S.free.log.push({who:"me", text:action});
 S.free.turn+=1;
 freeNotice="";
+generateFreeTurn(action, null);
+}
+function generateFreeTurn(action, opts){
+opts=opts||{};
+var snapshot=takeRerollSnapshot();
+var dmNotes=takeDmNotes("free");
 function applyResult(result, viaApi){
 S.free.log.push({who:"story", text:result.text});
 S.free.choices=result.choices;
 bumpAffectionByTexts([{text:action, amount:2},{text:result.text, amount:1}]);
 if(S.free.log.length>80) S.free.log=S.free.log.slice(-80);
+freeReroll={action:action, turn:S.free.turn, snapshot:snapshot};
 save();
 rememberEvent("free","自由文遊", result.text, action, {"好感":S.free.affinity,"地點":S.free.place,"回合":S.free.turn});
 freeBusy=false;
 if(currentApp==="free") RENDERERS.free();
 }
 if(apiConfigured()){
-freeBusy=true; RENDERERS.free();
-callOwnAPI(action).then(function(result){
+freeBusy=true;
+freeBusyText=opts.reroll?"正在重 roll，重新請你的 API 往下寫……":"正在請你的 API 往下寫……";
+RENDERERS.free();
+callOwnAPI(action, dmNotes).then(function(result){
 applyResult(result, true);
 }).catch(function(err){
+if(opts.reroll){
+restoreRerollSnapshot(opts.discardedState);
+freeBusy=false;
+freeNotice="重 roll 失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已保留原本的段落。";
+refreshAfterReroll();
+if(currentApp==="free") RENDERERS.free();
+return;
+}
 freeNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已自動改用本機敘事繼續。可到「設定」檢查 API 位址、Key 與模型。";
-applyResult(localNarrate(action), false);
+applyResult(localNarrate(action, null, dmNotes), false);
 });
 }else{
-applyResult(localNarrate(action), false);
+applyResult(localNarrate(action, opts.discardedText, dmNotes), false);
 }
 }
 RENDERERS.free=function(){
 var body=panelBody("free"), foot=panelFoot("free");
 var f=S.free;
+if(freeNeedsWalletSetup()){
+var existingFree=S.wallets&&S.wallets.free;
+var freeAmount=existingFree?existingFree.startingBalance:5000;
+body.innerHTML='<div class="card wallet-hero"><div class="wallet-ic">'+icon("wallet",38)+'</div>'
++'<h3 style="margin:0 0 6px;font-size:20px">自由文遊的錢包</h3>'
++'<p class="muted" style="margin:0;line-height:1.7">自由文遊有自己專屬的錢包，不會和主線劇本共用。先確認起始金額，開始前可以改；重新開局會重置這個錢包。</p></div>'
++'<div class="card"><label class="muted" for="free-wallet-amount">起始金額（元）</label>'
++'<input type="number" id="free-wallet-amount" class="wallet-setup-amount" min="0" max="100000000" step="1" inputmode="numeric" value="'
++freeAmount+'" style="margin:6px 0 14px">'
++'<button type="button" class="btn block" id="free-wallet-start">用這個金額開始自由文遊</button>'
++'<p class="muted" style="margin-bottom:0">劇情裡的收入與花費會記進自由文遊的收支紀錄。</p></div>';
+foot.innerHTML="";
+$("#free-wallet-start",body).addEventListener("click", function(){
+var amount=parseMoneyAmount($("#free-wallet-amount",body).value);
+if(amount===undefined||amount<0||amount>100000000){
+toast("起始金額要填 0 到 100,000,000 之間的數字"); return;
+}
+createWallet("free","自由文遊",{amount:amount,currency:"元",
+reason:"自由文遊開局確認的起始金額。"},"起始金額");
+walletViewKey="free";
+freeWalletSetupPending=false;
+RENDERERS.free();
+});
+return;
+}
+var freeWallet=ensureWallet("free",null);
 var logHTML=f.log.length
-? f.log.map(function(l){
-return l.who==="me"
-? '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>'
-: '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div></div>';
+? f.log.map(function(l,idx){
+if(l.who==="dm") return '<div><span class="dm-tag">DM 指示'+(l.mode==="always"?"（持續）":l.mode==="once"?"（只用一次）":"")+'：'+esc(l.text)+'</span></div>';
+if(l.who==="me") return '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>';
+var canReroll=idx===f.log.length-1&&freeReroll&&freeReroll.turn===f.turn;
+return '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
++(canReroll?rerollBtnHTML("free",freeBusy):"")+'</div>';
 }).join("")
 : '<div class="card"><div class="story-place">⌖ '+esc(f.place)+'</div><div class="story-text">'+esc(FREE_SCENES[0].open)+'</div>'
 +'<p class="muted" style="margin-bottom:0">輸入你想做的事，或點下面的選項，故事就會往下寫。'
@@ -3602,37 +4701,54 @@ body.innerHTML='<div class="wb-pick-row"><span class="wb-pick-label">世界書</
 +'<button type="button" class="small-btn" data-open-app="toolbox">管理</button></div>'
 +'<div class="chips" style="margin-bottom:12px"><span class="chip">⌖ '+esc(f.place)+'</span>'
 +'<span class="chip">好感 '+f.affinity+'</span><span class="chip">第 '+Math.max(f.turn,1)+' 回合</span>'
-+'<span class="chip">'+(apiConfigured()?"你的 API 敘事":"本機敘事")+'</span></div>'
++'<button type="button" class="chip" data-open-app="wallet">錢包 '
++esc(formatMoney(freeWallet.balance,freeWallet.currency))+'</button>'
++'<span class="chip">'+(apiConfigured()?"你的 API 敘事":"本機敘事")+'</span>'+dmPendingChip("free")+'</div>'
 +(freeNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(freeNotice)+'</div>':"")
 +logHTML
-+(freeBusy?'<div class="card"><span class="muted">正在請你的 API 往下寫……</span></div>':"")
++(freeBusy?'<div class="card"><span class="muted">'+esc(freeBusyText)+'</span></div>':"")
 +'<div style="margin-top:14px">'+choices.map(function(c){
 return '<button type="button" class="choice-btn" data-free-choice="'+esc(c)+'" '+(freeBusy?"disabled":"")+'>'+esc(c)+'</button>';
 }).join("")+'</div>'
 +'<div class="row" style="margin-top:16px"><button type="button" class="btn ghost" data-free-reset>重新開局</button>'
 +'<button type="button" class="btn soft" data-open-app="memory">看記憶宮殿</button></div>';
-foot.innerHTML='<div class="chat-inputbar"><input type="text" id="free-input" placeholder="輸入你的行動，例如：推開小店的門" aria-label="輸入你的行動">'
+foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="給導演指示">@DM</button><input type="text" id="free-input" placeholder="輸入你的行動，或 @dm 給導演指示" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="free-send" '+(freeBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
 bindWorldBookSelects(body, function(){ RENDERERS.free(); });
 $$("[data-free-choice]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ freeAct(btn.getAttribute("data-free-choice"));});
 });
+$$("[data-reroll]",body).forEach(function(btn){
+btn.addEventListener("click", function(){ rerollFree();});
+});
 var reset=$("[data-free-reset]",body);
 if(reset) reset.addEventListener("click", function(){
 S.free={turn:0, place:FREE_SCENES[0].place, affinity:10, log:[], choices:[]};
-freeNotice=""; save(); RENDERERS.free(); toast("自由文遊已重新開局");
+freeNotice=""; freeReroll=null; takeDmNotes("free"); freeWalletSetupPending=true; save(); RENDERERS.free();
+toast("自由文遊已重新開局，先確認錢包起始金額");
 });
 var input=$("#free-input",foot), send=$("#free-send",foot);
 function submit(){ var v=input.value; input.value=""; freeAct(v);}
 if(send) send.addEventListener("click", submit);
 if(input) input.addEventListener("keydown", function(e){ if(e.key==="Enter") submit();});
+$$("[data-dm-btn]",foot).forEach(function(btn){
+btn.addEventListener("click", function(){
+openDmPanel("free",{
+add:function(note,always){
+S.free.log.push({who:"dm",text:note,mode:always?"always":"once"});
+save(); RENDERERS.free();
+},
+change:function(){ RENDERERS.free(); }
+});
+});
+});
 };
 </script>
 <script>
 "use strict";
 /* ---------- 通訊 ---------- */
-var openContactId=null, replyIdx={};
+var openContactId=null, detailContactId=null, replyIdx={};
 function seedMessages(){
   if(Object.keys(S.messages).length) return;
   S.messages={
@@ -3670,7 +4786,7 @@ function localCardReply(card, userText){
    same list in its prompt. */
 var HELP_KB=[
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
-{keys:["世界書"],a:"世界書在桌面第二頁「工具箱」裡，往下滑到「世界書」那一區：可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。掛載也在那裡選「全域掛載」；想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。"},
+{keys:["世界書"],a:"世界書在桌面第二頁「工具箱」裡，往下滑到「世界書」那一區：可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在桌面第二頁「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。Key 只存在這台手機本機，備份匯出不會包含它。"},
 {keys:["匯出劇本","導出劇本","分享劇本"],a:"匯出劇本在「主線」列表或桌面第二頁「工具箱」的「我的劇本」：每個自己做的劇本都有「匯出 JSON」，指令劇本和文字劇本還能「匯出文字檔」。匯出的檔案之後貼回導入就能再玩。"},
@@ -3679,17 +4795,19 @@ var HELP_KB=[
 {keys:["熱搜"],a:"熱搜在「微博」裡：打開微博，推薦頁上方就有熱搜榜，點「更多熱搜」或「熱搜」分頁看完整榜單。榜單會跟著正在玩的劇本劇情變。微信「發現」裡的「看一看 · 微博熱搜」也能跳過去。"},
 {keys:["圖標","圖示","icon"],a:"換圖標在桌面第二頁「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
 {keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"換主題在桌面第二頁「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
-{keys:["字體","字型","font","ttf","woff"],a:"換字體在桌面第二頁「主題工坊」→上方「字體」分頁：有內建字體可以選，也可以上傳自己的 ttf / otf / woff / woff2 字體檔。選了會先整支手機即時預覽，按「套用這個字體」才保存；同一頁有「恢復預設字體」。字體檔太大存不下時會明講，建議用 woff2 或子集化後的字體。"},
-{keys:["備份","匯出備份","導入備份","換手機"],a:"備份在桌面第二頁「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、好感度、世界書、角色卡都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
+{keys:["字體","字型","font","ttf","woff"],a:"換字體在桌面第二頁「主題工坊」→上方「字體」分頁：有內建字體可以選，也可以上傳自己的 ttf / otf / woff / woff2 字體檔。選了會先整支手機即時預覽，按「套用這個字體」才保存；同一頁有「恢復預設字體」。字體檔存在手機本機的大容量空間，完整的中文大字庫也放得下（上限 50 MB），重開還在。"},
+{keys:["備份","匯出備份","導入備份","換手機"],a:"備份在桌面第二頁「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、好感度、世界書、角色卡、天氣、行事曆和各劇本錢包都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在桌面第二頁「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
-{keys:["查手機","好感度","好感","解鎖手機"],a:"查手機在桌面第二頁「查手機」：打開先選要查誰。我的手機永遠全開；其他角色好感度不到 20 顯示「？？？」、手機鎖住，20–59 看得到數字但手機仍鎖，達到 60 才能看他的手機。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
+{keys:["查手機","好感度","好感","解鎖手機","門檻"],a:"查手機在桌面第二頁「查手機」：裡面只列攻略對象的手機，外加我（答疑助手，無門檻全開）。攻略對象好感度達到你設的門檻（查手機頁面或「設定」裡的「查手機解鎖門檻」可以調，預設 60）就能看他的手機；達到門檻一半時，好感數字會從「？？？」變成可見。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
+{keys:["攻略對象","標記攻略","取消攻略"],a:"攻略對象有兩種：劇本有標記的會自動進「查手機」列表；你也可以自己標——去「通訊」或微信「通訊錄」，點任一聯絡人的「詳情」，按「標記為攻略對象」他就會出現在查手機列表，按「取消攻略對象標記」就移出。"},
+{keys:["npc頭像","角色頭像","換頭像","恢復預設頭像"],a:"換 NPC 頭像有兩個地方：在「查手機」列表直接點那個角色的頭像，或去「通訊」／微信通訊錄點他的「詳情」再點頭像（或「換頭像」），從相簿選圖就行。換完通訊、微信、查手機會一起換；想換回來按「恢復預設頭像」。"},
 {keys:["朋友圈"],a:"朋友圈在「微信」→底部「發現」→「朋友圈」：上面可以發新動態，下面的動態可以按讚和評論。換封面背景也在那一頁最上方。"},
 {keys:["微信頭像","微信大頭貼","微信名字","個人資訊","微信號","個性簽名"],a:"微信個人資料在「微信」→底部「我」→點最上面的個人資料列（或「個人資訊」）：大頭貼、名字、微信號、性別、地區、個性簽名都在那裡改，改完按「保存」。"},
 {keys:["發微博","微博"],a:"微博在桌面第一頁「微博」：底部中間的 ＋ 是發微博，推薦頁看大家的帖子，「熱搜」分頁看榜單，底部「我」看自己發過的。"},
 {keys:["記憶宮殿","記憶區","劇情記憶"],a:"記憶宮殿在桌面第二頁「記憶宮殿」（底部 Dock 也有）：上面是每個劇本自動記錄的劇情記憶，下面「我的記憶筆記」可以自己新增筆記，AI 敘事時會參考這些內容。"},
 {keys:["自由文遊"],a:"自由文遊在桌面第二頁「自由文遊」：輸入你想做的事或點選項，故事就往下寫；接了自己的 API 會用你的模型敘事，沒接就用本機敘事。最上面可以選要掛哪本世界書。"},
 {keys:["主線","模擬器","劇本列表"],a:"劇本都在桌面第一頁「主線」（底部 Dock 也有）：內建劇本和你導入的劇本都在列表裡，點「開始」就能玩，進行中的會顯示回合數。新建或導入劇本點列表最上面的入口。"},
-{keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。"},
+{keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。每個聯絡人旁邊有「詳情」，裡面可以標記攻略對象、換他的頭像。"},
 {keys:["聽歌","音樂","歌曲"],a:"聽歌在桌面第一頁「聽歌」（底部 Dock 也有），點歌單裡的歌就能播。聲音開關在「設定」的「一般」裡。"},
 {keys:["家園"],a:"家園在桌面第一頁「家園」：可以餵小熊吃布丁、澆花、關燈看星星、一起休息，親密度和精力會跟著變。"},
 {keys:["外出","郵票"],a:"外出在桌面第二頁「外出」：點一個地點出去走走，心情會變好，去過的地方會收集成郵票。"},
@@ -3702,7 +4820,12 @@ var HELP_KB=[
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本、世界書、角色卡都在裡面，往下滑就能看到各區。"},
 {keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有音樂聲音、主題、下載與備份和危險區。"},
-{keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、記憶宮殿、工具箱、主題工坊、存檔、設定。找不到的直接問我名字也行。"}
+{keys:["天氣","天氣預報","下雨","晴天"],a:"天氣在桌面第二頁「天氣」，主畫面也有天氣小工具：每天會自動生成世界內的天氣和未來七天預報，劇情可以指定或改變天氣，你也可以在天氣 app 手動切換今天的天氣。AI 敘事會帶入目前天氣。"},
+{keys:["行事曆","日曆","行程","新增行程"],a:"行事曆在桌面第二頁「行事曆」：月曆上點某一天，就能看當天行程、新增或編輯刪除自己的行程；劇情約好的事會自動塞進行事曆並通知，今天的行程會顯示在主畫面天氣小工具右邊。"},
+{keys:["錢包","餘額","收支","起始金額","錢不夠"],a:"錢包在桌面第二頁「錢包」：每個劇本都有自己的錢包，餘額和收支紀錄分開存，不跨劇本共用，自由文遊也有自己的。開始劇本前會先依主角身分推斷起始金額（藝人、總裁給高額，學生、打工族給小額），顯示給你確認或修改；劇情收入和花費會記進收支紀錄，錢不夠的選項會標示不足並擋下。其他劇本的錢包可以在錢包 app 切換唯讀回顧。"},
+{keys:["重roll","重 roll","重新生成","不滿意","換一段"],a:"重 roll 在「自由文遊」和指令劇本的最新一段敘事下方，按「↻ 重 roll 這一段」就會用同一個行動重新生成一段取代它，只有最新一段可以，不限次數。被換掉那段造成的好感、錢包收支、記憶、熱搜、新聯絡人、行事曆和天氣變化都會先回滾，所以不能刷數值；接了自己的 API 時，每次重 roll 會重新呼叫一次 API（用你自己的額度），本機敘事則不花額度。"},
+{keys:["@dm","dm指示","導演指示","導演","紙條"],a:"@dm 是導演紙條：在「自由文遊」或指令劇本按輸入框旁邊的 @DM 按鈕，會打開紙條面板，寫下想調整的方向（例如讓誰多出場、節奏放慢），可以選「一直記著」（之後每個回合都遵守，清單可以查看和刪除）或「只用這次」（下一個回合用完就丟掉）；已經寫下的劇情不會被改動。也可以直接在輸入框打以 @dm 開頭的內容當快捷方式，那種視為只用一次。固定節點劇本的文字是寫死的，@dm 在那裡沒有效果，畫面上會有提示。"},
+{keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、記憶宮殿、天氣、行事曆、錢包、工具箱、主題工坊、存檔、設定。找不到的直接問我名字也行。"}
 ];
 function helpAnswerFor(text){
   var t=String(text||"").toLowerCase().replace(/\s+/g,"");
@@ -3795,11 +4918,33 @@ function replyToContact(c, userText, after){
 RENDERERS.messages=function(){
   var body=panelBody("messages"), foot=panelFoot("messages");
   seedMessages();
+  if(detailContactId){
+    var dc=contactById(detailContactId);
+    if(!dc){ detailContactId=null; RENDERERS.messages(); return; }
+    foot.innerHTML="";
+    body.innerHTML='<div class="row" style="margin-bottom:12px">'
+      +'<button type="button" class="small-btn" data-detail-back>‹ 通訊錄</button>'
+      +'<b style="font-size:16px">聯絡人詳情</b></div>'
+      +contactDetailHTML(dc);
+    $("[data-detail-back]",body).addEventListener("click", function(){
+      detailContactId=null; RENDERERS.messages();
+    });
+    bindContactDetail(body, dc, {
+      rerender:function(){ RENDERERS.messages(); },
+      chat:function(c){
+        detailContactId=null; openContactId=c.id;
+        S.unread[c.id]=0; save(); refreshBadges();
+        RENDERERS.messages();
+      }
+    });
+    return;
+  }
   if(openContactId){
     var c=contactById(openContactId);
     var msgs=S.messages[openContactId]||[];
-    body.innerHTML='<div class="row" style="margin-bottom:8px"><button type="button" class="small-btn" data-msg-back>‹ 所有對話</button>'
-      +'<b style="font-size:16px">'+esc(c.name)+'</b><span class="online-tag">在線</span>'+affectionChipHTML(c)+'</div>'
+    body.innerHTML='<div class="row" style="margin-bottom:8px;flex-wrap:wrap"><button type="button" class="small-btn" data-msg-back>‹ 所有對話</button>'
+      +'<b style="font-size:16px">'+esc(c.name)+'</b><span class="online-tag">在線</span>'+affectionChipHTML(c)+romanceChipHTML(c)
+      +'<button type="button" class="small-btn" data-msg-detail="'+c.id+'" style="margin-left:auto">詳情</button></div>'
       +(msgs.length?msgs.map(function(m){
           return '<div class="bubble-row'+(m.from==="me"?" me":"")+'"><div class="bubble">'+esc(m.text)+'</div></div>';
         }).join(""):'<p class="muted">還沒有訊息，傳一句打招呼吧。</p>');
@@ -3807,6 +4952,9 @@ RENDERERS.messages=function(){
       +'<button type="button" class="btn" id="msg-send">'+icon("send",18)+'傳送</button></div>';
     body.scrollTop=body.scrollHeight;
     $("[data-msg-back]",body).addEventListener("click", function(){ openContactId=null; RENDERERS.messages(); });
+    $("[data-msg-detail]",body).addEventListener("click", function(){
+      detailContactId=c.id; RENDERERS.messages();
+    });
     var input=$("#msg-input",foot);
     function send(){
       var v=input.value.trim(); if(!v) return; input.value="";
@@ -3820,15 +4968,17 @@ RENDERERS.messages=function(){
     return;
   }
   foot.innerHTML="";
-  body.innerHTML='<p class="muted" style="margin-top:0">劇本裡發生的事會傳訊息到這裡；劇情中認識的新角色會自動加入通訊錄，你也可以主動找他們聊天。</p>'
+  body.innerHTML='<p class="muted" style="margin-top:0">劇本裡發生的事會傳訊息到這裡；劇情中認識的新角色會自動加入通訊錄。點名字聊天，點「詳情」可以把他標記為攻略對象、換他的頭像。</p>'
     +allContacts().map(function(c){
       var msgs=S.messages[c.id]||[];
       var last=msgs[msgs.length-1];
       var unread=S.unread[c.id]||0;
-      return '<button type="button" class="contact-row" data-contact="'+c.id+'">'
+      return '<div class="contact-row">'
         +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
-        +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+(unread?' <span class="unread-dot">'+unread+'</span>':"")+affectionChipHTML(c)+'</span>'
-        +'<span class="cr-last">'+esc(last?(last.from==="me"?"你：":"")+last.text:"點開開始聊天")+'</span></span></button>';
+        +'<button type="button" class="cr-main row-main-btn" data-contact="'+c.id+'">'
+        +'<span class="cr-name">'+esc(c.name)+(unread?' <span class="unread-dot">'+unread+'</span>':"")+affectionChipHTML(c)+romanceChipHTML(c)+'</span>'
+        +'<span class="cr-last">'+esc(last?(last.from==="me"?"你：":"")+last.text:"點開開始聊天")+'</span></button>'
+        +'<button type="button" class="small-btn" data-contact-detail="'+c.id+'">詳情</button></div>';
     }).join("");
   $$("[data-contact]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -3837,11 +4987,17 @@ RENDERERS.messages=function(){
       RENDERERS.messages();
     });
   });
+  $$("[data-contact-detail]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      detailContactId=btn.getAttribute("data-contact-detail");
+      RENDERERS.messages();
+    });
+  });
 };
 
 /* ---------- 微信 ---------- */
 var wechatView="chats"; /* chats | contacts | discover | me | moments | profile | chat */
-var wechatChatId=null, momentCommentId=null, wxSearch="";
+var wechatChatId=null, wechatDetailId=null, momentCommentId=null, wxSearch="";
 function wxProfile(){ return S.wechat.profile; }
 function wxAvatarHTML(){
   var pr=wxProfile();
@@ -3895,7 +5051,8 @@ RENDERERS.wechat=function(){
     if(!c){ wechatView="chats"; RENDERERS.wechat(); return; }
     var msgs=S.messages[c.id]||[];
     body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-back>‹ 微信</button>'
-      +'<b>'+esc(c.name)+'</b>'+affectionChipHTML(c)+'</div>'
+      +'<b>'+esc(c.name)+'</b>'+affectionChipHTML(c)
+      +'<button type="button" class="wx-head-act" data-wx-detail="'+c.id+'">詳情</button></div>'
       +'<div style="padding-top:12px">'
       +(msgs.length?msgs.map(function(m){
           return '<div class="bubble-row'+(m.from==="me"?" me":"")+'">'
@@ -3909,6 +5066,9 @@ RENDERERS.wechat=function(){
     $("[data-wx-back]",body).addEventListener("click", function(){
       wechatView="chats"; wechatChatId=null; RENDERERS.wechat();
     });
+    $("[data-wx-detail]",body).addEventListener("click", function(){
+      wechatDetailId=c.id; wechatView="contactDetail"; RENDERERS.wechat();
+    });
     var input=$("#wx-input",foot);
     function send(){
       var v=input.value.trim(); if(!v) return; input.value="";
@@ -3919,6 +5079,24 @@ RENDERERS.wechat=function(){
     }
     $("#wx-send",foot).addEventListener("click", send);
     input.addEventListener("keydown", function(e){ if(e.key==="Enter") send(); });
+    return;
+  }
+
+  if(wechatView==="contactDetail"&&wechatDetailId){
+    var dc2=contactById(wechatDetailId);
+    if(!dc2){ wechatView="contacts"; wechatDetailId=null; RENDERERS.wechat(); return; }
+    body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-detail-back>‹ 通訊錄</button>'
+      +'<b>聯絡人詳情</b><span style="width:52px"></span></div>'
+      +'<div style="padding-top:14px">'+contactDetailHTML(dc2)+'</div>';
+    foot.innerHTML=wxNavHTML();
+    bindWxNav(foot);
+    $("[data-wx-detail-back]",body).addEventListener("click", function(){
+      wechatView="contacts"; wechatDetailId=null; RENDERERS.wechat();
+    });
+    bindContactDetail(body, dc2, {
+      rerender:function(){ RENDERERS.wechat(); },
+      chat:function(c){ wechatDetailId=null; openWxChat(c.id); }
+    });
     return;
   }
 
@@ -4104,12 +5282,14 @@ RENDERERS.wechat=function(){
 
   if(wechatView==="contacts"){
     body.innerHTML='<div class="wx-head"><b>通訊錄</b><span class="muted">'+allContacts().length+' 位好友</span></div>'
-      +'<p class="muted" style="margin:12px 0 4px">微信好友與通訊錄連動：劇情中認識的新角色會自動加好友。</p>'
+      +'<p class="muted" style="margin:12px 0 4px">微信好友與通訊錄連動：劇情中認識的新角色會自動加好友。點名字聊天，點「詳情」可以標記攻略對象、換頭像。</p>'
       +'<div class="wx-list">'+allContacts().map(function(c){
-          return '<button type="button" class="wx-row" data-wx-contact="'+c.id+'">'
+          return '<div class="wx-row">'
             +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
-            +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+affectionChipHTML(c)+'</span>'
-            +'<span class="cr-last">'+esc(c.cardId?"角色卡好友":c.fromScript?("來自《"+c.fromScript+"》"):"微信好友")+'</span></span></button>';
+            +'<button type="button" class="cr-main row-main-btn" data-wx-contact="'+c.id+'">'
+            +'<span class="cr-name">'+esc(c.name)+affectionChipHTML(c)+romanceChipHTML(c)+'</span>'
+            +'<span class="cr-last">'+esc(c.cardId?"角色卡好友":c.fromScript?("來自《"+c.fromScript+"》"):"微信好友")+'</span></button>'
+            +'<button type="button" class="small-btn" data-wx-contact-detail="'+c.id+'">詳情</button></div>';
         }).join("")+'</div>';
   }else if(wechatView==="discover"){
     var latest=S.wechat.moments[0];
@@ -4177,6 +5357,13 @@ RENDERERS.wechat=function(){
   bindWxNav(foot);
   $$("[data-wx-contact]",body).forEach(function(btn){
     btn.addEventListener("click", function(){ openWxChat(btn.getAttribute("data-wx-contact")); });
+  });
+  $$("[data-wx-contact-detail]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      wechatDetailId=btn.getAttribute("data-wx-contact-detail");
+      wechatView="contactDetail";
+      RENDERERS.wechat();
+    });
   });
   $$("[data-wx-go]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -4562,12 +5749,14 @@ RENDERERS.outing=function(){
 };
 
 /* ---------- 查手機 ----------
-   Pick whose phone to look at. 答疑助手 is always fully open;
-   everyone else is gated by affection: below 20 the score shows
-   as ？？？ and the phone is locked, 20-59 the score is visible
-   but the phone stays locked, at 60 the phone opens with content
-   generated from their persona and the story (the user's API when
-   connected, local templates otherwise), cached in S.phoneCache. */
+   攻略對象制: the picker only lists 攻略對象 (script-marked or
+   player-marked in a contact detail page) plus 答疑助手, who is
+   always fully open. A target's phone opens when affection reaches
+   the player-set threshold (default 60); the score shows as ？？？
+   below half of it. Content is generated from their persona and
+   the story (the user's API when connected, local templates
+   otherwise), cached in S.phoneCache. Avatars in the list are
+   tappable: the player can replace any NPC's avatar. */
 var checkTab="messages", checkSelectedId=null, checkBusyId=null, checkNotice="";
 var PHONE_GRADS=["linear-gradient(145deg,#8f7cc4,#5a548c)","linear-gradient(145deg,#d9b894,#b08a68)",
 "linear-gradient(145deg,#8fa8c8,#5a7099)","linear-gradient(145deg,#f7d774,#e8a83a)",
@@ -4582,8 +5771,8 @@ function contactSourceLabel(c){
 function checkStatusText(c){
   var v=affectionOf(c);
   if(isAssistantContact(c)) return "好感度 "+v+" · 手機全開";
-  if(v<AFFECTION_SHOW_AT) return "好感度 ？？？ · 手機鎖定";
-  if(v<AFFECTION_PHONE_AT) return "好感度 "+v+" · 還差 "+(AFFECTION_PHONE_AT-v)+" 解鎖手機";
+  if(v<affectionShowAt()) return "好感度 ？？？ · 手機鎖定";
+  if(v<phoneThreshold()) return "好感度 "+v+" · 還差 "+(phoneThreshold()-v)+" 解鎖手機";
   return "好感度 "+v+" · 手機已解鎖";
 }
 function phoneHash(str){
@@ -4781,15 +5970,27 @@ function phoneContentFor(c){
   return null;
 }
 function checkPickerHTML(){
-  return '<p class="muted" style="margin-top:0">想查誰的手機？選一個角色。'+esc(assistantName())
-    +'無門檻全開；其他角色好感度不到 '+AFFECTION_SHOW_AT+' 顯示「？？？」，達到 '+AFFECTION_PHONE_AT+' 才能看他的手機。</p>'
-    +allContacts().map(function(c){
+  var list=allContacts().filter(function(c){
+    return isAssistantContact(c)||isRomanceTarget(c);
+  });
+  var hasTarget=list.some(function(c){ return isRomanceTarget(c); });
+  return '<p class="muted" style="margin-top:0">這裡只列攻略對象的手機，外加'+esc(assistantName())
+    +'（教學助手，無門檻全開）。攻略對象好感度不到 '+affectionShowAt()
+    +' 顯示「？？？」，達到你設的門檻 '+phoneThreshold()+' 才能看他的手機。'
+    +'想查其他人，先去「通訊」或微信通訊錄點他的「詳情」，把他標記為攻略對象。'
+    +'點列表裡的頭像，可以換成你自己的圖片。</p>'
+    +thresholdControlHTML()
+    +(hasTarget?"":'<p class="muted">目前還沒有攻略對象。劇本標記的攻略對象會自動出現在這裡，你也可以去通訊錄的聯絡人詳情手動標記。</p>')
+    +list.map(function(c){
       var open=phoneUnlocked(c);
-      return '<button type="button" class="check-row" data-check-contact="'+c.id+'">'
-        +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,44)+'</span>'
-        +'<span class="cr-main"><span class="cr-name">'+esc(c.name)+affectionChipHTML(c)+'</span>'
-        +'<span class="cr-last">'+esc(contactSourceLabel(c))+' · '+esc(checkStatusText(c))+'</span></span>'
-        +'<span class="check-lock-ic'+(open?" open":"")+'">'+icon(open?"search":"lock",20)+'</span></button>';
+      return '<div class="check-row">'
+        +avatarUploadHTML(c,44)
+        +'<button type="button" class="cr-main row-main-btn" data-check-contact="'+c.id+'">'
+        +'<span class="cr-name">'+esc(c.name)+affectionChipHTML(c)+romanceChipHTML(c)+'</span>'
+        +'<span class="cr-last">'+esc(contactSourceLabel(c))+' · '+esc(checkStatusText(c))+'</span></button>'
+        +(customAvatarOf(c)?'<button type="button" class="small-btn" data-avatar-restore="'+c.id+'">恢復預設頭像</button>':"")
+        +'<button type="button" class="check-lock-ic'+(open?" open":"")+'" data-check-contact="'+c.id+'" aria-label="查看'+esc(c.name)+'的手機">'
+        +icon(open?"search":"lock",20)+'</button></div>';
     }).join("");
 }
 function checkAffectionCardHTML(c){
@@ -4799,7 +6000,7 @@ function checkAffectionCardHTML(c){
       +'<span class="muted">？？？</span></div>'
       +'<div class="stat-bar"><i style="width:0%"></i></div>'
       +'<p class="muted" style="margin:8px 0 0">還不夠熟，數字先保密。多和他聊天、在劇情中互動，好感度達到 '
-      +AFFECTION_SHOW_AT+' 後就看得到了。</p></div>';
+      +affectionShowAt()+' 後就看得到了。</p></div>';
   }
   return '<div class="card"><div class="row" style="justify-content:space-between"><b>好感度</b>'
     +'<span class="muted">'+v+' / 100</span></div>'
@@ -4809,14 +6010,14 @@ function checkAffectionCardHTML(c){
 function checkLockedHTML(c){
   var v=affectionOf(c);
   var title, bodyText;
-  if(v<AFFECTION_SHOW_AT){
+  if(v<affectionShowAt()){
     title="還看不到他的好感度";
     bodyText="好感度顯示為「？？？」，他的手機也還鎖著。多和他聊天、在劇情中互動來提升好感；好感度達到 "
-      +AFFECTION_SHOW_AT+" 後能看到數字，達到 "+AFFECTION_PHONE_AT+" 就能查看他的手機。";
+      +affectionShowAt()+" 後能看到數字，達到 "+phoneThreshold()+" 就能查看他的手機。";
   }else{
     title="他的手機還鎖著";
-    bodyText="好感度達到 "+AFFECTION_PHONE_AT+" 才能查看他的手機（目前 "+v+"）。還差 "
-      +(AFFECTION_PHONE_AT-v)+"，多和他聊天、在劇情中互動就會慢慢上去。";
+    bodyText="好感度達到 "+phoneThreshold()+" 才能查看他的手機（目前 "+v+"）。還差 "
+      +(phoneThreshold()-v)+"，多和他聊天、在劇情中互動就會慢慢上去。";
   }
   return '<div class="card lock-card"><div class="lock-big">'+icon("lock",38)+'</div>'
     +'<h3 style="margin:0 0 8px;font-size:19px">'+esc(title)+'</h3>'
@@ -4884,9 +6085,12 @@ function checkUnlockedHTML(c, content){
 RENDERERS.checkphone=function(){
   var body=panelBody("checkphone"); panelFoot("checkphone").innerHTML="";
   var c=checkSelectedId?contactById(checkSelectedId):null;
+  if(c&&!isAssistantContact(c)&&!isRomanceTarget(c)) c=null;
   if(!c){
     checkSelectedId=null;
     body.innerHTML=checkPickerHTML();
+    bindAvatarInputs(body, function(){ RENDERERS.checkphone(); });
+    bindThresholdControls(body, function(){ RENDERERS.checkphone(); });
     $$("[data-check-contact]",body).forEach(function(btn){
       btn.addEventListener("click", function(){
         checkSelectedId=btn.getAttribute("data-check-contact");
@@ -4898,12 +6102,13 @@ RENDERERS.checkphone=function(){
   }
   var head='<div class="row" style="margin-bottom:12px;flex-wrap:wrap">'
     +'<button type="button" class="small-btn" data-check-back>‹ 選角色</button>'
-    +'<span class="avatar" style="width:42px;height:42px;border-radius:14px;font-size:17px;font-weight:800;color:#8a5a2b;background:'+c.color+'">'
-    +contactAvatarHTML(c,36)+'</span>'
-    +'<b style="font-size:17px">'+esc(c.name)+'</b>'+affectionChipHTML(c)+'</div>'
+    +avatarUploadHTML(c,36,"","width:42px;height:42px;border-radius:14px;font-size:17px;font-weight:800;color:#8a5a2b")
+    +'<b style="font-size:17px">'+esc(c.name)+'</b>'+affectionChipHTML(c)+romanceChipHTML(c)
+    +(customAvatarOf(c)?'<button type="button" class="small-btn" data-avatar-restore="'+c.id+'">恢復預設頭像</button>':"")
+    +'</div>'
     +checkAffectionCardHTML(c);
   if(!phoneUnlocked(c)){
-    body.innerHTML=head+checkLockedHTML(c);
+    body.innerHTML=head+checkLockedHTML(c)+thresholdControlHTML();
   }else{
     var content=phoneContentFor(c);
     body.innerHTML=head+(content
@@ -4915,6 +6120,8 @@ RENDERERS.checkphone=function(){
                         :"依他的人設與劇情整理內容，稍等一下。")
         +'</p></div>');
   }
+  bindAvatarInputs(body, function(){ RENDERERS.checkphone(); });
+  bindThresholdControls(body, function(){ RENDERERS.checkphone(); });
   var back=$("[data-check-back]",body);
   if(back) back.addEventListener("click", function(){
     checkSelectedId=null; checkNotice=""; RENDERERS.checkphone();
@@ -4934,6 +6141,768 @@ RENDERERS.checkphone=function(){
     var cached=S.phoneCache&&S.phoneCache[c.id];
     generatePhoneContent(c, ((cached&&cached.seed)||0)+1);
   });
+};
+
+
+
+/* ---------- 錢包：每個劇本一本帳，不跨劇本通用 ----------
+   S.wallets[scriptKey] (plus S.wallets.free) holds that story's own
+   balance + transaction log. Restarting a script resets only that
+   script's wallet to the starting amount confirmed on the setup
+   card; other scripts' wallets are untouched and can be reviewed
+   read-only in the wallet app. Node scripts that already track a
+   money variable （金幣 / 資金 / cash ...) have that variable mirrored
+   from the wallet, so conditions and effects keep working. */
+var MONEY_VAR_NAMES=["金幣","金币","金錢","金钱","錢","钱","資金","资金","存款","餘額","余额",
+  "現金","现金","money","cash","gold","coins","coin","balance"];
+function scriptMoneyVar(sc){
+  var vars=(sc&&sc.variables)||{};
+  for(var i=0;i<MONEY_VAR_NAMES.length;i++){
+    if(typeof vars[MONEY_VAR_NAMES[i]]==="number") return MONEY_VAR_NAMES[i];
+  }
+  return "";
+}
+function formatMoney(amount,currency){
+  var n=Math.round(Number(amount)||0);
+  return n.toLocaleString("zh-TW")+" "+(currency||"元");
+}
+function walletSetupHash(sc){
+  var startText="";
+  if(sc&&sc.nodes&&sc.start&&sc.nodes[sc.start]) startText=sc.nodes[sc.start].text||"";
+  var raw=[sc&&sc.title,sc&&sc.description,sc&&sc.idea,sc&&sc.prompt,
+    JSON.stringify((sc&&sc.variables)||{}),sc&&sc.startMoney,sc&&sc.currency,startText].join("|");
+  var h=2166136261;
+  for(var i=0;i<raw.length;i++){ h^=raw.charCodeAt(i); h=Math.imul(h,16777619); }
+  return "w"+(h>>>0).toString(36);
+}
+function scriptIdentityText(sc){
+  var parts=[sc&&sc.title,sc&&sc.description,sc&&sc.idea,sc&&sc.prompt];
+  if(sc&&sc.nodes&&sc.start&&sc.nodes[sc.start]) parts.push(sc.nodes[sc.start].text);
+  var full=parts.filter(Boolean).join("\n").slice(0,12000);
+  var snippets=[];
+  var re=/(主角|玩家|你扮演|扮演|你是一|你叫|身分|身份|職業|职业)[^\n。；;]{0,90}/g, m;
+  while((m=re.exec(full))&&snippets.length<8) snippets.push(m[0]);
+  return snippets.length?snippets.join("\n"):full.slice(0,3000);
+}
+function inferStartingWallet(sc){
+  var moneyVar=scriptMoneyVar(sc);
+  if(sc&&typeof sc.startMoney==="number"&&isFinite(sc.startMoney)){
+    return {amount:Math.max(0,Math.round(sc.startMoney)),
+      currency:sc.currency||(moneyVar==="金幣"?"金幣":"元"), moneyVar:moneyVar,
+      reason:"劇本有宣告起始金額，開局就用這個數。", source:"declared"};
+  }
+  if(moneyVar&&typeof sc.variables[moneyVar]==="number"){
+    return {amount:Math.max(0,Math.round(sc.variables[moneyVar])),
+      currency:sc.currency||(moneyVar==="金幣"||moneyVar==="金币"?"金幣":"元"), moneyVar:moneyVar,
+      reason:"劇本的「"+moneyVar+"」初始值就是主角的起始金額。", source:"declared"};
+  }
+  var text=scriptIdentityText(sc||{});
+  var tiers=[
+    [/身無分文|身无分文|一貧如洗|一贫如洗|流浪|乞丐|欠債|欠债|負債|负债/,200,"主角手頭很緊，起始金額先給小額。"],
+    [/財閥|财阀|總裁|总裁|董事長|董事长|CEO|繼承人|继承人|富二代|豪門|豪门|企業家|企业家/,5000000,"主角身分顯赫，個人可動用的錢先給高額。"],
+    [/王子|公主|皇室|王室|國王|国王|女王|皇帝/,3000000,"主角出身王室，起始金額先給高額。"],
+    [/藝人|艺人|歌手|演員|演员|偶像|明星|網紅|网红|模特|主播/,500000,"主角是藝人／公眾人物，收入高，起始金額先給高額。"],
+    [/店長|店长|經營.*店|经营.*店|創業|创业|老闆|老板|民宿主人/,80000,"主角自己經營生意，起始金額先給一筆周轉金。"],
+    [/上班族|職員|职员|老師|老师|護士|护士|工程師|工程师|公務員|公务员|醫生|医生|律師|律师/,30000,"主角有穩定工作，起始金額先給一般上班族的存款。"],
+    [/打工|兼職|兼职|店員|店员|服務生|服务生|實習|实习|工讀|工读/,3000,"主角靠打工／兼職生活，起始金額先給小額。"],
+    [/學生|学生|高中生|大學生|大学生|轉學生|转学生|學院|学院|學校|学校|校園|校园/,2000,"主角是學生，起始金額先給零用錢等級的小額。"]
+  ];
+  for(var i=0;i<tiers.length;i++){
+    if(tiers[i][0].test(text)){
+      return {amount:tiers[i][1],currency:(sc&&sc.currency)||"元",moneyVar:moneyVar,
+        reason:tiers[i][2],source:"keyword"};
+    }
+  }
+  return {amount:5000,currency:(sc&&sc.currency)||"元",moneyVar:moneyVar,
+    reason:"設定裡沒有明確的身分線索，先給一般主角的起始金額。",source:"keyword"};
+}
+function walletTitleFor(key,sc){
+  if(key==="free") return "自由文遊";
+  if(sc&&sc.title) return sc.title;
+  var found=findScript(key);
+  return found?found.script.title:key;
+}
+function createWallet(key,title,setup,openingLabel){
+  var amount=Math.max(0,Math.min(100000000,Math.round(Number(setup.amount)||0)));
+  var wallet={scriptKey:key,title:title||walletTitleFor(key),
+    balance:amount,startingBalance:amount,
+    currency:(setup.currency||"元").slice(0,12),moneyVar:setup.moneyVar||"",
+    startingReason:setup.reason||"",setupHash:setup.hash||"",
+    createdAt:Date.now(),updatedAt:Date.now(),
+    transactions:amount?[{id:uid("tx"),ts:Date.now(),amount:amount,balanceAfter:amount,
+      label:openingLabel||"起始金額",note:setup.reason||"",source:"opening"}]:[]};
+  if(!S.wallets||typeof S.wallets!=="object") S.wallets={};
+  S.wallets[key]=wallet;
+  S.activeWalletKey=key;
+  save();
+  return wallet;
+}
+function ensureWallet(key,sc){
+  if(!S.wallets||typeof S.wallets!=="object") S.wallets={};
+  var existing=S.wallets[key];
+  if(existing){
+    existing.title=walletTitleFor(key,sc);
+    var mv=sc?scriptMoneyVar(sc):"";
+    if(mv) existing.moneyVar=mv;
+    return existing;
+  }
+  if(key==="free"){
+    return createWallet(key,"自由文遊",
+      {amount:5000,currency:"元",reason:"自由文遊自己的錢包，先給一般旅人的起始金額。"},
+      (S.free&&(S.free.turn>0||S.free.log.length))?"既有進度錢包":"起始金額");
+  }
+  var setup=inferStartingWallet(sc||{});
+  setup.hash=sc?walletSetupHash(sc):"";
+  var opening="起始金額";
+  if(S.progress&&S.progress.scriptKey===key&&setup.moneyVar
+     &&typeof S.progress.vars[setup.moneyVar]==="number"){
+    setup.amount=Math.max(0,Math.round(S.progress.vars[setup.moneyVar]));
+    opening="既有進度錢包";
+  }
+  return createWallet(key,walletTitleFor(key,sc),setup,opening);
+}
+function currentWalletKey(){
+  if(S.progress&&S.progress.scriptKey) return S.progress.scriptKey;
+  if(S.activeWalletKey&&S.wallets&&S.wallets[S.activeWalletKey]) return S.activeWalletKey;
+  if(S.free&&(S.free.turn>0||S.free.log.length)) return "free";
+  var keys=Object.keys(S.wallets||{});
+  return keys.length?keys[0]:"free";
+}
+function syncWalletToProgress(key){
+  var wallet=S.wallets&&S.wallets[key];
+  if(!wallet||!S.progress||S.progress.scriptKey!==key) return;
+  if(!wallet.moneyVar){
+    var vars=S.progress.vars||{};
+    for(var i=0;i<MONEY_VAR_NAMES.length;i++){
+      if(typeof vars[MONEY_VAR_NAMES[i]]==="number"){ wallet.moneyVar=MONEY_VAR_NAMES[i]; break; }
+    }
+  }
+  if(wallet.moneyVar) S.progress.vars[wallet.moneyVar]=wallet.balance;
+}
+function transactWallet(key,amount,label,note,source,sc){
+  amount=Math.round(Number(amount)||0);
+  if(!amount) return {ok:true,amount:0,wallet:(S.wallets||{})[key]||null};
+  var wallet=ensureWallet(key,sc);
+  if(amount<0&&wallet.balance+amount<0){
+    return {ok:false,amount:amount,wallet:wallet,needed:-amount};
+  }
+  wallet.balance+=amount;
+  wallet.updatedAt=Date.now();
+  wallet.transactions.push({id:uid("tx"),ts:Date.now(),amount:amount,
+    balanceAfter:wallet.balance,label:String(label||"劇情收支").slice(0,120),
+    note:String(note||"").slice(0,300),source:String(source||"story").slice(0,30)});
+  if(wallet.transactions.length>300) wallet.transactions=wallet.transactions.slice(-300);
+  S.activeWalletKey=key;
+  syncWalletToProgress(key);
+  save();
+  if(currentApp==="wallet") RENDERERS.wallet();
+  if(currentApp==="mainline"&&mainlineView==="play") RENDERERS.mainline();
+  if(currentApp==="free"&&key==="free") RENDERERS.free();
+  return {ok:true,amount:amount,wallet:wallet};
+}
+function walletContextLine(key,sc){
+  var wallet=ensureWallet(key,sc);
+  return "【錢包】這個劇本專屬的錢包目前有 "+formatMoney(wallet.balance,wallet.currency)
+    +"（只屬於這個劇本，不和其他劇本共用）。劇情裡實際發生收入或支出時，在敘事最後另起一行寫【錢包：+金額|來源】或【錢包：-金額|去向】，例如【錢包：+5000|演出酬勞】、【錢包：-1200|買禮服】；沒有真的交易就不要寫。花費超過餘額時不要假裝買成功，要寫錢不夠或改選別的做法，也不要寫支出標記。";
+}
+function choiceMoneyDelta(choice,wallet){
+  var total=0, has=false;
+  Object.keys(choice.effects||{}).forEach(function(k){
+    if(MONEY_VAR_NAMES.indexOf(k)<0) return;
+    var v=choice.effects[k];
+    if(typeof v==="number"&&isFinite(v)){ total+=Math.round(v); has=true; }
+    else if(typeof v==="string"&&/^[+-]\d+(\.\d+)?$/.test(v.trim())){
+      total+=Math.round(Number(v)); has=true;
+    }else if(typeof v==="string"&&v.charAt(0)==="="){
+      var target=Number(v.slice(1));
+      if(isFinite(target)){ total+=Math.round(target)-(wallet?wallet.balance:0); has=true; }
+    }
+  });
+  return has?total:0;
+}
+function localMoneyFromAction(key,sc,action){
+  var text=String(action||"");
+  var m=text.match(/(\d[\d,]*(?:\.\d+)?)\s*(萬|万)?\s*(元|塊|块|金幣|金币|美元|日圓|日元)/);
+  if(!m) return "";
+  var amount=Math.round(Number(m[1].replace(/,/g,""))*(m[2]?10000:1));
+  if(!amount) return "";
+  var wallet=ensureWallet(key,sc);
+  if(/賺|赚|收到|獲得|获得|獎金|奖金|酬勞|酬劳|薪水|賣出|卖出|收入|領到|领到/.test(text)){
+    var got=transactWallet(key,amount,"劇情收入",text.slice(0,120),"local",sc);
+    return got.ok?"錢包收入 "+formatMoney(amount,wallet.currency)
+      +"，餘額 "+formatMoney(got.wallet.balance,wallet.currency)+"。":"";
+  }
+  if(/買|买|購買|购买|付|付款|花|請客|请客|租|訂|订|繳|缴/.test(text)){
+    var paid=transactWallet(key,-amount,"劇情支出",text.slice(0,120),"local",sc);
+    if(!paid.ok) return "錢包只剩 "+formatMoney(wallet.balance,wallet.currency)
+      +"，不夠付這筆 "+formatMoney(amount,wallet.currency)+"，這次沒有真的付出去。";
+    return "錢包支出 "+formatMoney(amount,wallet.currency)
+      +"，餘額 "+formatMoney(paid.wallet.balance,wallet.currency)+"。";
+  }
+  return "";
+}
+/* ----- opening wallet setup (mainline scripts) ----- */
+var walletSetup=null;
+function beginWalletSetup(key){
+  var found=findScript(key); if(!found) return;
+  var sc=found.script;
+  var hash=walletSetupHash(sc);
+  var suggestion=inferStartingWallet(sc);
+  var existing=S.wallets&&S.wallets[key];
+  if(suggestion.source!=="declared"&&existing&&existing.setupHash===hash){
+    suggestion={amount:existing.startingBalance,currency:existing.currency,
+      moneyVar:existing.moneyVar||suggestion.moneyVar,
+      reason:"上次開局確認的起始金額，可以直接用，也可以改。",source:"previous"};
+  }
+  walletSetup={key:key,title:sc.title,amount:suggestion.amount,
+    currency:suggestion.currency,moneyVar:suggestion.moneyVar,
+    reason:suggestion.reason,source:suggestion.source,hash:hash,
+    busy:false,dirty:false,error:"",token:Date.now()+Math.random()};
+  mainlineView="walletSetup";
+  if(currentApp!=="mainline") openApp("mainline");
+  else RENDERERS.mainline();
+  var shouldAskApi=suggestion.source==="keyword"&&apiConfigured()
+    &&(sc.kind==="prompt"||!found.builtin);
+  if(!shouldAskApi) return;
+  var token=walletSetup.token;
+  walletSetup.busy=true;
+  if(mainlineView==="walletSetup") RENDERERS.mainline();
+  var excerpt=scriptIdentityText(sc).slice(0,3500);
+  callChatAPI([
+    {role:"system",content:"你幫文字遊戲估計主角開局時個人能自由動用的現金。只回 JSON，不要解釋。"},
+    {role:"user",content:"劇本《"+sc.title+"》設定如下：\n"+excerpt
+      +"\n請依主角身分給合理起始金額：藝人／總裁等高收入或顯赫身分給高額，學生／打工族給小額，一般人給中等。不要把公司資產算進個人錢包。只回 {\"amount\":數字,\"currency\":\"元\",\"reason\":\"一句話理由\"}。"}
+  ]).then(function(content){
+    if(!walletSetup||walletSetup.token!==token) return;
+    walletSetup.busy=false;
+    var jm=String(content||"").match(/\{[\s\S]*\}/);
+    if(jm){
+      try{
+        var data=JSON.parse(jm[0]);
+        var amount=parseMoneyAmount(data.amount);
+        if(amount!==undefined&&amount>=0&&amount<=100000000&&!walletSetup.dirty){
+          walletSetup.amount=amount;
+          if(typeof data.currency==="string"&&data.currency.trim())
+            walletSetup.currency=data.currency.trim().slice(0,12);
+          if(typeof data.reason==="string"&&data.reason.trim())
+            walletSetup.reason=data.reason.trim().slice(0,300);
+          walletSetup.source="api";
+        }
+      }catch(e){}
+    }
+    if(mainlineView==="walletSetup"&&currentApp==="mainline") RENDERERS.mainline();
+  }).catch(function(){
+    if(!walletSetup||walletSetup.token!==token) return;
+    walletSetup.busy=false;
+    walletSetup.error="API 推斷沒有成功，先用關鍵字推斷的金額，你可以自己改。";
+    if(mainlineView==="walletSetup"&&currentApp==="mainline") RENDERERS.mainline();
+  });
+}
+function renderWalletSetup(body){
+  var setup=walletSetup;
+  if(!setup){ mainlineView="list"; RENDERERS.mainline(); return; }
+  var existing=S.wallets&&S.wallets[setup.key];
+  var sourceLabel=setup.source==="declared"?"劇本宣告"
+    :setup.source==="api"?"API 依設定推斷"
+    :setup.source==="previous"?"上次開局設定":"依主角身分推斷";
+  body.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px">'
+    +'<button type="button" class="small-btn" id="wallet-setup-cancel">‹ 先不開始</button>'
+    +'<span class="muted">開局錢包</span></div>'
+    +'<div class="card wallet-hero"><div class="wallet-ic">'+icon("wallet",38)+'</div>'
+    +'<h3 style="margin:0 0 6px;font-size:20px">《'+esc(setup.title)+'》的錢包</h3>'
+    +'<p class="muted" style="margin:0;line-height:1.7">這個劇本有自己的錢包，不會和其他劇本共用。'
+    +(existing?"重新開始會把這個劇本的錢包重置為下面的起始金額，其他劇本的錢包不受影響。":"")
+    +'</p></div>'
+    +'<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap">'
+    +'<b>起始金額</b><span class="chip">'+esc(sourceLabel)+'</span></div>'
+    +'<p class="muted" style="line-height:1.7">'+esc(setup.reason)+'</p>'
+    +(setup.busy?'<p class="muted">正在請你的 API 依主角身分推斷合理金額……下面先放關鍵字推斷值。</p>':"")
+    +(setup.error?'<div class="err-box" style="margin:0 0 12px">'+esc(setup.error)+'</div>':"")
+    +'<label class="muted" for="wallet-setup-amount">金額（'+esc(setup.currency)+'，開始前可以改）</label>'
+    +'<input type="number" id="wallet-setup-amount" class="wallet-setup-amount" min="0" max="100000000" step="1" inputmode="numeric" value="'
+    +setup.amount+'" style="margin:6px 0 14px">'
+    +'<button type="button" class="btn block" id="wallet-setup-start">用這個金額開始</button>'
+    +'<p class="muted" style="margin-bottom:0">劇情裡的收入與花費會記進這個錢包的收支紀錄；錢不夠的選項會被擋下。</p></div>';
+  var input=$("#wallet-setup-amount",body);
+  input.addEventListener("input", function(){ setup.dirty=true; });
+  $("#wallet-setup-cancel",body).addEventListener("click", function(){
+    walletSetup=null;
+    mainlineView=S.progress?"play":"list";
+    RENDERERS.mainline();
+  });
+  $("#wallet-setup-start",body).addEventListener("click", function(){
+    var amount=parseMoneyAmount(input.value);
+    if(amount===undefined||amount<0||amount>100000000){
+      toast("起始金額要填 0 到 100,000,000 之間的數字"); return;
+    }
+    var confirmed={amount:amount,currency:setup.currency,moneyVar:setup.moneyVar,
+      reason:setup.reason,hash:setup.hash};
+    var key=setup.key;
+    walletSetup=null;
+    startScript(key,{walletConfirmed:true,walletSetup:confirmed});
+  });
+}
+/* ----- wallet app ----- */
+var walletViewKey=null;
+RENDERERS.wallet=function(){
+  var body=panelBody("wallet"); panelFoot("wallet").innerHTML="";
+  var currentKey=currentWalletKey();
+  if(!walletViewKey) walletViewKey=currentKey;
+  var entries=[];
+  function addEntry(key,title){
+    if(entries.some(function(e){ return e.key===key; })) return;
+    entries.push({key:key,title:title});
+  }
+  addEntry(currentKey,walletTitleFor(currentKey));
+  addEntry("free","自由文遊");
+  allScripts().forEach(function(it){ addEntry(it.key,it.script.title); });
+  Object.keys(S.wallets||{}).forEach(function(key){ addEntry(key,walletTitleFor(key)); });
+  var selected=null;
+  entries.forEach(function(e){ if(e.key===walletViewKey) selected=e; });
+  if(!selected){ selected=entries[0]; walletViewKey=selected.key; }
+  var wallet=S.wallets&&S.wallets[selected.key];
+  var isCurrent=selected.key===currentKey;
+  var txHTML=wallet&&wallet.transactions.length
+    ? wallet.transactions.slice().reverse().map(function(t){
+        return '<div class="wallet-tx"><span style="flex:1;min-width:0"><b>'+esc(t.label)+'</b>'
+          +(t.note?'<span class="muted" style="display:block">'+esc(t.note)+'</span>':"")
+          +'<span class="muted" style="display:block">'+esc(new Date(t.ts).toLocaleString())
+          +' · 餘額 '+esc(formatMoney(t.balanceAfter,wallet.currency))+'</span></span>'
+          +'<span class="tx-amt '+(t.amount>0?"tx-in":"tx-out")+'">'
+          +(t.amount>0?"+":"−")+esc(formatMoney(Math.abs(t.amount),wallet.currency))+'</span></div>';
+      }).join("")
+    : '<p class="muted">還沒有收支紀錄。劇情裡賺到或花掉錢時，會一筆一筆記在這裡。</p>';
+  body.innerHTML='<p class="muted" style="margin-top:0;line-height:1.7">每個劇本都有自己的錢包，餘額和收支紀錄分開存，不會跨劇本共用。'
+    +'目前遊玩中的是《'+esc(walletTitleFor(currentKey))+'》；切換到其他劇本只能唯讀回顧。</p>'
+    +'<div class="chips" style="margin-bottom:14px">'+entries.map(function(e){
+        var w=S.wallets&&S.wallets[e.key];
+        return '<button type="button" class="tab'+(e.key===selected.key?" on":"")
+          +'" data-wallet-key="'+esc(e.key)+'">'+esc(e.title)
+          +(e.key===currentKey?" · 目前":"")
+          +(w?" · "+esc(formatMoney(w.balance,w.currency)):"")+'</button>';
+      }).join("")+'</div>'
+    +(wallet
+      ? '<div class="card wallet-hero"><div class="wallet-ic">'+icon("wallet",38)+'</div>'
+        +'<div class="muted">《'+esc(selected.title)+'》'+(isCurrent?"目前遊玩中":"唯讀回顧")+'</div>'
+        +'<div class="wallet-balance">'+esc(formatMoney(wallet.balance,wallet.currency))+'</div>'
+        +'<p class="muted" style="margin:7px 0 0">起始金額 '+esc(formatMoney(wallet.startingBalance,wallet.currency))
+        +(wallet.startingReason?" · "+esc(wallet.startingReason):"")+'</p></div>'
+        +'<div class="sec-title">收支紀錄</div><div class="card" style="padding-top:6px;padding-bottom:6px">'
+        +txHTML+'</div>'
+      : '<div class="card wallet-hero"><div class="wallet-ic">'+icon("wallet",38)+'</div>'
+        +'<h3 style="margin:0 0 6px">《'+esc(selected.title)+'》還沒有錢包</h3>'
+        +'<p class="muted" style="margin:0;line-height:1.7">開始這個劇本時，會先依主角身分推斷起始金額，顯示給你確認或修改，再建立它專屬的錢包。</p></div>'
+        +'<button type="button" class="btn block" data-wallet-go="'+esc(selected.key)+'">'
+        +(selected.key==="free"?"去自由文遊":"去主線開始")+'</button>');
+  $$("[data-wallet-key]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      walletViewKey=btn.getAttribute("data-wallet-key");
+      RENDERERS.wallet();
+    });
+  });
+  var go=$("[data-wallet-go]",body);
+  if(go) go.addEventListener("click", function(){
+    openApp(go.getAttribute("data-wallet-go")==="free"?"free":"mainline");
+  });
+};
+
+/* ---------- 天氣 + 行事曆 ----------
+World weather: each calendar day deterministically generates its
+own weather (same all day, forecast included). A script action /
+node weather field / directive, or the player in the
+weather app, can override today; tomorrow falls back to the
+generated weather. Calendar events (player's own + script-added)
+live in S.calendarEvents, shown on the month grid, the home
+widget, and carried in the backup. */
+var WEATHER_CONDS={
+sunny:{name:"晴",icon:"sun",grad:"linear-gradient(145deg,#f9d976,#f39f3d)",hum:[35,55],dTemp:2,line:"陽光把街道曬得暖暖的，影子短短地跟在腳邊"},
+cloudy:{name:"多雲",icon:"cloud",grad:"linear-gradient(145deg,#a8c8f5,#6a7fd7)",hum:[45,65],dTemp:0,line:"雲層慢慢移動，陽光偶爾從縫隙裡漏下來"},
+overcast:{name:"陰",icon:"cloud",grad:"linear-gradient(145deg,#9aa8c0,#5f708c)",hum:[55,75],dTemp:-2,line:"天色灰灰的，風裡帶著一點涼意"},
+rain:{name:"雨",icon:"rain",grad:"linear-gradient(145deg,#7fb2e0,#3a6fb8)",hum:[78,95],dTemp:-3,line:"雨點敲在屋簷和傘面上，街道反著濕漉漉的光"},
+storm:{name:"雷雨",icon:"storm",grad:"linear-gradient(145deg,#5a5f9e,#2c2f5e)",hum:[82,98],dTemp:-4,line:"遠處傳來悶雷，雨勢一陣一陣打在窗上"},
+snow:{name:"雪",icon:"snow",grad:"linear-gradient(145deg,#c8e4f5,#7fb2d9)",hum:[65,85],dTemp:-8,line:"雪花慢慢落下來，世界被蓋上一層安靜的白"},
+fog:{name:"霧",icon:"fog",grad:"linear-gradient(145deg,#c9d4e0,#8a9ab0)",hum:[85,100],dTemp:-2,line:"霧把遠處的燈暈成一團團柔光，腳步聲都變輕了"}
+};
+function pad2(n){ return (n<10?"0":"")+n;}
+function dateStrOf(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
+function todayStr(){ return dateStrOf(new Date());}
+function parseDateStr(str){
+var m=String(str||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+if(!m) return null;
+var d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+return dateStrOf(d)===str?d:null;
+}
+function addDaysStr(str,days){
+var d=parseDateStr(str)||new Date();
+d.setDate(d.getDate()+days);
+return dateStrOf(d);
+}
+function dateLabel(str){
+var d=parseDateStr(str);
+if(!d) return str;
+var rel=str===todayStr()?"今天":str===addDaysStr(todayStr(),1)?"明天":"";
+return (rel?rel+" · ":"")+(d.getMonth()+1)+"月"+d.getDate()+"日 星期"+WEEK[d.getDay()];
+}
+function weatherHash(str){
+var h=2166136261;
+for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619);}
+return h>>>0;
+}
+function seededRand(seed){
+var x=seed||1;
+return function(){
+x^=x<<13; x^=x>>>17; x^=x<<5; x>>>=0;
+return x/4294967296;
+};
+}
+/* deterministic per-day world weather: same date, same weather */
+function generatedWeather(dateStr){
+var d=parseDateStr(dateStr)||new Date();
+var rand=seededRand(weatherHash("weather:"+dateStr));
+var month=d.getMonth()+1;
+var winter=(month===12||month<=2), summer=(month>=6&&month<=8);
+var pool=winter
+? [["sunny",22],["cloudy",26],["overcast",20],["rain",14],["snow",12],["fog",6]]
+: summer
+? [["sunny",38],["cloudy",24],["overcast",10],["rain",16],["storm",10],["fog",2]]
+: [["sunny",32],["cloudy",28],["overcast",14],["rain",16],["storm",4],["fog",6]];
+var total=pool.reduce(function(a,p){ return a+p[1];},0);
+var roll=rand()*total, cond="cloudy";
+for(var i=0;i<pool.length;i++){ roll-=pool[i][1]; if(roll<=0){ cond=pool[i][0]; break;}}
+var base=[13,15,19,24,28,32,34,33,29,24,18,14][month-1];
+var meta=WEATHER_CONDS[cond];
+var temp=Math.round(base+meta.dTemp+(rand()*6-3));
+if(cond==="snow") temp=Math.min(temp,2);
+var humidity=Math.round(meta.hum[0]+rand()*(meta.hum[1]-meta.hum[0]));
+var wind=Math.round(4+rand()*(cond==="storm"?30:18));
+return {date:dateStr,cond:cond,temp:temp,humidity:humidity,wind:wind,source:"auto"};
+}
+function currentWeather(){
+var today=todayStr();
+var auto=generatedWeather(today);
+if(S.weather&&S.weather.date===today&&WEATHER_CONDS[S.weather.cond]){
+return {date:today,cond:S.weather.cond,
+temp:(typeof S.weather.temp==="number")?S.weather.temp:auto.temp,
+humidity:(typeof S.weather.humidity==="number")?S.weather.humidity:auto.humidity,
+wind:auto.wind,source:S.weather.source||"manual"};
+}
+return auto;
+}
+function weatherForDate(dateStr){
+if(dateStr===todayStr()) return currentWeather();
+return generatedWeather(dateStr);
+}
+function normalizeWeatherCond(v){
+var t=String(v==null?"":v).trim().toLowerCase();
+if(WEATHER_CONDS[t]) return t;
+if(/雷|storm|thunder/.test(t)) return "storm";
+if(/雪|snow/.test(t)) return "snow";
+if(/雨|rain/.test(t)) return "rain";
+if(/霧|fog/.test(t)) return "fog";
+if(/陰|overcast/.test(t)) return "overcast";
+if(/多雲|cloud/.test(t)) return "cloudy";
+if(/晴|sun|clear/.test(t)) return "sunny";
+return null;
+}
+function setWeather(cond, source, temp, humidity){
+cond=normalizeWeatherCond(cond);
+if(!cond) return null;
+var auto=generatedWeather(todayStr());
+var meta=WEATHER_CONDS[cond];
+var t=(typeof temp==="number"&&isFinite(temp))?Math.round(temp)
+:auto.temp-WEATHER_CONDS[auto.cond].dTemp+meta.dTemp;
+if(cond==="snow") t=Math.min(t,2);
+var h=(typeof humidity==="number"&&isFinite(humidity))
+?clamp(Math.round(humidity),0,100)
+:Math.round((meta.hum[0]+meta.hum[1])/2);
+S.weather={date:todayStr(),cond:cond,temp:t,humidity:h,source:source||"manual"};
+save();
+refreshWeatherWidget();
+if(currentApp==="weather") RENDERERS.weather();
+return currentWeather();
+}
+function clearWeatherOverride(){
+S.weather=null;
+save();
+refreshWeatherWidget();
+if(currentApp==="weather") RENDERERS.weather();
+}
+function weatherContextLine(){
+var w=currentWeather(), meta=WEATHER_CONDS[w.cond];
+return "【目前天氣】今天（"+dateLabel(w.date)+"）世界內的天氣是"+meta.name
++"，"+w.temp+"°C，濕度 "+w.humidity+"%"
++(w.source==="script"?"（劇情指定）":w.source==="manual"?"（玩家設定）":"")
++"。敘事時自然帶入天氣氛圍（光線、聲音、體感），不要每回合硬提，也不要寫成與此矛盾的天氣。";
+}
+function weatherAtmosphereLine(){
+var w=currentWeather();
+return WEATHER_CONDS[w.cond].line+"（今天"+WEATHER_CONDS[w.cond].name+"，"+w.temp+"°C）。";
+}
+/* --- calendar --- */
+function calendarEventsOn(dateStr){
+return (S.calendarEvents||[]).filter(function(e){ return e.date===dateStr;})
+.sort(function(a,b){ return (a.time||"99:99")<(b.time||"99:99")?-1:1;});
+}
+function parseEventDate(value, days){
+if(typeof days==="number"&&isFinite(days)) return addDaysStr(todayStr(),Math.round(days));
+var t=String(value==null?"":value).trim();
+if(!t) return todayStr();
+if(parseDateStr(t)) return t;
+var m=t.match(/^\+(\d+)\s*天?$/);
+if(m) return addDaysStr(todayStr(),Number(m[1]));
+if(t==="今天") return todayStr();
+if(t==="明天") return addDaysStr(todayStr(),1);
+if(t==="後天") return addDaysStr(todayStr(),2);
+if(t==="大後天") return addDaysStr(todayStr(),3);
+var wm=t.match(/^(?:週|星期|禮拜)([日一二三四五六天])$/);
+if(wm){
+var target="日一二三四五六".indexOf(wm[1]==="天"?"日":wm[1]);
+var diff=(target-new Date().getDay()+7)%7;
+return addDaysStr(todayStr(),diff);
+}
+return todayStr();
+}
+function addCalendarEvent(ev, notify){
+var title=String(ev.title||"").trim().slice(0,80);
+if(!title) return null;
+var date=parseEventDate(ev.date, ev.days);
+if(!Array.isArray(S.calendarEvents)) S.calendarEvents=[];
+var source=ev.source==="script"?"script":"mine";
+if(source==="script"){
+var dup=null;
+S.calendarEvents.forEach(function(e){
+if(e.source==="script"&&e.title===title&&e.date===date
+&&e.scriptTitle===(ev.scriptTitle||"")) dup=e;
+});
+if(dup) return dup;
+}
+var item={id:uid("cal"),date:date,
+time:(typeof ev.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(ev.time))?ev.time:"",
+title:title,note:String(ev.note||"").slice(0,300),
+source:source,scriptTitle:String(ev.scriptTitle||"").slice(0,80)};
+S.calendarEvents.push(item);
+save();
+refreshWeatherWidget();
+if(currentApp==="calendar") RENDERERS.calendar();
+if(notify) banner("行事曆新增行程",
+dateLabel(date)+(item.time?" "+item.time:"")+" · "+title,"calendar");
+return item;
+}
+function calendarContextLine(){
+var lines=[];
+for(var i=0;i<3;i++){
+var ds=addDaysStr(todayStr(),i);
+calendarEventsOn(ds).forEach(function(e){
+lines.push(dateLabel(ds)+(e.time?" "+e.time:"")+" "+e.title+(e.note?"（"+e.note+"）":""));
+});
+}
+if(!lines.length) return "";
+return "【行事曆】接下來的行程："+lines.slice(0,5).join("；")
++"。劇情推進到相關時間時可以自然呼應，不要擅自改期。";
+}
+function refreshWeatherWidget(){
+var w=currentWeather(), meta=WEATHER_CONDS[w.cond];
+var ic=$("#ww-icon"), temp=$("#ww-temp"), cond=$("#ww-cond");
+if(ic){ ic.innerHTML=icon(meta.icon,24); ic.style.background=meta.grad;}
+if(temp) temp.textContent=w.temp+"°";
+if(cond) cond.textContent=meta.name+" · 濕度 "+w.humidity+"%";
+var calIc=$("#ww-cal-icon");
+if(calIc) calIc.innerHTML=icon("calendar",24);
+var events=calendarEventsOn(todayStr());
+var title=$("#ww-cal-title"), sub=$("#ww-cal-sub");
+if(title) title.textContent=events.length?"今天 "+events.length+" 個行程":"今天沒有行程";
+if(sub) sub.textContent=events.length
+? ((events[0].time?events[0].time+" ":"")+events[0].title)
+: "點我新增行程";
+}
+RENDERERS.weather=function(){
+var body=panelBody("weather"); panelFoot("weather").innerHTML="";
+var w=currentWeather(), meta=WEATHER_CONDS[w.cond];
+var sourceLabel=w.source==="script"?"劇情指定的天氣"
+:w.source==="manual"?"你手動設定的天氣":"今日自動生成的世界天氣";
+var forecast=[];
+for(var i=0;i<7;i++) forecast.push(weatherForDate(addDaysStr(todayStr(),i)));
+var todayEvents=calendarEventsOn(todayStr());
+body.innerHTML='<div class="card wx-today">'
++'<div class="wx-big-ic" style="background:'+meta.grad+'">'+icon(meta.icon,46)+'</div>'
++'<div class="wx-temp">'+w.temp+'°C</div>'
++'<div style="font-size:19px;font-weight:800;margin-top:2px">'+meta.name+'</div>'
++'<p class="muted" style="margin:6px 0 0">'+esc(dateLabel(w.date))+' · '+esc(sourceLabel)+'</p>'
++'<div class="chips" style="justify-content:center;margin-top:13px">'
++'<span class="chip">濕度 '+w.humidity+'%</span>'
++'<span class="chip">風速 '+w.wind+' km/h</span>'
++'<span class="chip">體感 '+Math.round(w.temp-(w.wind>20?3:w.humidity>85?1:0))+'°C</span></div>'
++'<p class="muted" style="margin:13px 0 0;line-height:1.7">'+esc(meta.line)+'。</p></div>'
++'<div class="sec-title">手動切換今天的天氣</div>'
++'<div class="chips">'+Object.keys(WEATHER_CONDS).map(function(key){
+var m=WEATHER_CONDS[key];
+return '<button type="button" class="tab'+(w.cond===key?" on":"")+'" data-weather-set="'+key+'">'
++m.name+'</button>';
+}).join("")
++'<button type="button" class="tab" data-weather-auto>恢復自動生成</button></div>'
++'<p class="muted">切換後主畫面小工具會同步，AI 敘事也會照這個天氣寫；明天會回到自動生成的世界天氣，劇情也可以指定天氣。</p>'
++'<div class="sec-title">未來七天預報</div>'
++'<div class="card" style="padding-top:6px;padding-bottom:6px">'
++forecast.map(function(f){
+var m=WEATHER_CONDS[f.cond];
+return '<div class="forecast-row"><span class="fc-ic" style="background:'+m.grad+'">'
++icon(m.icon,22)+'</span>'
++'<span style="flex:1;min-width:0"><b>'+esc(dateLabel(f.date))+'</b>'
++'<span class="muted" style="display:block">'+m.name+' · 濕度 '+f.humidity+'%</span></span>'
++'<b style="font-size:17px">'+f.temp+'°C</b></div>';
+}).join("")
++'</div>'
++'<div class="sec-title">今天的行程</div>'
++(todayEvents.length
+? todayEvents.map(function(e){
+return '<div class="list-row"><span class="lr-main"><span class="lr-title">'
++esc((e.time?e.time+" ":"")+e.title)+'</span>'
++(e.note?'<div class="lr-sub">'+esc(e.note)+'</div>':"")
++'</span>'+(e.source==="script"?'<span class="target-chip">劇情</span>':"")+'</div>';
+}).join("")
+: '<p class="muted">今天沒有行程。</p>')
++'<button type="button" class="btn soft block" data-open-app="calendar">打開行事曆</button>';
+$$("[data-weather-set]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+var key=btn.getAttribute("data-weather-set");
+setWeather(key,"manual");
+toast("今天的天氣改成「"+WEATHER_CONDS[key].name+"」了");
+});
+});
+var autoBtn=$("[data-weather-auto]",body);
+if(autoBtn) autoBtn.addEventListener("click", function(){
+clearWeatherOverride();
+toast("已恢復自動生成的世界天氣");
+});
+};
+var calCursor=null, calSelected=null, calEditingId=null;
+RENDERERS.calendar=function(){
+var body=panelBody("calendar"); panelFoot("calendar").innerHTML="";
+var now=new Date();
+if(!calCursor) calCursor={y:now.getFullYear(),m:now.getMonth()};
+if(!calSelected||!parseDateStr(calSelected)) calSelected=todayStr();
+var first=new Date(calCursor.y,calCursor.m,1);
+var startOffset=first.getDay();
+var gridStart=new Date(calCursor.y,calCursor.m,1-startOffset);
+var cells="";
+for(var i=0;i<42;i++){
+var d=new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+i);
+var ds=dateStrOf(d);
+var evs=calendarEventsOn(ds);
+var dots=evs.slice(0,3).map(function(e){
+return '<i class="'+(e.source==="script"?"script":"")+'"></i>';
+}).join("");
+cells+='<button type="button" class="cal-day'
++(d.getMonth()!==calCursor.m?" other":"")
++(ds===todayStr()?" today":"")
++(ds===calSelected?" selected":"")
++'" data-cal-day="'+ds+'" aria-label="'+esc(dateLabel(ds))
++(evs.length?"，"+evs.length+" 個行程":"")+'">'
++'<span>'+d.getDate()+'</span><span class="cal-dots">'+dots+'</span></button>';
+}
+var dayEvents=calendarEventsOn(calSelected);
+var editing=null;
+(S.calendarEvents||[]).forEach(function(e){ if(e.id===calEditingId) editing=e;});
+if(calEditingId&&!editing) calEditingId=null;
+body.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px">'
++'<button type="button" class="small-btn" data-cal-nav="-1" aria-label="上個月">‹ 上個月</button>'
++'<b style="font-size:18px">'+calCursor.y+' 年 '+(calCursor.m+1)+' 月</b>'
++'<button type="button" class="small-btn" data-cal-nav="1" aria-label="下個月">下個月 ›</button></div>'
++'<div class="cal-grid">'
++WEEK.map(function(d){ return '<div class="cal-dow">'+d+'</div>';}).join("")
++cells+'</div>'
++'<div class="row" style="justify-content:flex-end;margin-top:10px">'
++'<button type="button" class="small-btn" id="cal-today">回到今天</button></div>'
++'<div class="sec-title">'+esc(dateLabel(calSelected))+'的行程</div>'
++(dayEvents.length?dayEvents.map(function(e){
+return '<div class="card" style="padding:13px 16px"><div class="row" style="align-items:flex-start">'
++'<span style="flex:1;min-width:0"><b>'+esc((e.time?e.time+" ":"")+e.title)+'</b> '
++(e.source==="script"?'<span class="target-chip">劇情行程</span>':"")
++(e.note?'<div class="muted" style="margin-top:3px">'+esc(e.note)+'</div>':"")
++(e.scriptTitle?'<div class="muted" style="margin-top:3px">來自《'+esc(e.scriptTitle)+'》</div>':"")
++'</span></div>'
++'<div class="row" style="margin-top:10px;flex-wrap:wrap">'
++'<button type="button" class="small-btn" data-cal-edit="'+e.id+'">編輯</button>'
++'<button type="button" class="small-btn danger" data-cal-del="'+e.id+'">刪除</button>'
++'</div></div>';
+}).join("")
+: '<p class="muted">這天還沒有行程，在下面新增一個吧。</p>')
++'<div class="sec-title">'+(editing?"編輯行程":"新增行程")+'</div>'
++'<div class="card">'
++'<label class="muted" for="cal-title">標題</label>'
++'<input type="text" id="cal-title" placeholder="例：和諾諾去市集" maxlength="80" value="'
++esc(editing?editing.title:"")+'" style="margin:6px 0 12px">'
++'<label class="muted" for="cal-time">時間（可空）</label>'
++'<input type="time" id="cal-time" value="'+esc(editing?editing.time:"")+'" style="margin:6px 0 12px">'
++'<label class="muted" for="cal-note">備註（可空）</label>'
++'<textarea id="cal-note" rows="2" placeholder="地點、要帶的東西……" maxlength="300" style="margin:6px 0 12px">'
++esc(editing?editing.note:"")+'</textarea>'
++'<div class="row" style="flex-wrap:wrap">'
++'<button type="button" class="btn" id="cal-save">'+(editing?"保存修改":"新增到這天")+'</button>'
++(editing?'<button type="button" class="btn ghost" id="cal-cancel-edit">取消編輯</button>':"")
++'</div>'
++'<p class="muted" style="margin-bottom:0">行程存在這台手機裡，也會包含在備份匯出；劇情塞進來的行程會標「劇情行程」，今天的行程會顯示在主畫面小工具。</p>'
++'</div>';
+$$("[data-cal-nav]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+var d=new Date(calCursor.y,calCursor.m+Number(btn.getAttribute("data-cal-nav")),1);
+calCursor={y:d.getFullYear(),m:d.getMonth()};
+RENDERERS.calendar();
+});
+});
+$$("[data-cal-day]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+calSelected=btn.getAttribute("data-cal-day");
+var d=parseDateStr(calSelected);
+if(d) calCursor={y:d.getFullYear(),m:d.getMonth()};
+calEditingId=null;
+RENDERERS.calendar();
+});
+});
+$("#cal-today",body).addEventListener("click", function(){
+calSelected=todayStr();
+calCursor={y:now.getFullYear(),m:now.getMonth()};
+calEditingId=null;
+RENDERERS.calendar();
+});
+$$("[data-cal-edit]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+calEditingId=btn.getAttribute("data-cal-edit");
+RENDERERS.calendar();
+var input=$("#cal-title",panelBody("calendar"));
+if(input) input.focus();
+});
+});
+$$("[data-cal-del]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+var id=btn.getAttribute("data-cal-del");
+S.calendarEvents=(S.calendarEvents||[]).filter(function(e){ return e.id!==id;});
+if(calEditingId===id) calEditingId=null;
+save(); refreshWeatherWidget();
+toast("行程已刪除");
+RENDERERS.calendar();
+});
+});
+var cancelEdit=$("#cal-cancel-edit",body);
+if(cancelEdit) cancelEdit.addEventListener("click", function(){
+calEditingId=null; RENDERERS.calendar();
+});
+$("#cal-save",body).addEventListener("click", function(){
+var title=$("#cal-title",body).value.trim();
+if(!title){ toast("先填行程標題"); return;}
+var time=$("#cal-time",body).value||"";
+var note=$("#cal-note",body).value.trim();
+if(editing){
+editing.title=title; editing.time=time; editing.note=note;
+calEditingId=null;
+save(); refreshWeatherWidget();
+toast("行程已更新");
+}else{
+addCalendarEvent({date:calSelected,time:time,title:title,note:note,source:"mine"},false);
+toast("已新增行程到"+dateLabel(calSelected));
+}
+RENDERERS.calendar();
+});
 };
 
 /* ---------- 音樂 (WebAudio, generated locally) ---------- */
@@ -5088,9 +7057,12 @@ function applyTheme(){
 /* ---------- 字體 (builtin stacks + uploaded font file) ----------
    The whole phone reads --app-font, so one variable restyles the
    status bar, app names, chat and story text together. An uploaded
-   font (ttf/otf/woff/woff2) is kept as a base64 data URL in
-   S.customFont: saved in localStorage and carried in the backup.
-   Picking a font previews it live first; only 套用 writes it. */
+   font file (ttf/otf/woff/woff2) is stored as a raw Blob in
+   IndexedDB (localStorage's ~5MB cap cannot hold a full CJK font);
+   localStorage only keeps the small metadata in S.customFont.
+   Legacy base64 fonts from old saves/backups are migrated into
+   IndexedDB automatically. Picking a font previews it live first;
+   only 套用 writes it. */
 var BUILTIN_FONTS=[
 {id:"default", name:"預設字體", desc:"手機原本的黑體",
  stack:'"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif'},
@@ -5115,31 +7087,133 @@ function fontStackFor(choice, customFont){
     return '"KitsuCustomFont","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif';
   return builtinFont(choice).stack;
 }
-function injectCustomFontFace(customFont){
+var customFontBlob=null, customFontUrl=null, customFontMissing=false;
+function setCustomFontRuntime(blob){
+  if(customFontUrl) URL.revokeObjectURL(customFontUrl);
+  customFontBlob=blob||null;
+  customFontUrl=blob?URL.createObjectURL(blob):null;
+}
+function clearCustomFontRuntime(){
+  setCustomFontRuntime(null);
+  customFontMissing=false;
+}
+function injectCustomFontFace(src, format){
   var el=document.getElementById("custom-font-face");
-  if(!customFont){ if(el) el.remove(); return; }
+  if(!src){ if(el) el.remove(); return; }
   if(!el){
     el=document.createElement("style");
     el.id="custom-font-face";
     document.head.appendChild(el);
   }
-  var format=customFont.format==="ttf"?"truetype"
-    :customFont.format==="otf"?"opentype":customFont.format;
-  el.textContent='@font-face{font-family:"KitsuCustomFont";src:url('+customFont.data+') format("'
-    +format+'");font-display:swap}';
+  var fmt=format==="ttf"?"truetype":format==="otf"?"opentype":(format||"woff2");
+  el.textContent='@font-face{font-family:"KitsuCustomFont";src:url("'+src+'") format("'
+    +fmt+'");font-display:swap}';
 }
 function applyFont(){
   var choice=fontPreview?fontPreview.choice:S.fontChoice;
-  var customFont=fontPreview&&fontPreview.customFont?fontPreview.customFont:S.customFont;
-  if(choice==="custom"&&customFont) injectCustomFontFace(customFont);
-  else if(S.customFont) injectCustomFontFace(S.customFont);
+  var pending=fontPreview&&fontPreview.customFont?fontPreview.customFont:null;
+  var customFont=pending||S.customFont;
+  if(pending&&pending.url) injectCustomFontFace(pending.url, pending.format);
+  else if(S.customFont&&(customFontUrl||S.customFont.data))
+    injectCustomFontFace(customFontUrl||S.customFont.data, S.customFont.format);
   else injectCustomFontFace(null);
   document.documentElement.style.setProperty("--app-font", fontStackFor(choice, customFont));
 }
 function cancelFontPreview(){
   if(!fontPreview) return;
+  if(fontPreview.customFont&&fontPreview.customFont.url)
+    URL.revokeObjectURL(fontPreview.customFont.url);
   fontPreview=null;
   applyFont();
+}
+/* --- IndexedDB: the font file body lives here, as a raw Blob --- */
+var FONT_DB_NAME="xiao-shou-ji-fonts", FONT_STORE="fonts", FONT_KEY="custom";
+var FONT_MAX_BYTES=50*1024*1024;
+function fontDbOpen(cb){
+  if(!window.indexedDB){ cb(null); return; }
+  try{
+    var req=window.indexedDB.open(FONT_DB_NAME,1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore(FONT_STORE); };
+    req.onsuccess=function(){ cb(req.result); };
+    req.onerror=function(){ cb(null); };
+    req.onblocked=function(){ cb(null); };
+  }catch(e){ cb(null); }
+}
+function idbPutCustomFont(record, cb){
+  fontDbOpen(function(db){
+    if(!db){ cb(false); return; }
+    try{
+      var tx=db.transaction(FONT_STORE,"readwrite");
+      tx.objectStore(FONT_STORE).put(record,FONT_KEY);
+      tx.oncomplete=function(){ db.close(); cb(true); };
+      tx.onerror=tx.onabort=function(){ db.close(); cb(false); };
+    }catch(e){ db.close(); cb(false); }
+  });
+}
+function idbGetCustomFont(cb){
+  fontDbOpen(function(db){
+    if(!db){ cb(null); return; }
+    try{
+      var req=db.transaction(FONT_STORE,"readonly").objectStore(FONT_STORE).get(FONT_KEY);
+      req.onsuccess=function(){ db.close(); cb(req.result||null); };
+      req.onerror=function(){ db.close(); cb(null); };
+    }catch(e){ db.close(); cb(null); }
+  });
+}
+function idbDeleteCustomFont(cb){
+  fontDbOpen(function(db){
+    if(!db){ if(cb) cb(false); return; }
+    try{
+      var tx=db.transaction(FONT_STORE,"readwrite");
+      tx.objectStore(FONT_STORE).delete(FONT_KEY);
+      tx.oncomplete=function(){ db.close(); if(cb) cb(true); };
+      tx.onerror=tx.onabort=function(){ db.close(); if(cb) cb(false); };
+    }catch(e){ db.close(); if(cb) cb(false); }
+  });
+}
+function fontDataUrlToBlob(dataUrl, format){
+  try{
+    var b64=String(dataUrl).split(",")[1]||"";
+    var bin=atob(b64), bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    return new Blob([bytes],{type:"font/"+(format||"woff2")});
+  }catch(e){ return null; }
+}
+/* startup / after backup import: load the font body from IndexedDB,
+   migrating a legacy base64 font out of localStorage on the way */
+function loadCustomFontFromStorage(){
+  customFontMissing=false;
+  var meta=S.customFont;
+  if(!meta){ clearCustomFontRuntime(); applyFont(); return; }
+  if(meta.data){
+    var blob=fontDataUrlToBlob(meta.data, meta.format);
+    if(blob){
+      setCustomFontRuntime(blob);
+      applyFont();
+      idbPutCustomFont({blob:blob,name:meta.name,format:meta.format,
+        size:meta.size||blob.size,savedAt:Date.now()}, function(ok){
+        if(ok&&S.customFont&&S.customFont.data){
+          S.customFont={name:meta.name,format:meta.format,
+            size:meta.size||blob.size,stored:"idb"};
+          save();
+        }
+      });
+      return;
+    }
+  }
+  idbGetCustomFont(function(record){
+    if(record&&record.blob
+       &&(!record.name||record.name===meta.name)
+       &&(!record.size||!meta.size||record.size===meta.size)){
+      setCustomFontRuntime(record.blob);
+      customFontMissing=false;
+    }else{
+      setCustomFontRuntime(null);
+      customFontMissing=true;
+    }
+    applyFont();
+    if(currentApp==="themes"&&themeTab==="font") RENDERERS.themes();
+  });
 }
 function formatBytes(n){
   if(!n&&n!==0) return "";
@@ -5163,6 +7237,11 @@ function fontMagicOk(bytes, format){
 function readFontFile(file, cb){
   var format=fontFormatOf(file);
   if(!format){ cb(null,"只支援 ttf / otf / woff / woff2 字體檔喔。"); return; }
+  if(file.size>FONT_MAX_BYTES){
+    cb(null,"這個字體檔有 "+formatBytes(file.size)+"，超過 50 MB 上限，太大了存不進去。"
+      +"建議先把字體子集化（只留常用字）或轉成 woff2 再上傳。");
+    return;
+  }
   var reader=new FileReader();
   reader.onerror=function(){ cb(null,"這個檔案讀不進來，換一個試試。"); };
   reader.onload=function(){
@@ -5172,12 +7251,10 @@ function readFontFile(file, cb){
       return;
     }
     function finish(){
-      var bin="";
-      for(var i=0;i<bytes.length;i+=8192)
-        bin+=String.fromCharCode.apply(null, bytes.slice(i,i+8192));
+      var blob=new Blob([buf],{type:"font/"+format});
       cb({ name:String(file.name||"自傳字體").replace(/\.[^.]+$/,"").slice(0,80)||"自傳字體",
-        format:format, size:file.size,
-        data:"data:font/"+format+";base64,"+btoa(bin) }, null);
+        format:format, size:file.size, blob:blob,
+        url:URL.createObjectURL(blob) }, null);
     }
     if(typeof FontFace!=="undefined"&&document.fonts){
       try{
@@ -5374,9 +7451,11 @@ RENDERERS.themes=function(){
         : "")
       +'<label class="btn" style="cursor:pointer">'+icon("upload",17)+'上傳字體檔（ttf / otf / woff / woff2）'
       +'<input type="file" id="font-file" accept=".ttf,.otf,.woff,.woff2" style="display:none"></label>'
+      +(S.customFont&&customFontMissing&&!pendingCustom
+        ? '<div class="err-box" style="margin:0 0 13px">「'+esc(S.customFont.name)
+          +'」的字體檔不在這台裝置上（可能換了瀏覽器或清過資料），重新上傳一次就會回來。</div>' : "")
       +'<p class="muted" style="line-height:1.75">上傳後會先整支手機即時預覽，按「套用這個字體」才保存，下次打開還在，也會包含在備份裡。'
-      +'字體存在手機本機空間，完整的中文大字庫常有好幾 MB，可能存不下；存不下時我會明講，不會默默失敗。'
-      +'建議用 woff2，或先把字體子集化（只留常用字）再上傳，通常小很多也存得下。</p>'
+      +'字體檔存在手機本機的大容量空間（IndexedDB），完整的中文大字庫也放得下；超過 50 MB 才會擋下並明講。</p>'
       +(fontPreview
         ? '<div class="row" style="flex-wrap:wrap;margin-bottom:12px">'
           +'<button type="button" class="btn" id="font-apply">套用這個字體</button>'
@@ -5541,36 +7620,79 @@ RENDERERS.themes=function(){
         RENDERERS.themes();
         return;
       }
+      if(fontPreview&&fontPreview.customFont&&fontPreview.customFont.url)
+        URL.revokeObjectURL(fontPreview.customFont.url);
       fontPreview={choice:"custom", customFont:customFont};
-      var big=customFont.size>1500*1024;
-      fontMsg={ok:!big, text:"已載入「"+customFont.name+"」（"+formatBytes(customFont.size)
-        +"），整支手機正在預覽。按「套用這個字體」保存。"
-        +(big?"這個檔案偏大，完整字庫可能存不進本機空間；套用時存不下我會明講，建議改用 woff2 或子集化後的字體。":"")};
+      fontMsg={ok:true, text:"已載入「"+customFont.name+"」（"+formatBytes(customFont.size)
+        +"），整支手機正在預覽。按「套用這個字體」保存到手機本機，下次打開還在。"};
       applyFont(); RENDERERS.themes();
     });
   });
   var fontApply=$("#font-apply",body);
   if(fontApply) fontApply.addEventListener("click", function(){
     if(!fontPreview) return;
-    var prevChoice=S.fontChoice, prevCustom=S.customFont;
-    if(fontPreview.customFont) S.customFont=fontPreview.customFont;
-    S.fontChoice=fontPreview.choice;
-    if(!save()){
-      var size=S.customFont?S.customFont.size:0;
-      S.fontChoice=prevChoice; S.customFont=prevCustom;
-      fontMsg={ok:false, text:"這個字體"+(size?"（"+formatBytes(size)+"）":"")
-        +"存不進這台手機的本機空間，所以沒有套用成功，現在還是預覽狀態，離開主題工坊就會恢復。"
-        +"建議換 woff2 格式，或先把字體子集化（只留常用字）讓檔案變小；也可以先匯出備份、刪掉一些舊照片再試。"};
+    var choice=fontPreview.choice, pending=fontPreview.customFont;
+    function appliedOk(){
+      var appliedName=S.fontChoice==="custom"&&S.customFont
+        ? S.customFont.name : builtinFont(S.fontChoice).name;
+      fontPreview=null;
+      fontMsg={ok:true, text:"已套用「"+appliedName+"」，整支手機都換好了，下次打開還在。"};
       applyFont(); RENDERERS.themes();
-      toast("字體太大了，存不進去");
+      toast("字體已換成「"+appliedName+"」");
+    }
+    if(!pending){
+      S.fontChoice=choice;
+      save();
+      appliedOk();
       return;
     }
-    var appliedName=S.fontChoice==="custom"&&S.customFont
-      ? S.customFont.name : builtinFont(S.fontChoice).name;
-    fontPreview=null;
-    fontMsg={ok:true, text:"已套用「"+appliedName+"」，整支手機都換好了，下次打開還在。"};
-    applyFont(); RENDERERS.themes();
-    toast("字體已換成「"+appliedName+"」");
+    fontMsg={ok:true, text:"正在把「"+pending.name+"」存進手機本機……"};
+    RENDERERS.themes();
+    idbPutCustomFont({blob:pending.blob,name:pending.name,format:pending.format,
+      size:pending.size,savedAt:Date.now()}, function(ok){
+      if(ok){
+        S.customFont={name:pending.name,format:pending.format,size:pending.size,stored:"idb"};
+        S.fontChoice=choice;
+        setCustomFontRuntime(pending.blob);
+        customFontMissing=false;
+        save();
+        appliedOk();
+        return;
+      }
+      /* IndexedDB unavailable/failed: small fonts can still ride in
+         localStorage the old way; big ones get an honest message */
+      if(pending.size<=2*1024*1024){
+        var reader=new FileReader();
+        reader.onload=function(){
+          var prevChoice=S.fontChoice, prevCustom=S.customFont;
+          S.customFont={name:pending.name,format:pending.format,size:pending.size,
+            data:"data:font/"+pending.format+";base64,"
+              +String(reader.result||"").split(",")[1]};
+          S.fontChoice=choice;
+          if(save()){
+            setCustomFontRuntime(pending.blob);
+            customFontMissing=false;
+            appliedOk();
+          }else{
+            S.fontChoice=prevChoice; S.customFont=prevCustom;
+            fontMsg={ok:false, text:"這台裝置的大容量儲存（IndexedDB）寫不進去，本機小空間也塞不下這個字體，所以沒有套用成功，現在還是預覽狀態。"};
+            applyFont(); RENDERERS.themes();
+            toast("字體存不進去");
+          }
+        };
+        reader.onerror=function(){
+          fontMsg={ok:false, text:"這台裝置的大容量儲存（IndexedDB）寫不進去，字體沒有套用成功，現在還是預覽狀態。換個瀏覽器或清一點空間再試。"};
+          applyFont(); RENDERERS.themes();
+        };
+        reader.readAsDataURL(pending.blob);
+        return;
+      }
+      fontMsg={ok:false, text:"這台裝置的大容量儲存（IndexedDB）寫不進去，"
+        +"這個字體（"+formatBytes(pending.size)+"）又太大、塞不進本機小空間，所以沒有套用成功，現在還是預覽狀態。"
+        +"可以清一點裝置空間，或換個瀏覽器再試。"};
+      applyFont(); RENDERERS.themes();
+      toast("字體存不進去");
+    });
   });
   var fontCancel=$("#font-cancel",body);
   if(fontCancel) fontCancel.addEventListener("click", function(){
@@ -5586,9 +7708,11 @@ RENDERERS.themes=function(){
   });
   var fontDelete=$("#font-delete-custom",body);
   if(fontDelete) fontDelete.addEventListener("click", function(){
-    fontPreview=null;
+    cancelFontPreview();
     S.customFont=null;
     if(S.fontChoice==="custom") S.fontChoice="default";
+    clearCustomFontRuntime();
+    idbDeleteCustomFont();
     save(); applyFont();
     fontMsg={ok:true, text:"自傳字體已刪除，本機空間空出來了。"};
     RENDERERS.themes(); toast("自傳字體已刪除");
@@ -5619,28 +7743,37 @@ function safeFilename(name){
 function parsePromptTextFile(raw, fallbackTitle){
   var lines=String(raw||"").replace(/\r\n/g,"\n").split("\n");
   var title=String(fallbackTitle||"").trim()||"未命名劇本";
-  var orientation="", idx=0;
+  var orientation="", weather="", startMoney, currency="", idx=0;
   while(idx<lines.length){
     var line=lines[idx].trim();
     var tm=line.match(/^(?:劇本名稱|標題|title)[:：]\s*(.+)$/i);
     var om=line.match(/^(?:性向|orientation)[:：]\s*(.+)$/i);
+    var wm=line.match(/^(?:天氣|weather)[:：]\s*(.+)$/i);
+    var mm=line.match(/^(?:起始金額|初始金額|startMoney)[:：]\s*(.+)$/i);
+    var cm=line.match(/^(?:貨幣|單位|currency)[:：]\s*(.+)$/i);
     if(tm){ title=tm[1].trim(); idx++; continue; }
     if(om){ orientation=om[1].trim(); idx++; continue; }
+    if(wm){ weather=wm[1].trim(); idx++; continue; }
+    if(mm){ startMoney=parseMoneyAmount(mm[1]); idx++; continue; }
+    if(cm){ currency=cm[1].trim().slice(0,12); idx++; continue; }
     if(line==="---"){ idx++; break; }
     break;
   }
-  return { title:title, orientation:orientation,
+  return { title:title, orientation:orientation, weather:weather,
+    startMoney:startMoney, currency:currency,
     body:lines.slice(idx).join("\n").trim() };
 }
 function exportScriptData(sc){
   if(sc.kind==="prompt"){
     return { title:sc.title, description:sc.description||"", icon:sc.icon||"sparkles",
       kind:"prompt", prompt:sc.prompt||"", orientation:sc.orientation||"",
-      idea:sc.idea||"", characters:sc.characters||[], hotsearch:sc.hotsearch };
+      idea:sc.idea||"", characters:sc.characters||[], targets:sc.targets||[],
+      weather:sc.weather, startMoney:sc.startMoney, currency:sc.currency, hotsearch:sc.hotsearch };
   }
   return { title:sc.title, description:sc.description||"", icon:sc.icon||"book",
     variables:sc.variables||{}, start:sc.start, nodes:sc.nodes,
-    characters:sc.characters||[], hotsearch:sc.hotsearch };
+    characters:sc.characters||[], targets:sc.targets||[],
+    weather:sc.weather, startMoney:sc.startMoney, currency:sc.currency, hotsearch:sc.hotsearch };
 }
 function exportImportedScript(i, format){
   var sc=S.imported[i]; if(!sc) return;
@@ -5648,7 +7781,10 @@ function exportImportedScript(i, format){
     var bodyText=sc.kind==="prompt"?(sc.prompt||""):(sc.sourceText||"");
     if(!bodyText){ toast("這個劇本只能匯出 JSON"); return; }
     var header="劇本名稱："+sc.title+"\n"
-      +(sc.orientation?"性向："+sc.orientation+"\n":"")+"---\n";
+      +(sc.orientation?"性向："+sc.orientation+"\n":"")
+      +(sc.weather?"天氣："+sc.weather+"\n":"")
+      +(typeof sc.startMoney==="number"?"起始金額："+sc.startMoney+"\n":"")
+      +(sc.currency?"貨幣："+sc.currency+"\n":"")+"---\n";
     downloadTextFile(safeFilename(sc.title)+".txt", header+bodyText, "text/plain;charset=utf-8");
   }else{
     downloadTextFile(safeFilename(sc.title)+".json",
@@ -5666,17 +7802,24 @@ function importScriptText(raw, filename){
     if(parsed.body.indexOf("#場景")>=0){
       var rt=parseTextScript(parsed.title, parsed.body);
       if(rt.errors.length) errors=rt.errors;
-      else{ script=rt.script; script.sourceType="text"; script.sourceText=parsed.body; }
+      else{ script=rt.script; script.sourceType="text"; script.sourceText=parsed.body;
+        if(parsed.weather&&!script.weather) script.weather=parsed.weather;
+        if(parsed.startMoney!==undefined&&script.startMoney===undefined) script.startMoney=parsed.startMoney;
+        if(parsed.currency&&!script.currency) script.currency=parsed.currency; }
     }else if(parsed.body){
       script={ title:parsed.title, description:"", icon:"sparkles", kind:"prompt",
         prompt:parsed.body, orientation:parsed.orientation||"", variables:{},
+        weather:parsed.weather||undefined,startMoney:parsed.startMoney,
+        currency:parsed.currency||undefined,
         characters:[], sourceType:"paste" };
     }else errors=["檔案是空的，或格式不對"];
   }
   if(errors){
     toolboxMsg={ok:false, text:"導入失敗：\n· "+errors.join("\n· ")};
   }else{
-    S.imported.push(script); save();
+    S.imported.push(script);
+    (script.targets||[]).forEach(function(name){ ensureContact(name, script.title); });
+    save();
     toolboxMsg={ok:true, text:"已導入《"+script.title+"》，去「主線」就能開始玩。"};
     rememberEvent("imported:"+(S.imported.length-1), script.title, "導入了自己的劇本《"+script.title+"》", "", script.variables);
     toast("已導入《"+script.title+"》");
@@ -5691,7 +7834,8 @@ function addWorldBook(parsed, autoMount){
     entries:parsed.entries };
   S.worldBooks.push(book);
   var mounted=false;
-  if(autoMount&&!S.globalWorldBookId){ S.globalWorldBookId=book.id; mounted=true; }
+  if(!worldBookById(S.globalWorldBookId)){ S.globalWorldBookId=book.id; mounted=true; }
+  else if(autoMount&&S.worldBooks.length===1){ S.globalWorldBookId=book.id; mounted=true; }
   save();
   return { book:book, mounted:mounted };
 }
@@ -5720,7 +7864,7 @@ function collectWbEntryDraft(body){
 function worldBookManagerHTML(){
   var books=S.worldBooks||[];
   var listHTML=books.length?books.map(function(b){
-    var isGlobal=S.globalWorldBookId===b.id;
+    var isGlobal=!!globalWorldBook()&&globalWorldBook().id===b.id;
     var boundCount=Object.keys(S.scriptWorldBooks||{}).filter(function(k){
       return S.scriptWorldBooks[k]===b.id;
     }).length;
@@ -5732,7 +7876,7 @@ function worldBookManagerHTML(){
       +(boundCount?' · '+boundCount+' 個劇本綁定':"")+'</div></span></div>'
       +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
       +(isGlobal
-        ? '<button type="button" class="small-btn" data-wb-global-set="">取消全域掛載</button>'
+        ? ""
         : '<button type="button" class="small-btn" data-wb-global-set="'+b.id+'">設為全域</button>')
       +'<button type="button" class="small-btn" data-wb-edit-book="'+b.id+'">'
       +(wbEditingBookId===b.id?"收起條目":"編輯條目")+'</button>'
@@ -5785,7 +7929,7 @@ function worldBookManagerHTML(){
   return '<div class="sec-title">世界書</div>'
     +'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px">'
     +'<span class="wb-pick-label">全域掛載</span>'+worldBookSelectHTML("global")+'</div>'
-    +'<p class="muted" style="margin:0 0 12px">玩 AI 模式（自由文遊、指令劇本）時，常駐條目永遠帶入，關鍵字條目在劇情提到關鍵字時帶入；角色卡聊天也會參考。每個劇本可在「主線」各自綁一本，綁定的優先於全域。</p>'
+    +'<p class="muted" style="margin:0 0 12px">有世界書時全域一定會掛一本（在上面選要掛哪本）；玩 AI 模式（自由文遊、指令劇本）時，常駐條目永遠帶入，關鍵字條目在劇情提到關鍵字時帶入；角色卡聊天也會參考。每個劇本可在「主線」各自綁一本，綁定的優先於全域。</p>'
     +'<div class="row"><input type="text" id="wb-new-name" placeholder="新世界書名稱" aria-label="新世界書名稱" style="flex:1">'
     +'<button type="button" class="btn soft" id="wb-new-btn">新建世界書</button></div>'
     +'<textarea id="wb-paste" rows="4" placeholder="把世界書 JSON 貼在這裡（酒館 world info 格式）……" aria-label="世界書 JSON" style="margin-top:12px"></textarea>'
@@ -5822,10 +7966,11 @@ function bindWorldBookManager(body){
   });
   $$("[data-wb-global-set]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
-      S.globalWorldBookId=btn.getAttribute("data-wb-global-set")||"";
+      var setId=btn.getAttribute("data-wb-global-set");
+      if(worldBookById(setId)) S.globalWorldBookId=setId;
       save();
-      var b=worldBookById(S.globalWorldBookId);
-      toast(b?"全域世界書已掛上《"+b.name+"》":"已取消全域世界書");
+      var b=globalWorldBook();
+      toast(b?"全域世界書已掛上《"+b.name+"》":"還沒有世界書");
       RENDERERS.toolbox();
     });
   });
@@ -5842,13 +7987,16 @@ function bindWorldBookManager(body){
       var id=btn.getAttribute("data-wb-del-book");
       var b=worldBookById(id);
       S.worldBooks=S.worldBooks.filter(function(x){ return x.id!==id; });
-      if(S.globalWorldBookId===id) S.globalWorldBookId="";
+      if(S.globalWorldBookId===id)
+        S.globalWorldBookId=S.worldBooks.length?S.worldBooks[S.worldBooks.length-1].id:"";
       Object.keys(S.scriptWorldBooks||{}).forEach(function(k){
         if(S.scriptWorldBooks[k]===id) delete S.scriptWorldBooks[k];
       });
       if(wbEditingBookId===id){ wbEditingBookId=null; wbEntryDraft=null; }
       save();
-      toolboxMsg={ok:true, text:"已刪除世界書《"+(b?b.name:"")+"》"};
+      var nowGlobal=globalWorldBook();
+      toolboxMsg={ok:true, text:"已刪除世界書《"+(b?b.name:"")+"》"
+        +(nowGlobal?"，全域改掛《"+nowGlobal.name+"》。":"，現在一本世界書都沒有了。")};
       RENDERERS.toolbox();
     });
   });
@@ -5965,7 +8113,7 @@ function addCharacterCard(parsed, avatar, source){
     var pb=parseWorldBookData(parsed.embeddedBook, parsed.name+"的世界書");
     if(pb){
       addWorldBook(pb, false);
-      bookNote="卡裡附帶的世界書《"+pb.name+"》也一併導入了，可在上面世界書區掛載。";
+      bookNote="卡裡附帶的世界書《"+pb.name+"》也一併導入了，可在上面世界書區選要掛哪本。";
     }
   }
   if(!existing&&parsed.firstMes){
@@ -6174,6 +8322,8 @@ function bindCharacterCardManager(body){
       delete S.messages[id]; delete S.unread[id];
       if(S.affection) delete S.affection[id];
       if(S.phoneCache) delete S.phoneCache[id];
+      if(S.romanceMarks) delete S.romanceMarks[id];
+      if(S.customAvatars) delete S.customAvatars[id];
       if(cardViewingId===id) cardViewingId=null;
       if(openContactId===id) openContactId=null;
       if(wechatChatId===id){ wechatChatId=null; wechatView="chats"; }
@@ -6218,8 +8368,8 @@ RENDERERS.toolbox=function(){
     +'每個場景有 <b>text</b>（敘事）、可選 <b>speaker</b>（說話者）、<b>place</b>（地點）、<b>choices</b>（選項）或 <b>ending:true</b>（結局）。<br>'
     +'選項有 <b>text</b>、<b>goto</b>（跳去哪個場景），可選 <b>effects</b>（數值變化，如 {"人氣":5}）、'
     +'<b>condition</b>（顯示條件，如 "人氣&gt;=10"）、<b>actions</b>（連結其他 App）。<br>'
-    +'<b>characters</b> 角色名單與場景 <b>speaker</b> 會自動加入通訊錄與微信；<b>hotsearch</b> 是這個劇本專屬的微博熱搜。<br>'
-    +'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>hot</b>（推上熱搜）、<b>notice</b>（發通知）、<b>music</b>（放音樂）、<b>openApp</b>（打開 App）。</p></div>'
+    +'<b>characters</b> 角色名單與場景 <b>speaker</b> 會自動加入通訊錄與微信；<b>hotsearch</b> 是這個劇本專屬的微博熱搜；<b>weather</b> 是開局天氣，<b>startMoney</b>／<b>currency</b> 是這個劇本錢包的起始金額與單位（沒寫會依主角身分推斷）。<br>'
+    +'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>hot</b>（推上熱搜）、<b>weather</b>（改天氣）、<b>calendar</b>（加行程）、<b>money</b>（錢包收支）、<b>notice</b>（發通知）、<b>music</b>（放音樂）、<b>openApp</b>（打開 App）。</p></div>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="tool-copy-template">'+icon("copy",17)+'複製範本</button>'
     +'<button type="button" class="btn soft" id="tool-dl-template">'+icon("download",17)+'下載範本 JSON</button></div>'
     +'<pre class="code">'+esc(SCRIPT_TEMPLATE)+'</pre>';
@@ -6367,12 +8517,14 @@ RENDERERS.saves=function(){
     +'</div>'
     +'<div class="sec-title">存檔快照</div>'+slotsHTML
     +'<div class="sec-title">整機備份</div>'
-    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、微信朋友圈與個人資訊、微博帖子與熱搜、記憶、導入的劇本、世界書、角色卡、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像與查手機門檻、微信朋友圈與個人資訊、微博帖子與熱搜、記憶、導入的劇本、世界書、角色卡、天氣、行事曆、各劇本錢包、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
   if(snap) snap.addEventListener("click", function(){
     var snapCopy=JSON.parse(JSON.stringify(p)); snapCopy.ts=Date.now();
+    if(S.wallets&&S.wallets[p.scriptKey])
+      snapCopy.wallet=JSON.parse(JSON.stringify(S.wallets[p.scriptKey]));
     S.saves.unshift(snapCopy);
     save(); RENDERERS.saves(); toast("已存成快照");
   });
@@ -6382,6 +8534,13 @@ RENDERERS.saves=function(){
       if(!sv) return;
       if(!findScript(sv.scriptKey)){ toast("這個存檔的劇本已不存在（可能被刪除了）"); return; }
       S.progress={scriptKey:sv.scriptKey,title:sv.title,kind:sv.kind,node:sv.node,vars:sv.vars||{},round:sv.round,place:sv.place,ended:sv.ended,log:sv.log||[],choices:sv.choices||[]};
+      if(sv.wallet&&typeof sv.wallet==="object"){
+        if(!S.wallets||typeof S.wallets!=="object") S.wallets={};
+        S.wallets[sv.scriptKey]=JSON.parse(JSON.stringify(sv.wallet));
+        S.activeWalletKey=sv.scriptKey;
+        normalizeExtraState();
+        syncWalletToProgress(sv.scriptKey);
+      }
       save(); refreshProgressWidget(); toast("已讀取存檔");
       openApp("mainline"); mainlineView="play"; RENDERERS.mainline();
     });
@@ -6395,8 +8554,30 @@ RENDERERS.saves=function(){
   $("#backup-export",body).addEventListener("click", function(){
     var copy=JSON.parse(JSON.stringify(S));
     (copy.apiProfiles||[]).forEach(function(pr){ pr.key=""; });
-    downloadTextFile("小手機備份.json", JSON.stringify(copy,null,2), "application/json;charset=utf-8");
-    toast("備份已匯出（不含 API Key）");
+    function finish(note){
+      downloadTextFile("小手機備份.json", JSON.stringify(copy,null,2), "application/json;charset=utf-8");
+      toast("備份已匯出（不含 API Key）"+(note||""));
+    }
+    /* the font body lives in IndexedDB; embed it in the backup file
+       so it survives a move to another device (import migrates it
+       back into IndexedDB and out of localStorage) */
+    if(copy.customFont&&!copy.customFont.data){
+      var meta=copy.customFont;
+      function embed(blob){
+        if(!blob){ finish("，字體檔不在這台裝置上，備份只帶字體設定"); return; }
+        var reader=new FileReader();
+        reader.onload=function(){
+          meta.data="data:font/"+meta.format+";base64,"
+            +String(reader.result||"").split(",")[1];
+          delete meta.stored;
+          finish("");
+        };
+        reader.onerror=function(){ finish("，字體檔讀不出來，備份只帶字體設定"); };
+        reader.readAsDataURL(blob);
+      }
+      if(customFontBlob) embed(customFontBlob);
+      else idbGetCustomFont(function(record){ embed(record&&record.blob); });
+    }else finish("");
   });
   $("#backup-file",body).addEventListener("change", function(e){
     var file=e.target.files&&e.target.files[0]; if(!file) return;
@@ -6411,6 +8592,13 @@ RENDERERS.saves=function(){
         for(var k in d){ if(data[k]!==undefined) S[k]=data[k]; }
         if(data.affection===undefined) S.affection={};
         if(data.phoneCache===undefined) S.phoneCache={};
+        if(data.romanceMarks===undefined) S.romanceMarks={};
+        if(data.customAvatars===undefined) S.customAvatars={};
+        if(data.checkPhoneThreshold===undefined) S.checkPhoneThreshold=60;
+        if(data.weather===undefined) S.weather=null;
+        if(data.calendarEvents===undefined) S.calendarEvents=[];
+        if(data.wallets===undefined) S.wallets={};
+        if(data.activeWalletKey===undefined) S.activeWalletKey="";
         if(data.fontChoice===undefined) S.fontChoice="default";
         if(data.customFont===undefined) S.customFont=null;
         if(typeof cancelFontPreview==="function") cancelFontPreview();
@@ -6421,6 +8609,7 @@ RENDERERS.saves=function(){
         normalizeThemeState(); normalizeExtraState(); migrateAssistantRename(); seedAllAffection();
         wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; checkSelectedId=null;
         save(); applyTheme(); renderHome(); renderTabbar();
+        loadCustomFontFromStorage();
         toast("備份已導入"); RENDERERS.saves();
       }catch(err){ toast("備份檔案格式不對，導入失敗"); }
     };
@@ -6476,6 +8665,8 @@ RENDERERS.settings=function(){
     +'<p class="muted" style="margin-bottom:0">目前使用：'+esc(cur.name||"未命名")
     +(apiConfigured()?"（模型 "+esc(cur.model)+"，自由文遊用這組敘事）":"（尚未填完整，自由文遊先用本機敘事）")+'</p></div>'
 
+    +'<div class="sec-title">查手機</div>'
+    +thresholdControlHTML()
     +'<div class="sec-title">一般</div>'
     +'<div class="card" style="padding-top:6px;padding-bottom:6px">'
     +'<div class="switch-row"><span class="sr-main"><b>音樂聲音</b><div class="muted">聽歌與劇本觸發的音樂</div></span>'
@@ -6493,6 +8684,7 @@ RENDERERS.settings=function(){
     +'<button type="button" class="btn danger" id="set-reset">清除全部資料</button></div>'
     +'<p class="muted" style="text-align:center;margin-top:18px">小手機文遊機 · 單檔離線版</p>';
 
+  bindThresholdControls(body, null);
   function readApiFields(){
     return {
       name:$("#api-name",body).value.trim(),
@@ -6614,6 +8806,7 @@ RENDERERS.settings=function(){
   $("#set-reset",body).addEventListener("click", function(e){
     if(!resetArmed){ resetArmed=true; e.target.textContent="確定要清除全部資料？再點一次"; return; }
     try{ window.localStorage.removeItem(LS_KEY); }catch(err){}
+    cancelFontPreview(); clearCustomFontRuntime(); idbDeleteCustomFont();
     S=defaultState(); S.apiProfiles=defaultApiProfiles(); S.activeApiId=S.apiProfiles[0].id; normalizeThemeState(); normalizeExtraState(); save(); applyTheme();
     openContactId=null; mainlineView="list"; editingIndex=null; createMsg=null;
     wechatView="chats"; wechatChatId=null; momentCommentId=null; wxSearch="";
@@ -6632,6 +8825,7 @@ function downloadPhoneFile(){
 
 /* ---------- init ---------- */
 applyTheme();
+loadCustomFontFromStorage();
 buildPanels();
 seedMessages();
 seedSocial();
