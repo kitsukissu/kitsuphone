@@ -6986,7 +6986,7 @@ var HELP_KB=[
 {keys:["新建劇本","自己寫劇本","創作劇本","寫劇本"],a:"新建劇本點「主線」列表最上面的「導入我的劇本／新建劇本」（工具箱最上面也有同一個入口），有五種方式：粘貼文遊指令、自己寫一個（AI 一鍵配置）、導入 JSON、簡易文字格式、表單編輯器。"},
 {keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"導入劇本點「主線」列表最上面的「導入我的劇本／新建劇本」：有指令就選「粘貼文遊指令」整段貼上；節點式 JSON 選「導入 JSON」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
 {keys:["熱搜"],a:"熱搜在「微博」裡：打開微博，推薦頁上方就有熱搜榜，點「更多熱搜」或「熱搜」分頁看完整榜單。榜單會跟著正在玩的劇本劇情變。微信「發現」裡的「看一看 · 微博熱搜」也能跳過去。"},
-{keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題在桌面第二頁「主題工坊」→上方「古早電腦」分頁：一鍵套用整支手機，有「老視窗」（米白灰藍）、「終端機」（黑底綠字）和「粉紅古早」（Y2K 粉紅視窗、像素愛心）三種，套用後同一頁可以自己改主色、背景色、面板色和文字色（點色票或選色碼，即時生效），也有「回復預設配色」。想換回原本的樣子，在同一頁按「換回原本主題」就好，你原本的壁紙、圖標和字體設定都還在，不會被洗掉。"},
+{keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題在桌面第二頁「主題工坊」→上方「古早電腦」分頁：一鍵套用整支手機，有「老視窗」（米白灰藍）、「終端機」（黑底綠字）和「粉紅古早」（Y2K 粉紅視窗、像素愛心）三種，套用後同一頁可以自己改主色、背景色、面板色和文字色（點色票或選色碼，即時生效），也有「回復預設配色」。主題期間只是先蓋住顯示，你自己換好的鎖屏、桌布、圖標和字體都還保存著，不會被洗掉；想換回原本的樣子，在同一頁最上方按「換回原本主題」，就會原樣回來。如果之前真的不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。"},
 {keys:["圖標","圖示","icon"],a:"換圖標在桌面第二頁「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
 {keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"換主題在桌面第二頁「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
 {keys:["字體","字型","font","ttf","woff"],a:"換字體在桌面第二頁「主題工坊」→上方「字體」分頁：有內建字體可以選，也可以上傳自己的 ttf / otf / woff / woff2 字體檔。選了會先整支手機即時預覽，按「套用這個字體」才保存；同一頁有「恢復預設字體」。字體檔存在手機本機的大容量空間，完整的中文大字庫也放得下（上限 50 MB），重開還在。"},
@@ -10068,6 +10068,47 @@ function applyRetro(){
   st.setProperty("--r-card",darkPanel?retroMix(c.panel,"#ffffff",0.07):(pid==="pink"?"#ffffff":"#fffdf4"));
   st.setProperty("--r-field",darkPanel?retroMix(c.panel,"#000000",0.45):"#ffffff");
 }
+/* The retro pack is a display overlay only: applying or removing it
+   writes S.retroTheme and nothing else. The player's own layer --
+   S.wallLock / S.wallHome / S.iconPack / S.iconShape /
+   S.customIcons / S.fontChoice / S.customFont -- is never cleared
+   or overwritten by a theme, so switching back always restores the
+   lock screen, wallpaper, icons and font exactly as they were. */
+function hasCustomWall(w){ return !!(w&&(w.type==="photo"||w.type==="gradient")); }
+function setRetroTheme(pid){
+  if(pid!=="window"&&pid!=="terminal"&&pid!=="pink") pid="";
+  S.retroTheme=pid;
+  var saved=save();
+  applyTheme(); renderHome(); RENDERERS.themes();
+  if(!saved){
+    toast("儲存空間不足，主題這次先套用，重新打開可能回到原本樣子；你的鎖屏和桌布不受影響");
+  }else if(pid){
+    toast("已套用「"+RETRO_PRESETS[pid].name+"」，原本的鎖屏和桌布都還保存著");
+  }else if(hasCustomWall(S.wallLock)||hasCustomWall(S.wallHome)){
+    toast("已換回原本主題，你的鎖屏和桌布都回來了");
+  }else{
+    toast("已換回原本主題");
+  }
+}
+/* Shown in the wallpaper / icon / font tabs while a retro theme is
+   covering them, so a covered customisation never looks deleted */
+function retroActiveBannerHTML(what){
+  if(!S.retroTheme||!RETRO_PRESETS[S.retroTheme]) return "";
+  var name=RETRO_PRESETS[S.retroTheme].name, msg;
+  if(what==="wall"){
+    msg="「"+name+"」主題使用中，鎖屏和桌布先被主題壁紙蓋住顯示。"
+      +"下面預覽的是你保存的鎖屏（"+wallLabel(S.wallLock)+"）和桌布（"+wallLabel(S.wallHome)
+      +"），沒有不見；換回原本主題就會原樣回來。在這裡改的也會保存，換回後生效。";
+  }else if(what==="icons"){
+    msg="「"+name+"」主題使用中，圖標先以像素方塊顯示。"
+      +"你的圖標風格包、形狀和逐個修改都還保存著，換回原本主題就會原樣回來；在這裡改的也會保存。";
+  }else{
+    msg="「"+name+"」主題使用中，字體先以像素字體（俐方體 Cubic 11）顯示。"
+      +"你選的字體還保存著，換回原本主題就會原樣回來；在這裡改的也會保存。";
+  }
+  return '<div class="ok-box" style="margin:0 0 13px">'+esc(msg)
+    +'<div style="margin-top:10px"><button type="button" class="btn soft" data-retro-off>換回原本主題</button></div></div>';
+}
 function applyTheme(){
   normalizeThemeState();
   applyRetro();
@@ -10351,7 +10392,8 @@ RENDERERS.themes=function(){
 
   if(themeTab==="wall"){
     var miniIcons=HOME_PAGES[0].map(function(id){ return tilePreviewHTML(id,20); }).join("");
-    html+='<div class="wall-previews">'
+    html+=retroActiveBannerHTML("wall")
+      +'<div class="wall-previews">'
       +'<button type="button" class="mini-phone'+(wallTarget==="lock"?" on":"")+'" data-wall-target="lock" style="background-image:'+wallBackground(S.wallLock)+'">'
       +'<span class="mp-date" id="mini-lock-date"></span><div class="mp-time" id="mini-lock-time"></div>'
       +'<div class="mp-slide"><i></i></div>'
@@ -10402,7 +10444,8 @@ RENDERERS.themes=function(){
       return '<span class="pack-tiles"'+(p.id==="glass"?' style="background:linear-gradient(145deg,#8f7cc4,#f7d9e8);border-radius:12px;padding:6px 4px"':"")+'>'
         +tiles.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join("")+'</span>';
     };
-    html+='<div class="sec-title" style="margin-top:0">圖標風格包（一次換全部）</div>'
+    html+=retroActiveBannerHTML("icons")
+      +'<div class="sec-title" style="margin-top:0">圖標風格包（一次換全部）</div>'
       +'<div class="pack-grid">'+ICON_PACKS.map(function(p){
           return '<button type="button" class="pack-card'+(S.iconPack===p.id?" on":"")+'" data-icon-pack="'+p.id+'">'
             +packSample(p)+esc(p.name)+'</button>';
@@ -10442,7 +10485,14 @@ RENDERERS.themes=function(){
       +'</div>'
       +'<button type="button" class="btn ghost" id="icon-reset-all">還原全部圖標</button>';
   }else if(themeTab==="retro"){
-    html+='<p class="muted" style="margin-top:0">整套一鍵套用的像素風主題：壁紙、圖標、按鈕、對話框和字體（俐方體 Cubic 11）一起變成古早電腦的樣子。換回原本主題後，你原本的壁紙、圖標和字體設定都還在。</p>'
+    html+='<p class="muted" style="margin-top:0">整套一鍵套用的像素風主題：主題啟用期間，壁紙、圖標、按鈕、對話框和字體（俐方體 Cubic 11）會先以古早電腦的樣子顯示。這只是蓋住顯示，不會清除或覆寫你自己換好的鎖屏、桌布、圖標和字體；換回原本主題後就會原樣回來。</p>'
+      +(S.retroTheme
+        ? '<div class="ok-box" style="margin:0 0 13px">「'+esc(RETRO_PRESETS[S.retroTheme].name)
+          +'」使用中。你保存的鎖屏（'+esc(wallLabel(S.wallLock))+'）和桌布（'+esc(wallLabel(S.wallHome))
+          +'）都還在，只是先被主題壁紙蓋住；圖標和字體設定也一樣保存著。'
+          +'<div style="margin-top:10px"><button type="button" class="btn block" data-retro-off>換回原本主題</button></div></div>'
+        : "")
+      +'<p class="muted">如果你的鎖屏或桌布之前真的不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。</p>'
       +["window","terminal","pink"].map(function(pid){
         var p=RETRO_PRESETS[pid], c=retroResolved(pid), on=S.retroTheme===pid;
         var pinkPrev=pid==="pink";
@@ -10459,8 +10509,7 @@ RENDERERS.themes=function(){
     if(S.retroTheme){
       var rc=retroResolved(S.retroTheme);
       var lowContrast=retroContrast(rc.ink,rc.panel)<3||retroContrast(rc.ink,rc.bg)<2.2;
-      html+='<button type="button" class="btn block" id="retro-off">換回原本主題</button>'
-        +'<div class="sec-title">自訂顏色（'+esc(RETRO_PRESETS[S.retroTheme].name)+'）</div>'
+      html+='<div class="sec-title">自訂顏色（'+esc(RETRO_PRESETS[S.retroTheme].name)+'）</div>'
         +'<p class="muted" style="margin-top:0">點色票、選顏色或輸入色碼，整支手機即時變色並自動保存；三種配色各自記自己的顏色。</p>'
         +RETRO_COLOR_KEYS.map(function(kk){
           var key=kk[0];
@@ -10485,7 +10534,8 @@ RENDERERS.themes=function(){
       ? S.customFont.name : builtinFont(S.fontChoice).name;
     var previewFontName=previewChoice==="custom"&&shownCustom
       ? shownCustom.name : builtinFont(previewChoice).name;
-    html+='<div class="font-preview-card">'
+    html+=retroActiveBannerHTML("font")
+      +'<div class="font-preview-card">'
       +'<div class="muted" style="margin-bottom:6px">'
       +(fontPreview
         ? '預覽中：「'+esc(previewFontName)+'」（整支手機都先換給你看，按套用才保存）'
@@ -10548,16 +10598,11 @@ RENDERERS.themes=function(){
   });
   $$("[data-retro-pick]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
-      S.retroTheme=btn.getAttribute("data-retro-pick");
-      save(); applyTheme(); renderHome(); RENDERERS.themes();
-      toast("已套用「"+RETRO_PRESETS[S.retroTheme].name+"」主題");
+      setRetroTheme(btn.getAttribute("data-retro-pick"));
     });
   });
-  var retroOff=$("#retro-off",body);
-  if(retroOff) retroOff.addEventListener("click", function(){
-    S.retroTheme="";
-    save(); applyTheme(); renderHome(); RENDERERS.themes();
-    toast("已換回原本主題");
+  $$("[data-retro-off]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ setRetroTheme(""); });
   });
   function retroSetColor(key,val){
     if(!S.retroTheme||!isHexColor(val)) return;
@@ -12605,7 +12650,9 @@ RENDERERS.settings=function(){
     +'<button type="button" class="toggle'+(S.showThink!==false?" on":"")+'" id="set-show-think" aria-label="顯示思考鏈開關" aria-pressed="'+(S.showThink!==false)+'"><i></i></button></div>'
     +'<div class="switch-row"><span class="sr-main"><b>思考鏈預設展開</b><div class="muted">開：每段思考過程直接展開；關：先摺疊起來，點「思考過程」再展開看全文</div></span>'
     +'<button type="button" class="toggle'+(S.thinkOpen?" on":"")+'" id="set-think-open" aria-label="思考鏈預設展開開關" aria-pressed="'+(!!S.thinkOpen)+'"><i></i></button></div>'
-    +'<div class="switch-row" style="border-bottom:0"><span class="sr-main"><b>主題（鎖屏／桌布／圖標／字體）</b><div class="muted">鎖屏：'+esc(wallLabel(S.wallLock))+' · 桌布：'+esc(wallLabel(S.wallHome))+'</div></span>'
+    +'<div class="switch-row" style="border-bottom:0"><span class="sr-main"><b>主題（鎖屏／桌布／圖標／字體）</b><div class="muted">'
+    +(S.retroTheme&&RETRO_PRESETS[S.retroTheme]?'古早電腦「'+esc(RETRO_PRESETS[S.retroTheme].name)+'」使用中，原設定保存中 · ':"")
+    +'鎖屏：'+esc(wallLabel(S.wallLock))+' · 桌布：'+esc(wallLabel(S.wallHome))+'</div></span>'
     +'<button type="button" class="small-btn" data-open-app="themes">更換</button></div></div>'
 
     +bgmSettingsHTML()
