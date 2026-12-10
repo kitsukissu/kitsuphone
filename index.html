@@ -16,8 +16,12 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
-:root{--app-font:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
-body{font-family:var(--app-font);background:#241a2e;color:#3d2c46;display:flex;flex-direction:column;height:100dvh;overflow:hidden;position:fixed;inset:0;touch-action:manipulation}
+html{background:#241a2e}
+:root{--app-font:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;--sat:0px;--sab:0px}
+/* full-bleed on a real phone: the device safe areas are real and the
+   layout must clear them; inside the desktop frame they stay 0 */
+@media(max-width:560px){:root{--sat:env(safe-area-inset-top,0px);--sab:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}}
+body{font-family:var(--app-font);background:#241a2e;color:#3d2c46;display:flex;flex-direction:column;height:100vh;height:100dvh;height:var(--app-h,100dvh);overflow:hidden;position:fixed;inset:0;touch-action:manipulation}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea,select{font-family:inherit}
 ::-webkit-scrollbar{width:0;height:0}
@@ -61,9 +65,12 @@ body[data-icon-shape="square"] .app-icon .tile,body[data-icon-shape="square"] .t
 .tab-ic .tile-img{width:27px;height:27px;border-radius:8px}
 
 /* status bar */
-#statusbar{position:absolute;top:0;left:0;right:0;height:46px;padding:14px 26px 0;display:flex;justify-content:space-between;align-items:flex-start;color:#fff;font-size:14px;font-weight:700;z-index:55;pointer-events:none;text-shadow:0 1px 6px rgba(60,30,90,.35)}
+#statusbar{position:absolute;top:0;left:0;right:0;height:calc(46px + var(--sat));padding:calc(14px + var(--sat)) 26px 0;display:flex;justify-content:space-between;align-items:flex-start;color:#fff;font-size:14px;font-weight:700;z-index:55;pointer-events:none;text-shadow:0 1px 6px rgba(60,30,90,.35)}
 #statusbar .sicons{display:flex;gap:6px;align-items:center}
 #statusbar svg{display:block}
+/* the watchdog adds this when a real device status bar already overlays
+   the top (standalone / in-app fullscreen): one status bar, not two */
+body.has-device-status #statusbar{display:none}
 
 /* layers */
 .layer{position:absolute;inset:0;transition:opacity .45s,transform .45s}
@@ -147,11 +154,12 @@ body[data-icon-shape="square"] .app-icon .tile,body[data-icon-shape="square"] .t
 #boot .bar{position:relative;z-index:1;width:118px;height:4px;border-radius:99px;background:var(--boot-track);overflow:hidden;opacity:0;animation:bootFadeUp .5s ease .82s both}
 #boot .bar i{display:block;height:100%;width:0;background:var(--boot-bar);border-radius:99px;animation:bootbar 1.1s cubic-bezier(.3,.7,.3,1) .6s both}
 @keyframes bootbar{from{width:0}to{width:100%}}
-.boot-hint{position:absolute;z-index:1;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom,0px));margin:0;padding-left:.24em;text-align:center;font-size:11.5px;letter-spacing:.24em;color:var(--boot-sub);opacity:0;animation:bootHint .6s ease 1.3s both}
+.boot-hint{position:absolute;z-index:1;left:0;right:0;bottom:calc(26px + var(--sab));margin:0;padding-left:.24em;text-align:center;font-size:11.5px;letter-spacing:.24em;color:var(--boot-sub);opacity:0;animation:bootHint .6s ease 1.3s both}
 @keyframes bootHint{from{opacity:0}to{opacity:.75}}
 
 /* lock screen */
-#lock{z-index:30;color:#fff;display:flex;flex-direction:column;align-items:center;padding:96px 28px calc(30px + env(safe-area-inset-bottom,0px))}
+#lock{z-index:30;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(96px + var(--sat)) 28px calc(30px + var(--sab))}
+body.has-device-status #lock{padding-top:calc(var(--sat) + 40px)}
 #lock .lock-date{font-size:17px;font-weight:600;text-shadow:0 1px 8px rgba(60,30,90,.4)}
 #lock .lock-time{font-size:86px;font-weight:800;line-height:1.05;letter-spacing:.01em;text-shadow:0 3px 18px rgba(60,30,90,.35);font-variant-numeric:tabular-nums}
 #lock .lock-sub{font-size:12px;letter-spacing:.34em;text-indent:.34em;opacity:.92;margin-top:2px}
@@ -169,8 +177,9 @@ body[data-icon-shape="square"] .app-icon .tile,body[data-icon-shape="square"] .t
    widgets and icons) swipes sideways as one sheet and snaps to a
    page; it never scrolls or drifts vertically. Only the page dots
    and the dock stay put, and icons that don't fit live on page 2. */
-#home{z-index:20;display:flex;flex-direction:column;padding:58px 20px calc(92px + env(safe-area-inset-bottom,0px));color:#fff;touch-action:none;overscroll-behavior:none}
+#home{z-index:20;display:flex;flex-direction:column;padding:calc(58px + var(--sat)) 20px calc(92px + var(--sab));color:#fff;touch-action:none;overscroll-behavior:none}
 #lock,#boot{touch-action:none;overscroll-behavior:none}
+body.has-device-status #home{padding-top:calc(var(--sat) + 14px)}
 #home .greet{font-size:12.5px;letter-spacing:.3em;opacity:.95;text-shadow:0 1px 6px rgba(60,30,90,.4)}
 #home .home-clockrow{display:flex;align-items:flex-end;gap:14px;margin-top:2px}
 #home .home-clock{font-size:62px;font-weight:800;line-height:1;text-shadow:0 3px 16px rgba(60,30,90,.35);font-variant-numeric:tabular-nums}
@@ -178,11 +187,29 @@ body[data-icon-shape="square"] .app-icon .tile,body[data-icon-shape="square"] .t
 .widget{margin-top:14px;background:rgba(255,255,255,.36);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.5);border-radius:24px;padding:13px 16px;color:#43304f;text-align:left;width:100%;display:block}
 .widget:active{transform:scale(.985)}
 .char-widget{display:flex;gap:13px;align-items:center}
+/* overlapping widget stack: the character card and the weather/calendar
+   card share one slot like an iOS widget stack — swipe up/down on it (or
+   tap the dots / the peeking edge) to flip between the two */
+.widget-stack{position:relative;display:grid;margin-top:14px;padding-bottom:20px}
+#home .widget-stack .stack-card{grid-area:1/1;margin-top:0;background:rgba(255,255,255,.58);
+  box-shadow:0 10px 26px rgba(70,40,110,.18);
+  transition:transform .45s cubic-bezier(.3,.85,.3,1),opacity .35s,filter .35s;will-change:transform}
+.widget-stack.dragging .stack-card{transition:none}
+#char-widget{z-index:2;transform:translateY(var(--stack-drag,0px))}
+#weather-widget{z-index:1;transform:translateY(10px) scale(.95);opacity:.45;filter:blur(1.5px);pointer-events:none}
+.widget-stack.show-weather #weather-widget{z-index:2;transform:translateY(var(--stack-drag,0px));opacity:1;filter:none;pointer-events:auto}
+.widget-stack.show-weather #char-widget{z-index:1;transform:translateY(10px) scale(.95);opacity:.45;filter:blur(1.5px);pointer-events:none}
+#home .widget-stack + .progress-widget{margin-top:4px}
+.stack-dots{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:2px;z-index:3}
+.stack-dots button{width:24px;height:16px;display:flex;align-items:center;justify-content:center;padding:0}
+.stack-dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.55);display:block;transition:all .3s}
+.stack-dots button.on i{width:16px;background:#fff}
+@media(max-height:760px){.widget-stack{margin-top:10px}}
 .avatar{flex:0 0 auto;width:54px;height:54px;border-radius:18px;background:linear-gradient(150deg,#fff3e2,#ffd9b8);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 0 0 1px rgba(180,120,60,.25)}
 .avatar .dot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#5fd68a;border:2.5px solid #fff}
 .char-widget .cw-name{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
 .online-tag{font-size:11px;font-weight:700;background:rgba(95,214,138,.28);color:#1e7a44;border-radius:99px;padding:2px 8px}
-.char-widget .cw-status{font-size:13px;opacity:.82;margin-top:2px;line-height:1.45}
+.char-widget .cw-status{font-size:13px;opacity:.82;margin-top:2px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .progress-widget .pw-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:.08em;opacity:.85}
 .progress-widget .pw-title{font-size:16.5px;font-weight:800;margin-top:3px}
 .progress-widget .pw-meta{font-size:12.5px;opacity:.85;margin-top:2px;line-height:1.5}
@@ -191,10 +218,12 @@ body[data-icon-shape="square"] .app-icon .tile,body[data-icon-shape="square"] .t
 #pages{display:flex;height:100%;will-change:transform}
 #pages.snapping{transition:transform .38s cubic-bezier(.3,.8,.3,1)}
 .page{flex:0 0 100%;min-width:0;height:100%;display:flex;flex-direction:column;overflow:hidden;padding:0 2px}
+.page>*{flex:0 0 auto}
 .page .icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;align-content:start;margin-top:16px}
+.page:not(.icons-only) .icon-grid{margin-top:auto;padding-top:16px}
 .page.icons-only .icon-grid{margin-top:6px}
 @media(max-height:760px){
-  #home{padding-top:50px}
+  #home{padding-top:calc(50px + var(--sat))}
   #home .home-clock{font-size:48px}
   #home .widget{margin-top:10px;padding:11px 14px}
   #home .avatar{width:46px;height:46px;border-radius:15px}
@@ -204,19 +233,20 @@ body[data-icon-shape="square"] .app-icon .tile,body[data-icon-shape="square"] .t
   #dots{padding:5px 0 7px}
 }
 @media(max-height:640px){
-  #home{padding-top:46px}
+  #home{padding-top:calc(46px + var(--sat))}
   #home .home-clock{font-size:40px}
   #home .greet{display:none}
   #home .widget{margin-top:8px;padding:9px 13px}
-  #home .char-widget .cw-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #home .char-widget .cw-status{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #home .progress-widget .pw-meta{display:none}
   #home .page .icon-grid{gap:11px 8px;margin-top:11px}
   #home .app-icon .tile{width:50px;height:50px}
   #home .app-icon{font-size:11.5px;gap:4px}
 }
 .app-icon{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:12.5px;font-weight:600;text-shadow:0 1px 6px rgba(60,30,90,.45);min-height:36px;padding:0}
-.app-icon .tile{position:relative;width:60px;height:60px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 7px 16px rgba(70,40,110,.28),inset 0 1px 0 rgba(255,255,255,.55)}
+.app-icon .tile{flex:0 0 auto;position:relative;width:60px;height:60px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 7px 16px rgba(70,40,110,.28),inset 0 1px 0 rgba(255,255,255,.55)}
 .app-icon:active .tile{transform:scale(.92)}
+.app-label{flex:0 0 auto;line-height:1.3;white-space:nowrap}
 .app-icon .badge{position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:#ff4d6d;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.9)}
 #dots{display:flex;justify-content:center;gap:7px;padding:8px 0 10px}
 #dots button{width:26px;height:22px;display:flex;align-items:center;justify-content:center;padding:0}
@@ -229,11 +259,12 @@ body[data-icon-shape="square"] .app-icon .tile,body[data-icon-shape="square"] .t
 /* app panels */
 .app-panel{position:absolute;inset:0;z-index:25;background:#faf6ff;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .4s cubic-bezier(.3,.85,.3,1);visibility:hidden}
 .app-panel.open{transform:translateY(0);visibility:visible}
-.app-head{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:56px 14px 10px;background:rgba(250,246,255,.92);border-bottom:1px solid #eadff5;z-index:2}
+.app-head{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:calc(56px + var(--sat)) 14px 10px;background:rgba(250,246,255,.92);border-bottom:1px solid #eadff5;z-index:2}
+body.has-device-status .app-head{padding-top:calc(var(--sat) + 10px)}
 .app-head .back{min-width:44px;min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#8b6bb8;font-size:15px;font-weight:700;gap:1px}
 .app-head h2{font-size:19px;margin:0;flex:1}
 .app-head .head-act{min-height:40px;padding:0 13px;border-radius:99px;background:#efe4fb;color:#7a55ad;font-size:13px;font-weight:700}
-.app-body{flex:1;overflow-y:auto;padding:16px 18px calc(26px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.app-body{flex:1;overflow-y:auto;padding:16px 18px calc(26px + var(--sab));-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .card{background:#fff;border:1px solid #eee2f8;border-radius:20px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px rgba(120,85,170,.06)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;font-size:14.5px;font-weight:700;box-shadow:0 5px 14px rgba(179,136,232,.35)}
 .btn:active{transform:scale(.97)}
@@ -278,7 +309,7 @@ textarea{resize:vertical;line-height:1.6}
 .bubble-row.me{justify-content:flex-end}
 .bubble{max-width:78%;padding:10px 14px;border-radius:19px;font-size:15px;line-height:1.6;background:#fff;border:1px solid #eee2f8;border-bottom-left-radius:6px;white-space:pre-wrap;word-break:break-word}
 .bubble-row.me .bubble{background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;border:0;border-bottom-left-radius:19px;border-bottom-right-radius:6px}
-.chat-inputbar{flex:0 0 auto;display:flex;gap:9px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#faf6ff;border-top:1px solid #eadff5}
+.chat-inputbar{flex:0 0 auto;display:flex;gap:9px;padding:10px 14px calc(12px + var(--sab));background:#faf6ff;border-top:1px solid #eadff5}
 .chat-inputbar input{flex:1;border-radius:999px}
 .chat-inputbar .btn{flex:0 0 auto}
 
@@ -378,7 +409,7 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .dm-btn{flex:0 0 auto;align-self:center}
 #dm-overlay{position:absolute;inset:0;z-index:65;background:rgba(43,28,64,.45);display:none;align-items:flex-end}
 #dm-overlay.show{display:flex}
-.dm-sheet{background:#faf6ff;width:100%;max-height:88%;overflow:auto;border-radius:28px 28px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(50,25,85,.35)}
+.dm-sheet{background:#faf6ff;width:100%;max-height:88%;overflow:auto;border-radius:28px 28px 0 0;padding:20px 18px calc(18px + var(--sab));box-shadow:0 -12px 40px rgba(50,25,85,.35)}
 .dm-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .dm-mode{text-align:left;background:#fff;border:1.5px solid #e2d2f2;border-radius:16px;padding:12px 14px;color:#3d2c46}
 .dm-mode b{display:block;font-size:15px;margin-bottom:3px}
@@ -494,13 +525,14 @@ input[type=time]{width:100%;border:1.5px solid #e2d2f2;border-radius:14px;paddin
 .choice-blocked{display:block;margin-top:5px;font-size:12.5px;font-weight:700;color:#c93a5e}
 
 /* toast / banner */
-#banner{position:absolute;top:52px;left:14px;right:14px;z-index:70;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:12px 15px;display:flex;gap:11px;align-items:flex-start;box-shadow:0 14px 34px rgba(50,25,85,.3);transform:translateY(-140%);transition:transform .45s cubic-bezier(.3,.85,.3,1);text-align:left;width:calc(100% - 28px)}
+#banner{position:absolute;top:calc(52px + var(--sat));left:14px;right:14px;z-index:70;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:12px 15px;display:flex;gap:11px;align-items:flex-start;box-shadow:0 14px 34px rgba(50,25,85,.3);transform:translateY(-140%);transition:transform .45s cubic-bezier(.3,.85,.3,1);text-align:left;width:calc(100% - 28px)}
 #banner{opacity:0;visibility:hidden;pointer-events:none}
+body.has-device-status #banner{top:calc(var(--sat) + 8px)}
 #banner.show{transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto}
 #banner .bn-ic{flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#ff9ec7,#b388e8);display:flex;align-items:center;justify-content:center;color:#fff}
 #banner b{font-size:14px;display:block;color:#43304f}
 #banner span{font-size:13px;color:#6d5a7d;line-height:1.5;display:block}
-#toast{position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:71;background:rgba(56,41,74,.94);color:#f6efff;font-size:13.5px;font-weight:600;border-radius:999px;padding:11px 19px;opacity:0;pointer-events:none;transition:all .35s;max-width:88%;text-align:center;line-height:1.5}
+#toast{position:absolute;left:50%;bottom:calc(104px + var(--sab));transform:translate(-50%,20px);z-index:71;background:rgba(56,41,74,.94);color:#f6efff;font-size:13.5px;font-weight:600;border-radius:999px;padding:11px 19px;opacity:0;pointer-events:none;transition:all .35s;max-width:88%;text-align:center;line-height:1.5}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* normal app-style bottom navigation (not a flat strip) */
@@ -509,7 +541,7 @@ input[type=time]{width:100%;border:1.5px solid #e2d2f2;border-radius:14px;paddin
 #dock .app-icon{font-size:12.5px;gap:5px}
 #tabbar{position:absolute;left:0;right:0;bottom:0;z-index:28;display:none;grid-template-columns:repeat(5,1fr);
   background:rgba(250,246,255,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border-top:1px solid #e6d6f5;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px))}
+  border-top:1px solid #e6d6f5;padding:8px 6px calc(10px + var(--sab))}
 #tabbar.show{display:grid}
 .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;
   border-radius:16px;color:#93839f;font-size:12px;font-weight:700;padding:6px 2px}
@@ -519,7 +551,7 @@ input[type=time]{width:100%;border:1.5px solid #e2d2f2;border-radius:14px;paddin
 .tab-item:active{transform:scale(.96)}
 .tab-badge{position:absolute;top:-5px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;
   background:#ff4d6d;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
-.app-body{overflow-x:hidden;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.app-body{overflow-x:hidden;padding-bottom:calc(28px + var(--sab))}
 .chat-inputbar{margin-bottom:0}
 
 /* ===== 微信 ===== */
@@ -560,7 +592,7 @@ input[type=time]{width:100%;border:1.5px solid #e2d2f2;border-radius:14px;paddin
 .moment-social .ms-like{color:#576b95}
 .moment-social .ms-comment b{color:#576b95}
 .wx-bubble-me{background:#95ec69!important;color:#111!important;border:0!important}
-.app-tabbar{display:grid;background:#f7f7f7;border-top:1px solid #ddd;padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+.app-tabbar{display:grid;background:#f7f7f7;border-top:1px solid #ddd;padding:6px 4px calc(8px + var(--sab))}
 .app-tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:#888;min-height:50px;justify-content:center;border-radius:12px;position:relative}
 .app-tabbar button.on{color:#07c160;font-weight:800}
 .app-tabbar.wb button.on{color:#ff8200}
@@ -725,14 +757,15 @@ body.local-file #stage{padding:0}
           <div class="home-clock" id="home-clock">20:03</div>
           <div class="home-date" id="home-date">星期三<br>12月9日</div>
         </div>
-        <button class="widget char-widget" id="char-widget" type="button">
+        <div class="widget-stack" id="widget-stack">
+        <button class="widget char-widget stack-card" id="char-widget" type="button">
           <span class="avatar" id="char-avatar"></span>
           <span style="min-width:0">
             <span class="cw-name"><span id="char-name">答疑助手</span><span class="online-tag">在線</span></span>
             <span class="cw-status" id="char-status">在窗邊看月亮，等你開新劇本。</span>
           </span>
         </button>
-        <div class="widget weather-widget" id="weather-widget">
+        <div class="widget weather-widget stack-card" id="weather-widget" aria-hidden="true">
           <button class="ww-main" id="weather-widget-main" type="button" aria-label="打開天氣">
             <span class="ww-ic" id="ww-icon"></span>
             <span style="min-width:0"><span class="ww-temp" id="ww-temp">--°</span>
@@ -743,6 +776,11 @@ body.local-file #stage{padding:0}
             <span style="min-width:0"><span class="ww-cal-title" id="ww-cal-title">今天行程</span>
             <span class="ww-sub" id="ww-cal-sub" style="display:block">載入中</span></span>
           </button>
+        </div>
+        <div class="stack-dots" role="group" aria-label="切換小組件">
+          <button type="button" class="on" data-stack-card="0" aria-label="顯示角色訊息小組件" aria-pressed="true"><i></i></button>
+          <button type="button" data-stack-card="1" aria-label="顯示天氣與行事曆小組件" aria-pressed="false"><i></i></button>
+        </div>
         </div>
         <button class="widget progress-widget" id="progress-widget" type="button">
           <span class="pw-top"><span>主線進度</span><span id="pw-round">尚未開始</span></span>
@@ -797,6 +835,41 @@ body.local-file #stage{padding:0}
     if(window.location && window.location.protocol==="file:"){
       document.body.className += " local-file";
     }
+  }catch(e){}
+  /* Viewport fit. 100dvh alone under-reports the height by the top
+     safe-area inset in iOS standalone / in-app webviews, which left a
+     dark band under the tab bar and squeezed the home screen until the
+     app labels flattened. Measure the real visible height instead and
+     publish it as --app-h; CSS keeps dvh only as the no-JS fallback.
+     The same pass detects a real device status bar overlaying the top
+     (safe-area-inset-top well above 0 on a phone-width screen) so the
+     phone's own fake status bar can step aside instead of doubling it. */
+  try{
+    var fitViewport=function(){
+      var h=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0);
+      if(window.visualViewport){
+        h=Math.max(h,Math.round(window.visualViewport.height+window.visualViewport.offsetTop));
+      }
+      var standalone=(window.navigator&&window.navigator.standalone)||
+        (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
+      if(standalone&&window.screen&&window.innerWidth<=560){
+        h=Math.max(h,window.screen.height||0);
+      }
+      if(h>0) document.documentElement.style.setProperty("--app-h",h+"px");
+      var probe=document.createElement("div");
+      probe.style.cssText="position:fixed;top:0;left:0;width:0;height:0;"+
+        "padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";
+      document.body.appendChild(probe);
+      var sat=parseFloat(window.getComputedStyle(probe).paddingTop)||0;
+      if(probe.parentNode) probe.parentNode.removeChild(probe);
+      var cls=document.body.className.replace(/\bhas-device-status\b/g,"").replace(/\s+/g," ");
+      if(sat>24&&window.innerWidth<=560) cls+=" has-device-status";
+      document.body.className=cls;
+    };
+    fitViewport();
+    window.addEventListener("resize",fitViewport);
+    window.addEventListener("orientationchange",function(){ setTimeout(fitViewport,60); });
+    if(window.visualViewport) window.visualViewport.addEventListener("resize",fitViewport);
   }catch(e){}
   /* Splash colours: peek at the saved lock-screen theme before the
      main script runs, so the opening animation already wears the
@@ -3044,7 +3117,7 @@ function appIconHTML(id){
 var a=APPS[id];
 var badge = (id==="messages"||id==="wechat") && totalUnread()>0? '<span class="badge">'+totalUnread()+'</span>': "";
 return '<button type="button" class="app-icon" data-open-app="'+id+'" aria-label="打開'+a.name+'">'
-+'<span class="tile" style="'+iconTileStyle(id)+'">'+iconTileInner(id,29)+badge+'</span><span>'+a.name+'</span></button>';
++'<span class="tile" style="'+iconTileStyle(id)+'">'+iconTileInner(id,29)+badge+'</span><span class="app-label">'+a.name+'</span></button>';
 }
 function applyHomePage(animate){
 var pages=$("#pages");
@@ -3301,6 +3374,62 @@ $("#char-widget").addEventListener("click", function(){ openApp("messages");});
 $("#progress-widget").addEventListener("click", function(){ openApp("mainline");});
 $("#weather-widget-main").addEventListener("click", function(){ openApp("weather");});
 $("#weather-widget-cal").addEventListener("click", function(){ openApp("calendar");});
+/* widget stack: swipe up/down flips between the character card and the
+   weather/calendar card; the dots and the peeking back edge flip too.
+   A flip swallows the click it ends with so it never opens an app. */
+(function(){
+var stack=$("#widget-stack"); if(!stack) return;
+var cards=[$("#char-widget"),$("#weather-widget")];
+var dots=$$(".stack-dots button",stack);
+var current=0, sy=null, sx=null, dy=0, suppressUntil=0;
+function show(i){
+current=i;
+stack.classList.toggle("show-weather", i===1);
+cards.forEach(function(card,idx){
+var back=idx!==i;
+card.setAttribute("aria-hidden", back?"true":"false");
+if("inert" in card) card.inert=back;
+});
+dots.forEach(function(dot,idx){
+dot.classList.toggle("on", idx===i);
+dot.setAttribute("aria-pressed", idx===i?"true":"false");
+});
+}
+dots.forEach(function(dot){
+dot.addEventListener("click", function(){ show(Number(dot.getAttribute("data-stack-card"))||0); });
+});
+stack.addEventListener("pointerdown", function(e){
+if(e.button!==undefined && e.button!==0) return;
+sx=e.clientX; sy=e.clientY; dy=0;
+});
+window.addEventListener("pointermove", function(e){
+if(sy===null) return;
+var dx=e.clientX-sx; dy=e.clientY-sy;
+if(Math.abs(dy)>8 && Math.abs(dy)>Math.abs(dx)){
+stack.classList.add("dragging");
+stack.style.setProperty("--stack-drag", clamp(dy*0.35,-26,26)+"px");
+}
+});
+function endStack(e,cancelled){
+if(sy===null) return;
+if(e && typeof e.clientY==="number") dy=e.clientY-sy;
+stack.classList.remove("dragging");
+stack.style.removeProperty("--stack-drag");
+if(!cancelled && Math.abs(dy)>34){
+show(current===0?1:0);
+suppressUntil=Date.now()+350;
+}
+sy=null; sx=null; dy=0;
+}
+window.addEventListener("pointerup", function(e){ endStack(e,false); });
+window.addEventListener("pointercancel", function(e){ endStack(e,true); });
+stack.addEventListener("click", function(e){
+if(Date.now()<suppressUntil){ e.preventDefault(); e.stopPropagation(); suppressUntil=0; return; }
+/* tapping the peeking back edge (outside both cards and the dots) flips */
+if(!e.target.closest(".stack-card") && !e.target.closest(".stack-dots")) show(current===0?1:0);
+}, true);
+show(0);
+})();
 $$("[data-icon]").forEach(function(el){ el.innerHTML=icon(el.getAttribute("data-icon"), el.id==="slide-knob"?26:20);});
 </script>
 <script>
@@ -5312,8 +5441,8 @@ var HELP_KB=[
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本、世界書、角色卡都在裡面，往下滑就能看到各區。"},
 {keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有角色主動訊息、音樂聲音、消息提示音與主線桌寵、主題、下載與備份和危險區。"},
-{keys:["天氣","天氣預報","下雨","晴天"],a:"天氣在桌面第二頁「天氣」，主畫面也有天氣小工具：每天會自動生成世界內的天氣和未來七天預報，劇情可以指定或改變天氣，你也可以在天氣 app 手動切換今天的天氣。AI 敘事會帶入目前天氣。"},
-{keys:["行事曆","日曆","行程","新增行程"],a:"行事曆在桌面第二頁「行事曆」：月曆上點某一天，就能看當天行程、新增或編輯刪除自己的行程；劇情約好的事會自動塞進行事曆並通知，今天的行程會顯示在主畫面天氣小工具右邊。"},
+{keys:["天氣","天氣預報","下雨","晴天"],a:"天氣在桌面第二頁「天氣」，主畫面最上面的小組件堆疊上下滑一下，就能翻到天氣那張：每天會自動生成世界內的天氣和未來七天預報，劇情可以指定或改變天氣，你也可以在天氣 app 手動切換今天的天氣。AI 敘事會帶入目前天氣。"},
+{keys:["行事曆","日曆","行程","新增行程"],a:"行事曆在桌面第二頁「行事曆」：月曆上點某一天，就能看當天行程、新增或編輯刪除自己的行程；劇情約好的事會自動塞進行事曆並通知，今天的行程會顯示在主畫面小組件堆疊的天氣那張右邊（上下滑小組件就能翻過去）。"},
 {keys:["錢包","餘額","收支","起始金額","錢不夠"],a:"錢包在桌面第二頁「錢包」：每個劇本都有自己的錢包，餘額和收支紀錄分開存，不跨劇本共用，自由文遊也有自己的。開始劇本前會先依主角身分推斷起始金額（藝人、總裁給高額，學生、打工族給小額），顯示給你確認或修改；劇情收入和花費會記進收支紀錄，錢不夠的選項會標示不足並擋下。其他劇本的錢包可以在錢包 app 切換唯讀回顧。"},
 {keys:["重roll","重 roll","重新生成","不滿意","換一段"],a:"重 roll 在「自由文遊」和指令劇本的最新一段敘事下方，按「↻ 重 roll 這一段」就會用同一個行動重新生成一段取代它，只有最新一段可以，不限次數。被換掉那段造成的好感、錢包收支、記憶、熱搜、新聯絡人、行事曆和天氣變化都會先回滾，所以不能刷數值；接了自己的 API 時，每次重 roll 會重新呼叫一次 API（用你自己的額度），本機敘事則不花額度。"},
 {keys:["桌寵","貓咪桌寵","小助手","@dm","dm指示","導演指示","導演","紙條"],a:"小助手是給敘事者的紙條：在「自由文遊」或指令劇本按輸入框旁邊的「小助手」按鈕，或點遊玩畫面角落的貓咪桌寵，都會打開紙條面板，寫下想調整的方向（例如讓誰多出場、節奏放慢），可以選「一直記著」（之後每個回合都遵守，清單可以查看和刪除）或「只用這次」（下一個回合用完就丟掉）；已經寫下的劇情不會被改動。也可以直接在輸入框打以 @dm 開頭的內容當快捷方式，那種視為只用一次。桌寵可以拖動換位置，不想要可以在「設定」的「一般」區關掉「主線桌寵」。固定節點劇本的文字是寫死的，點桌寵會打開面板說明紙條在那裡沒有效果。"},
