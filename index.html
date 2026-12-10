@@ -642,6 +642,30 @@ body.has-device-status #banner{top:calc(var(--sat) + 8px)}
 .moment-social .ms-like{color:#576b95}
 .moment-social .ms-comment b{color:#576b95}
 .wx-bubble-me{background:#95ec69!important;color:#111!important;border:0!important}
+/* ===== 聊天背景 (微信/通訊/群聊共用) =====
+   The background lives on the scrollable app-body (cover, centred,
+   stays put while messages scroll over it); bubbles turn near-opaque
+   with a soft shadow and the small grey labels get dark pills, so
+   text stays readable on dark photos too. */
+.app-body.chat-bg-on{background-size:cover;background-position:center;background-repeat:no-repeat}
+.app-body.chat-bg-on .wx-head{background:rgba(237,237,237,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.app-body.chat-bg-on .msg-head{background:rgba(255,255,255,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;padding:6px 8px}
+.app-body.chat-bg-on .bubble{background:rgba(255,255,255,.95);box-shadow:0 2px 10px rgba(60,35,90,.16)}
+.app-body.chat-bg-on .bubble-row.me .bubble{background:linear-gradient(135deg,rgba(255,158,199,.97),rgba(179,136,232,.97))}
+.app-body.chat-bg-on .wx-bubble-me{background:rgba(149,236,105,.97)!important}
+.app-body.chat-bg-on .wx-group-sender{display:inline-block;color:#fff;background:rgba(43,28,64,.45);border-radius:6px;padding:1px 7px;margin-bottom:4px}
+.app-body.chat-bg-on .wx-sys-msg span{background:rgba(43,28,64,.52)}
+.app-body.chat-bg-on .chat-empty-note{color:#fff;background:rgba(43,28,64,.45);border-radius:10px;padding:8px 12px;display:inline-block}
+.chat-bg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.chat-bg-swatch{height:74px;border-radius:16px;border:3px solid transparent;position:relative;color:#5d4a6e;font-size:12.5px;font-weight:800;display:flex;align-items:flex-end;padding:8px;min-height:44px;text-align:left}
+.chat-bg-swatch.on{border-color:#8b6bb8}
+.chat-bg-swatch.dark{color:#fff}
+body[data-retro] .chat-bg-swatch{border-radius:0;border:2px solid var(--r-ink)}
+body[data-retro] .chat-bg-swatch.on{border-color:var(--r-accent)}
+body[data-retro] .app-body.chat-bg-on .bubble{background:var(--r-card)}
+body[data-retro] .app-body.chat-bg-on .bubble-row.me .bubble{background:var(--r-accent)}
+body[data-retro] .app-body.chat-bg-on .wx-bubble-me{background:var(--r-accent)!important;color:var(--r-accent-ink)!important}
+body[data-retro] .app-body.chat-bg-on .wx-head,body[data-retro] .app-body.chat-bg-on .msg-head{background:var(--r-panel)}
 .app-tabbar{display:grid;background:#f7f7f7;border-top:1px solid #ddd;padding:6px 4px calc(8px + var(--sab-eff))}
 .app-tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:#888;min-height:50px;justify-content:center;border-radius:12px;position:relative}
 .app-tabbar button.on{color:#07c160;font-weight:800}
@@ -1372,6 +1396,7 @@ function defaultState(){
     characterCards:[],
     wechat:{ profile:{ name:"kitsu", gender:"未設定", region:"未設定", signature:"", wxid:"kitsu_phone", avatar:null },
              momentsBg:null, moments:[], seeded:false, groups:[] },
+    chatBg:{ global:null, per:{} },
     weibo:{ posts:[], pushed:[], seeded:false },
     musicTrack:null, charStatusIdx:0
   };
@@ -1460,6 +1485,36 @@ var CONTACT_COLORS=["linear-gradient(135deg,#ffd9ec,#ffb7d9)","linear-gradient(1
 "linear-gradient(135deg,#b8d9f5,#4a90d9)","linear-gradient(135deg,#f5c8c8,#d94a6a)",
 "linear-gradient(135deg,#d8ecc8,#6aa84f)","linear-gradient(135deg,#e8d8f5,#9a6ad7)"];
 function cleanStr(v,max){ return typeof v==="string"?v.slice(0,max||500):""; }
+/* 聊天背景 presets: built-in solids/gradients. A chat background is
+   {type:"preset",id} | {type:"photo",imgId} (image body in IndexedDB,
+   img:dataUrl only as a no-IndexedDB fallback) | {type:"none"} (this
+   chat explicitly stays on the default even when a global is set). */
+var CHAT_BG_PRESETS=[
+{id:"sakura",name:"粉櫻",css:"linear-gradient(160deg,#ffe3ef,#ffd1e3 55%,#f3e2ff)"},
+{id:"lilac",name:"丁香",css:"linear-gradient(160deg,#efe6ff,#dcc9ff 55%,#ffe3f1)"},
+{id:"mint",name:"薄荷",css:"linear-gradient(160deg,#dcf7ec,#b8ecd9 55%,#e3f6ff)"},
+{id:"sky",name:"天空",css:"linear-gradient(160deg,#d9efff,#b8d9f5 55%,#e6f3ff)"},
+{id:"milktea",name:"奶茶",css:"#f3e7d7"},
+{id:"matcha",name:"抹茶",css:"#e2efda"},
+{id:"mistblue",name:"霧藍",css:"#dbe7f3"},
+{id:"night",name:"夜空",css:"linear-gradient(160deg,#2b2a4a,#4a3a6b 60%,#6b4a7a)",dark:true}];
+function chatBgPreset(id){
+  for(var i=0;i<CHAT_BG_PRESETS.length;i++)
+    if(CHAT_BG_PRESETS[i].id===id) return CHAT_BG_PRESETS[i];
+  return null;
+}
+function cleanChatBg(v){
+  if(!v||typeof v!=="object"||Array.isArray(v)) return null;
+  if(v.type==="none") return {type:"none"};
+  if(v.type==="preset"&&chatBgPreset(v.id)) return {type:"preset",id:v.id};
+  if(v.type==="photo"){
+    var out={type:"photo"};
+    if(typeof v.imgId==="string"&&/^[A-Za-z0-9_-]+$/.test(v.imgId)) out.imgId=v.imgId;
+    if(isSafeImgData(v.img)) out.img=v.img;
+    if(out.imgId||out.img) return out;
+  }
+  return null;
+}
 function normalizeExtraState(){
   if(!Array.isArray(S.extraContacts)) S.extraContacts=[];
   S.extraContacts=S.extraContacts.filter(function(c){
@@ -1623,6 +1678,16 @@ function normalizeExtraState(){
   if(!S.customAvatars||typeof S.customAvatars!=="object"||Array.isArray(S.customAvatars)) S.customAvatars={};
   Object.keys(S.customAvatars).forEach(function(id){
     if(!/^[A-Za-z0-9_-]+$/.test(id)||!isSafeImgData(S.customAvatars[id])) delete S.customAvatars[id];
+  });
+  /* 聊天背景: one global default + per-chat overrides (key = contact
+     id, or "group:<id>"); can also arrive via an imported backup */
+  var rawChatBg=(S.chatBg&&typeof S.chatBg==="object"&&!Array.isArray(S.chatBg))?S.chatBg:{};
+  var rawChatBgPer=(rawChatBg.per&&typeof rawChatBg.per==="object"&&!Array.isArray(rawChatBg.per))?rawChatBg.per:{};
+  S.chatBg={ global:cleanChatBg(rawChatBg.global), per:{} };
+  Object.keys(rawChatBgPer).slice(0,200).forEach(function(key){
+    if(!/^(group:)?[A-Za-z0-9_-]+$/.test(key)) return;
+    var bg=cleanChatBg(rawChatBgPer[key]);
+    if(bg) S.chatBg.per[key]=bg;
   });
   /* world weather override (today only) + calendar events */
   var w=S.weather;
@@ -3719,7 +3784,11 @@ function contactDetailHTML(c){
     +(assistant?"":'<button type="button" class="btn '+(target?"danger":"")+'" data-detail-mark="'+c.id+'">'
       +(target?"取消攻略對象標記":"標記為攻略對象")+'</button>')
     +((assistant||target)?'<button type="button" class="btn soft" data-detail-check="'+c.id+'">去查他的手機</button>':"")
-    +'</div></div>';
+    +'</div></div>'
+    +'<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><b>聊天背景</b>'
+    +'<span class="chip">'+esc(chatBgStatusText(c.id))+'</span></div>'
+    +'<p class="muted" style="margin:8px 0 12px;line-height:1.7">可以從相簿選圖或選內建背景，換的時候能選只換這個聊天室，或一鍵更新全部聊天室（含群聊）。通訊和微信裡同一個人的背景會一起換。</p>'
+    +'<button type="button" class="btn soft" data-detail-chatbg="'+c.id+'">更換聊天背景</button></div>';
 }
 function bindContactDetail(body,c,opts){
   opts=opts||{};
@@ -3738,6 +3807,10 @@ function bindContactDetail(body,c,opts){
   if(check) check.addEventListener("click", function(){
     checkSelectedId=c.id; checkTab="messages"; checkNotice="";
     openApp("checkphone");
+  });
+  var chatbg=$("[data-detail-chatbg]",body);
+  if(chatbg) chatbg.addEventListener("click", function(){
+    openChatBgPicker(c.id, c.name, opts.rerender);
   });
 }
 
@@ -6455,6 +6528,414 @@ syncStoryPet();
 </script>
 <script>
 "use strict";
+/* ---------- 聊天背景 (微信/通訊/群聊共用) ----------
+   One global default background plus optional per-chat overrides.
+   "一鍵更新全部" writes the global; a chat with its own background
+   keeps it until the player clears the individual one. Photo bodies
+   live in IndexedDB (compressed JPEG blobs) so several chats can
+   each carry a photo without blowing localStorage; S.chatBg only
+   keeps {type:"photo",imgId}. The same contact id keys both 通訊
+   and 微信, so a 1:1 background follows the person across apps;
+   group chats key as "group:<id>". */
+function chatBgState(){
+  if(!S.chatBg||typeof S.chatBg!=="object"||Array.isArray(S.chatBg))
+    S.chatBg={global:null,per:{}};
+  if(!S.chatBg.per||typeof S.chatBg.per!=="object"||Array.isArray(S.chatBg.per))
+    S.chatBg.per={};
+  return S.chatBg;
+}
+function effectiveChatBg(key){
+  var st=chatBgState();
+  if(Object.prototype.hasOwnProperty.call(st.per,key))
+    return {bg:st.per[key], source:"per"};
+  if(st.global&&st.global.type!=="none")
+    return {bg:st.global, source:"global"};
+  return {bg:null, source:"none"};
+}
+function chatBgLabel(bg){
+  if(!bg||bg.type==="none") return "預設";
+  if(bg.type==="preset"){
+    var pr=chatBgPreset(bg.id);
+    return pr?pr.name:"預設";
+  }
+  return "自己的照片";
+}
+function chatBgStatusText(key){
+  var eff=effectiveChatBg(key);
+  if(eff.source==="per")
+    return eff.bg.type==="none"?"這個聊天室單獨設為預設背景"
+      :"這個聊天室自己的背景："+chatBgLabel(eff.bg);
+  if(eff.source==="global") return "跟隨全部聊天室："+chatBgLabel(eff.bg);
+  return "預設背景";
+}
+function collectChatBgImgIds(){
+  var st=chatBgState(), ids=[];
+  function take(bg){
+    if(bg&&bg.type==="photo"&&bg.imgId&&ids.indexOf(bg.imgId)<0) ids.push(bg.imgId);
+  }
+  take(st.global);
+  Object.keys(st.per).forEach(function(k){ take(st.per[k]); });
+  return ids;
+}
+/* --- IndexedDB: chat-background photo bodies, as JPEG blobs --- */
+var CHATBG_DB_NAME="xiao-shou-ji-chatbg", CHATBG_STORE="images";
+function chatBgDbOpen(cb){
+  if(!window.indexedDB){ cb(null); return; }
+  try{
+    var req=window.indexedDB.open(CHATBG_DB_NAME,1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore(CHATBG_STORE); };
+    req.onsuccess=function(){ cb(req.result); };
+    req.onerror=function(){ cb(null); };
+    req.onblocked=function(){ cb(null); };
+  }catch(e){ cb(null); }
+}
+function idbPutChatBgImage(id, blob, cb){
+  chatBgDbOpen(function(db){
+    if(!db){ cb(false); return; }
+    try{
+      var tx=db.transaction(CHATBG_STORE,"readwrite");
+      tx.objectStore(CHATBG_STORE).put({blob:blob,savedAt:Date.now()},id);
+      tx.oncomplete=function(){ db.close(); cb(true); };
+      tx.onerror=tx.onabort=function(){ db.close(); cb(false); };
+    }catch(e){ db.close(); cb(false); }
+  });
+}
+function idbGetChatBgImage(id, cb){
+  chatBgDbOpen(function(db){
+    if(!db){ cb(null); return; }
+    try{
+      var req=db.transaction(CHATBG_STORE,"readonly").objectStore(CHATBG_STORE).get(id);
+      req.onsuccess=function(){ db.close(); cb(req.result||null); };
+      req.onerror=function(){ db.close(); cb(null); };
+    }catch(e){ db.close(); cb(null); }
+  });
+}
+function idbDeleteChatBgImage(id){
+  chatBgDbOpen(function(db){
+    if(!db) return;
+    try{
+      var tx=db.transaction(CHATBG_STORE,"readwrite");
+      tx.objectStore(CHATBG_STORE).delete(id);
+      tx.oncomplete=tx.onerror=tx.onabort=function(){ db.close(); };
+    }catch(e){ db.close(); }
+  });
+}
+function idbClearChatBgImages(){
+  Object.keys(chatBgUrls).forEach(function(id){
+    if(chatBgUrls[id]) URL.revokeObjectURL(chatBgUrls[id]);
+  });
+  chatBgUrls={}; chatBgLoading={};
+  chatBgDbOpen(function(db){
+    if(!db) return;
+    try{
+      var tx=db.transaction(CHATBG_STORE,"readwrite");
+      tx.objectStore(CHATBG_STORE).clear();
+      tx.oncomplete=tx.onerror=tx.onabort=function(){ db.close(); };
+    }catch(e){ db.close(); }
+  });
+}
+/* runtime object-URL cache; "" marks an image that failed to load
+   (missing from IndexedDB) so we never retry-loop on it */
+var chatBgUrls={}, chatBgLoading={};
+function loadChatBgImage(id, cb){
+  if(chatBgUrls[id]!==undefined){ if(cb) cb(chatBgUrls[id]||null); return; }
+  if(chatBgLoading[id]){ chatBgLoading[id].push(cb); return; }
+  chatBgLoading[id]=cb?[cb]:[];
+  idbGetChatBgImage(id, function(record){
+    var url="";
+    if(record&&record.blob){
+      try{ url=URL.createObjectURL(record.blob); }catch(e){ url=""; }
+    }
+    chatBgUrls[id]=url;
+    var waiters=chatBgLoading[id]||[];
+    delete chatBgLoading[id];
+    waiters.forEach(function(fn){ if(fn) fn(url||null); });
+  });
+}
+function preloadChatBgImages(){
+  collectChatBgImgIds().forEach(function(id){ loadChatBgImage(id,null); });
+}
+function pruneChatBgImages(oldIds){
+  var now=collectChatBgImgIds();
+  (oldIds||[]).forEach(function(id){
+    if(now.indexOf(id)>=0) return;
+    if(chatBgUrls[id]) URL.revokeObjectURL(chatBgUrls[id]);
+    delete chatBgUrls[id];
+    idbDeleteChatBgImage(id);
+  });
+}
+function clearChatBgFromBody(body){
+  if(!body) return;
+  body.classList.remove("chat-bg-on");
+  body.style.backgroundImage="";
+}
+function applyChatBgToBody(body, key){
+  clearChatBgFromBody(body);
+  var eff=effectiveChatBg(key), bg=eff.bg;
+  if(!bg||bg.type==="none") return;
+  if(bg.type==="preset"){
+    var pr=chatBgPreset(bg.id);
+    if(!pr) return;
+    body.style.backgroundImage=pr.css;
+    body.classList.add("chat-bg-on");
+    return;
+  }
+  if(bg.type==="photo"){
+    var url=bg.img||null;
+    if(!url&&bg.imgId){
+      if(chatBgUrls[bg.imgId]!==undefined) url=chatBgUrls[bg.imgId]||null;
+      else{
+        var panel=body.closest?body.closest(".app-panel"):null;
+        var appId=panel?panel.id.replace(/^panel-/,""):"";
+        loadChatBgImage(bg.imgId, function(loaded){
+          if(loaded&&appId&&currentApp===appId&&RENDERERS[appId])
+            RENDERERS[appId]();
+        });
+        return;
+      }
+    }
+    if(!url) return;
+    /* a light veil over photos keeps bubbles/labels readable
+       without washing the picture out */
+    body.style.backgroundImage="linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14)),url(\""+url+"\")";
+    body.classList.add("chat-bg-on");
+  }
+}
+/* compress an album photo for use as a chat background: keep its
+   aspect (cover crops at display time), cap the long edge, JPEG */
+function processChatBgPhoto(file, cb){
+  if(!file||!/^image\//.test(file.type||"")){ cb(null); return; }
+  var url=URL.createObjectURL(file), img=new Image();
+  img.onload=function(){
+    try{
+      var scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+      var w=Math.max(1,Math.round(img.naturalWidth*scale));
+      var h=Math.max(1,Math.round(img.naturalHeight*scale));
+      var canvas=document.createElement("canvas");
+      canvas.width=w; canvas.height=h;
+      var ctx=canvas.getContext("2d");
+      ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      if(canvas.toBlob){
+        canvas.toBlob(function(blob){
+          if(blob) cb({blob:blob});
+          else cb({dataUrl:canvas.toDataURL("image/jpeg",0.82)});
+        },"image/jpeg",0.82);
+      }else cb({dataUrl:canvas.toDataURL("image/jpeg",0.82)});
+    }catch(e){ URL.revokeObjectURL(url); cb(null); }
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
+  img.src=url;
+}
+function chatBgDataUrlToBlob(dataUrl){
+  try{
+    var parts=String(dataUrl).split(",");
+    var mime=(parts[0].match(/data:([^;]+)/)||[])[1]||"image/jpeg";
+    var bin=atob(parts[1]||""), bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    return new Blob([bytes],{type:mime});
+  }catch(e){ return null; }
+}
+/* apply a chosen background; scope "current" writes this chat's
+   override, scope "all" writes the global default (per-chat
+   overrides keep winning). Returns false if the save failed and
+   the previous state was restored. */
+function setChatBg(scope, key, bg, title){
+  var st=chatBgState();
+  var prev=JSON.parse(JSON.stringify(st));
+  var oldIds=collectChatBgImgIds();
+  if(scope==="all") st.global=(bg.type==="none")?null:bg;
+  else st.per[key]=bg;
+  if(!save()){
+    S.chatBg=prev;
+    toast("手機儲存空間不足，這個背景存不進去");
+    return false;
+  }
+  pruneChatBgImages(oldIds);
+  if(bg.type==="none")
+    toast(scope==="all"?"全部聊天室已恢復預設背景（單獨設定過的保留）"
+      :"「"+title+"」已恢復預設背景");
+  else if(scope==="all")
+    toast("已一鍵更新全部聊天室背景（單獨設定過的聊天室保留自己的）");
+  else toast("已換好「"+title+"」的聊天背景");
+  return true;
+}
+function clearChatBgIndividual(key, title){
+  var st=chatBgState();
+  if(!Object.prototype.hasOwnProperty.call(st.per,key)) return true;
+  var prev=JSON.parse(JSON.stringify(st));
+  var oldIds=collectChatBgImgIds();
+  delete st.per[key];
+  if(!save()){
+    S.chatBg=prev;
+    toast("手機儲存空間不足，存不進去");
+    return false;
+  }
+  pruneChatBgImages(oldIds);
+  toast("已清除「"+title+"」的個別背景，現在跟隨全部聊天室");
+  return true;
+}
+var chatBgPickerScope="current";
+function openChatBgPicker(key, title, rerender){
+  var o=$("#dm-overlay");
+  if(!o) return;
+  chatBgPickerScope="current";
+  function close(){
+    o.classList.remove("show"); o.innerHTML=""; o.onclick=null;
+  }
+  function done(){
+    close();
+    if(rerender) rerender();
+  }
+  function render(){
+    var st=chatBgState();
+    var eff=effectiveChatBg(key);
+    var hasPer=Object.prototype.hasOwnProperty.call(st.per,key);
+    o.innerHTML='<div class="dm-sheet" role="dialog" aria-label="聊天背景">'
+      +'<div class="row" style="justify-content:space-between;align-items:center">'
+      +'<h3 style="margin:0;font-size:19px">聊天背景</h3>'
+      +'<button type="button" class="small-btn" data-cbg-close aria-label="關閉">✕</button></div>'
+      +'<p class="muted" style="margin:8px 0 0">「'+esc(title)+'」目前：'+esc(chatBgStatusText(key))+'</p>'
+      +'<div class="dm-mode-row">'
+      +'<button type="button" class="dm-mode'+(chatBgPickerScope==="current"?" on":"")+'" data-cbg-scope="current"><b>只更新當前聊天室</b><span>只換「'+esc(title)+'」，其他聊天室不動</span></button>'
+      +'<button type="button" class="dm-mode'+(chatBgPickerScope==="all"?" on":"")+'" data-cbg-scope="all"><b>一鍵更新全部聊天室</b><span>含群聊，設為所有聊天室的預設背景</span></button>'
+      +'</div>'
+      +'<p class="muted" style="margin:0">已經單獨設定背景的聊天室會保留自己的，不被「全部更新」蓋掉；想讓它跟隨全部，在那個聊天室按下面的「清除個別背景」。</p>'
+      +'<div class="sec-title">自己的照片</div>'
+      +'<label class="btn block" style="cursor:pointer">'+icon("upload",17)+'從相簿選圖'
+      +'<input type="file" accept="image/*" data-cbg-file style="display:none" aria-label="從相簿選聊天背景圖"></label>'
+      +'<p class="muted">照片會自動壓縮，存在這台手機本機的大容量空間，不會上傳到任何地方。</p>'
+      +'<div class="sec-title">內建背景</div>'
+      +'<div class="chat-bg-grid">'+CHAT_BG_PRESETS.map(function(pr){
+          var on=eff.bg&&eff.bg.type==="preset"&&eff.bg.id===pr.id;
+          return '<button type="button" class="chat-bg-swatch'+(pr.dark?" dark":"")+(on?" on":"")+'" data-cbg-preset="'+pr.id+'" style="background:'+pr.css+'" aria-label="內建背景 '+esc(pr.name)+'">'+esc(pr.name)+'</button>';
+        }).join("")+'</div>'
+      +'<div class="row" style="flex-wrap:wrap;margin-top:16px">'
+      +'<button type="button" class="btn ghost" data-cbg-default>恢復預設</button>'
+      +(hasPer?'<button type="button" class="btn soft" data-cbg-clear-per>清除個別背景、跟隨全部</button>':"")
+      +'</div></div>';
+    o.classList.add("show");
+    o.onclick=function(e){ if(e.target===o) close(); };
+    $("[data-cbg-close]",o).addEventListener("click", close);
+    $$("[data-cbg-scope]",o).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        chatBgPickerScope=btn.getAttribute("data-cbg-scope");
+        render();
+      });
+    });
+    $$("[data-cbg-preset]",o).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(setChatBg(chatBgPickerScope,key,
+            {type:"preset",id:btn.getAttribute("data-cbg-preset")},title))
+          done();
+      });
+    });
+    $("[data-cbg-default]",o).addEventListener("click", function(){
+      if(setChatBg(chatBgPickerScope,key,{type:"none"},title)) done();
+    });
+    var clearBtn=$("[data-cbg-clear-per]",o);
+    if(clearBtn) clearBtn.addEventListener("click", function(){
+      if(clearChatBgIndividual(key,title)) done();
+    });
+    var fileInput=$("[data-cbg-file]",o);
+    fileInput.addEventListener("change", function(e){
+      var file=e.target.files&&e.target.files[0];
+      fileInput.value="";
+      if(!file) return;
+      toast("照片處理中……");
+      processChatBgPhoto(file, function(result){
+        if(!result){ toast("這張照片讀不進來，換一張試試"); return; }
+        function applyBg(bg, cleanupId){
+          if(setChatBg(chatBgPickerScope,key,bg,title)) done();
+          else if(cleanupId){
+            if(chatBgUrls[cleanupId]) URL.revokeObjectURL(chatBgUrls[cleanupId]);
+            delete chatBgUrls[cleanupId];
+            idbDeleteChatBgImage(cleanupId);
+          }
+        }
+        function fallbackDataUrl(dataUrl){
+          if(dataUrl&&dataUrl.length<900000)
+            applyBg({type:"photo",img:dataUrl},null);
+          else toast("這台裝置的大容量儲存寫不進去，這張圖太大了存不下來，換一張小一點的試試");
+        }
+        if(result.blob){
+          var id=uid("cbg");
+          idbPutChatBgImage(id, result.blob, function(ok){
+            if(ok){
+              try{ chatBgUrls[id]=URL.createObjectURL(result.blob); }catch(err){}
+              applyBg({type:"photo",imgId:id},id);
+            }else{
+              var reader=new FileReader();
+              reader.onload=function(){ fallbackDataUrl(String(reader.result||"")); };
+              reader.onerror=function(){ fallbackDataUrl(null); };
+              reader.readAsDataURL(result.blob);
+            }
+          });
+        }else fallbackDataUrl(result.dataUrl);
+      });
+    });
+  }
+  render();
+}
+function bindChatBgButton(body, key, title, rerender){
+  var btn=$("[data-chat-bg]",body);
+  if(btn) btn.addEventListener("click", function(){
+    openChatBgPicker(key,title,rerender);
+  });
+}
+/* backup: photo bodies live in IndexedDB, so embed them as data
+   URLs in the export file (import migrates them back) */
+function embedChatBgImages(copy, cb){
+  var bgs=[];
+  if(copy.chatBg){
+    if(copy.chatBg.global) bgs.push(copy.chatBg.global);
+    Object.keys(copy.chatBg.per||{}).forEach(function(k){
+      bgs.push(copy.chatBg.per[k]);
+    });
+  }
+  var todo=bgs.filter(function(bg){
+    return bg&&bg.type==="photo"&&bg.imgId&&!bg.img;
+  });
+  if(!todo.length){ cb(""); return; }
+  var left=todo.length, missing=0;
+  todo.forEach(function(bg){
+    idbGetChatBgImage(bg.imgId, function(record){
+      function step(){
+        if(--left===0)
+          cb(missing?"，有 "+missing+" 張聊天背景圖不在這台裝置上，備份只帶背景設定":"");
+      }
+      if(!record||!record.blob){ missing++; step(); return; }
+      var reader=new FileReader();
+      reader.onload=function(){
+        bg.img=String(reader.result||"");
+        step();
+      };
+      reader.onerror=function(){ missing++; step(); };
+      reader.readAsDataURL(record.blob);
+    });
+  });
+}
+function migrateChatBgImagesFromBackup(){
+  var st=chatBgState(), bgs=[];
+  if(st.global) bgs.push(st.global);
+  Object.keys(st.per).forEach(function(k){ bgs.push(st.per[k]); });
+  bgs.forEach(function(bg){
+    if(!bg||bg.type!=="photo"||!bg.img) return;
+    var blob=chatBgDataUrlToBlob(bg.img);
+    if(!blob) return;
+    if(!bg.imgId) bg.imgId=uid("cbg");
+    var id=bg.imgId;
+    idbPutChatBgImage(id, blob, function(ok){
+      if(!ok) return; /* keep the data URL as the fallback copy */
+      try{ chatBgUrls[id]=URL.createObjectURL(blob); }catch(e){}
+      delete bg.img;
+      save();
+    });
+  });
+  preloadChatBgImages();
+}
+
 /* ---------- 通訊 ---------- */
 var openContactId=null, detailContactId=null, replyIdx={};
 function seedMessages(){
@@ -6495,6 +6976,7 @@ function localCardReply(card, userText){
 var HELP_KB=[
 {keys:["開發者狀態","開發者面板","伺服器","實時狀態","即時狀態","診斷報告","事件日誌","報修","除錯","bug"],a:"開發者狀態在桌面第二頁「設定」往下滑的「開發者」區，點「開啟開發者狀態」：像伺服器儀表板一樣即時顯示目前劇本、天氣、錢包、每個角色的好感度與查手機解鎖狀態、API 連線狀態，還有即時滾動的事件日誌（訊息、主動訊息、劇情推進、錢包變動、錯誤都會記下來）。出問題時按最上面的「複製診斷報告」，貼給開發者就能報修，報告不含你的 API Key 和聊天內容。"},
 {keys:["群聊","群組","建群","拉群","發起群聊","邀請成員","退出群組","解散群組","群名","群頭像"],a:"微信群聊在「微信」裡：聊天列表右上角的 ＋（或通訊錄最上面的「發起群聊」）可以自己拉人建群，選至少 2 位好友、取個群名（不填就用成員名字）。同劇本裡互相認識的角色偶爾也會自己組群把你拉進去，會跳通知告訴你。成員名單是固定的：建群時是誰就是誰，不會有人被默默拉進來；要加人或移除，點進群聊右上角「⋯」的群組資訊裡操作，群裡會有系統提示。群名和群頭像也在那裡改，退出或解散群組也在那一頁最下面。在群裡點某人的頭像可以 @ 他，被 @ 的人會優先回你。"},
+{keys:["聊天背景","聊天室背景","微信背景","背景圖","一鍵更新全部","更新全部聊天室","跟隨全部","清除個別背景"],a:"聊天背景在聊天室裡換：打開「微信」任一聊天室（群聊也一樣）或「通訊」的對話，點上方「背景」按鈕（聯絡人詳情、群組資訊裡也有入口）。可以從相簿選圖（會自動壓縮存在本機），或選內建純色／漸層，也可以恢復預設。換的時候先選範圍：「只更新當前聊天室」只換這一個；「一鍵更新全部聊天室」會設為所有聊天室（含群聊）的預設背景。已經單獨設定背景的聊天室會保留自己的，不被全部更新蓋掉；想讓它跟隨全部，在那個聊天室的背景面板按「清除個別背景、跟隨全部」。通訊和微信是同一個聯絡人的話，背景會一起換。"},
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
 {keys:["世界書"],a:"世界書在桌面第二頁「工具箱」裡，往下滑到「世界書」那一區：可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
@@ -6508,7 +6990,7 @@ var HELP_KB=[
 {keys:["圖標","圖示","icon"],a:"換圖標在桌面第二頁「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
 {keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"換主題在桌面第二頁「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
 {keys:["字體","字型","font","ttf","woff"],a:"換字體在桌面第二頁「主題工坊」→上方「字體」分頁：有內建字體可以選，也可以上傳自己的 ttf / otf / woff / woff2 字體檔。選了會先整支手機即時預覽，按「套用這個字體」才保存；同一頁有「恢復預設字體」。字體檔存在手機本機的大容量空間，完整的中文大字庫也放得下（上限 50 MB），重開還在。"},
-{keys:["備份","匯出備份","導入備份","換手機"],a:"備份在桌面第二頁「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、好感度、世界書、角色卡、天氣、行事曆和各劇本錢包都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
+{keys:["備份","匯出備份","導入備份","換手機"],a:"備份在桌面第二頁「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆和各劇本錢包都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在桌面第二頁「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
 {keys:["查手機","好感度","好感","解鎖手機","門檻"],a:"查手機在桌面第二頁「查手機」：裡面只列攻略對象的手機，外加我（答疑助手，無門檻全開）。攻略對象好感度達到你設的門檻（查手機頁面或「設定」裡的「查手機解鎖門檻」可以調，預設 60）就能看他的手機；達到門檻一半時，好感數字會從「？？？」變成可見。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
 {keys:["攻略對象","標記攻略","取消攻略"],a:"攻略對象有兩種：劇本有標記的會自動進「查手機」列表；你也可以自己標——去「通訊」或微信「通訊錄」，點任一聯絡人的「詳情」，按「標記為攻略對象」他就會出現在查手機列表，按「取消攻略對象標記」就移出。"},
@@ -6634,6 +7116,7 @@ function replyToContact(c, userText, after){
 RENDERERS.messages=function(){
   var body=panelBody("messages"), foot=panelFoot("messages");
   seedMessages();
+  clearChatBgFromBody(body);
   if(detailContactId){
     var dc=contactById(detailContactId);
     if(!dc){ detailContactId=null; RENDERERS.messages(); return; }
@@ -6658,12 +7141,15 @@ RENDERERS.messages=function(){
   if(openContactId){
     var c=contactById(openContactId);
     var msgs=S.messages[openContactId]||[];
-    body.innerHTML='<div class="row" style="margin-bottom:8px;flex-wrap:wrap"><button type="button" class="small-btn" data-msg-back>‹ 所有對話</button>'
+    body.innerHTML='<div class="row msg-head" style="margin-bottom:8px;flex-wrap:wrap"><button type="button" class="small-btn" data-msg-back>‹ 所有對話</button>'
       +'<b style="font-size:16px">'+esc(c.name)+'</b><span class="online-tag">在線</span>'+affectionChipHTML(c)+romanceChipHTML(c)
-      +'<button type="button" class="small-btn" data-msg-detail="'+c.id+'" style="margin-left:auto">詳情</button></div>'
+      +'<button type="button" class="small-btn" data-chat-bg style="margin-left:auto">背景</button>'
+      +'<button type="button" class="small-btn" data-msg-detail="'+c.id+'">詳情</button></div>'
       +(msgs.length?msgs.map(function(m){
           return '<div class="bubble-row'+(m.from==="me"?" me":"")+'"><div class="bubble">'+esc(m.text)+'</div></div>';
-        }).join(""):'<p class="muted">還沒有訊息，傳一句打招呼吧。</p>');
+        }).join(""):'<p class="muted chat-empty-note">還沒有訊息，傳一句打招呼吧。</p>');
+    applyChatBgToBody(body,c.id);
+    bindChatBgButton(body,c.id,c.name,function(){ RENDERERS.messages(); });
     foot.innerHTML='<div class="chat-inputbar"><input type="text" id="msg-input" placeholder="傳訊息給 '+esc(c.name)+'" aria-label="訊息內容">'
       +'<button type="button" class="btn" id="msg-send">'+icon("send",18)+'傳送</button></div>';
     body.scrollTop=body.scrollHeight;
@@ -6798,6 +7284,7 @@ function groupRowHTML(g){
 RENDERERS.wechat=function(){
   seedSocial(); seedMessages();
   var body=panelBody("wechat"), foot=panelFoot("wechat");
+  clearChatBgFromBody(body);
   var pr=wxProfile();
 
   if(wechatView==="chat"&&wechatChatId){
@@ -6806,14 +7293,17 @@ RENDERERS.wechat=function(){
     var msgs=S.messages[c.id]||[];
     body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-back>‹ 微信</button>'
       +'<b>'+esc(c.name)+'</b>'+affectionChipHTML(c)
-      +'<button type="button" class="wx-head-act" data-wx-detail="'+c.id+'">詳情</button></div>'
+      +'<span class="row" style="gap:2px"><button type="button" class="wx-head-act" data-chat-bg>背景</button>'
+      +'<button type="button" class="wx-head-act" data-wx-detail="'+c.id+'">詳情</button></span></div>'
       +'<div style="padding-top:12px">'
       +(msgs.length?msgs.map(function(m){
           return '<div class="bubble-row'+(m.from==="me"?" me":"")+'">'
             +(m.from==="me"?"":'<span class="avatar" style="width:38px;height:38px;border-radius:7px;margin-right:8px;'+authorAvatarStyle(c.name)+'">'+authorAvatarHTML(c.name)+'</span>')
             +'<div class="bubble'+(m.from==="me"?" wx-bubble-me":"")+'">'+esc(m.text)+'</div></div>';
-        }).join(""):'<p class="muted">還沒有訊息，傳一句打招呼吧。</p>')
+        }).join(""):'<p class="muted chat-empty-note">還沒有訊息，傳一句打招呼吧。</p>')
       +'</div>';
+    applyChatBgToBody(body,c.id);
+    bindChatBgButton(body,c.id,c.name,function(){ RENDERERS.wechat(); });
     foot.innerHTML='<div class="chat-inputbar"><input type="text" id="wx-input" placeholder="傳訊息給 '+esc(c.name)+'" aria-label="訊息內容">'
       +'<button type="button" class="wx-green-btn" id="wx-send">傳送</button></div>';
     body.scrollTop=body.scrollHeight;
@@ -6923,7 +7413,8 @@ RENDERERS.wechat=function(){
     if(gg.unread){ gg.unread=0; save(); refreshBadges(); }
     body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-back>‹ 微信</button>'
       +'<b>'+esc(groupDisplayName(gg))+'（'+(groupMembers(gg).length+1)+'）</b>'
-      +'<button type="button" class="wx-head-act" data-group-info>⋯</button></div>'
+      +'<span class="row" style="gap:2px"><button type="button" class="wx-head-act" data-chat-bg>背景</button>'
+      +'<button type="button" class="wx-head-act" data-group-info>⋯</button></span></div>'
       +'<div style="padding-top:12px">'
       +(gg.messages.length?gg.messages.map(function(m){
           if(m.from==="sys")
@@ -6939,8 +7430,10 @@ RENDERERS.wechat=function(){
             +mc.color+'">'+contactAvatarHTML(mc,38)+'</button>'
             +'<div style="min-width:0"><div class="wx-group-sender">'+esc(mc.name)+'</div>'
             +'<div class="bubble">'+wxMentionHTML(m.text,gg)+'</div></div></div>';
-        }).join(""):'<p class="muted">還沒有訊息，傳一句打招呼吧。</p>')
+        }).join(""):'<p class="muted chat-empty-note">還沒有訊息，傳一句打招呼吧。</p>')
       +'</div>';
+    applyChatBgToBody(body,"group:"+gg.id);
+    bindChatBgButton(body,"group:"+gg.id,groupDisplayName(gg),function(){ RENDERERS.wechat(); });
     foot.innerHTML='<div class="chat-inputbar"><input type="text" id="wx-group-input" placeholder="傳訊息到群組（點頭像可以 @ 人）" aria-label="群組訊息內容" value="'+esc(wxGroupDraft)+'">'
       +'<button type="button" class="wx-green-btn" id="wx-group-send">傳送</button></div>';
     body.scrollTop=body.scrollHeight;
@@ -7004,6 +7497,8 @@ RENDERERS.wechat=function(){
       +'<span class="avatar" style="width:46px;height:46px;border-radius:8px;background:#e8e8e8">'
       +groupAvatarHTML(gi)+'</span><span class="wx-arrow">›</span></span>'
       +'<input type="file" id="group-avatar-file" accept="image/*" style="display:none"></label>'
+      +'<button type="button" class="wx-cell" data-chat-bg>聊天背景<span class="wx-cell-val"><span class="wx-cell-val-text">'
+      +esc(chatBgStatusText("group:"+gi.id))+'</span><span class="wx-arrow">›</span></span></button>'
       +'<div class="wx-cell">群名<input type="text" id="group-name-edit" value="'
       +esc(gi.name)+'" maxlength="24" aria-label="群名" '
       +'style="border:0;text-align:right;font-size:15.5px;color:#333;padding:6px 0;flex:1;min-width:0;background:transparent;outline:none;width:auto">'
@@ -7018,6 +7513,9 @@ RENDERERS.wechat=function(){
         : '<button type="button" class="wx-green-btn" data-group-dissolve style="background:#fff;color:#fa5151;border:1px solid #f0d9d9;width:100%">解散群組</button>')
       +'</div>';
     foot.innerHTML="";
+    bindChatBgButton(body,"group:"+gi.id,groupDisplayName(gi),function(){
+      wechatView="groupChat"; RENDERERS.wechat();
+    });
     $("[data-group-info-back]",body).addEventListener("click", function(){
       groupConfirm=""; wechatView="groupChat"; RENDERERS.wechat();
     });
@@ -11617,7 +12115,7 @@ RENDERERS.saves=function(){
     +'</div>'
     +'<div class="sec-title">存檔快照</div>'+slotsHTML
     +'<div class="sec-title">整機備份</div>'
-    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子與熱搜、記憶、導入的劇本、世界書、角色卡、天氣、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子與熱搜、記憶、導入的劇本、世界書、角色卡、天氣、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
@@ -11658,26 +12156,29 @@ RENDERERS.saves=function(){
       downloadTextFile("小手機備份.json", JSON.stringify(copy,null,2), "application/json;charset=utf-8");
       toast("備份已匯出（不含 API Key）"+(note||""));
     }
-    /* the font body lives in IndexedDB; embed it in the backup file
-       so it survives a move to another device (import migrates it
-       back into IndexedDB and out of localStorage) */
+    /* chat-background photos and the font body live in IndexedDB;
+       embed both in the backup file so they survive a move to
+       another device (import migrates them back into IndexedDB
+       and out of localStorage) */
+    embedChatBgImages(copy, function(chatBgNote){
     if(copy.customFont&&!copy.customFont.data){
       var meta=copy.customFont;
       function embed(blob){
-        if(!blob){ finish("，字體檔不在這台裝置上，備份只帶字體設定"); return; }
+        if(!blob){ finish(chatBgNote+"，字體檔不在這台裝置上，備份只帶字體設定"); return; }
         var reader=new FileReader();
         reader.onload=function(){
           meta.data="data:font/"+meta.format+";base64,"
             +String(reader.result||"").split(",")[1];
           delete meta.stored;
-          finish("");
+          finish(chatBgNote);
         };
-        reader.onerror=function(){ finish("，字體檔讀不出來，備份只帶字體設定"); };
+        reader.onerror=function(){ finish(chatBgNote+"，字體檔讀不出來，備份只帶字體設定"); };
         reader.readAsDataURL(blob);
       }
       if(customFontBlob) embed(customFontBlob);
       else idbGetCustomFont(function(record){ embed(record&&record.blob); });
-    }else finish("");
+    }else finish(chatBgNote);
+    });
   });
   $("#backup-file",body).addEventListener("change", function(e){
     var file=e.target.files&&e.target.files[0]; if(!file) return;
@@ -11703,6 +12204,7 @@ RENDERERS.saves=function(){
         if(data.dmNotes===undefined) S.dmNotes={free:{once:[],always:[]},scripts:{}};
         if(data.fontChoice===undefined) S.fontChoice="default";
         if(data.customFont===undefined) S.customFont=null;
+        if(data.chatBg===undefined) S.chatBg={global:null,per:{}};
         if(typeof cancelFontPreview==="function") cancelFontPreview();
         normalizeApiProfiles();
         S.apiProfiles.forEach(function(pr){ if(!pr.key && keepKeys[pr.id]) pr.key=keepKeys[pr.id]; });
@@ -11714,6 +12216,7 @@ RENDERERS.saves=function(){
         wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; checkSelectedId=null;
         save(); applyTheme(); renderHome();
         loadCustomFontFromStorage();
+        migrateChatBgImagesFromBackup();
         if(typeof bgmSyncFromState==="function") bgmSyncFromState();
         toast("備份已導入"); RENDERERS.saves();
       }catch(err){ toast("備份檔案格式不對，導入失敗"); }
@@ -11830,6 +12333,8 @@ function devCountRows(){
   return [["聯絡人",allContacts().length],
     ["訊息（私聊）",msgs],
     ["微信群組",groups.length+" 個 · "+gmsgs+" 則群訊息"],
+    ["聊天背景","全部："+chatBgLabel((S.chatBg||{}).global)
+      +" · 個別 "+Object.keys((S.chatBg||{}).per||{}).length+" 個"],
     ["未讀",totalUnread()],
     ["世界書",(S.worldBooks||[]).length+" 本 · "+wbEntries+" 條目"],
     ["角色卡",(S.characterCards||[]).length],
@@ -12316,7 +12821,7 @@ RENDERERS.settings=function(){
   $("#set-reset",body).addEventListener("click", function(e){
     if(!resetArmed){ resetArmed=true; e.target.textContent="確定要清除全部資料？再點一次"; return; }
     try{ window.localStorage.removeItem(LS_KEY); }catch(err){}
-    cancelFontPreview(); clearCustomFontRuntime(); idbDeleteCustomFont();
+    cancelFontPreview(); clearCustomFontRuntime(); idbDeleteCustomFont(); idbClearChatBgImages();
     S=defaultState(); S.apiProfiles=defaultApiProfiles(); S.activeApiId=S.apiProfiles[0].id; normalizeApiUse(); normalizeThemeState(); normalizeExtraState(); save(); applyTheme();
     openContactId=null; mainlineView="list"; editingIndex=null; createMsg=null;
     wechatView="chats"; wechatChatId=null; momentCommentId=null; wxSearch="";
@@ -12337,6 +12842,7 @@ function downloadPhoneFile(){
 /* ---------- init ---------- */
 applyTheme();
 loadCustomFontFromStorage();
+preloadChatBgImages();
 buildPanels();
 seedMessages();
 seedSocial();
