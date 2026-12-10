@@ -17,12 +17,12 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
-html{background:#241a2e}
-:root{--app-font:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;--sat:0px;--sab:0px}
+html{background:var(--backdrop,#5d4066);transition:background-color .45s ease}
+:root{--backdrop:#5d4066;--strip:0px;--sab-eff:max(calc(var(--sab) - var(--strip)),0px);--app-font:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;--sat:0px;--sab:0px}
 /* full-bleed on a real phone: the device safe areas are real and the
    layout must clear them; inside the desktop frame they stay 0 */
 @media(max-width:560px){:root{--sat:env(safe-area-inset-top,0px);--sab:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}}
-body{font-family:var(--app-font);background:#241a2e;color:#3d2c46;display:flex;flex-direction:column;height:100vh;height:100dvh;height:var(--app-h,100dvh);overflow:hidden;position:fixed;inset:0;touch-action:manipulation}
+body{font-family:var(--app-font);background:var(--backdrop,#241a2e);transition:background-color .45s ease;color:#3d2c46;display:flex;flex-direction:column;height:100vh;height:100dvh;height:var(--app-h,100dvh);overflow:hidden;position:fixed;inset:0;touch-action:manipulation}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea,select{font-family:inherit}
 ::-webkit-scrollbar{width:0;height:0}
@@ -33,7 +33,7 @@ input,textarea,select{font-family:inherit}
 /* ===== phone frame ===== */
 #phone{position:relative;width:min(430px,100%);height:min(900px,100%);border-radius:52px;background:#17101f;padding:11px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 2px #3a2c4a}
 @media(max-width:560px){#phone{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none}}
-#screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#4a3550}
+#screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--backdrop,#4a3550)}
 @media(max-width:560px){#screen{border-radius:0}}
 #notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:104px;height:27px;border-radius:999px;background:#17101f;z-index:60;pointer-events:none}
 @media(max-width:560px){#notch{display:none}}
@@ -157,11 +157,11 @@ body.has-device-status #statusbar{display:none}
 #boot .bar{position:relative;z-index:1;width:118px;height:4px;border-radius:99px;background:var(--boot-track);overflow:hidden;opacity:0;animation:bootFadeUp .5s ease .82s both}
 #boot .bar i{display:block;height:100%;width:0;background:var(--boot-bar);border-radius:99px;animation:bootbar 1.1s cubic-bezier(.3,.7,.3,1) .6s both}
 @keyframes bootbar{from{width:0}to{width:100%}}
-.boot-hint{position:absolute;z-index:1;left:0;right:0;bottom:calc(26px + var(--sab));margin:0;padding-left:.24em;text-align:center;font-size:11.5px;letter-spacing:.24em;color:var(--boot-sub);opacity:0;animation:bootHint .6s ease 1.3s both}
+.boot-hint{position:absolute;z-index:1;left:0;right:0;bottom:calc(26px + var(--sab-eff));margin:0;padding-left:.24em;text-align:center;font-size:11.5px;letter-spacing:.24em;color:var(--boot-sub);opacity:0;animation:bootHint .6s ease 1.3s both}
 @keyframes bootHint{from{opacity:0}to{opacity:.75}}
 
 /* lock screen */
-#lock{z-index:30;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(96px + var(--sat)) 28px calc(30px + var(--sab))}
+#lock{z-index:30;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(96px + var(--sat)) 28px calc(30px + var(--sab-eff))}
 #lock.lock-enter{opacity:0;visibility:visible;pointer-events:none;transform:translateY(24px)}
 body.has-device-status #lock{padding-top:calc(var(--sat) + 40px)}
 #lock .lock-date{font-size:17px;font-weight:600;text-shadow:0 1px 8px rgba(60,30,90,.4)}
@@ -181,7 +181,7 @@ body.has-device-status #lock{padding-top:calc(var(--sat) + 40px)}
    widgets and icons) swipes sideways as one sheet and snaps to a
    page; it never scrolls or drifts vertically. Only the page dots
    and the dock stay put, and icons that don't fit live on page 2. */
-#home{z-index:20;display:flex;flex-direction:column;padding:calc(58px + var(--sat)) 20px calc(14px + var(--sab));color:#fff;touch-action:none;overscroll-behavior:none}
+#home{z-index:20;display:flex;flex-direction:column;padding:calc(58px + var(--sat)) 20px calc(14px + var(--sab-eff));color:#fff;touch-action:none;overscroll-behavior:none}
 #lock,#boot{touch-action:none;overscroll-behavior:none}
 body.has-device-status #home{padding-top:calc(var(--sat) + 14px)}
 #home .greet{font-size:12.5px;letter-spacing:.3em;opacity:.95;text-shadow:0 1px 6px rgba(60,30,90,.4)}
@@ -268,7 +268,7 @@ body.has-device-status .app-head{padding-top:calc(var(--sat) + 10px)}
 .app-head .back{min-width:44px;min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#8b6bb8;font-size:15px;font-weight:700;gap:1px}
 .app-head h2{font-size:19px;margin:0;flex:1}
 .app-head .head-act{min-height:40px;padding:0 13px;border-radius:99px;background:#efe4fb;color:#7a55ad;font-size:13px;font-weight:700}
-.app-body{flex:1;overflow-y:auto;padding:16px 18px calc(26px + var(--sab));-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.app-body{flex:1;overflow-y:auto;padding:16px 18px calc(26px + var(--sab-eff));-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .card{background:#fff;border:1px solid #eee2f8;border-radius:20px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px rgba(120,85,170,.06)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;font-size:14.5px;font-weight:700;box-shadow:0 5px 14px rgba(179,136,232,.35)}
 .btn:active{transform:scale(.97)}
@@ -313,7 +313,7 @@ textarea{resize:vertical;line-height:1.6}
 .bubble-row.me{justify-content:flex-end}
 .bubble{max-width:78%;padding:10px 14px;border-radius:19px;font-size:15px;line-height:1.6;background:#fff;border:1px solid #eee2f8;border-bottom-left-radius:6px;white-space:pre-wrap;word-break:break-word}
 .bubble-row.me .bubble{background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;border:0;border-bottom-left-radius:19px;border-bottom-right-radius:6px}
-.chat-inputbar{flex:0 0 auto;display:flex;gap:9px;padding:10px 14px calc(12px + var(--sab));background:#faf6ff;border-top:1px solid #eadff5}
+.chat-inputbar{flex:0 0 auto;display:flex;gap:9px;padding:10px 14px calc(12px + var(--sab-eff));background:#faf6ff;border-top:1px solid #eadff5}
 .chat-inputbar input{flex:1;border-radius:999px}
 .chat-inputbar .btn{flex:0 0 auto}
 
@@ -421,7 +421,7 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .dm-btn{flex:0 0 auto;align-self:center}
 #dm-overlay{position:absolute;inset:0;z-index:65;background:rgba(43,28,64,.45);display:none;align-items:flex-end}
 #dm-overlay.show{display:flex}
-.dm-sheet{background:#faf6ff;width:100%;max-height:88%;overflow:auto;border-radius:28px 28px 0 0;padding:20px 18px calc(18px + var(--sab));box-shadow:0 -12px 40px rgba(50,25,85,.35)}
+.dm-sheet{background:#faf6ff;width:100%;max-height:88%;overflow:auto;border-radius:28px 28px 0 0;padding:20px 18px calc(18px + var(--sab-eff));box-shadow:0 -12px 40px rgba(50,25,85,.35)}
 .dm-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .dm-mode{text-align:left;background:#fff;border:1.5px solid #e2d2f2;border-radius:16px;padding:12px 14px;color:#3d2c46}
 .dm-mode b{display:block;font-size:15px;margin-bottom:3px}
@@ -562,7 +562,7 @@ body.has-device-status #banner{top:calc(var(--sat) + 8px)}
 #banner .bn-ic{flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#ff9ec7,#b388e8);display:flex;align-items:center;justify-content:center;color:#fff}
 #banner b{font-size:14px;display:block;color:#43304f}
 #banner span{font-size:13px;color:#6d5a7d;line-height:1.5;display:block}
-#toast{position:absolute;left:50%;bottom:calc(118px + var(--sab));transform:translate(-50%,20px);z-index:71;background:rgba(56,41,74,.94);color:#f6efff;font-size:13.5px;font-weight:600;border-radius:999px;padding:11px 19px;opacity:0;pointer-events:none;transition:all .35s;max-width:88%;text-align:center;line-height:1.5}
+#toast{position:absolute;left:50%;bottom:calc(118px + var(--sab-eff));transform:translate(-50%,20px);z-index:71;background:rgba(56,41,74,.94);color:#f6efff;font-size:13.5px;font-weight:600;border-radius:999px;padding:11px 19px;opacity:0;pointer-events:none;transition:all .35s;max-width:88%;text-align:center;line-height:1.5}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* dock: normal app-style bottom bar on the home screen */
@@ -586,7 +586,7 @@ body.has-device-status #banner{top:calc(var(--sat) + 8px)}
 }
 .tab-badge{position:absolute;top:-5px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;
   background:#ff4d6d;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
-.app-body{overflow-x:hidden;padding-bottom:calc(28px + var(--sab))}
+.app-body{overflow-x:hidden;padding-bottom:calc(28px + var(--sab-eff))}
 .chat-inputbar{margin-bottom:0}
 
 /* ===== 微信 ===== */
@@ -627,7 +627,7 @@ body.has-device-status #banner{top:calc(var(--sat) + 8px)}
 .moment-social .ms-like{color:#576b95}
 .moment-social .ms-comment b{color:#576b95}
 .wx-bubble-me{background:#95ec69!important;color:#111!important;border:0!important}
-.app-tabbar{display:grid;background:#f7f7f7;border-top:1px solid #ddd;padding:6px 4px calc(8px + var(--sab))}
+.app-tabbar{display:grid;background:#f7f7f7;border-top:1px solid #ddd;padding:6px 4px calc(8px + var(--sab-eff))}
 .app-tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:#888;min-height:50px;justify-content:center;border-radius:12px;position:relative}
 .app-tabbar button.on{color:#07c160;font-weight:800}
 .app-tabbar.wb button.on{color:#ff8200}
@@ -895,25 +895,25 @@ body.local-file #stage{padding:0}
       document.body.className += " local-file";
     }
   }catch(e){}
-  /* Viewport fit. 100dvh alone under-reports the height by the top
-     safe-area inset in iOS standalone / in-app webviews, which left a
-     dark band under the tab bar and squeezed the home screen until the
-     app labels flattened. Measure the real visible height instead and
-     publish it as --app-h; CSS keeps dvh only as the no-JS fallback.
-     The same pass detects a real device status bar overlaying the top
-     (safe-area-inset-top well above 0 on a phone-width screen) so the
-     phone's own fake status bar can step aside instead of doubling it. */
+  /* Viewport fit. In iOS standalone (black-translucent) the layout
+     viewport is SHORTER than the physical screen by the top safe-area
+     inset: innerHeight reports e.g. 812 on an 874pt screen, painting
+     stops at 812, and the remaining strip at the physical bottom is
+     filled with the html background. Sizing the body to screen.height
+     therefore pushes every bottom bar (chat input, tab bar, dock)
+     down into that unpainted strip, where it is sliced in half over a
+     dark band. So the body is exactly the layout viewport height --
+     never screen.height -- and the strip is handled two ways: its
+     height is published as --strip so bottom padding can give back
+     the safe-area space the strip already provides, and the page
+     backdrop colour follows the current surface (syncBackdrop in the
+     main script) so the strip blends into the screen instead of
+     showing as a dark band. The same pass detects a real device
+     status bar overlaying the top so the phone's own fake status bar
+     can step aside instead of doubling it. */
   try{
     var fitViewport=function(){
-      var h=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0);
-      if(window.visualViewport){
-        h=Math.max(h,Math.round(window.visualViewport.height+window.visualViewport.offsetTop));
-      }
-      var standalone=(window.navigator&&window.navigator.standalone)||
-        (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
-      if(standalone&&window.screen&&window.innerWidth<=560){
-        h=Math.max(h,window.screen.height||0);
-      }
+      var h=window.innerHeight||document.documentElement.clientHeight||0;
       if(h>0) document.documentElement.style.setProperty("--app-h",h+"px");
       var probe=document.createElement("div");
       probe.style.cssText="position:fixed;top:0;left:0;width:0;height:0;"+
@@ -921,6 +921,13 @@ body.local-file #stage{padding:0}
       document.body.appendChild(probe);
       var sat=parseFloat(window.getComputedStyle(probe).paddingTop)||0;
       if(probe.parentNode) probe.parentNode.removeChild(probe);
+      var standalone=(window.navigator&&window.navigator.standalone)||
+        (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
+      var strip=0;
+      if(standalone&&window.screen&&window.innerWidth<=560&&sat>24){
+        strip=Math.max(0,Math.min(120,(window.screen.height||0)-h));
+      }
+      document.documentElement.style.setProperty("--strip",strip+"px");
       var cls=document.body.className.replace(/\bhas-device-status\b/g,"").replace(/\s+/g," ");
       if(sat>24&&window.innerWidth<=560) cls+=" has-device-status";
       document.body.className=cls;
@@ -2743,7 +2750,31 @@ function ensureTypingAudio(){
      chime is off, so resume directly here instead */
   var ctx=ensureNotifyAudioContext();
   if(ctx&&ctx.state==="suspended"){ try{ ctx.resume(); }catch(e){} }
+  if(ctx&&typingStyle()==="snow") preloadSnowKeys(ctx);
   return ctx;
+}
+/* 踩雪 uses three short recorded-style key samples served next to
+   index.html (bgm/snowkey1-3.mp3), preloaded and decoded so a
+   keystroke never waits on the network; each key picks one at
+   random with a slight playbackRate jitter, delete sits lower.
+   If the files are missing (offline single file) the synthesized
+   crunch below stays as the fallback. */
+var snowKeyBuffers=null, snowKeyLoading=false, snowKeyRetryAt=0;
+function preloadSnowKeys(ctx){
+  if(snowKeyBuffers||snowKeyLoading||!window.fetch) return;
+  if(Date.now()<snowKeyRetryAt) return;
+  snowKeyLoading=true;
+  Promise.all([1,2,3].map(function(i){
+    return fetch("bgm/snowkey"+i+".mp3").then(function(r){
+      if(!r.ok) throw new Error("snowkey "+r.status);
+      return r.arrayBuffer();
+    }).then(function(ab){ return ctx.decodeAudioData(ab); });
+  })).then(function(bufs){
+    snowKeyBuffers=bufs; snowKeyLoading=false;
+  }).catch(function(){
+    snowKeyLoading=false;
+    snowKeyRetryAt=Date.now()+60000; /* don't refetch on every key */
+  });
 }
 function typingNoise(ctx){
   if(typingNoiseBuffer&&typingNoiseBuffer.sampleRate===ctx.sampleRate)
@@ -2758,13 +2789,31 @@ function playTypingSound(kind){ /* kind: "key" | "delete" | "enter" */
   var now=Date.now();
   if(now-lastTypingSoundAt<28) return false; /* fast typing stays a patter, not a buzz */
   var ctx=ensureTypingAudio();
-  if(!ctx||ctx.state!=="running") return false;
+  if(!ctx) return false;
+  if(ctx.state!=="running"){
+    /* iOS suspends the context when the app backgrounds; the
+       keystroke/input that got us here is a gesture, so resume and
+       replay this key once it is running instead of dropping it */
+    try{
+      var rp=ctx.resume();
+      if(rp&&typeof rp.then==="function")
+        rp.then(function(){ playTypingSound(kind); }).catch(function(){});
+    }catch(e){}
+    return false;
+  }
   lastTypingSoundAt=now;
   var style=typingStyle(), del=kind==="delete", enter=kind==="enter";
   var jitter=0.92+Math.random()*0.16; /* every key a touch different */
   try{
     var t0=ctx.currentTime+0.001;
-    var master=ctx.createGain(); master.connect(ctx.destination);
+    /* master boost: the raw synth peaks were far too quiet on a
+       phone speaker; a compressor keeps the louder keys from
+       turning harsh or clipping when they overlap */
+    var master=ctx.createGain(); master.gain.value=2.6;
+    var comp=ctx.createDynamicsCompressor();
+    comp.threshold.value=-18; comp.knee.value=18; comp.ratio.value=6;
+    comp.attack.value=0.002; comp.release.value=0.12;
+    master.connect(comp); comp.connect(ctx.destination);
     function blip(type,freq,peak,dur,delay){
       var osc=ctx.createOscillator(), g=ctx.createGain(), st=t0+(delay||0);
       osc.type=type; osc.frequency.value=freq;
@@ -2794,13 +2843,22 @@ function playTypingSound(kind){ /* kind: "key" | "delete" | "enter" */
       src.connect(lp); lp.connect(g); g.connect(master);
       src.start(t0); src.stop(t0+dur+0.03);
     }
-    if(style==="snow"){
-      /* stepping on fresh snow: soft crunch body, a whisper of
-         crisp top, and a low muffled thump underneath */
+    if(style==="snow"&&snowKeyBuffers&&snowKeyBuffers.length){
+      var src=ctx.createBufferSource();
+      src.buffer=snowKeyBuffers[Math.floor(Math.random()*snowKeyBuffers.length)];
+      src.playbackRate.value=del?0.84+Math.random()*0.06
+        :enter?0.9+Math.random()*0.05
+        :0.94+Math.random()*0.12;
+      var sg=ctx.createGain(); sg.gain.value=1.15;
+      src.connect(sg); sg.connect(comp);
+      src.start(t0);
+    }else if(style==="snow"){
+      /* fallback synth: soft crunch body, a whisper of crisp top,
+         and a low muffled thump underneath */
       var spread=0.85+Math.random()*0.35;
       crunch((del?480:enter?600:800)*spread, del?0.11:enter?0.18:0.16, del?0.08:0.1);
-      clack((del?1900:2700)*jitter, del?0.018:0.03, 0.03, 0.8);
-      blip("sine",(del?72:enter?84:105)*jitter, del?0.022:0.032, 0.075);
+      clack((del?1900:2700)*jitter, del?0.03:0.05, 0.03, 0.8);
+      blip("sine",(del?72:enter?84:105)*jitter, del?0.035:0.055, 0.075);
     }else if(style==="mech"){
       clack((del?1150:enter?1500:2400)*jitter, del?0.10:0.13, 0.045, 0.9);
       blip("square",(del?180:enter?220:320)*jitter,0.018,0.03);
@@ -2810,8 +2868,8 @@ function playTypingSound(kind){ /* kind: "key" | "delete" | "enter" */
         enter?0.035:0.016, enter?0.35:0.07);
       if(enter) blip("sine",2093,0.02,0.4,0.01); /* carriage bell */
     }else{ /* soft */
-      blip("sine",(del?760:enter?980:1500)*jitter, del?0.02:0.026, 0.055);
-      blip("triangle",(del?1150:enter?1450:2250)*jitter,0.008,0.04);
+      blip("sine",(del?760:enter?980:1500)*jitter, del?0.04:0.055, 0.055);
+      blip("triangle",(del?1150:enter?1450:2250)*jitter,0.02,0.04);
     }
   }catch(e){ return false; }
   return true;
@@ -2827,7 +2885,7 @@ function previewTypingSound(){
   else{
     var r=null;
     try{ r=ctx.resume(); }catch(e){}
-    if(r&&typeof r.then==="function") r.then(go).catch(function(){});
+    if(r&&typeof r.then==="function") r.then(go).catch(go);
   }
 }
 function isTypingInput(el){ return !!(el&&el.id&&TYPING_INPUT_IDS[el.id]); }
@@ -2835,6 +2893,9 @@ document.addEventListener("keydown",function(e){
   if(!typingSoundEnabled()||!isTypingInput(e.target)) return;
   ensureTypingAudio(); /* keydown is the gesture that unlocks audio */
   if(e.key==="Enter"&&!e.isComposing) playTypingSound("enter");
+},{capture:true,passive:true});
+document.addEventListener("pointerdown",function(e){
+  if(typingSoundEnabled()&&isTypingInput(e.target)) ensureTypingAudio();
 },{capture:true,passive:true});
 document.addEventListener("input",function(e){
   if(!typingSoundEnabled()||!isTypingInput(e.target)) return;
@@ -3791,6 +3852,49 @@ return '<section class="app-panel" id="panel-'+id+'" aria-label="'+APPS[id].name
 }
 function panelBody(id){ return $("#panel-"+id+" [data-body]");}
 function panelFoot(id){ return $("#panel-"+id+" [data-foot-slot]");}
+/* Backdrop colour: the strip below the layout viewport in iOS
+   standalone (see fitViewport) is painted with the html background,
+   so keep that colour matched to whatever surface is showing --
+   the open app's bottom bar, or the wallpaper's bottom edge on the
+   lock/home screens -- and the strip reads as part of the screen
+   instead of a dark band cutting the bottom bar in half. */
+function wallBottomColor(w){
+  if(!w) return "#f7d9e8";
+  if(w.type==="gradient"&&typeof isHexColor==="function"&&isHexColor(w.c2)) return w.c2;
+  var css=(typeof themeById==="function")?themeById(w.preset).css:"";
+  var hexes=css.match(/#[0-9a-fA-F]{6}/g);
+  return hexes?hexes[hexes.length-1]:"#f7d9e8";
+}
+function syncBackdrop(){
+  try{
+    var color=null;
+    if(typeof currentApp!=="undefined"&&currentApp){
+      var foot=panelFoot(currentApp);
+      var bar=foot&&foot.firstElementChild;
+      if(bar){
+        var bg=window.getComputedStyle(bar).backgroundColor;
+        if(bg&&bg!=="transparent"&&bg!=="rgba(0, 0, 0, 0)") color=bg;
+      }
+      if(!color) color="#faf6ff";
+    }else if(!unlocked){
+      var boot=$("#boot");
+      if(boot&&!boot.classList.contains("hidden")&&!boot.classList.contains("leaving")){
+        var bootBg=window.getComputedStyle(boot).getPropertyValue("--boot-bg")||"";
+        var hexes=bootBg.match(/#[0-9a-fA-F]{6}/g);
+        color=hexes?hexes[hexes.length-1]:"#5d4066";
+      }else{
+        color=wallBottomColor(typeof S!=="undefined"?S.wallLock:null);
+      }
+    }else{
+      color=wallBottomColor(typeof S!=="undefined"?S.wallHome:null);
+    }
+    if(color){
+      document.documentElement.style.setProperty("--backdrop",color);
+      var meta=document.querySelector('meta[name="theme-color"]');
+      if(meta) meta.setAttribute("content",color);
+    }
+  }catch(e){}
+}
 function openApp(id){
 if(!APPS[id]) return;
 if(id!=="devstatus"&&typeof stopDevTimer==="function") stopDevTimer();
@@ -3807,6 +3911,7 @@ if(RENDERERS[id]) RENDERERS[id]();
 var panel=$("#panel-"+id);
 panel.classList.add("open");
 panel.removeAttribute("inert"); panel.removeAttribute("aria-hidden");
+syncBackdrop();
 if(typeof syncStoryPet==="function") syncStoryPet();
 }
 function closeApp(){
@@ -3819,6 +3924,7 @@ curPanel.setAttribute("inert",""); curPanel.setAttribute("aria-hidden","true");
 }
 currentApp=null;
 renderHome();
+syncBackdrop();
 if(typeof syncStoryPet==="function") syncStoryPet();
 }
 document.addEventListener("click", function(e){
@@ -3867,6 +3973,7 @@ $("#lock-notice-title").textContent=(c?c.name:"新訊息")+" · "+totalUnread()+
 $("#lock-notice-body").textContent=last.text;
 }
 boot.classList.add("leaving");
+syncBackdrop();
 boot.setAttribute("aria-hidden","true");
 var exitMs=460;
 try{ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) exitMs=50; }catch(e){}
@@ -3891,6 +3998,7 @@ $("#wall-lock").classList.add("wall-off");
 homeEl.classList.remove("hidden");
 homeEl.removeAttribute("inert"); homeEl.removeAttribute("aria-hidden");
 renderHome();
+syncBackdrop();
 /* unlocking is the user gesture iOS needs before audio may play:
    if 氛圍音樂 was left on, it starts as the home screen appears */
 if(typeof bgmOnUnlock==="function") bgmOnUnlock();
@@ -8630,9 +8738,12 @@ function bgmRefreshUI(){
   body=panelBody(id); if(body) body.scrollTop=top;
 }
 function bgmApplyVolume(){
-  var v=bgmState().volume;
+  /* the streamed files are mastered quiet; map the slider through
+     extra gain so the default 50% is clearly audible on a phone
+     speaker (100% still leaves headroom via the gain node) */
+  var v=bgmState().volume*1.7;
   if(bgmGain){ try{ bgmGain.gain.value=v; }catch(e){} }
-  else if(bgmAudio){ try{ bgmAudio.volume=v; }catch(e){} }
+  else if(bgmAudio){ try{ bgmAudio.volume=Math.min(1,v); }catch(e){} }
 }
 function bgmEnsureGraph(){
   /* iPhone Safari ignores HTMLAudioElement.volume (hardware buttons
@@ -8695,16 +8806,28 @@ function bgmStart(id){
   var st=bgmState(); if(!st.enabled) return;
   var track=bgmTrackById(id)||BGM_TRACKS[0];
   var a=bgmEnsureAudio(); bgmEnsureGraph();
-  if(bgmCtx&&bgmCtx.state==="suspended"){ try{ bgmCtx.resume(); }catch(e){} }
   if(bgmCurrentId!==track.id){ bgmCurrentId=track.id; a.src=track.file; }
   a.loop=st.mode!=="shuffle";
   bgmApplyVolume();
   bgmStatus="loading"; bgmErrorText="";
-  var token=++bgmLoadToken, p=null;
-  try{ p=a.play(); }catch(e){ bgmHandlePlayReject(e,token); return; }
-  if(p&&typeof p.catch==="function")
-    p.catch(function(err){ bgmHandlePlayReject(err,token); });
+  var token=++bgmLoadToken;
   bgmRefreshUI();
+  var doPlay=function(){
+    if(token!==bgmLoadToken||!bgmState().enabled) return;
+    var p=null;
+    try{ p=a.play(); }catch(e){ bgmHandlePlayReject(e,token); return; }
+    if(p&&typeof p.catch==="function")
+      p.catch(function(err){ bgmHandlePlayReject(err,token); });
+  };
+  /* a suspended context routed through the gain node is silent even
+     while the element reports playing, so resume first, then play */
+  if(bgmCtx&&bgmCtx.state==="suspended"){
+    try{
+      var rp=bgmCtx.resume();
+      if(rp&&typeof rp.then==="function"){ rp.then(doPlay).catch(doPlay); return; }
+    }catch(e){}
+  }
+  doPlay();
 }
 function bgmMaybeStart(){
   var st=bgmState();
@@ -8729,7 +8852,9 @@ function bgmSetEnabled(on){
   var st=bgmState(); st.enabled=!!on; save();
   if(on){
     bgmPausedByUser=false; bgmErrorText=""; bgmGesture=true;
-    bgmStart(st.mode==="shuffle"?bgmRandomId(bgmCurrentId):st.mode);
+    var firstId=st.mode==="shuffle"?bgmRandomId(bgmCurrentId):st.mode;
+    toast("氛圍音樂載入中："+(bgmTrackById(firstId)||BGM_TRACKS[0]).name+"…");
+    bgmStart(firstId);
   }else{
     bgmPausedByUser=false; bgmStatus="off"; bgmErrorText="";
     if(bgmAudio){ try{ bgmAudio.pause(); }catch(e){} }
@@ -8742,7 +8867,9 @@ function bgmSelectMode(mode){
   st.mode=(mode==="shuffle"||bgmTrackById(mode))?mode:"daily-piano";
   st.enabled=true; save();
   bgmPausedByUser=false; bgmGesture=true; bgmErrorText="";
-  bgmStart(st.mode==="shuffle"?bgmRandomId(bgmCurrentId):st.mode);
+  var pickId=st.mode==="shuffle"?bgmRandomId(bgmCurrentId):st.mode;
+  toast("氛圍音樂載入中："+(bgmTrackById(pickId)||BGM_TRACKS[0]).name+"…");
+  bgmStart(pickId);
 }
 function bgmTogglePause(){
   var st=bgmState();
@@ -9053,6 +9180,7 @@ function applyTheme(){
   document.body.setAttribute("data-theme", S.wallHome.preset||"lilac");
   document.body.setAttribute("data-icon-shape", S.iconShape||"squircle");
   applyFont();
+  if(typeof syncBackdrop==="function") syncBackdrop();
 }
 
 /* ---------- 字體 (builtin stacks + uploaded font file) ----------
@@ -11477,6 +11605,7 @@ RENDERERS.settings=function(){
           }).join("")
         +'</div><p class="muted" style="margin:0 2px 10px">點風格會先試聽兩下按鍵、一聲刪除鍵。</p>'
       : "")
+    +'<p class="muted" style="margin:2px 2px 10px">若聽不到聲音，請確認 iPhone 靜音開關已關閉。</p>'
     +'<div class="switch-row"><span class="sr-main"><b>主線桌寵</b><div class="muted">遊玩時貓咪浮在角落，點她打開小助手，可以拖動換位置</div></span>'
     +'<button type="button" class="toggle'+(S.petEnabled!==false?" on":"")+'" id="set-story-pet" aria-label="主線桌寵開關" aria-pressed="'+(S.petEnabled!==false)+'"><i></i></button></div>'
     +'<div class="switch-row"><span class="sr-main"><b>顯示思考鏈</b><div class="muted">主線與自由文遊的敘事旁顯示模型回傳的思考過程（模型有回傳才會出現，本機敘事沒有）；關閉就完全不顯示。遊玩畫面上的「思考鏈」小標籤也能快速切換</div></span>'
