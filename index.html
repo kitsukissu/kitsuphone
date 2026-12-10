@@ -181,7 +181,7 @@ body.has-device-status #lock{padding-top:calc(var(--sat) + 40px)}
    widgets and icons) swipes sideways as one sheet and snaps to a
    page; it never scrolls or drifts vertically. Only the page dots
    and the dock stay put, and icons that don't fit live on page 2. */
-#home{z-index:20;display:flex;flex-direction:column;padding:calc(58px + var(--sat)) 20px calc(92px + var(--sab));color:#fff;touch-action:none;overscroll-behavior:none}
+#home{z-index:20;display:flex;flex-direction:column;padding:calc(58px + var(--sat)) 20px calc(14px + var(--sab));color:#fff;touch-action:none;overscroll-behavior:none}
 #lock,#boot{touch-action:none;overscroll-behavior:none}
 body.has-device-status #home{padding-top:calc(var(--sat) + 14px)}
 #home .greet{font-size:12.5px;letter-spacing:.3em;opacity:.95;text-shadow:0 1px 6px rgba(60,30,90,.4)}
@@ -409,6 +409,14 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .small-btn.danger{background:#ffe3ea;color:#c93a5e}
 .reroll-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #e6d6f5}
 .reroll-note{font-size:12px;line-height:1.6;flex:1;min-width:180px}
+/* 思考鏈：模型回傳的 reasoning，淡色小字斜體，和故事正文明顯分開 */
+.think-block{margin-top:10px;border:1.5px dashed #e2d2f2;border-radius:14px;background:#faf6ff;padding:8px 12px}
+.think-block summary{cursor:pointer;list-style:none;font-size:12.5px;font-weight:700;color:#a58cc4;letter-spacing:.04em}
+.think-block summary::-webkit-details-marker{display:none}
+.think-block summary::after{content:" ▸";font-weight:400}
+.think-block[open] summary::after{content:" ▾"}
+.think-body{margin-top:7px;font-size:13px;line-height:1.75;font-style:italic;color:#93839f;white-space:pre-wrap;word-break:break-word}
+.chip.think-chip.off{background:#f1edf5;color:#b3a6c2}
 .dm-tag{display:inline-block;margin:9px 0;padding:7px 12px;border:1.5px dashed #b388e8;border-radius:999px;background:#f3eaff;color:#6d45a8;font-size:13px;line-height:1.55}
 .dm-btn{flex:0 0 auto;align-self:center}
 #dm-overlay{position:absolute;inset:0;z-index:65;background:rgba(43,28,64,.45);display:none;align-items:flex-end}
@@ -554,23 +562,28 @@ body.has-device-status #banner{top:calc(var(--sat) + 8px)}
 #banner .bn-ic{flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#ff9ec7,#b388e8);display:flex;align-items:center;justify-content:center;color:#fff}
 #banner b{font-size:14px;display:block;color:#43304f}
 #banner span{font-size:13px;color:#6d5a7d;line-height:1.5;display:block}
-#toast{position:absolute;left:50%;bottom:calc(104px + var(--sab));transform:translate(-50%,20px);z-index:71;background:rgba(56,41,74,.94);color:#f6efff;font-size:13.5px;font-weight:600;border-radius:999px;padding:11px 19px;opacity:0;pointer-events:none;transition:all .35s;max-width:88%;text-align:center;line-height:1.5}
+#toast{position:absolute;left:50%;bottom:calc(118px + var(--sab));transform:translate(-50%,20px);z-index:71;background:rgba(56,41,74,.94);color:#f6efff;font-size:13.5px;font-weight:600;border-radius:999px;padding:11px 19px;opacity:0;pointer-events:none;transition:all .35s;max-width:88%;text-align:center;line-height:1.5}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* normal app-style bottom navigation (not a flat strip) */
+/* dock: normal app-style bottom bar on the home screen */
 #dock{min-height:92px;align-items:center}
 #dock .tile{width:58px;height:58px}
 #dock .app-icon{font-size:12.5px;gap:5px}
-#tabbar{position:absolute;left:0;right:0;bottom:0;z-index:28;display:none;grid-template-columns:repeat(5,1fr);
-  background:rgba(250,246,255,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border-top:1px solid #e6d6f5;padding:8px 6px calc(10px + var(--sab))}
-#tabbar.show{display:grid}
-.tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;
-  border-radius:16px;color:#93839f;font-size:12px;font-weight:700;padding:6px 2px}
-.tab-item .tab-ic{position:relative;display:flex;align-items:center;justify-content:center;width:46px;height:30px;border-radius:999px}
-.tab-item.on{color:#7a3d9e}
-.tab-item.on .tab-ic{background:linear-gradient(135deg,#ffd9ec,#e3c8ff);color:#7a3d9e}
-.tab-item:active{transform:scale(.96)}
+/* On a real phone the frame is gone (full-bleed), and in standalone
+   the device status bar overlays the top: the phone's fake status
+   bar would only duplicate the real time/icons (the ghost bar under
+   Safari's chrome / faintly over app screens), so it never shows
+   there, and the space reserved for it collapses on every screen
+   (home, lock, app heads, banner). It stays only inside the framed
+   desktop view, where it is part of the frame. Pure CSS, so a
+   missed safe-area probe can never bring the ghost back. */
+@media(max-width:560px),(display-mode:standalone){
+#statusbar{display:none!important}
+#lock{padding-top:calc(var(--sat) + 40px)}
+#home{padding-top:calc(var(--sat) + 14px)}
+.app-head{padding-top:calc(var(--sat) + 10px)}
+#banner{top:calc(var(--sat) + 8px)}
+}
 .tab-badge{position:absolute;top:-5px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;
   background:#ff4d6d;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .app-body{overflow-x:hidden;padding-bottom:calc(28px + var(--sab))}
@@ -844,7 +857,6 @@ body.local-file #stage{padding:0}
 
   <div id="panels"></div>
 
-  <nav id="tabbar" aria-label="底部導覽"></nav>
   <button id="banner" type="button" inert aria-hidden="true">
     <span class="bn-ic" data-icon="bell"></span>
     <span style="min-width:0"><b id="banner-title">通知</b><span id="banner-body"></span></span>
@@ -1122,6 +1134,7 @@ var LS_KEY = "xiao-shou-ji-wen-you-ji-v1";
 function defaultState(){
   return {
     theme:"lilac", charName:"答疑助手", sound:true, notifySound:true,
+    showThink:true, thinkOpen:false,
     wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
     fontChoice:"default", customFont:null,
     apiProfiles:null, activeApiId:null, apiYueqiDefaulted:false,
@@ -1298,6 +1311,8 @@ function normalizeExtraState(){
   if(!S.messages||typeof S.messages!=="object") S.messages={};
   if(!S.unread||typeof S.unread!=="object") S.unread={};
   S.notifySound=S.notifySound!==false;
+  S.showThink=S.showThink!==false;
+  S.thinkOpen=!!S.thinkOpen;
   S.petEnabled=S.petEnabled!==false;
   S.petSeen=!!S.petSeen;
   if(!S.petPos||typeof S.petPos!=="object"||Array.isArray(S.petPos)
@@ -3486,13 +3501,6 @@ var HOME_PAGES = [
 ["free","outing","checkphone","memory","weather","calendar","wallet","toolbox","themes","saves","settings"]
 ];
 var DOCK = ["messages","mainline","music","memory"];
-var TABBAR = [
-{id:"__home", name:"桌面", icon:"home"},
-{id:"mainline", name:"主線", icon:"book"},
-{id:"messages", name:"通訊", icon:"message"},
-{id:"memory", name:"記憶", icon:"memory"},
-{id:"settings", name:"設定", icon:"gear"}
-];
 var currentApp=null, unlocked=false, homePage=0;
 
 /* ---------- customizable app icons ----------
@@ -3570,7 +3578,6 @@ if(typeof refreshWeatherWidget==="function") refreshWeatherWidget();
 }
 function refreshBadges(){
 if(unlocked) renderHome();
-renderTabbar();
 }
 var CHAR_STATUSES = ["在窗邊看月亮，等你開新劇本。","剛把存檔整理好，隨時可以繼續。","哼著歌，在記憶宮殿裡擦灰塵。","抱著熱可可，說今天適合推進主線。"];
 function refreshCharWidget(){
@@ -3601,19 +3608,6 @@ $("#pw-round").textContent="尚未開始";
 $("#pw-title").textContent="挑一個模擬器開始吧";
 $("#pw-meta").textContent="一日小店長 · 雨夜書店 · 星塵學院，還能導入你自己的劇本。";
 }
-}
-
-/* ---------- bottom tab bar (normal app height, icon + label) ---------- */
-function renderTabbar(){
-var bar=$("#tabbar"); if(!bar) return;
-bar.innerHTML = TABBAR.map(function(t){
-var on = (t.id==="__home" &&!currentApp) || t.id===currentApp;
-var badge = t.id==="messages" && totalUnread()>0? '<span class="tab-badge">'+totalUnread()+'</span>': "";
-var tabIc=(t.id!=="__home"&&APPS[t.id])?iconTileInner(t.id,24):icon(t.icon,24);
-return '<button type="button" class="tab-item'+(on?" on":"")+'" data-tab="'+t.id+'" aria-label="'+t.name+'">'
-+'<span class="tab-ic">'+tabIc+badge+'</span><span class="tab-label">'+t.name+'</span></button>';
-}).join("");
-bar.classList.toggle("show", unlocked && !currentApp);
 }
 
 /* ---------- panels framework ---------- */
@@ -3647,7 +3641,6 @@ if(RENDERERS[id]) RENDERERS[id]();
 var panel=$("#panel-"+id);
 panel.classList.add("open");
 panel.removeAttribute("inert"); panel.removeAttribute("aria-hidden");
-renderTabbar();
 if(typeof syncStoryPet==="function") syncStoryPet();
 }
 function closeApp(){
@@ -3659,19 +3652,13 @@ curPanel.classList.remove("open");
 curPanel.setAttribute("inert",""); curPanel.setAttribute("aria-hidden","true");
 }
 currentApp=null;
-renderHome(); renderTabbar();
+renderHome();
 if(typeof syncStoryPet==="function") syncStoryPet();
 }
 document.addEventListener("click", function(e){
 var openBtn=e.target.closest("[data-open-app]");
 if(openBtn){ openApp(openBtn.getAttribute("data-open-app")); return;}
 if(e.target.closest("[data-close-app]")){ closeApp(); return;}
-var tab=e.target.closest("[data-tab]");
-if(tab){
-var id=tab.getAttribute("data-tab");
-if(id==="__home") closeApp(); else openApp(id);
-return;
-}
 var dot=e.target.closest("[data-page]");
 if(dot){ goHomePage(Number(dot.getAttribute("data-page")));}
 });
@@ -3737,7 +3724,7 @@ lockEl.setAttribute("inert",""); lockEl.setAttribute("aria-hidden","true");
 $("#wall-lock").classList.add("wall-off");
 homeEl.classList.remove("hidden");
 homeEl.removeAttribute("inert"); homeEl.removeAttribute("aria-hidden");
-renderHome(); renderTabbar();
+renderHome();
 }
 $("#boot").addEventListener("click", showLock);
 /* splash runs about two seconds, then leaves and hands over to the
@@ -4214,7 +4201,59 @@ lines.push("【輸出格式】");
 lines.push("先寫敘事正文，最後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭。");
 return lines.join("\n");
 }
-function callChatAPI(messages){
+/* ----- 思考鏈 (reasoning) -----
+   Some models return their chain of thought either in a separate
+   reasoning_content field (OpenAI-compatible relays) or inline as
+   <think>...</think> inside content. Either way it is stripped out
+   of the story text here, at the API boundary, so it can never leak
+   into narration, chat, memory or later context. Mainline callers
+   that want to display it ask for it explicitly (withThink) and
+   store it on that segment's log entry only: display-only, never
+   remembered, never fed back, replaced together on reroll. */
+function extractThink(content, reasoning){
+var thinks=[];
+if(typeof reasoning==="string"&&reasoning.trim()) thinks.push(reasoning.trim());
+var text=String(content==null?"":content);
+text=text.replace(/<think(?:ing)?\b[^>]*>([\s\S]*?)<\/think(?:ing)?\s*>/gi,function(m,inner){
+if(inner.trim()) thinks.push(inner.trim());
+return "";
+});
+/* some relays drop the opening tag: reasoning, then a stray </think> */
+var stray=text.match(/^([\s\S]*?)<\/think(?:ing)?\s*>/i);
+if(stray&&stray[1].indexOf("<think")<0){
+if(stray[1].trim()) thinks.push(stray[1].trim());
+text=text.slice(stray[0].length);
+}
+/* unclosed opening tag (truncated reply): the rest is reasoning */
+var open=text.match(/<think(?:ing)?\b[^>]*>/i);
+if(open){
+var rest=text.slice(open.index+open[0].length);
+if(rest.trim()) thinks.push(rest.trim());
+text=text.slice(0,open.index);
+}
+var think=thinks.join("\n\n").trim();
+if(think.length>6000) think=think.slice(0,6000)+"…";
+return {text:text.replace(/\n{3,}/g,"\n\n").trim(), think:think};
+}
+function thinkBlockHTML(l){
+if(!l||!l.think||S.showThink===false) return "";
+return '<details class="think-block"'+(S.thinkOpen?" open":"")+'><summary>思考過程</summary>'
++'<div class="think-body">'+esc(l.think)+'</div></details>';
+}
+function thinkChipHTML(){
+var on=S.showThink!==false;
+return '<button type="button" class="chip think-chip'+(on?"":" off")+'" data-think-toggle aria-pressed="'+on+'">思考鏈 '+(on?"開":"關")+'</button>';
+}
+function bindThinkToggle(body, rerender){
+$$("[data-think-toggle]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+var st=body.scrollTop;
+S.showThink=S.showThink===false; save(); rerender();
+body.scrollTop=st;
+});
+});
+}
+function callChatAPI(messages, opts){
 var t0=Date.now(), model=activeApi().model||"";
 return fetch(apiUrl("/chat/completions"), {
 method:"POST",
@@ -4224,11 +4263,12 @@ body:JSON.stringify({model:activeApi().model, messages:messages, temperature:0.8
 if(!res.ok) throw new Error("API 回應錯誤（HTTP "+res.status+"）");
 return res.json();
 }).then(function(data){
-var content=data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-if(!content) throw new Error("API 回應裡沒有內容");
+var msg=data && data.choices && data.choices[0] && data.choices[0].message;
+var split=extractThink(msg&&msg.content, msg&&(msg.reasoning_content||msg.reasoning));
+if(!split.text) throw new Error("API 回應裡沒有內容");
 devApiResult(true,"模型 "+model+" · "+(Date.now()-t0)+"ms");
 devLog("API","呼叫成功 · "+model+" · "+(Date.now()-t0)+"ms");
-return String(content);
+return (opts&&opts.withThink)?{content:split.text, think:split.think}:split.text;
 }).catch(function(err){
 devApiResult(false,(err&&err.message)||"網路錯誤");
 devLog("錯誤","API 呼叫失敗："+((err&&err.message)||"網路錯誤"));
@@ -4907,7 +4947,11 @@ parts.push("敘事結束後另起一行用「---」分隔，再給出 3 個玩�
 parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。");
 return parts.join("\n\n");
 }
-function parsePromptReply(content, sc, scriptKey){
+function parsePromptReply(reply, sc, scriptKey){
+/* reply is {content, think} from callChatAPI withThink (think already
+   stripped out of content), or a plain string for local narration */
+var content=(reply&&typeof reply==="object")?reply.content:reply;
+var think=(reply&&typeof reply==="object")?(reply.think||""):"";
 var parts=String(content||"").split(/\n-{3,}\n?/);
 var text=applyPromptDirectives(parts[0], sc, scriptKey);
 var choices=[];
@@ -4915,7 +4959,12 @@ if(parts[1]) choices=parts[1].split("\n").map(function(l){
 return l.replace(/^[▸\-*\d.、\s]+/,"").trim();
 }).filter(Boolean).slice(0,4);
 if(!choices.length) choices=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周"];
-return {text:text, choices:choices};
+return {text:text, choices:choices, think:think||undefined};
+}
+function storyLogEntry(r){
+var entry={who:"story", text:r.text};
+if(r.think) entry.think=r.think;
+return entry;
 }
 function startPromptScript(key, sc){
 S.progress={scriptKey:key, title:sc.title, kind:"prompt", node:"", vars:{}, round:1,
@@ -4931,7 +4980,7 @@ opts=opts||{};
 var snapshot=takeRerollSnapshot();
 var dmNotes=takeDmNotes(key);
 function applyOpening(r){
-S.progress.log.push({who:"story", text:r.text});
+S.progress.log.push(storyLogEntry(r));
 S.progress.choices=r.choices;
 promptReroll={scriptKey:key, action:null, opening:true, snapshot:snapshot};
 promptBusy=false; save();
@@ -4947,7 +4996,7 @@ RENDERERS.mainline();
 callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""))+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
 {role:"user", content:"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
-]).then(function(content){
+], {withThink:true}).then(function(content){
 applyOpening(parsePromptReply(content, sc, key));
 }).catch(function(err){
 if(opts.reroll){
@@ -4994,7 +5043,7 @@ var sc=found.script;
 var snapshot=takeRerollSnapshot();
 var dmNotes=takeDmNotes(p.scriptKey);
 function applyResult(r){
-p.log.push({who:"story", text:r.text});
+p.log.push(storyLogEntry(r));
 p.choices=r.choices;
 bumpAffectionByTexts([{text:action, amount:3},{text:r.text, amount:1}]);
 if(p.log.length>80) p.log=p.log.slice(-80);
@@ -5018,7 +5067,7 @@ return (l.who==="me"?"玩家：":"敘事：")+l.text;
 callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, p.scriptKey, action+" "+recent)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
 {role:"user", content:digest+"【最近劇情】\n"+recent+"\n\n【玩家行動】"+action+"\n請往下敘事。"}
-]).then(function(content){
+], {withThink:true}).then(function(content){
 applyResult(parsePromptReply(content, sc, p.scriptKey));
 }).catch(function(err){
 if(opts.reroll){
@@ -5049,6 +5098,7 @@ if(l.who==="dm") return '<div><span class="dm-tag">小助手指示'+(l.mode==="a
 if(l.who==="me") return '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>';
 var canReroll=idx===pp.log.length-1&&promptReroll&&promptReroll.scriptKey===pp.scriptKey;
 return '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
++thinkBlockHTML(l)
 +(canReroll?rerollBtnHTML("prompt",promptBusy):"")+'</div>';
 }).join("");
 var pchoices=(pp.choices&&pp.choices.length)?pp.choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周"];
@@ -5059,7 +5109,7 @@ body.innerHTML=
 +'<h3 style="margin:0 0 10px;font-size:20px">'+esc(pp.title)+'</h3>'
 +'<div class="chips" style="margin-bottom:12px"><button type="button" class="chip" data-open-app="wallet">錢包 '
 +esc(formatMoney(ensureWallet(pp.scriptKey,(findScript(pp.scriptKey)||{}).script).balance,
-ensureWallet(pp.scriptKey,(findScript(pp.scriptKey)||{}).script).currency))+'</button>'+dmPendingChip(pp.scriptKey)+'</div>'
+ensureWallet(pp.scriptKey,(findScript(pp.scriptKey)||{}).script).currency))+'</button>'+dmPendingChip(pp.scriptKey)+thinkChipHTML()+'</div>'
 +'<div class="wb-pick-row"><span class="wb-pick-label">世界書</span>'+worldBookSelectHTML("bind",pp.scriptKey)
 +'<button type="button" class="small-btn" data-open-app="toolbox">管理</button></div>'
 +(promptNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(promptNotice)+'</div>':"")
@@ -5075,6 +5125,7 @@ return '<button type="button" class="choice-btn" data-prompt-choice="'+esc(c)+'"
 foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button><input type="text" id="prompt-input" placeholder="輸入你的行動，或點小助手給指示" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="prompt-send" '+(promptBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
+bindThinkToggle(body, function(){ RENDERERS.mainline(); });
 bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
 $$("[data-prompt-choice]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ promptAct(btn.getAttribute("data-prompt-choice"));});
@@ -5675,14 +5726,15 @@ body:JSON.stringify({model:activeApi().model, messages:[{role:"system",content:s
 if(!res.ok) throw new Error("API 回應錯誤（HTTP "+res.status+"）");
 return res.json();
 }).then(function(data){
-var content=data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-if(!content) throw new Error("API 回應裡沒有敘事內容");
-var parts=String(content).split(/\n-{3,}\n?/);
+var msg=data && data.choices && data.choices[0] && data.choices[0].message;
+var split=extractThink(msg&&msg.content, msg&&(msg.reasoning_content||msg.reasoning));
+if(!split.text) throw new Error("API 回應裡沒有敘事內容");
+var parts=split.text.split(/\n-{3,}\n?/);
 var text=applyPromptDirectives(parts[0].trim(),{title:"自由文遊"},"free");
 var choices=[];
 if(parts[1]) choices=parts[1].split("\n").map(function(l){ return l.replace(/^[▸\-*\d.、\s]+/,"").trim();}).filter(Boolean).slice(0,4);
 if(!choices.length) choices=FREE_CHOICES.slice(0,3);
-return {text:text, choices:choices};
+return {text:text, choices:choices, think:split.think||undefined};
 });
 }
 var freeBusy=false, freeNotice="", freeWalletSetupPending=false, freeBusyText="正在請你的 API 往下寫……";
@@ -5720,7 +5772,7 @@ opts=opts||{};
 var snapshot=takeRerollSnapshot();
 var dmNotes=takeDmNotes("free");
 function applyResult(result, viaApi){
-S.free.log.push({who:"story", text:result.text});
+S.free.log.push(storyLogEntry(result));
 S.free.choices=result.choices;
 bumpAffectionByTexts([{text:action, amount:2},{text:result.text, amount:1}]);
 if(S.free.log.length>80) S.free.log=S.free.log.slice(-80);
@@ -5789,6 +5841,7 @@ if(l.who==="dm") return '<div><span class="dm-tag">小助手指示'+(l.mode==="a
 if(l.who==="me") return '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>';
 var canReroll=idx===f.log.length-1&&freeReroll&&freeReroll.turn===f.turn;
 return '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
++thinkBlockHTML(l)
 +(canReroll?rerollBtnHTML("free",freeBusy):"")+'</div>';
 }).join("")
 : '<div class="card"><div class="story-place">⌖ '+esc(f.place)+'</div><div class="story-text">'+esc(FREE_SCENES[0].open)+'</div>'
@@ -5801,7 +5854,7 @@ body.innerHTML='<div class="wb-pick-row"><span class="wb-pick-label">世界書</
 +'<span class="chip">好感 '+f.affinity+'</span><span class="chip">第 '+Math.max(f.turn,1)+' 回合</span>'
 +'<button type="button" class="chip" data-open-app="wallet">錢包 '
 +esc(formatMoney(freeWallet.balance,freeWallet.currency))+'</button>'
-+'<span class="chip">'+(apiConfigured()?"你的 API 敘事":"本機敘事")+'</span>'+dmPendingChip("free")+'</div>'
++'<span class="chip">'+(apiConfigured()?"你的 API 敘事":"本機敘事")+'</span>'+dmPendingChip("free")+thinkChipHTML()+'</div>'
 +(freeNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(freeNotice)+'</div>':"")
 +logHTML
 +(freeBusy?'<div class="card"><span class="muted">'+esc(freeBusyText)+'</span></div>':"")
@@ -5813,6 +5866,7 @@ return '<button type="button" class="choice-btn" data-free-choice="'+esc(c)+'" '
 foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button><input type="text" id="free-input" placeholder="輸入你的行動，或點小助手給指示" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="free-send" '+(freeBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
+bindThinkToggle(body, function(){ RENDERERS.free(); });
 bindWorldBookSelects(body, function(){ RENDERERS.free(); });
 $$("[data-free-choice]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ freeAct(btn.getAttribute("data-free-choice"));});
@@ -5920,10 +5974,11 @@ var HELP_KB=[
 {keys:["改名字","角色名字","換名字"],a:"改我的名字在桌面第二頁「主題工坊」最下面的「角色名字」：輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換。"},
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本、世界書、角色卡都在裡面，往下滑就能看到各區。"},
-{keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有角色主動訊息、音樂聲音、消息提示音與主線桌寵、主題、下載與備份和危險區。"},
+{keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有角色主動訊息、音樂聲音、消息提示音、主線桌寵與思考鏈開關、主題、下載與備份和危險區。"},
 {keys:["天氣","天氣預報","下雨","晴天"],a:"天氣在桌面第二頁「天氣」，主畫面最上面的小組件堆疊上下滑一下，就能翻到天氣那張：每天會自動生成世界內的天氣和未來七天預報，劇情可以指定或改變天氣，你也可以在天氣 app 手動切換今天的天氣。AI 敘事會帶入目前天氣。"},
 {keys:["行事曆","日曆","行程","新增行程"],a:"行事曆在桌面第二頁「行事曆」：月曆上點某一天，就能看當天行程、新增或編輯刪除自己的行程；劇情約好的事會自動塞進行事曆並通知，今天的行程會顯示在主畫面小組件堆疊的天氣那張右邊（上下滑小組件就能翻過去）。"},
 {keys:["錢包","餘額","收支","起始金額","錢不夠"],a:"錢包在桌面第二頁「錢包」：每個劇本都有自己的錢包，餘額和收支紀錄分開存，不跨劇本共用，自由文遊也有自己的。開始劇本前會先依主角身分推斷起始金額（藝人、總裁給高額，學生、打工族給小額），顯示給你確認或修改；劇情收入和花費會記進收支紀錄，錢不夠的選項會標示不足並擋下。其他劇本的錢包可以在錢包 app 切換唯讀回顧。"},
+{keys:["思考鏈","思考過程","reasoning","思考內容"],a:"思考鏈開關在桌面第二頁「設定」的「一般」區：「顯示思考鏈」決定要不要在主線與自由文遊的敘事旁顯示模型回傳的思考過程，「思考鏈預設展開」決定它一開始是展開還是摺疊（摺疊時點敘事下方的「思考過程」就能展開）。遊玩畫面上方也有「思考鏈 開／關」小標籤可以快速切換。只有接了自己的 API、且模型有回傳思考內容時才會出現，本機敘事和沒回傳思考的模型不會有這一塊。"},
 {keys:["重roll","重 roll","重新生成","不滿意","換一段"],a:"重 roll 在「自由文遊」和指令劇本的最新一段敘事下方，按「↻ 重 roll 這一段」就會用同一個行動重新生成一段取代它，只有最新一段可以，不限次數。被換掉那段造成的好感、錢包收支、記憶、熱搜、新聯絡人、行事曆和天氣變化都會先回滾，所以不能刷數值；接了自己的 API 時，每次重 roll 會重新呼叫一次 API（用你自己的額度），本機敘事則不花額度。"},
 {keys:["桌寵","貓咪桌寵","小助手","@dm","dm指示","導演指示","導演","紙條"],a:"小助手是給敘事者的紙條：在「自由文遊」或指令劇本按輸入框旁邊的「小助手」按鈕，或點遊玩畫面角落的貓咪桌寵，都會打開紙條面板，寫下想調整的方向（例如讓誰多出場、節奏放慢），可以選「一直記著」（之後每個回合都遵守，清單可以查看和刪除）或「只用這次」（下一個回合用完就丟掉）；已經寫下的劇情不會被改動。也可以直接在輸入框打以 @dm 開頭的內容當快捷方式，那種視為只用一次。桌寵可以拖動換位置，不想要可以在「設定」的「一般」區關掉「主線桌寵」。固定節點劇本的文字是寫死的，點桌寵會打開面板說明紙條在那裡沒有效果。"},
 {keys:["主動訊息","主動發消息","主動傳訊息","角色主動","後台運行","主動找我","補送"],a:"角色主動訊息在桌面第二頁「設定」的「角色主動訊息」區，可以選關閉、低或一般（預設一般）。正在玩的劇本角色會主動傳訊息給你：劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時都可能收到，進通訊與微信並跳通知，有微信群組時也可能在群裡說話（同一套頻率上限），有頻率上限不會洗版，只限當下劇本的角色。小手機關閉期間不會真的運行，但下次打開時可能會補送一則像是離開期間傳來的訊息。"},
@@ -8783,7 +8838,7 @@ function setWall(cfg,msg){
 }
 function refreshIcons(msg){
   if(!save()){ toast("手機儲存空間不足，存不進去"); }
-  applyTheme(); renderHome(); renderTabbar(); RENDERERS.themes();
+  applyTheme(); renderHome(); RENDERERS.themes();
   if(msg) toast(msg);
 }
 
@@ -10570,7 +10625,7 @@ RENDERERS.saves=function(){
         preferYueqiDefault();
         normalizeThemeState(); normalizeExtraState(); migrateAssistantRename(); seedAllAffection();
         wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; checkSelectedId=null;
-        save(); applyTheme(); renderHome(); renderTabbar();
+        save(); applyTheme(); renderHome();
         loadCustomFontFromStorage();
         toast("備份已導入"); RENDERERS.saves();
       }catch(err){ toast("備份檔案格式不對，導入失敗"); }
@@ -10906,6 +10961,10 @@ RENDERERS.settings=function(){
     +'<button type="button" class="toggle'+(S.notifySound!==false?" on":"")+'" id="set-notify-sound" aria-label="消息提示音開關" aria-pressed="'+(S.notifySound!==false)+'"><i></i></button></div>'
     +'<div class="switch-row"><span class="sr-main"><b>主線桌寵</b><div class="muted">遊玩時貓咪浮在角落，點她打開小助手，可以拖動換位置</div></span>'
     +'<button type="button" class="toggle'+(S.petEnabled!==false?" on":"")+'" id="set-story-pet" aria-label="主線桌寵開關" aria-pressed="'+(S.petEnabled!==false)+'"><i></i></button></div>'
+    +'<div class="switch-row"><span class="sr-main"><b>顯示思考鏈</b><div class="muted">主線與自由文遊的敘事旁顯示模型回傳的思考過程（模型有回傳才會出現，本機敘事沒有）；關閉就完全不顯示。遊玩畫面上的「思考鏈」小標籤也能快速切換</div></span>'
+    +'<button type="button" class="toggle'+(S.showThink!==false?" on":"")+'" id="set-show-think" aria-label="顯示思考鏈開關" aria-pressed="'+(S.showThink!==false)+'"><i></i></button></div>'
+    +'<div class="switch-row"><span class="sr-main"><b>思考鏈預設展開</b><div class="muted">開：每段思考過程直接展開；關：先摺疊起來，點「思考過程」再展開看全文</div></span>'
+    +'<button type="button" class="toggle'+(S.thinkOpen?" on":"")+'" id="set-think-open" aria-label="思考鏈預設展開開關" aria-pressed="'+(!!S.thinkOpen)+'"><i></i></button></div>'
     +'<div class="switch-row" style="border-bottom:0"><span class="sr-main"><b>主題（鎖屏／桌布／圖標／字體）</b><div class="muted">鎖屏：'+esc(wallLabel(S.wallLock))+' · 桌布：'+esc(wallLabel(S.wallHome))+'</div></span>'
     +'<button type="button" class="small-btn" data-open-app="themes">更換</button></div></div>'
 
@@ -11062,6 +11121,15 @@ RENDERERS.settings=function(){
     if(typeof syncStoryPet==="function") syncStoryPet();
     toast(S.petEnabled?"主線桌寵已開啟":"主線桌寵已關閉");
   });
+  $("#set-show-think",body).addEventListener("click", function(){
+    S.showThink=S.showThink===false; save();
+    RENDERERS.settings();
+    toast(S.showThink?"思考鏈顯示已開啟":"思考鏈已隱藏");
+  });
+  $("#set-think-open",body).addEventListener("click", function(){
+    S.thinkOpen=!S.thinkOpen; save();
+    RENDERERS.settings();
+  });
   $("#set-download",body).addEventListener("click", downloadPhoneFile);
   var resetArmed=false;
   $("#set-reset",body).addEventListener("click", function(e){
@@ -11092,7 +11160,6 @@ seedMessages();
 seedSocial();
 tickClock();
 renderHome();
-renderTabbar();
 proactiveInit();
 </script>
 </body>
