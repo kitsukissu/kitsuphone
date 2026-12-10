@@ -544,6 +544,18 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .wx-today{text-align:center;padding:24px 16px 18px}
 .wx-today .wx-big-ic{width:88px;height:88px;border-radius:28px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:#fff}
 .wx-today .wx-temp{font-size:46px;font-weight:800;line-height:1.05}
+.realwx-head{display:flex;align-items:center;gap:9px}
+.realwx-head b{flex:1;min-width:0;font-size:15.5px}
+.realwx-main{display:flex;align-items:center;gap:14px;margin-top:13px}
+.realwx-ic{flex:0 0 auto;width:62px;height:62px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:#fff}
+.realwx-temp{font-size:40px;font-weight:800;line-height:1.05}
+.realwx-desc{font-size:16px;font-weight:800}
+.realwx-place-row{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+.realwx-place-row input{flex:1;min-width:0}
+.realwx-result{display:flex;width:100%;text-align:left;align-items:center;gap:9px;padding:11px 2px;border-bottom:1px solid #f0e6f9;min-height:48px;color:#43304f}
+.realwx-result:last-child{border-bottom:0}
+body[data-retro] .realwx-ic{border:2px solid var(--r-ink);border-radius:0}
+body[data-retro] .realwx-result{border-bottom:1.5px dashed var(--r-muted);color:var(--r-ink)}
 .forecast-row{display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px solid #f0e6f9}
 .forecast-row .fc-ic{flex:0 0 auto;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -1386,6 +1398,10 @@ function defaultState(){
     extraContacts:[], affection:{}, phoneCache:{},
     romanceMarks:{}, customAvatars:{}, checkPhoneThreshold:60,
     weather:null, calendarEvents:[],
+    realWeather:{ place:{name:"基隆",region:"基隆市 · 台灣",lat:25.13089,lon:121.74094},
+      widget:"story", last:null },
+    storyClock:{scriptKey:"",date:"",part:"",place:"",placeGeo:null},
+    weatherPush:{enabled:true,pushedKeys:[],lastPush:null},
     wallets:{}, activeWalletKey:"",
     dmNotes:{free:{once:[],always:[]},scripts:{}},
     petEnabled:true, petPos:null, petSeen:false,
@@ -1698,7 +1714,9 @@ function normalizeExtraState(){
     S.weather={ date:w.date, cond:w.cond,
       temp:(typeof w.temp==="number"&&isFinite(w.temp))?Math.round(w.temp):null,
       humidity:(typeof w.humidity==="number"&&isFinite(w.humidity))?Math.max(0,Math.min(100,Math.round(w.humidity))):null,
-      source:["manual","script"].indexOf(w.source)>=0?w.source:"manual" };
+      source:["manual","script"].indexOf(w.source)>=0?w.source:"manual",
+      storyDate:(typeof w.storyDate==="string"
+        &&/^\d{4}-\d{2}-\d{2}$/.test(w.storyDate))?w.storyDate:"" };
   }
   if(!Array.isArray(S.calendarEvents)) S.calendarEvents=[];
   S.calendarEvents=S.calendarEvents.filter(function(e){
@@ -1712,6 +1730,65 @@ function normalizeExtraState(){
       source:e.source==="script"?"script":"mine",
       scriptTitle:cleanStr(e.scriptTitle,80) };
   });
+  /* 即時天氣 (real-world, Open-Meteo) + 劇情時鐘 + 劇情天氣預報推送;
+     all three can also arrive via an imported backup */
+  function cleanGeoPlace(v){
+    if(!v||typeof v!=="object"||Array.isArray(v)) return null;
+    var lat=Number(v.lat), lon=Number(v.lon);
+    if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180) return null;
+    var name=cleanStr(v.name,40).trim();
+    if(!name) return null;
+    return {name:name, region:cleanStr(v.region,60), lat:lat, lon:lon};
+  }
+  var rawRealWx=(S.realWeather&&typeof S.realWeather==="object"&&!Array.isArray(S.realWeather))
+    ?S.realWeather:{};
+  var rawLast=(rawRealWx.last&&typeof rawRealWx.last==="object"&&!Array.isArray(rawRealWx.last))
+    ?rawRealWx.last:null;
+  function wxNum(v){ return (typeof v==="number"&&isFinite(v))?Math.round(v):null; }
+  S.realWeather={
+    place:cleanGeoPlace(rawRealWx.place)
+      ||{name:"基隆",region:"基隆市 · 台灣",lat:25.13089,lon:121.74094},
+    widget:rawRealWx.widget==="real"?"real":"story",
+    last:(rawLast&&wxNum(rawLast.temp)!==null&&cleanStr(rawLast.placeName,40).trim())
+      ?{ placeName:cleanStr(rawLast.placeName,40).trim(),
+         lat:(typeof rawLast.lat==="number"&&isFinite(rawLast.lat))?rawLast.lat:0,
+         lon:(typeof rawLast.lon==="number"&&isFinite(rawLast.lon))?rawLast.lon:0,
+         temp:wxNum(rawLast.temp), feels:wxNum(rawLast.feels),
+         humidity:wxNum(rawLast.humidity), wind:wxNum(rawLast.wind),
+         code:(typeof rawLast.code==="number"&&isFinite(rawLast.code))?Math.round(rawLast.code):-1,
+         isDay:rawLast.isDay===0?0:1,
+         observedAt:cleanStr(rawLast.observedAt,30),
+         fetchedAt:(typeof rawLast.fetchedAt==="number"&&isFinite(rawLast.fetchedAt))?rawLast.fetchedAt:0 }
+      :null
+  };
+  var rawClock=(S.storyClock&&typeof S.storyClock==="object"&&!Array.isArray(S.storyClock))
+    ?S.storyClock:{};
+  S.storyClock={
+    scriptKey:cleanStr(rawClock.scriptKey,60),
+    date:(typeof rawClock.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(rawClock.date))
+      ?rawClock.date:"",
+    part:["morning","noon","afternoon","evening","night"].indexOf(rawClock.part)>=0
+      ?rawClock.part:"",
+    place:cleanStr(rawClock.place,40).trim(),
+    placeGeo:cleanGeoPlace(rawClock.placeGeo)
+  };
+  var rawPush=(S.weatherPush&&typeof S.weatherPush==="object"&&!Array.isArray(S.weatherPush))
+    ?S.weatherPush:{};
+  var rawLastPush=(rawPush.lastPush&&typeof rawPush.lastPush==="object"
+    &&!Array.isArray(rawPush.lastPush))?rawPush.lastPush:null;
+  S.weatherPush={
+    enabled:rawPush.enabled!==false,
+    pushedKeys:Array.isArray(rawPush.pushedKeys)
+      ?rawPush.pushedKeys.filter(function(k){ return typeof k==="string"&&k; })
+        .map(function(k){ return k.slice(0,120); }).slice(-60):[],
+    lastPush:(rawLastPush&&cleanStr(rawLastPush.body,200).trim())
+      ?{ key:cleanStr(rawLastPush.key,120), date:cleanStr(rawLastPush.date,10),
+         place:cleanStr(rawLastPush.place,40), title:cleanStr(rawLastPush.title,80),
+         body:cleanStr(rawLastPush.body,200),
+         ts:(typeof rawLastPush.ts==="number"&&isFinite(rawLastPush.ts))?rawLastPush.ts:0,
+         cond:cleanStr(rawLastPush.cond,20), source:cleanStr(rawLastPush.source,20) }
+      :null
+  };
   /* wallets are per script (plus "free"); never one shared balance */
   if(!S.wallets||typeof S.wallets!=="object"||Array.isArray(S.wallets)) S.wallets={};
   Object.keys(S.wallets).slice(100).forEach(function(k){ delete S.wallets[k]; });
@@ -4538,6 +4615,7 @@ banner(a.sender||"通知", a.body, null);
 playTrackByName(a.track||"小店午後");
 banner("正在播放", a.track||"小店午後", "music");
 }else if(a.type==="weather"){
+lastExplicitWeatherAt=Date.now();
 var w=setWeather(a.weather,"script",a.temp,a.humidity);
 if(w) banner("天氣變化","劇情裡的天氣變成「"+WEATHER_CONDS[w.cond].name+"」，"+w.temp+"°C","weather");
 }else if(a.type==="calendar"){
@@ -4918,6 +4996,8 @@ log:[{text:first.text||"", choice:""}]};
 save();
 if(first.speaker){ var fc=ensureContact(first.speaker, sc.title); if(fc) bumpAffection(fc,2); }
 bumpAffectionByTexts([{text:first.text||"", amount:1}]);
+if(typeof scanStoryClockText==="function")
+  scanStoryClockText(first.text||"",key,key+":"+sc.start);
 rememberEvent(key, sc.title, "開始劇本《"+sc.title+"》："+(first.text||""), "", vars);
 mainlineView="play"; RENDERERS.mainline(); refreshProgressWidget();
 runActions(first.actions,{scriptKey:key,title:sc.title,script:sc});
@@ -4960,6 +5040,8 @@ bumpAffectionByTexts([{text:choice.text, amount:3},
   {text:next.speaker||"", amount:2},{text:next.text||"", amount:1}]);
 if(speakerContact&&choice.text.indexOf(speakerContact.name)<0&&
    (next.text||"").indexOf(speakerContact.name)<0) bumpAffection(speakerContact,2);
+if(typeof scanStoryClockText==="function")
+  scanStoryClockText(next.text||"",p.scriptKey,p.scriptKey+":"+p.node);
 rememberEvent(p.scriptKey, p.title, next.text, choice.text, p.vars);
 RENDERERS.mainline(); refreshProgressWidget();
 runActions((choice.actions||[]).concat(next.actions||[]),
@@ -5383,7 +5465,7 @@ moments:(S.wechat&&S.wechat.moments)||[],
 groups:(S.wechat&&S.wechat.groups)||[],
 weiboPosts:(S.weibo&&S.weibo.posts)||[],
 weiboPushed:(S.weibo&&S.weibo.pushed)||[],
-calendarEvents:S.calendarEvents, weather:S.weather,
+calendarEvents:S.calendarEvents, weather:S.weather, storyClock:S.storyClock,
 wallets:S.wallets, activeWalletKey:S.activeWalletKey, dmNotes:S.dmNotes
 });
 }
@@ -5400,6 +5482,7 @@ S.wechat.groups=s.groups||[];
 if(!S.weibo) S.weibo={posts:[],pushed:[],seeded:false};
 S.weibo.posts=s.weiboPosts||[]; S.weibo.pushed=s.weiboPushed||[];
 S.calendarEvents=s.calendarEvents||[]; S.weather=s.weather||null;
+S.storyClock=s.storyClock||{scriptKey:"",date:"",part:"",place:"",placeGeo:null};
 S.wallets=s.wallets||{}; S.activeWalletKey=s.activeWalletKey||"";
 var curDmAlways={free:dmAlways("free").slice(),scripts:{}};
 Object.keys((S.dmNotes&&S.dmNotes.scripts)||{}).forEach(function(k){
@@ -5500,16 +5583,24 @@ if(wbNote) text+="\n\n"+wbNote;
 if(chNote) text+="\n\n"+chNote;
 var dmText=applyDmLocal(dmNotes,sc);
 if(dmText) text+=dmText;
-return {text:text, choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"]};
+return {text:text, local:true, choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"]};
 }
 function applyPromptDirectives(text, sc, scriptKey){
 var out=String(text||"");
 var key=scriptKey||(S.progress?S.progress.scriptKey:"free");
+var storyMarkerSeen=false;
 function grab(re, fn){
 out=out.replace(re, function(m, a, b, c, d){
 fn((a||"").trim(), (b||"").trim(), (c||"").trim(), (d||"").trim()); return "";
 });
 }
+grab(/【劇情時間[:：]\s*([^|】]+)(?:\|([^】]*))?】/g, function(when, place){
+storyMarkerSeen=true;
+var dm=when.match(/(\d{4})\s*[-年]\s*(\d{1,2})\s*[-月]\s*(\d{1,2})/);
+var date=dm?dm[1]+"-"+pad2(Number(dm[2]))+"-"+pad2(Number(dm[3])):"";
+if(typeof updateStoryClock==="function")
+  updateStoryClock({date:date,part:parseStoryPart(when),place:(place||"").trim()},key,true);
+});
 grab(/【新角色[:：]\s*([^】]+)】/g, function(name){ ensureContact(name, sc.title); });
 grab(/【熱搜[:：]\s*([^】]+)】/g, function(topic){ pushHotTopic(topic,"熱",""); });
 grab(/【訊息[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
@@ -5529,6 +5620,7 @@ var c=ensureContact(name, sc.title);
 if(c){ postWeibo(c.name, body); bumpAffection(c,1); }
 });
 grab(/【天氣[:：]\s*([^】]+)】/g, function(cond){
+lastExplicitWeatherAt=Date.now();
 var w=setWeather(cond,"script");
 if(w) banner("天氣變化","劇情裡的天氣變成「"+WEATHER_CONDS[w.cond].name+"」，"+w.temp+"°C","weather");
 });
@@ -5549,6 +5641,8 @@ else banner("錢包不足","《"+sc.title+"》的錢包只剩 "
 +formatMoney(result.wallet.balance,result.wallet.currency)+"，不夠付 "
 +formatMoney(result.needed,result.wallet.currency),"wallet");
 });
+if(!storyMarkerSeen&&typeof scanStoryClockText==="function")
+  scanStoryClockText(out,key);
 return out.replace(/\n{3,}/g,"\n\n").trim();
 }
 function promptSystemPrompt(sc, scriptKey, scanText){
@@ -5565,7 +5659,7 @@ if(calCtx) parts.push(calCtx);
 parts.push(walletContextLine(scriptKey,sc));
 parts.push("用繁體中文敘事，每回合 250-450 字，有描寫、有對話、有氛圍，不要替玩家做決定。");
 parts.push("敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
-parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。");
+parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。");
 return parts.join("\n\n");
 }
 function parsePromptReply(reply, sc, scriptKey){
@@ -5601,6 +5695,7 @@ opts=opts||{};
 var snapshot=takeRerollSnapshot();
 var dmNotes=takeDmNotes(key);
 function applyOpening(r){
+if(r.local&&typeof scanStoryClockText==="function") scanStoryClockText(r.text,key);
 S.progress.log.push(storyLogEntry(r));
 S.progress.choices=r.choices;
 promptReroll={scriptKey:key, action:null, opening:true, snapshot:snapshot};
@@ -5629,11 +5724,11 @@ if(currentApp==="mainline") RENDERERS.mainline();
 return;
 }
 promptNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已改用本機敘事開場。可到「設定」檢查 API。";
-applyOpening({text:localPromptOpening(sc, key)+applyDmLocal(dmNotes,sc),
+applyOpening({local:true,text:localPromptOpening(sc, key)+applyDmLocal(dmNotes,sc),
 choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"]});
 });
 }else{
-applyOpening({text:localPromptOpening(sc, key, opts.discardedText)+applyDmLocal(dmNotes,sc),
+applyOpening({local:true,text:localPromptOpening(sc, key, opts.discardedText)+applyDmLocal(dmNotes,sc),
 choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"]});
 }
 }
@@ -5664,6 +5759,7 @@ var sc=found.script;
 var snapshot=takeRerollSnapshot();
 var dmNotes=takeDmNotes(p.scriptKey);
 function applyResult(r){
+if(r.local&&typeof scanStoryClockText==="function") scanStoryClockText(r.text,p.scriptKey);
 p.log.push(storyLogEntry(r));
 p.choices=r.choices;
 bumpAffectionByTexts([{text:action, amount:3},{text:r.text, amount:1}]);
@@ -6334,7 +6430,7 @@ var calCtxFree=calendarContextLine();
 if(calCtxFree) system+="\n\n"+calCtxFree;
 system+="\n\n"+walletContextLine("free",null);
 if(dmHas(dmNotes)) system+="\n\n"+dmPromptLine(dmNotes);
-system+="\n劇情讓天氣改變時，在敘事最後另起一行寫【天氣：雨】；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；劇情明確讓幾個互相認識的角色組微信群把玩家拉進去時寫【群聊：群名|成員1、成員2、成員3|開場白】，成員就寫那幾個人，不要多加。";
+system+="\n劇情讓天氣改變時，在敘事最後另起一行寫【天氣：雨】；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；劇情明確讓幾個互相認識的角色組微信群把玩家拉進去時寫【群聊：群名|成員1、成員2、成員3|開場白】，成員就寫那幾個人，不要多加。";
 var user=(digest?"\n"+digest+"\n\n":"")
 +""+S.free.place+""+S.free.affinity+"\n"
 +(recent?"\n"+recent+"\n":"")
@@ -6400,6 +6496,7 @@ opts=opts||{};
 var snapshot=takeRerollSnapshot();
 var dmNotes=takeDmNotes("free");
 function applyResult(result, viaApi){
+if(!viaApi&&typeof scanStoryClockText==="function") scanStoryClockText(result.text,"free");
 S.free.log.push(storyLogEntry(result));
 S.free.choices=result.choices;
 bumpAffectionByTexts([{text:action, amount:2},{text:result.text, amount:1}]);
@@ -7016,7 +7113,9 @@ var HELP_KB=[
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本、世界書、角色卡都在裡面，往下滑就能看到各區。"},
 {keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有查手機門檻、角色主動訊息、音樂聲音、消息提示音與打字音效、氛圍音樂開關與曲目、主線桌寵與思考鏈開關、主題、下載與備份、開發者和危險區。"},
-{keys:["天氣","天氣預報","下雨","晴天"],a:"天氣在桌面第二頁「天氣」，主畫面最上面的小組件堆疊上下滑一下，就能翻到天氣那張：每天會自動生成世界內的天氣和未來七天預報，劇情可以指定或改變天氣，你也可以在天氣 app 手動切換今天的天氣。AI 敘事會帶入目前天氣。"},
+{keys:["即時天氣","現實天氣","真的天氣","改天氣地點","換天氣城市","天氣地點","open-meteo","基隆天氣"],a:"即時天氣在桌面第二頁「天氣」最上面那張卡：是現實世界的天氣（資料來源 Open-Meteo，免金鑰），預設地點是基隆，會顯示溫度、天氣、濕度、風速和觀測時間，按「重新抓取」更新。換地點也在同一張卡：常用城市直接點，或打城市名搜尋（大陸城市可打中文，台灣城市也可以打英文名，如 Taipei），選擇會存在手機裡。抓不到時會先顯示上次抓到的資料。即時天氣跟劇本天氣是分開的，不影響劇情；想讓桌面小組件顯示即時天氣，到「設定」的「天氣」區切換。"},
+{keys:["天氣預報推送","預報推送","推送天氣","劇情天氣預報","天氣通知","關掉天氣推送","關閉天氣推送"],a:"天氣預報推送跟的是劇情時間，不是現實時間：主線劇情日期推進到新的一天（例如劇情進行到 2026 年 4 月 8 日、或跑到隔天早上）時，會依劇本所在地點與那天的日期推一則當日天氣預報通知（有真實城市和日期時會抓 Open-Meteo 的那天天氣資料，不然就依季節生成），同一劇情日期只推一次，不會洗版，點通知進天氣 app。推送的天氣跟劇本天氣是同一份、會餵給敘事，你在天氣 app 手動改過就以你改的為準。想關掉或打開，到桌面第二頁「設定」的「天氣」區切換「劇情天氣預報推送」（預設開）。"},
+{keys:["天氣","天氣預報","下雨","晴天"],a:"天氣在桌面第二頁「天氣」，主畫面最上面的小組件堆疊上下滑一下，就能翻到天氣那張。裡面有兩種天氣：最上面是現實世界的「即時天氣」（預設基隆，可改地點），下面是劇本世界的天氣，每天自動生成、劇情可以指定或改變，你也可以手動切換，AI 敘事會帶入劇本天氣。桌面小組件顯示哪一種，在「設定」的「天氣」區選，預設劇本天氣。"},
 {keys:["行事曆","日曆","行程","新增行程"],a:"行事曆在桌面第二頁「行事曆」：月曆上點某一天，就能看當天行程、新增或編輯刪除自己的行程；劇情約好的事會自動塞進行事曆並通知，今天的行程會顯示在主畫面小組件堆疊的天氣那張右邊（上下滑小組件就能翻過去）。"},
 {keys:["錢包","餘額","收支","起始金額","錢不夠"],a:"錢包在桌面第二頁「錢包」：每個劇本都有自己的錢包，餘額和收支紀錄分開存，不跨劇本共用，自由文遊也有自己的。開始劇本前會先依主角身分推斷起始金額（藝人、總裁給高額，學生、打工族給小額），顯示給你確認或修改；劇情收入和花費會記進收支紀錄，錢不夠的選項會標示不足並擋下。其他劇本的錢包可以在錢包 app 切換唯讀回顧。"},
 {keys:["思考鏈","思考過程","reasoning","思考內容"],a:"思考鏈開關在桌面第二頁「設定」的「一般」區：「顯示思考鏈」決定要不要在主線與自由文遊的敘事旁顯示模型回傳的思考過程，「思考鏈預設展開」決定它一開始是展開還是摺疊（摺疊時點敘事下方的「思考過程」就能展開）。遊玩畫面上方也有「思考鏈 開／關」小標籤可以快速切換。只有接了自己的 API、且模型有回傳思考內容時才會出現，本機敘事和沒回傳思考的模型不會有這一塊。"},
@@ -9170,7 +9269,13 @@ if(currentApp==="weather") RENDERERS.weather();
 }
 function weatherContextLine(){
 var w=currentWeather(), meta=WEATHER_CONDS[w.cond];
-return "【目前天氣】今天（"+dateLabel(w.date)+"）世界內的天氣是"+meta.name
+var clock=S.storyClock;
+var storyPart=(clock&&clock.date)
+?"劇情目前是"+storyDateLabel(clock.date)
+ +(clock.part?STORY_PARTS[clock.part]:"")
+ +(clock.place?"，地點在"+clock.place:"")+"。"
+:"今天（"+dateLabel(w.date)+"）。";
+return "【目前天氣】"+storyPart+"世界內的天氣是"+meta.name
 +"，"+w.temp+"°C，濕度 "+w.humidity+"%"
 +(w.source==="script"?"（劇情指定）":w.source==="manual"?"（玩家設定）":"")
 +"。敘事時自然帶入天氣氛圍（光線、聲音、體感），不要每回合硬提，也不要寫成與此矛盾的天氣。";
@@ -9178,6 +9283,542 @@ return "【目前天氣】今天（"+dateLabel(w.date)+"）世界內的天氣是
 function weatherAtmosphereLine(){
 var w=currentWeather();
 return WEATHER_CONDS[w.cond].line+"（今天"+WEATHER_CONDS[w.cond].name+"，"+w.temp+"°C）。";
+}
+/* --- 即時天氣 (real-world weather, Open-Meteo, no key) ---
+   Kept fully separate from the story weather above: this is the
+   player's real city (default 基隆), shown in the weather app and,
+   only if the player picks it in 設定, on the home widget. It never
+   feeds narration. The last successful reading is cached in
+   S.realWeather.last so a failed fetch keeps showing it. */
+var REALWX_PRESETS=[
+{name:"基隆",region:"基隆市 · 台灣",lat:25.13089,lon:121.74094},
+{name:"台北",region:"台北市 · 台灣",lat:25.05306,lon:121.52639},
+{name:"新北",region:"新北市 · 台灣",lat:25.0169,lon:121.4628},
+{name:"桃園",region:"桃園市 · 台灣",lat:24.9936,lon:121.301},
+{name:"新竹",region:"新竹市 · 台灣",lat:24.8039,lon:120.9647},
+{name:"台中",region:"台中市 · 台灣",lat:24.1469,lon:120.6839},
+{name:"彰化",region:"彰化縣 · 台灣",lat:24.0518,lon:120.5161},
+{name:"嘉義",region:"嘉義市 · 台灣",lat:23.4801,lon:120.4491},
+{name:"台南",region:"台南市 · 台灣",lat:22.9999,lon:120.2269},
+{name:"高雄",region:"高雄市 · 台灣",lat:22.61626,lon:120.31333},
+{name:"宜蘭",region:"宜蘭縣 · 台灣",lat:24.7021,lon:121.7378},
+{name:"花蓮",region:"花蓮縣 · 台灣",lat:23.9872,lon:121.6016},
+{name:"台東",region:"台東縣 · 台灣",lat:22.7583,lon:121.1444}
+];
+/* Open-Meteo geocoding finds Taiwan cities by English name and
+   mainland cities by Chinese; map the common Chinese names so a
+   search for 台北 / 長沙 just works either way. */
+var CITY_ALIASES={"台北":"Taipei","臺北":"Taipei","新北":"New Taipei","基隆":"Keelung",
+"桃園":"Taoyuan","新竹":"Hsinchu","台中":"Taichung","臺中":"Taichung","彰化":"Changhua",
+"南投":"Nantou","嘉義":"Chiayi","台南":"Tainan","臺南":"Tainan","高雄":"Kaohsiung",
+"屏東":"Pingtung","宜蘭":"Yilan","花蓮":"Hualien","台東":"Taitung","臺東":"Taitung",
+"澎湖":"Penghu","金門":"Kinmen","長沙":"Changsha","北京":"Beijing","上海":"Shanghai",
+"廣州":"Guangzhou","深圳":"Shenzhen","成都":"Chengdu","杭州":"Hangzhou","武漢":"Wuhan",
+"西安":"Xian","南京":"Nanjing","重慶":"Chongqing","天津":"Tianjin","蘇州":"Suzhou",
+"廈門":"Xiamen","福州":"Fuzhou","昆明":"Kunming","哈爾濱":"Harbin","瀋陽":"Shenyang",
+"大連":"Dalian","青島":"Qingdao","濟南":"Jinan","鄭州":"Zhengzhou","合肥":"Hefei",
+"南昌":"Nanchang","貴陽":"Guiyang","蘭州":"Lanzhou","烏魯木齊":"Urumqi","拉薩":"Lhasa",
+"海口":"Haikou","三亞":"Sanya","香港":"Hong Kong","澳門":"Macau","東京":"Tokyo",
+"大阪":"Osaka","京都":"Kyoto","首爾":"Seoul","釜山":"Busan","曼谷":"Bangkok",
+"新加坡":"Singapore","吉隆坡":"Kuala Lumpur","倫敦":"London","巴黎":"Paris",
+"紐約":"New York","洛杉磯":"Los Angeles","舊金山":"San Francisco","雪梨":"Sydney",
+"墨爾本":"Melbourne"};
+function wmoInfo(code,isDay){
+var map={0:["晴","sunny"],1:["大致晴朗","sunny"],2:["多雲","cloudy"],3:["陰","overcast"],
+45:["霧","fog"],48:["霧淞","fog"],51:["毛毛雨","rain"],53:["毛毛雨","rain"],
+55:["毛毛雨","rain"],56:["凍毛毛雨","rain"],57:["凍毛毛雨","rain"],61:["小雨","rain"],
+63:["中雨","rain"],65:["大雨","rain"],66:["凍雨","rain"],67:["凍雨","rain"],
+71:["小雪","snow"],73:["中雪","snow"],75:["大雪","snow"],77:["雪粒","snow"],
+80:["陣雨","rain"],81:["陣雨","rain"],82:["強陣雨","rain"],85:["陣雪","snow"],
+86:["陣雪","snow"],95:["雷雨","storm"],96:["雷雨伴冰雹","storm"],99:["雷雨伴冰雹","storm"]};
+var m=map[code]||["天氣變化","cloudy"];
+var meta=WEATHER_CONDS[m[1]];
+return {desc:m[0],cond:m[1],
+  icon:(m[1]==="sunny"&&isDay===0)?"moon":meta.icon,grad:meta.grad};
+}
+function fetchJSONTimeout(url,ms){
+var ctrl=null,timer=null;
+try{
+  if(window.AbortController){
+    ctrl=new AbortController();
+    timer=setTimeout(function(){ try{ ctrl.abort(); }catch(e){} },ms||12000);
+  }
+}catch(e){}
+return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(res){
+  return res.json().catch(function(){ return {}; }).then(function(data){
+    if(timer) clearTimeout(timer);
+    if(data&&data.error) throw new Error(data.reason||("HTTP "+res.status));
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    return data;
+  });
+}).catch(function(err){ if(timer) clearTimeout(timer); throw err; });
+}
+function friendlyWxError(err){
+var m=String((err&&err.message)||err||"");
+if(/limit exceeded/i.test(m)) return "Open-Meteo 今天的免費額度好像用完了，明天再試試。";
+if(/abort/i.test(m)) return "抓取逾時，網路可能不太穩，再試一次。";
+return "抓不到即時天氣，檢查一下網路再試一次。";
+}
+var realWxBusy=false, realWxError="", realWxLastTry=0;
+var realWxSearch={q:"",busy:false,results:null,error:""};
+function realWxPlace(){
+if(!S.realWeather||!S.realWeather.place)
+  S.realWeather={place:REALWX_PRESETS[0],widget:"story",last:null};
+return S.realWeather.place;
+}
+function realWxStale(){
+var last=S.realWeather&&S.realWeather.last;
+if(!last) return true;
+var p=realWxPlace();
+if(last.placeName!==p.name||Math.abs(last.lat-p.lat)>0.001
+   ||Math.abs(last.lon-p.lon)>0.001) return true;
+return Date.now()-(last.fetchedAt||0)>30*60*1000;
+}
+function fetchRealWeather(manual){
+if(realWxBusy) return Promise.resolve(false);
+realWxBusy=true; realWxLastTry=Date.now();
+var p=realWxPlace();
+if(currentApp==="weather") RENDERERS.weather();
+var url="https://api.open-meteo.com/v1/forecast?latitude="+p.lat
+  +"&longitude="+p.lon
+  +"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&timezone=auto";
+return fetchJSONTimeout(url,12000).then(function(data){
+  var c=data&&data.current;
+  if(!c||typeof c.temperature_2m!=="number") throw new Error("no current data");
+  S.realWeather.last={placeName:p.name,lat:p.lat,lon:p.lon,
+    temp:Math.round(c.temperature_2m),
+    feels:(typeof c.apparent_temperature==="number")?Math.round(c.apparent_temperature):null,
+    humidity:(typeof c.relative_humidity_2m==="number")?Math.round(c.relative_humidity_2m):null,
+    wind:(typeof c.wind_speed_10m==="number")?Math.round(c.wind_speed_10m):null,
+    code:(typeof c.weather_code==="number")?c.weather_code:-1,
+    isDay:c.is_day===0?0:1,
+    observedAt:String(c.time||""),fetchedAt:Date.now()};
+  realWxError="";
+  save();
+  if(typeof devLog==="function")
+    devLog("天氣","即時天氣更新 · "+p.name+" "+S.realWeather.last.temp+"°C "
+      +wmoInfo(S.realWeather.last.code,S.realWeather.last.isDay).desc);
+  return true;
+}).catch(function(err){
+  realWxError=friendlyWxError(err);
+  if(typeof devLog==="function") devLog("錯誤","即時天氣抓取失敗："+realWxError);
+  if(manual) toast(realWxError);
+  return false;
+}).then(function(ok){
+  realWxBusy=false;
+  refreshWeatherWidget();
+  if(currentApp==="weather") RENDERERS.weather();
+  return ok;
+});
+}
+function maybeRealWxAutoFetch(){
+if(!S.realWeather||S.realWeather.widget!=="real") return;
+if(realWxBusy||!realWxStale()) return;
+if(Date.now()-realWxLastTry<5*60*1000) return;
+fetchRealWeather(false);
+}
+function geocodeCity(q){
+var query=CITY_ALIASES[q]||q;
+var url="https://geocoding-api.open-meteo.com/v1/search?name="
+  +encodeURIComponent(query)+"&count=6&language=zh&format=json";
+return fetchJSONTimeout(url,12000).then(function(data){
+  var results=(data&&Array.isArray(data.results))?data.results:[];
+  return results.map(function(r){
+    var region=[r.admin1,r.country].filter(Boolean).join(" · ")
+      .replace("臺灣省 or 台灣省","台灣").replace(/台湾/g,"台灣");
+    var name=r.name||q;
+    if(CITY_ALIASES[q]&&/^[A-Za-z .'-]+$/.test(name)) name=q;
+    return {name:name,region:region,lat:r.latitude,lon:r.longitude};
+  }).filter(function(r){
+    return typeof r.lat==="number"&&typeof r.lon==="number";
+  });
+});
+}
+function searchRealWxCity(q){
+q=String(q||"").trim();
+if(!q||realWxSearch.busy) return;
+realWxSearch={q:q,busy:true,results:null,error:""};
+if(currentApp==="weather") RENDERERS.weather();
+geocodeCity(q).then(function(results){
+  realWxSearch={q:q,busy:false,results:results,
+    error:results.length?"":"找不到「"+q+"」，換個寫法試試（台灣城市也可以打英文名，如 Taipei）。"};
+}).catch(function(err){
+  realWxSearch={q:q,busy:false,results:null,
+    error:friendlyWxError(err).replace("即時天氣","城市搜尋")};
+}).then(function(){
+  if(currentApp==="weather") RENDERERS.weather();
+});
+}
+function setRealWxPlace(place){
+S.realWeather.place={name:place.name,region:place.region||"",
+  lat:place.lat,lon:place.lon};
+realWxError="";
+save(); refreshWeatherWidget();
+toast("即時天氣地點改成「"+place.name+"」");
+fetchRealWeather(true);
+}
+function realWeatherCardHTML(){
+var p=realWxPlace(), last=S.realWeather.last;
+var html='<div class="sec-title">即時天氣（現實世界）</div>'
++'<div class="card"><div class="realwx-head"><b>'+esc(p.name)+' · 即時天氣</b>'
++'<span class="chip">現實世界</span>'
++'<button type="button" class="small-btn" id="realwx-refresh"'
++(realWxBusy?" disabled":"")+'>'+(realWxBusy?"抓取中…":"重新抓取")+'</button></div>';
+if(last){
+  var info=wmoInfo(last.code,last.isDay);
+  html+='<div class="realwx-main"><span class="realwx-ic" style="background:'
+    +info.grad+'">'+icon(info.icon,32)+'</span>'
+    +'<span style="min-width:0"><span class="realwx-temp">'+last.temp+'°C</span> '
+    +'<span class="realwx-desc">'+esc(info.desc)+'</span>'
+    +'<span class="chips" style="margin-top:7px">'
+    +(last.humidity!==null?'<span class="chip">濕度 '+last.humidity+'%</span>':"")
+    +(last.wind!==null?'<span class="chip">風速 '+last.wind+' km/h</span>':"")
+    +(last.feels!==null?'<span class="chip">體感 '+last.feels+'°C</span>':"")
+    +'</span></span></div>'
+    +'<p class="muted" style="margin:11px 0 0">資料來源：Open-Meteo · 觀測時間 '
+    +esc(String(last.observedAt||"").replace("T"," "))
+    +'（'+esc(last.placeName)+'當地時間）'
+    +(realWxStale()?" · 這是上次抓到的資料":"")+'</p>';
+}else if(realWxBusy||!realWxError){
+  html+='<p class="muted" style="margin:11px 0 0">'
+    +(realWxBusy?"正在抓取現實天氣…":"還沒有抓到資料，按「重新抓取」試試。")+'</p>';
+}
+if(realWxError)
+  html+='<div class="err-box">'+esc(realWxError)
+    +(last?"先顯示上次抓到的資料。":"")+'</div>';
+html+='<div class="muted" style="margin:14px 0 8px">換地點（常用城市）</div>'
++'<div class="chips">'+REALWX_PRESETS.map(function(c,i){
+  return '<button type="button" class="tab'+(p.name===c.name?" on":"")
+    +'" data-realwx-preset="'+i+'">'+esc(c.name)+'</button>';
+}).join("")+'</div>'
++'<div class="realwx-place-row">'
++'<input type="text" id="realwx-q" placeholder="搜尋城市，如長沙、Tokyo" maxlength="40" value="'
++esc(realWxSearch.q)+'">'
++'<button type="button" class="btn soft" id="realwx-search" style="flex:0 0 auto"'
++(realWxSearch.busy?" disabled":"")+'>'+(realWxSearch.busy?"搜尋中…":"搜尋")+'</button></div>'
++'<p class="muted" style="margin:8px 0 0">其他城市打名字搜尋：大陸城市可打中文，台灣城市也可以打英文名。地點會存在這台手機裡。</p>';
+if(realWxSearch.error)
+  html+='<div class="err-box">'+esc(realWxSearch.error)+'</div>';
+if(realWxSearch.results&&realWxSearch.results.length)
+  html+='<div style="margin-top:6px">'+realWxSearch.results.map(function(r,i){
+    return '<button type="button" class="realwx-result" data-realwx-result="'+i+'">'
+      +icon("compass",18)+'<span style="flex:1;min-width:0"><b>'+esc(r.name)+'</b>'
+      +(r.region?'<span class="muted" style="display:block">'+esc(r.region)+'</span>':"")
+      +'</span></button>';
+  }).join("")+'</div>';
+html+='</div>';
+return html;
+}
+function bindRealWeatherCard(body){
+var refresh=$("#realwx-refresh",body);
+if(refresh) refresh.addEventListener("click",function(){ fetchRealWeather(true); });
+$$("[data-realwx-preset]",body).forEach(function(btn){
+  btn.addEventListener("click",function(){
+    setRealWxPlace(REALWX_PRESETS[Number(btn.getAttribute("data-realwx-preset"))]);
+  });
+});
+var input=$("#realwx-q",body);
+if(input){
+  input.addEventListener("input",function(){ realWxSearch.q=input.value; });
+  input.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){ e.preventDefault(); searchRealWxCity(input.value); }
+  });
+}
+var searchBtn=$("#realwx-search",body);
+if(searchBtn) searchBtn.addEventListener("click",function(){
+  searchRealWxCity(input?input.value:"");
+});
+$$("[data-realwx-result]",body).forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var r=realWxSearch.results
+      &&realWxSearch.results[Number(btn.getAttribute("data-realwx-result"))];
+    if(r){ realWxSearch={q:"",busy:false,results:null,error:""}; setRealWxPlace(r); }
+  });
+});
+setTimeout(function(){
+  if(currentApp==="weather"&&realWxStale()&&!realWxBusy
+     &&Date.now()-realWxLastTry>60*1000) fetchRealWeather(false);
+},60);
+}
+
+/* --- 劇情時鐘 + 劇情天氣預報推送 ---
+   The push follows story time, not the real clock: when narration
+   establishes or advances the story date (【劇情時間】 marker from
+   the AI, or a date / 隔天早上 in the text), that story day's
+   weather for the story place is resolved once — Open-Meteo
+   historical/forecast daily data when the place is a real city and
+   the date is in range, otherwise the deterministic seasonal
+   generator — written into the same story-weather state narration
+   reads, and pushed as an in-phone notification. One push per
+   story date per script; a player's manual weather override (or an
+   explicit 【天氣】 marker in the same segment) always wins. */
+var STORY_PARTS={morning:"早上",noon:"中午",afternoon:"下午",evening:"傍晚",night:"晚上"};
+var lastExplicitWeatherAt=0, storyWxSeq=0;
+var storyScanSeen={};
+function storyClock(){
+if(!S.storyClock||typeof S.storyClock!=="object")
+  S.storyClock={scriptKey:"",date:"",part:"",place:"",placeGeo:null};
+return S.storyClock;
+}
+function storyDateLabel(date){
+var d=parseDateStr(date);
+if(!d) return String(date||"");
+return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+}
+function parseStoryPart(t){
+t=String(t||"");
+if(/清晨|早晨|早上|上午|一早|天亮|明早/.test(t)) return "morning";
+if(/中午|正午/.test(t)) return "noon";
+if(/下午|午後/.test(t)) return "afternoon";
+if(/傍晚|黃昏|黄昏/.test(t)) return "evening";
+if(/晚上|夜裡|夜里|深夜|夜晚|入夜/.test(t)) return "night";
+return "";
+}
+function cnSmallNum(s){
+var map={"一":1,"二":2,"兩":2,"两":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10};
+if(/^\d+$/.test(s)) return Number(s);
+if(s==="十") return 10;
+var m=s.match(/^十([一二三四五六七八九])$/);
+if(m) return 10+map[m[1]];
+m=s.match(/^([二三四五六七八九])十([一二三四五六七八九])?$/);
+if(m) return map[m[1]]*10+(m[2]?map[m[2]]:0);
+return map[s]||0;
+}
+function scanKnownCity(t){
+var best="", bestIdx=1e9;
+Object.keys(CITY_ALIASES).forEach(function(name){
+  var idx=t.indexOf(name);
+  if(idx>=0&&(idx<bestIdx||(idx===bestIdx&&name.length>best.length))){
+    best=name; bestIdx=idx;
+  }
+});
+return best;
+}
+function scanStoryClockText(text,scriptKey,scanId){
+if(!text) return;
+var t=String(text);
+var id=scanId||(scriptKey+"|"+t.slice(0,200));
+if(storyScanSeen[id]) return;
+if(Object.keys(storyScanSeen).length>200) storyScanSeen={};
+storyScanSeen[id]=true;
+var head=t.slice(0,400);
+var date="", m=head.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/)
+  ||head.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+if(m) date=m[1]+"-"+pad2(Number(m[2]))+"-"+pad2(Number(m[3]));
+else{
+  var m2=head.match(/(?:^|[，。、\s「『（(])(\d{1,2})\s*月\s*(\d{1,2})\s*[日號号]/);
+  if(m2){
+    var base=storyClock().date?parseDateStr(storyClock().date):new Date();
+    var y=base?base.getFullYear():new Date().getFullYear();
+    date=y+"-"+pad2(Number(m2[1]))+"-"+pad2(Number(m2[2]));
+  }
+}
+if(!date&&storyClock().date){
+  var rel=head.match(/([一二三四五六七八九十兩两\d]+)\s*天[後后]/);
+  if(rel){
+    var n=cnSmallNum(rel[1]);
+    if(n>0&&n<=60) date=addDaysStr(storyClock().date,n);
+  }else if(/隔天|第二天|次日|翌日|明早|明天早上|明日/.test(head)){
+    date=addDaysStr(storyClock().date,1);
+  }
+}
+var part=parseStoryPart(head.slice(0,160));
+var place=scanKnownCity(head.slice(0,200));
+if(date||part||place)
+  updateStoryClock({date:date,part:part,place:place},scriptKey,false);
+}
+function updateStoryClock(info,scriptKey,explicit){
+var clock=storyClock();
+var key=scriptKey||(S.progress?S.progress.scriptKey:"free");
+if(clock.scriptKey!==key){
+  clock.scriptKey=key; clock.date=""; clock.part="";
+  clock.place=""; clock.placeGeo=null;
+}
+var dateChanged=false;
+if(info.place&&(explicit||!clock.place
+   ||(info.date&&info.date!==clock.date))){
+  if(clock.place!==info.place){ clock.place=info.place; clock.placeGeo=null; }
+}
+if(info.part) clock.part=info.part;
+if(info.date&&parseDateStr(info.date)&&info.date!==clock.date){
+  if(explicit||!clock.date||info.date>clock.date){
+    clock.date=info.date; dateChanged=true;
+  }
+}
+save();
+if(dateChanged) onStoryDateChanged(key);
+else if(currentApp==="weather") RENDERERS.weather();
+}
+function storyLocalWeather(date){
+var g=generatedWeather(date);
+return {cond:g.cond,desc:WEATHER_CONDS[g.cond].name,temp:g.temp,
+  tempMin:null,tempMax:null,humidity:g.humidity,
+  rainProb:null,precip:null,source:"local"};
+}
+function resolveStoryPlaceGeo(place){
+var clock=storyClock();
+if(clock.placeGeo&&clock.placeGeo.name!==place) clock.placeGeo=null;
+if(clock.placeGeo) return Promise.resolve(clock.placeGeo);
+for(var i=0;i<REALWX_PRESETS.length;i++){
+  if(REALWX_PRESETS[i].name===place){
+    clock.placeGeo=REALWX_PRESETS[i]; save();
+    return Promise.resolve(clock.placeGeo);
+  }
+}
+return geocodeCity(place).then(function(results){
+  if(!results.length) return null;
+  clock.placeGeo={name:place,region:results[0].region,
+    lat:results[0].lat,lon:results[0].lon};
+  save();
+  return clock.placeGeo;
+}).catch(function(){ return null; });
+}
+function resolveStoryWeather(date,place){
+var local=storyLocalWeather(date);
+if(!place) return Promise.resolve(local);
+var today=todayStr();
+if(date<"1940-01-01"||date>addDaysStr(today,15)) return Promise.resolve(local);
+return resolveStoryPlaceGeo(place).then(function(geo){
+  if(!geo) return local;
+  var archive=date<addDaysStr(today,-5);
+  var url=archive
+    ?"https://archive-api.open-meteo.com/v1/archive?latitude="+geo.lat
+      +"&longitude="+geo.lon+"&start_date="+date+"&end_date="+date
+      +"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto"
+    :"https://api.open-meteo.com/v1/forecast?latitude="+geo.lat
+      +"&longitude="+geo.lon+"&start_date="+date+"&end_date="+date
+      +"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto";
+  return fetchJSONTimeout(url,12000).then(function(data){
+    var d=data&&data.daily;
+    if(!d||!Array.isArray(d.weather_code)
+       ||typeof d.weather_code[0]!=="number") return local;
+    var info=wmoInfo(d.weather_code[0],1);
+    var tMax=(typeof d.temperature_2m_max[0]==="number")
+      ?Math.round(d.temperature_2m_max[0]):null;
+    var tMin=(typeof d.temperature_2m_min[0]==="number")
+      ?Math.round(d.temperature_2m_min[0]):null;
+    var meta=WEATHER_CONDS[info.cond];
+    return {cond:info.cond,desc:info.desc,
+      temp:(tMax!==null&&tMin!==null)?Math.round((tMax+tMin)/2)
+        :(tMax!==null?tMax:local.temp),
+      tempMin:tMin,tempMax:tMax,
+      humidity:Math.round((meta.hum[0]+meta.hum[1])/2),
+      rainProb:(d.precipitation_probability_max
+        &&typeof d.precipitation_probability_max[0]==="number")
+        ?Math.round(d.precipitation_probability_max[0]):null,
+      precip:(d.precipitation_sum
+        &&typeof d.precipitation_sum[0]==="number")
+        ?Math.round(d.precipitation_sum[0]*10)/10:null,
+      source:archive?"archive":"forecast"};
+  }).catch(function(){ return local; });
+});
+}
+function storyWeatherAdvice(wx){
+if(wx.cond==="storm") return "雷雨天，盡量待在室內。";
+if(wx.cond==="rain") return "出門記得帶傘。";
+if(wx.cond==="snow") return "注意保暖，路面濕滑慢一點。";
+if(wx.cond==="fog") return "能見度低，出門慢一點。";
+var hi=(wx.tempMax!==null&&wx.tempMax!==undefined)?wx.tempMax:wx.temp;
+var lo=(wx.tempMin!==null&&wx.tempMin!==undefined)?wx.tempMin:wx.temp;
+if(hi>=32) return "注意防曬和補水。";
+if(lo<=10) return "加件外套保暖。";
+if(wx.cond==="sunny") return "適合出門走走。";
+return "";
+}
+function storyWeatherPushBody(date,place,wx){
+var tempText=(wx.tempMin!==null&&wx.tempMin!==undefined
+    &&wx.tempMax!==null&&wx.tempMax!==undefined)
+  ?wx.tempMin+"–"+wx.tempMax+"°C":wx.temp+"°C";
+var rainText="";
+if(wx.rainProb!==null&&wx.rainProb!==undefined)
+  rainText="，降雨機率 "+wx.rainProb+"%";
+else if(wx.precip) rainText="，預計降雨約 "+wx.precip+" mm";
+return wx.desc+"，"+tempText+rainText+"。"+storyWeatherAdvice(wx);
+}
+function onStoryDateChanged(key){
+var clock=storyClock(), date=clock.date, place=clock.place;
+if(!date) return;
+var seq=++storyWxSeq, changedAt=Date.now();
+resolveStoryWeather(date,place).then(function(wx){
+  if(seq!==storyWxSeq||storyClock().date!==date) return;
+  var manual=S.weather&&S.weather.date===todayStr()
+    &&S.weather.source==="manual"
+    &&(!S.weather.storyDate||S.weather.storyDate===date);
+  if(manual&&!S.weather.storyDate){ S.weather.storyDate=date; save(); }
+  var explicit=lastExplicitWeatherAt>=changedAt;
+  if(manual||explicit){
+    var cur=currentWeather();
+    wx={cond:cur.cond,desc:WEATHER_CONDS[cur.cond].name,temp:cur.temp,
+      tempMin:null,tempMax:null,humidity:cur.humidity,
+      rainProb:null,precip:null,source:manual?"manual":"script"};
+  }else{
+    setWeather(wx.cond,"script",wx.temp,wx.humidity);
+  }
+  if(typeof devLog==="function")
+    devLog("天氣","劇情日期 "+date+(place?" · "+place:"")+" · "+wx.desc
+      +" "+wx.temp+"°C（"+wx.source+"）");
+  maybePushStoryWeather(key,date,place,wx);
+  if(currentApp==="weather") RENDERERS.weather();
+});
+}
+function maybePushStoryWeather(key,date,place,wx){
+if(!S.weatherPush||S.weatherPush.enabled===false) return;
+var pushKey=key+"|"+date;
+if(S.weatherPush.pushedKeys.indexOf(pushKey)>=0) return;
+S.weatherPush.pushedKeys.push(pushKey);
+S.weatherPush.pushedKeys=S.weatherPush.pushedKeys.slice(-60);
+save();
+var title=(place?place+" · ":"")+storyDateLabel(date)+"天氣預報";
+var localBody=storyWeatherPushBody(date,place,wx);
+function deliver(body){
+  S.weatherPush.lastPush={key:pushKey,date:date,place:place,
+    title:title,body:body,ts:Date.now(),cond:wx.cond,source:wx.source};
+  save();
+  setTimeout(function(){
+    banner(title,body,"weather");
+    if(currentApp==="weather") RENDERERS.weather();
+  },900);
+}
+if(typeof apiConfigured==="function"&&apiConfigured("story")){
+  var dataText="劇情日期："+storyDateLabel(date)
+    +(place?"，地點："+place:"")+"。天氣："+wx.desc
+    +"，溫度："+((wx.tempMin!==null&&wx.tempMax!==null
+      &&wx.tempMin!==undefined&&wx.tempMax!==undefined)
+      ?wx.tempMin+"–"+wx.tempMax+"°C":wx.temp+"°C")
+    +((wx.rainProb!==null&&wx.rainProb!==undefined)
+      ?"，降雨機率 "+wx.rainProb+"%":"")
+    +(wx.precip?"，預計降雨約 "+wx.precip+" mm":"")+"。";
+  var ai=callChatAPI([
+    {role:"system",content:"你是小手機的天氣預報推送。用繁體中文寫一則友善簡短的推送正文（1-2句、60字內），像早上出門前的提醒：包含天氣與溫度，適時提醒帶傘或加外套。只能使用提供的數字，不要編造，不要加標題、引號或表情符號。"},
+    {role:"user",content:dataText}
+  ],{use:"story"});
+  var timeout=new Promise(function(resolve){
+    setTimeout(function(){ resolve(null); },9000);
+  });
+  Promise.race([ai,timeout]).then(function(text){
+    var body=String(text||"").replace(/\s+/g," ").trim().slice(0,120);
+    deliver(body||localBody);
+  }).catch(function(){ deliver(localBody); });
+}else{
+  deliver(localBody);
+}
+}
+/* player manually changed today's story weather: the stored push
+   for the current story date follows the player's version */
+function syncLastPushWithManual(){
+var push=S.weatherPush, clock=storyClock();
+if(clock.date&&S.weather&&S.weather.source==="manual"){
+  S.weather.storyDate=clock.date; save();
+}
+if(!push||!push.lastPush||!clock.date) return;
+if(push.lastPush.date!==clock.date) return;
+var cur=currentWeather();
+push.lastPush.body=storyWeatherPushBody(clock.date,clock.place,{
+  cond:cur.cond,desc:WEATHER_CONDS[cur.cond].name,temp:cur.temp,
+  tempMin:null,tempMax:null,rainProb:null,precip:null});
+push.lastPush.cond=cur.cond;
+push.lastPush.source="manual";
+save();
 }
 /* --- calendar --- */
 function calendarEventsOn(dateStr){
@@ -9242,11 +9883,27 @@ return "【行事曆】接下來的行程："+lines.slice(0,5).join("；")
 +"。劇情推進到相關時間時可以自然呼應，不要擅自改期。";
 }
 function refreshWeatherWidget(){
-var w=currentWeather(), meta=WEATHER_CONDS[w.cond];
 var ic=$("#ww-icon"), temp=$("#ww-temp"), cond=$("#ww-cond");
+if(S.realWeather&&S.realWeather.widget==="real"){
+var last=S.realWeather.last;
+if(last){
+var info=wmoInfo(last.code,last.isDay);
+if(ic){ ic.innerHTML=icon(info.icon,24); ic.style.background=info.grad;}
+if(temp) temp.textContent=last.temp+"°";
+if(cond) cond.textContent=last.placeName+" · "+info.desc;
+}else{
+if(ic){ ic.innerHTML=icon("cloud",24);
+  ic.style.background="linear-gradient(145deg,#8fd0f5,#4a90d9)";}
+if(temp) temp.textContent="--°";
+if(cond) cond.textContent=realWxBusy?"即時天氣抓取中…":"即時天氣";
+}
+maybeRealWxAutoFetch();
+}else{
+var w=currentWeather(), meta=WEATHER_CONDS[w.cond];
 if(ic){ ic.innerHTML=icon(meta.icon,24); ic.style.background=meta.grad;}
 if(temp) temp.textContent=w.temp+"°";
 if(cond) cond.textContent=meta.name+" · 濕度 "+w.humidity+"%";
+}
 var calIc=$("#ww-cal-icon");
 if(calIc) calIc.innerHTML=icon("calendar",24);
 var events=calendarEventsOn(todayStr());
@@ -9264,11 +9921,22 @@ var sourceLabel=w.source==="script"?"劇情指定的天氣"
 var forecast=[];
 for(var i=0;i<7;i++) forecast.push(weatherForDate(addDaysStr(todayStr(),i)));
 var todayEvents=calendarEventsOn(todayStr());
-body.innerHTML='<div class="card wx-today">'
+var clock=storyClock();
+var lastPush=S.weatherPush&&S.weatherPush.lastPush;
+body.innerHTML=realWeatherCardHTML()
++'<div class="sec-title">劇本世界天氣（餵給敘事）</div>'
++'<div class="card wx-today">'
 +'<div class="wx-big-ic" style="background:'+meta.grad+'">'+icon(meta.icon,46)+'</div>'
 +'<div class="wx-temp">'+w.temp+'°C</div>'
 +'<div style="font-size:19px;font-weight:800;margin-top:2px">'+meta.name+'</div>'
-+'<p class="muted" style="margin:6px 0 0">'+esc(dateLabel(w.date))+' · '+esc(sourceLabel)+'</p>'
++'<p class="muted" style="margin:6px 0 0">'
++(clock.date?esc(storyDateLabel(clock.date)
+  +(clock.part?STORY_PARTS[clock.part]:"")
+  +(clock.place?" · "+clock.place:"")):esc(dateLabel(w.date)))
++' · '+esc(sourceLabel)+'</p>'
++(lastPush&&clock.date&&lastPush.date===clock.date
+  ?'<div class="ok-box" style="text-align:left;margin-top:12px"><b>'
+    +esc(lastPush.title)+'</b><br>'+esc(lastPush.body)+'</div>':"")
 +'<div class="chips" style="justify-content:center;margin-top:13px">'
 +'<span class="chip">濕度 '+w.humidity+'%</span>'
 +'<span class="chip">風速 '+w.wind+' km/h</span>'
@@ -9281,7 +9949,7 @@ return '<button type="button" class="tab'+(w.cond===key?" on":"")+'" data-weathe
 +m.name+'</button>';
 }).join("")
 +'<button type="button" class="tab" data-weather-auto>恢復自動生成</button></div>'
-+'<p class="muted">切換後主畫面小工具會同步，AI 敘事也會照這個天氣寫；明天會回到自動生成的世界天氣，劇情也可以指定天氣。</p>'
++'<p class="muted">這是劇本裡的天氣：切換後 AI 敘事會照這個寫，主畫面小工具若選劇本天氣也會同步；上面的即時天氣是現實世界的，不影響劇情。劇情日期推進到新的一天時，會依劇情地點與日期推一則天氣預報通知（設定裡可關），你手動改的天氣會優先，推送內容也會跟著改。</p>'
 +'<div class="sec-title">未來七天預報</div>'
 +'<div class="card" style="padding-top:6px;padding-bottom:6px">'
 +forecast.map(function(f){
@@ -9307,6 +9975,7 @@ $$("[data-weather-set]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
 var key=btn.getAttribute("data-weather-set");
 setWeather(key,"manual");
+syncLastPushWithManual();
 toast("今天的天氣改成「"+WEATHER_CONDS[key].name+"」了");
 });
 });
@@ -9315,6 +9984,7 @@ if(autoBtn) autoBtn.addEventListener("click", function(){
 clearWeatherOverride();
 toast("已恢復自動生成的世界天氣");
 });
+bindRealWeatherCard(body);
 };
 var calCursor=null, calSelected=null, calEditingId=null;
 RENDERERS.calendar=function(){
@@ -12160,7 +12830,7 @@ RENDERERS.saves=function(){
     +'</div>'
     +'<div class="sec-title">存檔快照</div>'+slotsHTML
     +'<div class="sec-title">整機備份</div>'
-    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子與熱搜、故事寶盒、導入的劇本、世界書、角色卡、天氣、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子與熱搜、故事寶盒、導入的劇本、世界書、角色卡、天氣（劇本與即時地點）、劇情時間、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
@@ -12242,6 +12912,12 @@ RENDERERS.saves=function(){
         if(data.customAvatars===undefined) S.customAvatars={};
         if(data.checkPhoneThreshold===undefined) S.checkPhoneThreshold=60;
         if(data.weather===undefined) S.weather=null;
+        if(data.realWeather===undefined)
+          S.realWeather=defaultState().realWeather;
+        if(data.storyClock===undefined)
+          S.storyClock={scriptKey:"",date:"",part:"",place:"",placeGeo:null};
+        if(data.weatherPush===undefined)
+          S.weatherPush={enabled:true,pushedKeys:[],lastPush:null};
         if(data.calendarEvents===undefined) S.calendarEvents=[];
         if(data.wallets===undefined) S.wallets={};
         if(data.activeWalletKey===undefined) S.activeWalletKey="";
@@ -12331,6 +13007,18 @@ function devOverviewRows(){
   rows.push(["遊戲內日期",dateLabel(todayStr())]);
   rows.push(["世界天氣",WEATHER_CONDS[w.cond].name+" · "+w.temp+"°C · 濕度 "+w.humidity+"%"
     +(w.source==="script"?"（劇情指定）":w.source==="manual"?"（玩家設定）":"（自動生成）")]);
+  var clock=S.storyClock||{};
+  rows.push(["劇情時間",clock.date
+    ?(storyDateLabel(clock.date)+(clock.part?" "+STORY_PARTS[clock.part]:"")
+      +(clock.place?" · "+clock.place:"")):"尚未確定"]);
+  var rwLast=S.realWeather&&S.realWeather.last;
+  rows.push(["即時天氣",(S.realWeather?S.realWeather.place.name:"基隆")
+    +(rwLast?(" · "+rwLast.temp+"°C "+wmoInfo(rwLast.code,rwLast.isDay).desc
+      +" · 觀測 "+String(rwLast.observedAt||"").replace("T"," ")):" · 尚未抓取")
+    +"（小組件顯示"+(S.realWeather&&S.realWeather.widget==="real"?"即時":"劇本")+"）"]);
+  rows.push(["預報推送",(S.weatherPush&&S.weatherPush.enabled!==false?"開":"關")
+    +(S.weatherPush&&S.weatherPush.lastPush
+      ?" · 最近 "+S.weatherPush.lastPush.title:" · 尚未推送")]);
   var wk=currentWalletKey(), wallet=S.wallets&&S.wallets[wk];
   rows.push(["目前錢包",wallet
     ?((wallet.title||wk)+" · "+formatMoney(wallet.balance,wallet.currency))
@@ -12656,6 +13344,14 @@ RENDERERS.settings=function(){
     +'<button type="button" class="small-btn" data-open-app="themes">更換</button></div></div>'
 
     +bgmSettingsHTML()
+    +'<div class="sec-title">天氣</div>'
+    +'<div class="card"><b>桌面天氣小組件顯示</b>'
+    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">劇本天氣是故事世界裡的天氣，會餵給 AI 敘事；即時天氣是現實世界「'+esc(realWxPlace().name)+'」的天氣（Open-Meteo，免金鑰），兩者分開、互不影響。即時天氣的地點在天氣 app 裡改，預設基隆。</p>'
+    +'<div class="tabs" style="margin-bottom:2px">'
+    +'<button type="button" class="tab'+(S.realWeather.widget!=="real"?" on":"")+'" data-realwx-widget="story" aria-pressed="'+(S.realWeather.widget!=="real")+'">劇本天氣</button>'
+    +'<button type="button" class="tab'+(S.realWeather.widget==="real"?" on":"")+'" data-realwx-widget="real" aria-pressed="'+(S.realWeather.widget==="real")+'">即時天氣</button></div>'
+    +'<div class="switch-row" style="border-bottom:0;padding-bottom:2px"><span class="sr-main"><b>劇情天氣預報推送</b><div class="muted">主線劇情日期推進到新的一天（例如劇情跑到隔天早上）時，依劇情地點與那天的日期推一則當日天氣預報通知，同一劇情日期只推一次，點通知進天氣 app。推送的天氣跟劇本天氣是同一份，你手動改過就以你改的為準。</div></span>'
+    +'<button type="button" class="toggle'+(S.weatherPush.enabled!==false?" on":"")+'" id="set-weather-push" aria-label="劇情天氣預報推送開關" aria-pressed="'+(S.weatherPush.enabled!==false)+'"><i></i></button></div></div>'
     +'<div class="sec-title">下載與備份</div>'
     +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">把整台小手機下載成一個 HTML 檔，存到手機後離線也能開。進度存在開啟它的瀏覽器本機。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="set-download">'+icon("download",17)+'下載單檔版到手機</button>'
@@ -12670,6 +13366,23 @@ RENDERERS.settings=function(){
     +'<button type="button" class="btn danger" id="set-reset">清除全部資料</button></div>'
     +'<p class="muted" style="text-align:center;margin-top:18px">Kitsukiss · 單檔離線版</p>';
 
+  $$("[data-realwx-widget]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      S.realWeather.widget=btn.getAttribute("data-realwx-widget")==="real"?"real":"story";
+      save(); refreshWeatherWidget();
+      if(S.realWeather.widget==="real"&&realWxStale()) fetchRealWeather(false);
+      RENDERERS.settings();
+      toast(S.realWeather.widget==="real"
+        ?"桌面小組件改顯示即時天氣（"+realWxPlace().name+"）"
+        :"桌面小組件改顯示劇本天氣");
+    });
+  });
+  var wxPushToggle=$("#set-weather-push",body);
+  if(wxPushToggle) wxPushToggle.addEventListener("click", function(){
+    S.weatherPush.enabled=S.weatherPush.enabled===false;
+    save(); RENDERERS.settings();
+    toast(S.weatherPush.enabled?"劇情天氣預報推送已開啟":"劇情天氣預報推送已關閉");
+  });
   bindThresholdControls(body, null);
   bindProactiveSettings(body, function(){ RENDERERS.settings(); });
   bindBgmPanel(body);
