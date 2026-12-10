@@ -1032,7 +1032,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.10-api-split";
+var APP_BUILD = "2026.12.10-bgm";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -1137,6 +1137,7 @@ var LS_KEY = "xiao-shou-ji-wen-you-ji-v1";
 function defaultState(){
   return {
     theme:"lilac", charName:"答疑助手", sound:true, notifySound:true,
+    bgm:{enabled:false, volume:0.5, mode:"daily-piano"},
     showThink:true, thinkOpen:false,
     wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
     fontChoice:"default", customFont:null,
@@ -1315,6 +1316,12 @@ function normalizeExtraState(){
   if(!S.messages||typeof S.messages!=="object") S.messages={};
   if(!S.unread||typeof S.unread!=="object") S.unread={};
   S.notifySound=S.notifySound!==false;
+  /* 氛圍音樂 BGM: off by default; mode is a track id or "shuffle"
+     (validated against the track list when the BGM code loads) */
+  if(!S.bgm||typeof S.bgm!=="object"||Array.isArray(S.bgm)) S.bgm={enabled:false,volume:0.5,mode:"daily-piano"};
+  S.bgm={ enabled:!!S.bgm.enabled,
+    volume:(typeof S.bgm.volume==="number"&&isFinite(S.bgm.volume))?clamp(S.bgm.volume,0,1):0.5,
+    mode:(typeof S.bgm.mode==="string"&&/^[a-z-]+$/.test(S.bgm.mode))?S.bgm.mode:"daily-piano" };
   S.showThink=S.showThink!==false;
   S.thinkOpen=!!S.thinkOpen;
   S.petEnabled=S.petEnabled!==false;
@@ -3749,6 +3756,9 @@ $("#wall-lock").classList.add("wall-off");
 homeEl.classList.remove("hidden");
 homeEl.removeAttribute("inert"); homeEl.removeAttribute("aria-hidden");
 renderHome();
+/* unlocking is the user gesture iOS needs before audio may play:
+   if 氛圍音樂 was left on, it starts as the home screen appears */
+if(typeof bgmOnUnlock==="function") bgmOnUnlock();
 }
 $("#boot").addEventListener("click", showLock);
 /* splash runs about two seconds, then leaves and hands over to the
@@ -5998,18 +6008,19 @@ var HELP_KB=[
 {keys:["自由文遊"],a:"自由文遊在桌面第二頁「自由文遊」：輸入你想做的事或點選項，故事就往下寫；接了自己的 API 會用你的模型敘事，沒接就用本機敘事。最上面可以選要掛哪本世界書。"},
 {keys:["主線","模擬器","劇本列表"],a:"劇本都在桌面第一頁「主線」（底部 Dock 也有）：內建劇本和你導入的劇本都在列表裡，點「開始」就能玩，進行中的會顯示回合數。新建或導入劇本點列表最上面的入口。"},
 {keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。每個聯絡人旁邊有「詳情」，裡面可以標記攻略對象、換他的頭像。"},
-{keys:["聽歌","音樂","歌曲"],a:"聽歌在桌面第一頁「聽歌」（底部 Dock 也有），點歌單裡的歌就能播。聲音開關在「設定」的「一般」裡。"},
+{keys:["氛圍音樂","背景音樂","bgm","白噪音","粉紅噪音","雨聲","海浪","噪音"],a:"氛圍音樂在桌面第二頁「設定」往下滑的「氛圍音樂」區：開關預設關，自己打開才播；下面有五首氛圍曲（日常鋼琴、雨夜安靜、夢幻、空靈、治癒）和四種白噪音（白噪音、粉紅噪音、雨聲、海浪），點任一首就播那首並循環，也可以選「隨機輪播」，音量在同一區調。聽歌 app 下面也有同一區，可以看目前曲目、暫停和切換。開著的時候解鎖進桌面就會開始播，切到背景或鎖屏可能被系統暫停，回到前景會自動續播。音樂是線上串流，離線單檔版沒有音樂檔時會提示並自動關閉，其他功能照常。"},
+{keys:["聽歌","音樂","歌曲"],a:"聽歌在桌面第一頁「聽歌」（底部 Dock 也有），點歌單裡的歌就能播本機合成曲；往下滑還有「氛圍音樂」區（五首氛圍曲＋白噪音、雨聲、海浪），可以看目前曲目、暫停和切換，開關和音量也在那裡，設定裡也有同一區。"},
 {keys:["家園"],a:"家園在桌面第一頁「家園」：可以餵小熊吃布丁、澆花、關燈看星星、一起休息，親密度和精力會跟著變。"},
 {keys:["外出","郵票"],a:"外出在桌面第二頁「外出」：點一個地點出去走走，心情會變好，去過的地方會收集成郵票。"},
 {keys:["遊戲","抽籤","扭蛋"],a:"小遊戲在桌面第一頁「遊戲大廳」：抽籤、扭蛋、猜數字都在裡面。"},
 {keys:["電話","打電話","撥號"],a:"電話在桌面第一頁「電話」：上面「快速撥號」點角色名字就能打給他，或用下面的撥號盤輸入號碼。"},
 {keys:["下載","單檔","離線"],a:"下載單檔版在「設定」的「下載與備份」區，點「下載單檔版到手機」會存一個 HTML 檔，之後用瀏覽器打開就能離線玩（不要停在檔案預覽畫面）。"},
 {keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
-{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」的「一般」區：「音樂聲音」管聽歌和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）。兩個開關分開，關掉提示音就完全安靜。"},
+{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關。三個互不影響。"},
 {keys:["改名字","角色名字","換名字"],a:"改我的名字在桌面第二頁「主題工坊」最下面的「角色名字」：輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換。"},
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本、世界書、角色卡都在裡面，往下滑就能看到各區。"},
-{keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有角色主動訊息、音樂聲音、消息提示音、主線桌寵與思考鏈開關、主題、下載與備份和危險區。"},
+{keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有查手機門檻、角色主動訊息、音樂聲音與消息提示音、氛圍音樂開關與曲目、主線桌寵與思考鏈開關、主題、下載與備份、開發者和危險區。"},
 {keys:["天氣","天氣預報","下雨","晴天"],a:"天氣在桌面第二頁「天氣」，主畫面最上面的小組件堆疊上下滑一下，就能翻到天氣那張：每天會自動生成世界內的天氣和未來七天預報，劇情可以指定或改變天氣，你也可以在天氣 app 手動切換今天的天氣。AI 敘事會帶入目前天氣。"},
 {keys:["行事曆","日曆","行程","新增行程"],a:"行事曆在桌面第二頁「行事曆」：月曆上點某一天，就能看當天行程、新增或編輯刪除自己的行程；劇情約好的事會自動塞進行事曆並通知，今天的行程會顯示在主畫面小組件堆疊的天氣那張右邊（上下滑小組件就能翻過去）。"},
 {keys:["錢包","餘額","收支","起始金額","錢不夠"],a:"錢包在桌面第二頁「錢包」：每個劇本都有自己的錢包，餘額和收支紀錄分開存，不跨劇本共用，自由文遊也有自己的。開始劇本前會先依主角身分推斷起始金額（藝人、總裁給高額，學生、打工族給小額），顯示給你確認或修改；劇情收入和花費會記進收支紀錄，錢不夠的選項會標示不足並擋下。其他劇本的錢包可以在錢包 app 切換唯讀回顧。"},
@@ -8424,6 +8435,289 @@ RENDERERS.calendar();
 });
 };
 
+/* ---------- 氛圍音樂 BGM (streamed from bgm/ next to index.html) ----------
+   Nine loopable tracks served alongside the phone (not baked into
+   this file, so the single-file offline build stays small): five
+   Kevin MacLeod ambience pieces (CC BY 4.0, credited in the panel)
+   and four synthesized noise / nature sounds (no licence issue).
+   Off by default; the player turns it on in 設定 (or 聽歌, same
+   panel). iOS only allows audio after a user gesture, so playback
+   starts from the unlock tap / toggle tap / track tap and never
+   tries to autoplay cold; if the system pauses it in the
+   background, returning to the foreground resumes it (unless the
+   player paused it on purpose). Volume is independent of the
+   message chime, which keeps its own WebAudio path. If the files
+   are missing (offline single file, no network) the panel shows a
+   friendly note and the switch turns itself back off — the rest
+   of the phone is unaffected. */
+var BGM_TRACKS=[
+  {id:"daily-piano", group:"氛圍曲", name:"日常鋼琴", title:"Gymnopedie No 1", file:"bgm/daily-piano.mp3", desc:"慢慢的鋼琴，像日常午後", grad:"linear-gradient(145deg,#ffd9ec,#f58fb1)"},
+  {id:"rainy-night", group:"氛圍曲", name:"雨夜安靜", title:"Meditation Impromptu 01", file:"bgm/rainy-night.mp3", desc:"安靜的夜，適合睡前劇情", grad:"linear-gradient(145deg,#8fa8c8,#5a7099)"},
+  {id:"dreamy", group:"氛圍曲", name:"夢幻", title:"Floating Cities", file:"bgm/dreamy.mp3", desc:"漂浮感，像在雲上散步", grad:"linear-gradient(145deg,#a8c8f5,#6a7fd7)"},
+  {id:"ethereal", group:"氛圍曲", name:"空靈", title:"Dream Culture", file:"bgm/ethereal.mp3", desc:"空靈遼遠，奇幻場景很搭", grad:"linear-gradient(145deg,#c9b8f5,#8b6bb8)"},
+  {id:"healing", group:"氛圍曲", name:"治癒", title:"Deliberate Thought", file:"bgm/healing.mp3", desc:"溫柔治癒，慢慢呼吸", grad:"linear-gradient(145deg,#b8ecd9,#2ea8a0)"},
+  {id:"white-noise", group:"白噪音", name:"白噪音", title:"", file:"bgm/white-noise.mp3", desc:"均勻的沙沙聲，遮住雜音", grad:"linear-gradient(145deg,#d9d9e3,#8a8a99)"},
+  {id:"pink-noise", group:"白噪音", name:"粉紅噪音", title:"", file:"bgm/pink-noise.mp3", desc:"比白噪音柔和、低沉一點", grad:"linear-gradient(145deg,#f5c8d8,#d97a9e)"},
+  {id:"rain", group:"白噪音", name:"雨聲", title:"", file:"bgm/rain.mp3", desc:"窗外下雨的聲音", grad:"linear-gradient(145deg,#8fd0f5,#4a90d9)"},
+  {id:"ocean", group:"白噪音", name:"海浪", title:"", file:"bgm/ocean.mp3", desc:"海浪一波一波靠岸", grad:"linear-gradient(145deg,#7fd8d4,#2e9eb8)"}
+];
+var bgmAudio=null, bgmCtx=null, bgmGain=null, bgmCurrentId=null;
+var bgmStatus="off"; /* off | loading | playing | paused | waiting | error */
+var bgmErrorText="", bgmGesture=false, bgmPausedByUser=false, bgmLoadToken=0;
+function bgmTrackById(id){
+  var f=null; BGM_TRACKS.forEach(function(t){ if(t.id===id) f=t; }); return f;
+}
+function bgmState(){
+  if(!S.bgm||typeof S.bgm!=="object"||Array.isArray(S.bgm))
+    S.bgm={enabled:false,volume:0.5,mode:"daily-piano"};
+  S.bgm.enabled=!!S.bgm.enabled;
+  if(typeof S.bgm.volume!=="number"||!isFinite(S.bgm.volume)) S.bgm.volume=0.5;
+  S.bgm.volume=clamp(S.bgm.volume,0,1);
+  if(S.bgm.mode!=="shuffle"&&!bgmTrackById(S.bgm.mode)) S.bgm.mode="daily-piano";
+  return S.bgm;
+}
+function bgmRandomId(excludeId){
+  var pool=BGM_TRACKS.filter(function(t){ return t.id!==excludeId; });
+  return pool[Math.floor(Math.random()*pool.length)].id;
+}
+function bgmRefreshUI(){
+  if(typeof currentApp==="undefined") return;
+  var id=currentApp;
+  if((id!=="settings"&&id!=="music")||!RENDERERS[id]) return;
+  var body=panelBody(id), top=body?body.scrollTop:0;
+  RENDERERS[id]();
+  body=panelBody(id); if(body) body.scrollTop=top;
+}
+function bgmApplyVolume(){
+  var v=bgmState().volume;
+  if(bgmGain){ try{ bgmGain.gain.value=v; }catch(e){} }
+  else if(bgmAudio){ try{ bgmAudio.volume=v; }catch(e){} }
+}
+function bgmEnsureGraph(){
+  /* iPhone Safari ignores HTMLAudioElement.volume (hardware buttons
+     only), so route through a GainNode to make the slider work.
+     The files are same-origin (bgm/ next to index.html), so there
+     is no CORS taint; without WebAudio we fall back to element
+     volume (desktop / Android). */
+  if(bgmGain||!bgmAudio){ bgmApplyVolume(); return; }
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) throw new Error("no webaudio");
+    bgmCtx=new AC();
+    var src=bgmCtx.createMediaElementSource(bgmAudio);
+    bgmGain=bgmCtx.createGain();
+    src.connect(bgmGain); bgmGain.connect(bgmCtx.destination);
+    bgmAudio.volume=1;
+  }catch(e){ bgmCtx=null; bgmGain=null; }
+  bgmApplyVolume();
+}
+function bgmEnsureAudio(){
+  if(bgmAudio) return bgmAudio;
+  var a=new Audio();
+  a.preload="auto"; a.loop=true;
+  a.addEventListener("playing",function(){
+    if(bgmState().enabled&&!bgmPausedByUser){
+      bgmStatus="playing"; bgmErrorText=""; bgmRefreshUI();
+    }
+  });
+  a.addEventListener("pause",function(){
+    if(bgmStatus==="playing"&&bgmState().enabled){
+      bgmStatus=bgmPausedByUser?"paused":"waiting"; bgmRefreshUI();
+    }
+  });
+  a.addEventListener("ended",function(){
+    if(bgmState().enabled&&bgmState().mode==="shuffle"&&!bgmPausedByUser)
+      bgmStart(bgmRandomId(bgmCurrentId));
+  });
+  a.addEventListener("error",function(){ bgmHandleError(); });
+  bgmAudio=a; return a;
+}
+function bgmHandleError(){
+  var st=bgmState();
+  if(!st.enabled||bgmStatus==="error"||!bgmCurrentId) return;
+  st.enabled=false; save();
+  bgmStatus="error"; bgmPausedByUser=false;
+  bgmErrorText="音樂檔載入不到（離線單檔版沒有 bgm 音樂檔，或網路不通），氛圍音樂已先關閉；其他功能照常。連上網、用線上版再打開試試。";
+  try{ if(bgmAudio) bgmAudio.pause(); }catch(e){}
+  devLog("錯誤","氛圍音樂載入失敗，已自動關閉");
+  toast("氛圍音樂載入不到，已先關閉（離線單檔沒有音樂檔）");
+  bgmRefreshUI();
+}
+function bgmHandlePlayReject(err,token){
+  if(token!==bgmLoadToken||!bgmState().enabled) return;
+  var name=err&&err.name;
+  if(name==="NotAllowedError"){ bgmStatus="waiting"; bgmRefreshUI(); return; }
+  if(name==="AbortError") return; /* src swapped / paused mid-load */
+  bgmHandleError();
+}
+function bgmStart(id){
+  var st=bgmState(); if(!st.enabled) return;
+  var track=bgmTrackById(id)||BGM_TRACKS[0];
+  var a=bgmEnsureAudio(); bgmEnsureGraph();
+  if(bgmCtx&&bgmCtx.state==="suspended"){ try{ bgmCtx.resume(); }catch(e){} }
+  if(bgmCurrentId!==track.id){ bgmCurrentId=track.id; a.src=track.file; }
+  a.loop=st.mode!=="shuffle";
+  bgmApplyVolume();
+  bgmStatus="loading"; bgmErrorText="";
+  var token=++bgmLoadToken, p=null;
+  try{ p=a.play(); }catch(e){ bgmHandlePlayReject(e,token); return; }
+  if(p&&typeof p.catch==="function")
+    p.catch(function(err){ bgmHandlePlayReject(err,token); });
+  bgmRefreshUI();
+}
+function bgmMaybeStart(){
+  var st=bgmState();
+  if(!st.enabled||bgmPausedByUser||bgmStatus==="error"||!bgmGesture) return;
+  if(typeof unlocked!=="undefined"&&!unlocked) return;
+  if(bgmAudio&&!bgmAudio.paused&&bgmStatus==="playing") return;
+  bgmStart(st.mode==="shuffle"?(bgmCurrentId||bgmRandomId(null)):st.mode);
+}
+function bgmOnUnlock(){ bgmGesture=true; bgmMaybeStart(); }
+["pointerdown","touchend","click","keydown"].forEach(function(type){
+  document.addEventListener(type,function(){
+    var first=!bgmGesture; bgmGesture=true;
+    if(first||bgmStatus==="waiting") bgmMaybeStart();
+  },{capture:true,passive:true});
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden) return;
+  if(bgmCtx&&bgmCtx.state==="suspended"){ try{ bgmCtx.resume(); }catch(e){} }
+  bgmMaybeStart();
+});
+function bgmSetEnabled(on){
+  var st=bgmState(); st.enabled=!!on; save();
+  if(on){
+    bgmPausedByUser=false; bgmErrorText=""; bgmGesture=true;
+    bgmStart(st.mode==="shuffle"?bgmRandomId(bgmCurrentId):st.mode);
+  }else{
+    bgmPausedByUser=false; bgmStatus="off"; bgmErrorText="";
+    if(bgmAudio){ try{ bgmAudio.pause(); }catch(e){} }
+    toast("氛圍音樂已關閉");
+    bgmRefreshUI();
+  }
+}
+function bgmSelectMode(mode){
+  var st=bgmState();
+  st.mode=(mode==="shuffle"||bgmTrackById(mode))?mode:"daily-piano";
+  st.enabled=true; save();
+  bgmPausedByUser=false; bgmGesture=true; bgmErrorText="";
+  bgmStart(st.mode==="shuffle"?bgmRandomId(bgmCurrentId):st.mode);
+}
+function bgmTogglePause(){
+  var st=bgmState();
+  if(!st.enabled){ bgmSetEnabled(true); return; }
+  if(bgmAudio&&!bgmAudio.paused){
+    bgmPausedByUser=true; bgmStatus="paused";
+    try{ bgmAudio.pause(); }catch(e){}
+    bgmRefreshUI();
+  }else{
+    bgmPausedByUser=false; bgmGesture=true;
+    bgmStart(bgmCurrentId||(st.mode==="shuffle"?bgmRandomId(null):st.mode));
+  }
+}
+function bgmNext(){
+  var st=bgmState(); if(!st.enabled) return;
+  bgmPausedByUser=false; bgmGesture=true;
+  if(st.mode==="shuffle"){ bgmStart(bgmRandomId(bgmCurrentId)); return; }
+  var idx=0;
+  BGM_TRACKS.forEach(function(t,i){ if(t.id===bgmCurrentId) idx=i; });
+  var next=BGM_TRACKS[(idx+1)%BGM_TRACKS.length];
+  st.mode=next.id; save(); bgmStart(next.id);
+}
+function bgmSyncFromState(){
+  /* after a backup import / full reset: match the audio element to
+     the restored switch without blasting music mid-import — an
+     enabled restore starts on the next tap or unlock instead */
+  var st=bgmState();
+  bgmPausedByUser=false;
+  if(!st.enabled){
+    bgmStatus="off"; bgmErrorText="";
+    if(bgmAudio){ try{ bgmAudio.pause(); }catch(e){} }
+  }else if(bgmStatus==="error"){ bgmStatus="waiting"; bgmErrorText=""; }
+}
+function bgmNowText(){
+  var st=bgmState(), cur=bgmTrackById(bgmCurrentId);
+  if(bgmStatus==="error") return bgmErrorText;
+  if(!st.enabled) return "目前關閉。打開開關，或直接點下面任一首就會開始播。";
+  if(bgmStatus==="playing"&&cur)
+    return "播放中："+cur.name+(st.mode==="shuffle"?"（隨機輪播）":"（循環播放）");
+  if(bgmStatus==="loading") return "載入中…"+(cur?"（"+cur.name+"）":"");
+  if(bgmStatus==="paused"&&cur) return "已暫停："+cur.name;
+  if(bgmStatus==="waiting")
+    return "已開啟，點一下畫面就會開始播（瀏覽器規定要先互動才能出聲）。";
+  return "已開啟，解鎖進入桌面後開始播。";
+}
+function bgmTrackRowHTML(t){
+  var st=bgmState(), selected=st.mode===t.id;
+  var playing=selected&&bgmStatus==="playing"&&bgmCurrentId===t.id;
+  return '<button type="button" class="track-row'+(selected?" playing":"")+'" data-bgm-track="'+t.id+'" aria-pressed="'+selected+'">'
+    +'<span class="tr-ic" style="background:'+t.grad+'">'+icon("music",22)+'</span>'
+    +'<span style="flex:1;min-width:0"><span class="tr-name" style="font-weight:800;display:block">'+esc(t.name)
+    +(t.title?' <span class="muted" style="font-weight:400;font-size:12px">'+esc(t.title)+'</span>':"")+'</span>'
+    +'<span class="muted">'+esc(t.desc)+'</span></span>'
+    +(playing?'<span class="eq"><i></i><i></i><i></i></span>'
+      :selected?'<span class="chip">已選</span>':"")
+    +'</button>';
+}
+function bgmPanelHTML(){
+  var st=bgmState(), vol=Math.round(st.volume*100);
+  var isPlaying=bgmStatus==="playing"&&!!bgmAudio&&!bgmAudio.paused;
+  var shuffleOn=st.mode==="shuffle";
+  return '<div class="card" style="padding-top:6px;padding-bottom:6px">'
+    +'<div class="switch-row"><span class="sr-main"><b>氛圍音樂</b>'
+    +'<div class="muted">背景循環播放，玩主線、聊天時都能聽；跟消息提示音分開，音量各自獨立。預設關閉，自己打開才播。</div></span>'
+    +'<button type="button" class="toggle'+(st.enabled?" on":"")+'" data-bgm-toggle aria-label="氛圍音樂開關" aria-pressed="'+!!st.enabled+'"><i></i></button></div>'
+    +'<p class="muted" style="margin:10px 2px 4px;line-height:1.7" data-bgm-status>'+esc(bgmNowText())+'</p>'
+    +(st.enabled
+      ? '<div class="row" style="flex-wrap:wrap;margin:6px 0 2px">'
+        +'<button type="button" class="btn soft" data-bgm-pause>'+icon(isPlaying?"pause":"play",17)+(isPlaying?"暫停":"繼續播放")+'</button>'
+        +'<button type="button" class="btn soft" data-bgm-next>下一首</button></div>'
+      : "")
+    +'<div class="row" style="align-items:center;gap:10px;margin-top:8px"><b style="flex:0 0 auto">音量</b>'
+    +'<input type="range" min="0" max="100" step="1" value="'+vol+'" data-bgm-volume aria-label="氛圍音樂音量" style="flex:1;min-width:0">'
+    +'<span class="chip" data-bgm-vol-val>'+vol+'%</span></div>'
+    +'<div class="sec-title" style="margin-top:14px">氛圍曲</div>'
+    +BGM_TRACKS.filter(function(t){ return t.group==="氛圍曲"; }).map(bgmTrackRowHTML).join("")
+    +'<div class="sec-title" style="margin-top:14px">白噪音</div>'
+    +BGM_TRACKS.filter(function(t){ return t.group==="白噪音"; }).map(bgmTrackRowHTML).join("")
+    +'<button type="button" class="track-row'+(shuffleOn?" playing":"")+'" data-bgm-track="shuffle" aria-pressed="'+shuffleOn+'">'
+    +'<span class="tr-ic" style="background:linear-gradient(145deg,#ff9ec7,#b388e8)">'+icon("sparkles",22)+'</span>'
+    +'<span style="flex:1;min-width:0"><span class="tr-name" style="font-weight:800;display:block">隨機輪播</span>'
+    +'<span class="muted">九首裡隨機換，播完自動下一首</span></span>'
+    +(shuffleOn&&bgmStatus==="playing"?'<span class="eq"><i></i><i></i><i></i></span>'
+      :shuffleOn?'<span class="chip">已選</span>':"")
+    +'</button>'
+    +'<p class="muted" style="margin:12px 2px 8px;line-height:1.7">點任一首就播那首並循環。切到背景或鎖屏時系統可能暫停，回到前景會自動續播。音樂是線上串流，離線單檔版沒有音樂檔時會提示並自動關閉，其他功能照常。</p>'
+    +'<p class="muted" style="margin:0 2px 8px;font-size:11.5px">音樂：Kevin MacLeod (incompetech.com) · CC BY 4.0</p>'
+    +'</div>';
+}
+function bgmSettingsHTML(){
+  return '<div class="sec-title">氛圍音樂</div>'+bgmPanelHTML();
+}
+function bindBgmPanel(body){
+  var tog=$("[data-bgm-toggle]",body);
+  if(tog) tog.addEventListener("click",function(){ bgmSetEnabled(!bgmState().enabled); });
+  var pauseBtn=$("[data-bgm-pause]",body);
+  if(pauseBtn) pauseBtn.addEventListener("click",bgmTogglePause);
+  var nextBtn=$("[data-bgm-next]",body);
+  if(nextBtn) nextBtn.addEventListener("click",bgmNext);
+  $$("[data-bgm-track]",body).forEach(function(btn){
+    btn.addEventListener("click",function(){
+      bgmSelectMode(btn.getAttribute("data-bgm-track"));
+    });
+  });
+  var vol=$("[data-bgm-volume]",body);
+  if(vol){
+    vol.addEventListener("input",function(){
+      bgmState().volume=clamp(Number(vol.value)/100,0,1);
+      bgmApplyVolume();
+      var lab=$("[data-bgm-vol-val]",body);
+      if(lab) lab.textContent=vol.value+"%";
+    });
+    vol.addEventListener("change",function(){ save(); });
+  }
+}
+
 /* ---------- 音樂 (WebAudio, generated locally) ---------- */
 var TRACKS=[
   {name:"小店午後", desc:"輕快的木吉他旋律", grad:"linear-gradient(145deg,#ffd98f,#f0a84a)", notes:[523,587,659,784,659,587,523,440]},
@@ -8490,13 +8784,16 @@ RENDERERS.music=function(){
         +'<span class="muted">'+esc(t.desc)+'</span></span>'
         +(isPlaying?'<span class="eq"><i></i><i></i><i></i></span>':"")+'</button>';
     }).join("")
-    +'<p class="muted">音樂由手機本機即時合成，離線也能聽。劇本也能觸發播放。</p>';
+    +'<p class="muted">上面的歌單由手機本機即時合成，離線也能聽。劇本也能觸發播放。</p>'
+    +'<div class="sec-title">氛圍音樂</div>'
+    +bgmPanelHTML();
   var playBtn=$("#music-play",body), stopBtn=$("#music-stop",body);
   if(playBtn) playBtn.addEventListener("click", function(){ playTrack(current); });
   if(stopBtn) stopBtn.addEventListener("click", function(){ stopMusic(); RENDERERS.music(); });
   $$("[data-track]",body).forEach(function(btn){
     btn.addEventListener("click", function(){ playTrack(TRACKS[Number(btn.getAttribute("data-track"))]); });
   });
+  bindBgmPanel(body);
 };
 </script>
 <script>
@@ -10664,6 +10961,7 @@ RENDERERS.saves=function(){
         wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; checkSelectedId=null;
         save(); applyTheme(); renderHome();
         loadCustomFontFromStorage();
+        if(typeof bgmSyncFromState==="function") bgmSyncFromState();
         toast("備份已導入"); RENDERERS.saves();
       }catch(err){ toast("備份檔案格式不對，導入失敗"); }
     };
@@ -11025,7 +11323,7 @@ RENDERERS.settings=function(){
     +proactiveSettingsHTML()
     +'<div class="sec-title">一般</div>'
     +'<div class="card" style="padding-top:6px;padding-bottom:6px">'
-    +'<div class="switch-row"><span class="sr-main"><b>音樂聲音</b><div class="muted">聽歌與劇本觸發的音樂</div></span>'
+    +'<div class="switch-row"><span class="sr-main"><b>音樂聲音</b><div class="muted">聽歌的本機合成曲與劇本觸發的音樂（氛圍音樂有自己的開關，在下面）</div></span>'
     +'<button type="button" class="toggle'+(S.sound?" on":"")+'" id="set-sound" aria-label="音樂聲音開關"><i></i></button></div>'
     +'<div class="switch-row"><span class="sr-main"><b>消息提示音</b><div class="muted">新訊息與通知進來時輕輕響一聲，正在看該聊天室時會更小聲</div></span>'
     +'<button type="button" class="toggle'+(S.notifySound!==false?" on":"")+'" id="set-notify-sound" aria-label="消息提示音開關" aria-pressed="'+(S.notifySound!==false)+'"><i></i></button></div>'
@@ -11038,6 +11336,7 @@ RENDERERS.settings=function(){
     +'<div class="switch-row" style="border-bottom:0"><span class="sr-main"><b>主題（鎖屏／桌布／圖標／字體）</b><div class="muted">鎖屏：'+esc(wallLabel(S.wallLock))+' · 桌布：'+esc(wallLabel(S.wallHome))+'</div></span>'
     +'<button type="button" class="small-btn" data-open-app="themes">更換</button></div></div>'
 
+    +bgmSettingsHTML()
     +'<div class="sec-title">下載與備份</div>'
     +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">把整台小手機下載成一個 HTML 檔，存到手機後離線也能開。進度存在開啟它的瀏覽器本機。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="set-download">'+icon("download",17)+'下載單檔版到手機</button>'
@@ -11054,6 +11353,7 @@ RENDERERS.settings=function(){
 
   bindThresholdControls(body, null);
   bindProactiveSettings(body, function(){ RENDERERS.settings(); });
+  bindBgmPanel(body);
   function readApiFields(){
     return {
       name:$("#api-name",body).value.trim(),
@@ -11230,6 +11530,7 @@ RENDERERS.settings=function(){
     weiboView="feed"; weiboQuery=""; weiboCommentId=null; weiboDraft="";
     wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; toolboxMsg=null; checkSelectedId=null;
     stopMusic();
+    if(typeof bgmSyncFromState==="function") bgmSyncFromState();
     closeApp(); toast("已清除全部資料，回到剛開機的樣子");
   });
 };
