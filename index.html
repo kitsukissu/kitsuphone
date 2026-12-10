@@ -7,6 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#4a3550">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,11 +19,25 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
 html{background:var(--backdrop,#5d4066);transition:background-color .45s ease}
-:root{--backdrop:#5d4066;--strip:0px;--sab-eff:max(calc(var(--sab) - var(--strip)),0px);--app-font:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;--sat:0px;--sab:0px}
+:root{--backdrop:#5d4066;--sab-eff:var(--sab);--app-font:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;--sat:0px;--sab:0px}
 /* full-bleed on a real phone: the device safe areas are real and the
    layout must clear them; inside the desktop frame they stay 0 */
 @media(max-width:560px){:root{--sat:env(safe-area-inset-top,0px);--sab:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}}
-body{font-family:var(--app-font);background:var(--backdrop,#241a2e);transition:background-color .45s ease;color:#3d2c46;display:flex;flex-direction:column;height:100vh;height:100dvh;height:var(--app-h,100dvh);overflow:hidden;position:fixed;inset:0;touch-action:manipulation}
+body{font-family:var(--app-font);background:var(--backdrop,#241a2e);transition:background-color .45s ease;color:#3d2c46;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;position:fixed;inset:0;touch-action:manipulation}
+/* iOS standalone bottom band: with black-translucent + viewport-fit=cover
+   the installed app launches with a layout viewport one top safe-area
+   inset short of the glass (e.g. innerHeight 812 on a 402x874 screen,
+   sat 62), and nothing paints in the strip left at the bottom. A root
+   sized 100dvh / 100% / a JS-measured innerHeight matches that short
+   viewport, so iOS keeps it short for the whole session; a root sized
+   100vh (the large viewport, already the full screen height at launch)
+   makes iOS grow the app to the full screen within about a second.
+   So: never pin the root height from JS measurements here, and size
+   html+body with 100vh only in the installed app (in a Safari tab
+   100vh can exceed the visible area, so dvh stays there). Bottom
+   padding then clears the real home-indicator inset via --sab. */
+@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+html.ios-standalone,html.ios-standalone body{height:100vh}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input,textarea,select{font-family:inherit}
 ::-webkit-scrollbar{width:0;height:0}
@@ -895,39 +910,25 @@ body.local-file #stage{padding:0}
       document.body.className += " local-file";
     }
   }catch(e){}
-  /* Viewport fit. In iOS standalone (black-translucent) the layout
-     viewport is SHORTER than the physical screen by the top safe-area
-     inset: innerHeight reports e.g. 812 on an 874pt screen, painting
-     stops at 812, and the remaining strip at the physical bottom is
-     filled with the html background. Sizing the body to screen.height
-     therefore pushes every bottom bar (chat input, tab bar, dock)
-     down into that unpainted strip, where it is sliced in half over a
-     dark band. So the body is exactly the layout viewport height --
-     never screen.height -- and the strip is handled two ways: its
-     height is published as --strip so bottom padding can give back
-     the safe-area space the strip already provides, and the page
-     backdrop colour follows the current surface (syncBackdrop in the
-     main script) so the strip blends into the screen instead of
-     showing as a dark band. The same pass detects a real device
-     status bar overlaying the top so the phone's own fake status bar
-     can step aside instead of doubling it. */
+  /* Viewport fit. The root height is pure CSS (100vh in the installed
+     app, 100dvh in a tab -- see the standalone rule in the stylesheet):
+     iOS standalone launches one top-inset short, and pinning a
+     JS-measured innerHeight here either freezes that short height for
+     the session or, if measured before the shrink, pins the full
+     height into a paint area that stops one inset early and slices
+     every bottom bar. So this pass only detects the device status
+     bar (so the fake one steps aside) and flags the installed app
+     for browsers where display-mode does not report standalone. */
   try{
     var fitViewport=function(){
-      var h=window.innerHeight||document.documentElement.clientHeight||0;
-      if(h>0) document.documentElement.style.setProperty("--app-h",h+"px");
       var probe=document.createElement("div");
       probe.style.cssText="position:fixed;top:0;left:0;width:0;height:0;"+
         "padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";
       document.body.appendChild(probe);
       var sat=parseFloat(window.getComputedStyle(probe).paddingTop)||0;
       if(probe.parentNode) probe.parentNode.removeChild(probe);
-      var standalone=(window.navigator&&window.navigator.standalone)||
-        (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
-      var strip=0;
-      if(standalone&&window.screen&&window.innerWidth<=560&&sat>24){
-        strip=Math.max(0,Math.min(120,(window.screen.height||0)-h));
-      }
-      document.documentElement.style.setProperty("--strip",strip+"px");
+      if(window.navigator&&window.navigator.standalone)
+        document.documentElement.classList.add("ios-standalone");
       var cls=document.body.className.replace(/\bhas-device-status\b/g,"").replace(/\s+/g," ");
       if(sat>24&&window.innerWidth<=560) cls+=" has-device-status";
       document.body.className=cls;
@@ -935,7 +936,6 @@ body.local-file #stage{padding:0}
     fitViewport();
     window.addEventListener("resize",fitViewport);
     window.addEventListener("orientationchange",function(){ setTimeout(fitViewport,60); });
-    if(window.visualViewport) window.visualViewport.addEventListener("resize",fitViewport);
   }catch(e){}
   /* Splash colours: peek at the saved lock-screen theme before the
      main script runs, so the opening animation already wears the
@@ -1325,7 +1325,7 @@ function normalizeExtraState(){
   if(!S.unread||typeof S.unread!=="object") S.unread={};
   S.notifySound=S.notifySound!==false;
   S.typingSound=!!S.typingSound;
-  if(["snow","soft","mech","typewriter"].indexOf(S.typingStyle)<0) S.typingStyle="snow";
+  if(["snow","apple","soft","mech","typewriter"].indexOf(S.typingStyle)<0) S.typingStyle="snow";
   /* 氛圍音樂 BGM: off by default; mode is a track id or "shuffle"
      (validated against the track list when the BGM code loads) */
   if(!S.bgm||typeof S.bgm!=="object"||Array.isArray(S.bgm)) S.bgm={enabled:false,volume:0.5,mode:"daily-piano"};
@@ -2726,8 +2726,10 @@ function playNotifySound(opts){
    switch in 設定 → 一般. Default style is 踩雪 (snow-crunch ASMR
    keyboard: a short noise burst through a lowpass filter with a
    fast decay, plus a low muffled thump, pitch/strength jittered
-   per key); 柔和 / 機械鍵盤 / 打字機 are alternates.
-   No audio file, so the offline single file keeps it. Only the
+   per key); Apple 鍵盤 (crisp iOS-style key click), 柔和 /
+   機械鍵盤 / 打字機 are alternates. 踩雪 and Apple 鍵盤 play
+   short samples served next to index.html, with a synthesized
+   fallback so the offline single file keeps them. Only the
    conversational inputs count （通訊、微信、群聊、朋友圈/微博留言、
    主線與自由文遊的自由輸入、小助手紙條；答疑助手走通訊的
    msg-input) — settings forms, search boxes and API fields stay
@@ -2741,7 +2743,7 @@ var TYPING_INPUT_IDS={ "msg-input":1, "wx-input":1, "wx-group-input":1,
 var typingNoiseBuffer=null, lastTypingSoundAt=0;
 function typingSoundEnabled(){ return !!S.typingSound; }
 function typingStyle(){
-  return (["snow","soft","mech","typewriter"].indexOf(S.typingStyle)>=0)
+  return (["snow","apple","soft","mech","typewriter"].indexOf(S.typingStyle)>=0)
     ?S.typingStyle:"snow";
 }
 function ensureTypingAudio(){
@@ -2750,31 +2752,40 @@ function ensureTypingAudio(){
      chime is off, so resume directly here instead */
   var ctx=ensureNotifyAudioContext();
   if(ctx&&ctx.state==="suspended"){ try{ ctx.resume(); }catch(e){} }
-  if(ctx&&typingStyle()==="snow") preloadSnowKeys(ctx);
+  var ts=typingStyle();
+  if(ctx&&(ts==="snow"||ts==="apple")) preloadKeySamples(ctx,ts);
   return ctx;
 }
-/* 踩雪 uses three short recorded-style key samples served next to
-   index.html (bgm/snowkey1-3.mp3), preloaded and decoded so a
-   keystroke never waits on the network; each key picks one at
-   random with a slight playbackRate jitter, delete sits lower.
-   If the files are missing (offline single file) the synthesized
-   crunch below stays as the fallback. */
-var snowKeyBuffers=null, snowKeyLoading=false, snowKeyRetryAt=0;
-function preloadSnowKeys(ctx){
-  if(snowKeyBuffers||snowKeyLoading||!window.fetch) return;
-  if(Date.now()<snowKeyRetryAt) return;
-  snowKeyLoading=true;
-  Promise.all([1,2,3].map(function(i){
-    return fetch("bgm/snowkey"+i+".mp3").then(function(r){
-      if(!r.ok) throw new Error("snowkey "+r.status);
+/* 踩雪 and Apple 鍵盤 use three short key samples each, served
+   next to index.html (bgm/snowkey1-3.mp3 / bgm/applekey1-3.mp3),
+   preloaded and decoded so a keystroke never waits on the
+   network; each key picks one at random with a slight
+   playbackRate jitter, delete sits lower. If the files are
+   missing (offline single file) the synthesized sounds below
+   stay as the fallback. Returns the load promise (or null when
+   already loaded / backing off) so a style preview can wait for
+   the real sample instead of previewing the fallback. */
+var keySampleBuffers={snow:null,apple:null},
+    keySamplePromises={}, keySampleRetryAt={};
+function preloadKeySamples(ctx,style){
+  if(keySampleBuffers[style]||!window.fetch) return null;
+  if(keySamplePromises[style]) return keySamplePromises[style];
+  if(Date.now()<(keySampleRetryAt[style]||0)) return null;
+  var prefix=style==="apple"?"applekey":"snowkey";
+  var p=Promise.all([1,2,3].map(function(i){
+    return fetch("bgm/"+prefix+i+".mp3").then(function(r){
+      if(!r.ok) throw new Error(prefix+" "+r.status);
       return r.arrayBuffer();
     }).then(function(ab){ return ctx.decodeAudioData(ab); });
   })).then(function(bufs){
-    snowKeyBuffers=bufs; snowKeyLoading=false;
+    keySampleBuffers[style]=bufs;
+    delete keySamplePromises[style];
   }).catch(function(){
-    snowKeyLoading=false;
-    snowKeyRetryAt=Date.now()+60000; /* don't refetch on every key */
+    delete keySamplePromises[style];
+    keySampleRetryAt[style]=Date.now()+60000; /* don't refetch on every key */
   });
+  keySamplePromises[style]=p;
+  return p;
 }
 function typingNoise(ctx){
   if(typingNoiseBuffer&&typingNoiseBuffer.sampleRate===ctx.sampleRate)
@@ -2843,15 +2854,27 @@ function playTypingSound(kind){ /* kind: "key" | "delete" | "enter" */
       src.connect(lp); lp.connect(g); g.connect(master);
       src.start(t0); src.stop(t0+dur+0.03);
     }
-    if(style==="snow"&&snowKeyBuffers&&snowKeyBuffers.length){
+    var sampleBufs=(style==="snow"||style==="apple")
+      ?keySampleBuffers[style]:null;
+    if(sampleBufs&&sampleBufs.length){
       var src=ctx.createBufferSource();
-      src.buffer=snowKeyBuffers[Math.floor(Math.random()*snowKeyBuffers.length)];
-      src.playbackRate.value=del?0.84+Math.random()*0.06
-        :enter?0.9+Math.random()*0.05
-        :0.94+Math.random()*0.12;
+      src.buffer=sampleBufs[Math.floor(Math.random()*sampleBufs.length)];
+      /* Apple 鍵盤 keeps the jitter tight so the click stays
+         iOS-crisp; 踩雪 wanders a bit more. Delete sits lower. */
+      src.playbackRate.value=style==="apple"
+        ?(del?0.88+Math.random()*0.05
+          :enter?0.93+Math.random()*0.04
+          :0.97+Math.random()*0.06)
+        :(del?0.84+Math.random()*0.06
+          :enter?0.9+Math.random()*0.05
+          :0.94+Math.random()*0.12);
       var sg=ctx.createGain(); sg.gain.value=1.15;
       src.connect(sg); sg.connect(comp);
       src.start(t0);
+    }else if(style==="apple"){
+      /* fallback synth: one short bright tick, delete lower */
+      clack((del?2300:enter?2900:3400)*jitter, del?0.09:0.12, 0.025, 1.4);
+      blip("sine",(del?1250:enter?1550:1850)*jitter, del?0.025:0.035, 0.03);
     }else if(style==="snow"){
       /* fallback synth: soft crunch body, a whisper of crisp top,
          and a low muffled thump underneath */
@@ -2881,12 +2904,28 @@ function previewTypingSound(){
     setTimeout(function(){ playTypingSound("key"); },115);
     setTimeout(function(){ playTypingSound("delete"); },230);
   }
-  if(ctx.state==="running") go();
-  else{
-    var r=null;
-    try{ r=ctx.resume(); }catch(e){}
-    if(r&&typeof r.then==="function") r.then(go).catch(go);
+  function start(){
+    if(ctx.state==="running") go();
+    else{
+      var r=null;
+      try{ r=ctx.resume(); }catch(e){}
+      if(r&&typeof r.then==="function") r.then(go).catch(go);
+      else go();
+    }
   }
+  /* sampled styles: give the tiny files a moment to decode so the
+     preview is the real 踩雪 / Apple 鍵盤 click, not the fallback */
+  var st=typingStyle();
+  if((st==="snow"||st==="apple")&&!keySampleBuffers[st]){
+    var p=preloadKeySamples(ctx,st);
+    if(p){
+      Promise.race([p,new Promise(function(res){
+        setTimeout(res,900);
+      })]).then(start).catch(start);
+      return;
+    }
+  }
+  start();
 }
 function isTypingInput(el){ return !!(el&&el.id&&TYPING_INPUT_IDS[el.id]); }
 document.addEventListener("keydown",function(e){
@@ -3852,12 +3891,13 @@ return '<section class="app-panel" id="panel-'+id+'" aria-label="'+APPS[id].name
 }
 function panelBody(id){ return $("#panel-"+id+" [data-body]");}
 function panelFoot(id){ return $("#panel-"+id+" [data-foot-slot]");}
-/* Backdrop colour: the strip below the layout viewport in iOS
-   standalone (see fitViewport) is painted with the html background,
-   so keep that colour matched to whatever surface is showing --
-   the open app's bottom bar, or the wallpaper's bottom edge on the
-   lock/home screens -- and the strip reads as part of the screen
-   instead of a dark band cutting the bottom bar in half. */
+/* Backdrop colour: while iOS standalone is still growing from its
+   one-inset-short launch viewport to the full screen (see the 100vh
+   standalone rule), the strip at the bottom is painted with the html
+   background, so keep that colour matched to whatever surface is
+   showing -- the open app's bottom bar, or the wallpaper's bottom
+   edge on the lock/home screens -- and the strip blends in instead
+   of showing as a dark band. */
 function wallBottomColor(w){
   if(!w) return "#f7d9e8";
   if(w.type==="gradient"&&typeof isHexColor==="function"&&isHexColor(w.c2)) return w.c2;
@@ -6252,7 +6292,7 @@ var HELP_KB=[
 {keys:["主線","模擬器","劇本列表"],a:"劇本都在桌面第一頁「主線」（底部 Dock 也有）：內建劇本和你導入的劇本都在列表裡，點「開始」就能玩，進行中的會顯示回合數。新建或導入劇本點列表最上面的入口。"},
 {keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。每個聯絡人旁邊有「詳情」，裡面可以標記攻略對象、換他的頭像。"},
 {keys:["氛圍音樂","背景音樂","bgm","白噪音","粉紅噪音","雨聲","雷雨聲","海浪","火柴聲","下雪聲","營火","噪音"],a:"氛圍音樂在桌面第二頁「設定」往下滑的「氛圍音樂」區：開關預設關，自己打開才播；下面有五首氛圍曲（日常鋼琴、雨夜安靜、夢幻、空靈、治癒）和七種白噪音（白噪音、粉紅噪音、雨聲、雷雨聲、海浪、火柴聲、下雪聲），點任一首就播那首並循環，也可以選「隨機輪播」，音量在同一區調。聽歌 app 下面也有同一區，可以看目前曲目、暫停和切換。開著的時候解鎖進桌面就會開始播，切到背景或鎖屏可能被系統暫停，回到前景會自動續播。音樂是線上串流，離線單檔版沒有音樂檔時會提示並自動關閉，其他功能照常。"},
-{keys:["打字音效","打字聲音","鍵盤聲","按鍵音","打字機聲"],a:"打字音效在桌面第二頁「設定」的「一般」區，預設關閉；打開後聊天（通訊、微信、群聊）、主線自由輸入、答疑助手打字時會有輕柔按鍵聲，刪除鍵比較低沉。開關下面可以選風格：踩雪（預設，就是那種踩雪 ASMR 鍵盤聲）、柔和、機械鍵盤、打字機，點了會先試聽。它跟氛圍音樂、消息提示音是分開的開關，互不影響。"},
+{keys:["打字音效","打字聲音","鍵盤聲","按鍵音","打字機聲","Apple鍵盤","蘋果鍵盤","iPhone鍵盤"],a:"打字音效在桌面第二頁「設定」的「一般」區，預設關閉；打開後聊天（通訊、微信、群聊）、主線自由輸入、答疑助手打字時會有輕柔按鍵聲，刪除鍵比較低沉。開關下面可以選風格：踩雪（預設，就是那種踩雪 ASMR 鍵盤聲）、Apple 鍵盤（iPhone 那種短促清脆的咔嗒聲）、柔和、機械鍵盤、打字機，點了會先試聽。它跟氛圍音樂、消息提示音是分開的開關，互不影響。"},
 {keys:["聽歌","音樂","歌曲"],a:"聽歌在桌面第一頁「聽歌」（底部 Dock 也有），點歌單裡的歌就能播本機合成曲；往下滑還有「氛圍音樂」區（五首氛圍曲＋七種白噪音，含雷雨聲、火柴聲、下雪聲），可以看目前曲目、暫停和切換，開關和音量也在那裡，設定裡也有同一區。"},
 {keys:["家園"],a:"家園在桌面第一頁「家園」：可以餵小熊吃布丁、澆花、關燈看星星、一起休息，親密度和精力會跟著變。"},
 {keys:["外出","郵票"],a:"外出在桌面第二頁「外出」：點一個地點出去走走，心情會變好，去過的地方會收集成郵票。"},
@@ -6260,7 +6300,7 @@ var HELP_KB=[
 {keys:["電話","打電話","撥號"],a:"電話在桌面第一頁「電話」：上面「快速撥號」點角色名字就能打給他，或用下面的撥號盤輸入號碼。"},
 {keys:["下載","單檔","離線"],a:"下載單檔版在「設定」的「下載與備份」區，點「下載單檔版到手機」會存一個 HTML 檔，之後用瀏覽器打開就能離線玩（不要停在檔案預覽畫面）。"},
 {keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
-{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、柔和、機械鍵盤、打字機四種風格。四個互不影響。"},
+{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、柔和、機械鍵盤、打字機五種風格。四個互不影響。"},
 {keys:["改名字","角色名字","換名字"],a:"改我的名字在桌面第二頁「主題工坊」最下面的「角色名字」：輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換。"},
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本、世界書、角色卡都在裡面，往下滑就能看到各區。"},
@@ -11600,7 +11640,7 @@ RENDERERS.settings=function(){
     +'<button type="button" class="toggle'+(S.typingSound?" on":"")+'" id="set-typing-sound" aria-label="打字音效開關" aria-pressed="'+(!!S.typingSound)+'"><i></i></button></div>'
     +(S.typingSound
       ? '<div class="tabs" style="margin:10px 0 4px">'
-        +[["snow","踩雪"],["soft","柔和"],["mech","機械鍵盤"],["typewriter","打字機"]].map(function(o){
+        +[["snow","踩雪"],["apple","Apple 鍵盤"],["soft","柔和"],["mech","機械鍵盤"],["typewriter","打字機"]].map(function(o){
             return '<button type="button" class="tab'+(typingStyle()===o[0]?" on":"")+'" data-typing-style="'+o[0]+'" aria-pressed="'+(typingStyle()===o[0])+'">'+o[1]+'</button>';
           }).join("")
         +'</div><p class="muted" style="margin:0 2px 10px">點風格會先試聽兩下按鍵、一聲刪除鍵。</p>'
