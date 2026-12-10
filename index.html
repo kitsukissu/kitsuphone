@@ -581,20 +581,42 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .threshold-row input[type=range]{flex:1;min-width:0}
 .threshold-num{width:78px!important;flex:0 0 auto;text-align:center;padding:9px 8px!important}
 /* weather widget + weather / calendar apps */
-.weather-widget{display:flex;align-items:stretch;gap:0;padding:14px 10px}
-.weather-widget button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;padding:4px 12px;color:#43304f;min-width:0}
-.weather-widget .ww-main{flex:1.12;min-width:0}
-.weather-widget .ww-cal{flex:1;min-width:0;border-left:1px solid rgba(138,90,43,.22)}
-.weather-widget .ww-head{display:flex;align-items:center;gap:9px;margin-bottom:5px;max-width:100%}
+.weather-widget{display:flex;align-items:stretch;gap:0;padding:14px 8px}
+.weather-widget button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;padding:4px 10px;color:#43304f;min-width:0}
+.weather-widget button>*{flex:0 0 auto;min-width:0;max-width:100%}
+.weather-widget .ww-main{flex:1.28;min-width:0}
+.weather-widget .ww-cal{flex:.92;min-width:0;border-left:1px solid rgba(138,90,43,.22)}
+.weather-widget .ww-head{display:flex;align-items:center;gap:7px;margin-bottom:5px;max-width:100%}
 .weather-widget .ww-ic{flex:0 0 auto;width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#8fd0f5,#4a90d9)}
 .weather-widget .ww-cal .ww-ic{background:linear-gradient(145deg,#ff9ec7,#c86dd7)}
-.weather-widget .ww-label{font-size:12px;font-weight:800;letter-spacing:.05em;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weather-widget .ww-label{font-size:11.5px;font-weight:800;letter-spacing:.02em;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .weather-widget .ww-temp{font-size:31px;font-weight:800;line-height:1.08}
 .weather-widget .ww-sub{font-size:12.5px;opacity:.85;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .weather-widget .ww-cal-title{font-size:17px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .weather-widget .ww-extra{font-size:12px;line-height:1.45;opacity:.75;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media(max-height:860px){.weather-widget .ww-extra{-webkit-line-clamp:1}}
-@media(max-height:760px){.weather-widget{padding:10px 8px}.weather-widget .ww-ic{width:36px;height:36px;border-radius:12px}.weather-widget .ww-temp{font-size:26px}.weather-widget .ww-cal-title{font-size:15px}}
+/* the card's height is whatever the home flex layout leaves it, so on
+   phone-height screens the weather content compacts to fit inside it
+   whole — humidity and the atmosphere line included, never clipped
+   by the card edge. The atmosphere line keeps two full lines here;
+   only genuinely short screens fall back to one. */
+@media(min-height:841px) and (max-height:920px){
+.weather-widget{padding:12px 8px}
+.weather-widget .ww-head{margin-bottom:2px}
+.weather-widget .ww-ic{width:36px;height:36px;border-radius:12px}
+.weather-widget .ww-temp{font-size:28px;line-height:1.05}
+.weather-widget .ww-sub{font-size:12px;line-height:1.35}
+.weather-widget .ww-extra{font-size:11.5px;line-height:1.4;margin-top:3px;-webkit-line-clamp:2}
+.weather-widget .ww-cal-title{font-size:16px}
+}
+@media(max-height:840px){
+.weather-widget{padding:10px 8px}
+.weather-widget .ww-head{margin-bottom:2px}
+.weather-widget .ww-ic{width:32px;height:32px;border-radius:11px}
+.weather-widget .ww-temp{font-size:25px;line-height:1.05}
+.weather-widget .ww-sub{font-size:12px;line-height:1.35}
+.weather-widget .ww-extra{font-size:11.5px;line-height:1.4;margin-top:3px;-webkit-line-clamp:1}
+.weather-widget .ww-cal-title{font-size:15px}
+}
 /* tall home cards under the retro themes: same layout, square pixel
    skeleton — pills, cover and dots take the theme colours */
 body[data-retro] .cw-hint,body[data-retro] #pw-round{background:var(--r-card);color:var(--r-ink);border:1.5px solid var(--r-ink);border-radius:0}
@@ -4572,10 +4594,14 @@ knob.addEventListener("click", function(){ if(!moved) unlock();});
    can't accidentally open the app under your finger. */
 (function(){
 var wrap=$("#pages-wrap"), pages=$("#pages");
-var sx=null, sy=null, dx=0, startT=0, suppressClickUntil=0;
+var sx=null, sy=null, dx=0, startT=0, suppressClickUntil=0, vertical=false;
 wrap.addEventListener("pointerdown", function(e){
 if(e.button!==undefined && e.button!==0) return;
-sx=e.clientX; sy=e.clientY; dx=0; startT=Date.now();
+sx=e.clientX; sy=e.clientY; dx=0; startT=Date.now(); vertical=false;
+/* a fresh touch is a genuine tap, never the tail of the last swipe:
+   iOS may not fire a click after a swipe at all, and a suppression
+   left armed from it must not eat this tap */
+suppressClickUntil=0;
 pages.classList.remove("snapping");
 /* no pointer capture yet: a plain tap must still click the icon */
 });
@@ -4584,7 +4610,15 @@ if(sx===null) return;
 dx=e.clientX-sx;
 var dy=e.clientY-sy;
 if(Math.abs(dx)<4 && Math.abs(dy)<4) return;
-if(Math.abs(dx)>10){ try{ wrap.setPointerCapture(e.pointerId); }catch(err){} }
+/* direction lock: a vertical gesture belongs to the widget stack
+   flip, so paging must not capture the pointer, drag the page
+   sideways, or suppress the click that follows it */
+if(!vertical && Math.abs(dy)>8 && Math.abs(dy)>=Math.abs(dx)){
+vertical=true;
+pages.style.transform="translateX(-"+(homePage*100)+"%)";
+}
+if(vertical) return;
+if(Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy)){ try{ wrap.setPointerCapture(e.pointerId); }catch(err){} }
 wrap.classList.add("dragging");
 /* rubber-band resistance past the first / last page */
 var shown=dx;
@@ -4597,12 +4631,12 @@ var width=wrap.clientWidth||1;
 var dt=Math.max(1, Date.now()-startT);
 var velocity=dx/dt; /* px per ms */
 var target=homePage;
-if(!cancelled){
+if(!cancelled && !vertical){
 if(dx < -width*0.18 || (dx < -24 && velocity < -0.45)) target=homePage+1;
 else if(dx > width*0.18 || (dx > 24 && velocity > 0.45)) target=homePage-1;
 }
-if(Math.abs(dx)>10) suppressClickUntil=Date.now()+350;
-sx=null; sy=null; dx=0;
+if(!vertical && Math.abs(dx)>10) suppressClickUntil=Date.now()+350;
+sx=null; sy=null; dx=0; vertical=false;
 wrap.classList.remove("dragging");
 goHomePage(target);
 }
@@ -4620,12 +4654,18 @@ $("#weather-widget-main").addEventListener("click", function(){ openApp("weather
 $("#weather-widget-cal").addEventListener("click", function(){ openApp("calendar");});
 /* widget stack: swipe up/down flips between the character card and the
    weather/calendar card; the dots and the peeking back edge flip too.
-   A flip swallows the click it ends with so it never opens an app. */
+   A flip swallows the click it ends with so it never opens an app,
+   but that suppression is cleared by the next touch so it can never
+   eat a genuine tap — on the weather side that opens the weather
+   app, on the calendar side the calendar. The tap is also acted on
+   at pointerup (small movement, started on that side), so it lands
+   even if the click after it is retargeted or swallowed by the
+   home paging gesture; the click handler stays for keyboard use. */
 (function(){
 var stack=$("#widget-stack"); if(!stack) return;
 var cards=[$("#char-widget"),$("#weather-widget")];
 var dots=$$(".stack-dots button",stack);
-var current=0, sy=null, sx=null, dy=0, suppressUntil=0;
+var current=0, sy=null, sx=null, dy=0, suppressUntil=0, downSide=null;
 function show(i){
 current=i;
 stack.classList.toggle("show-weather", i===1);
@@ -4645,6 +4685,12 @@ dot.addEventListener("click", function(){ show(Number(dot.getAttribute("data-sta
 stack.addEventListener("pointerdown", function(e){
 if(e.button!==undefined && e.button!==0) return;
 sx=e.clientX; sy=e.clientY; dy=0;
+suppressUntil=0;
+downSide=null;
+if(current===1 && e.target.closest){
+if(e.target.closest("#weather-widget-main")) downSide="weather";
+else if(e.target.closest("#weather-widget-cal")) downSide="calendar";
+}
 });
 window.addEventListener("pointermove", function(e){
 if(sy===null) return;
@@ -4656,14 +4702,18 @@ stack.style.setProperty("--stack-drag", clamp(dy*0.35,-26,26)+"px");
 });
 function endStack(e,cancelled){
 if(sy===null) return;
-if(e && typeof e.clientY==="number") dy=e.clientY-sy;
+var dx=0;
+if(e && typeof e.clientY==="number"){ dy=e.clientY-sy; dx=e.clientX-sx; }
 stack.classList.remove("dragging");
 stack.style.removeProperty("--stack-drag");
-if(!cancelled && Math.abs(dy)>34){
+if(!cancelled && Math.abs(dy)>34 && Math.abs(dy)>Math.abs(dx)){
 show(current===0?1:0);
 suppressUntil=Date.now()+350;
+}else if(!cancelled && downSide && Math.abs(dx)<=14 && Math.abs(dy)<=14){
+openApp(downSide);
+suppressUntil=Date.now()+350;
 }
-sy=null; sx=null; dy=0;
+sy=null; sx=null; dy=0; downSide=null;
 }
 window.addEventListener("pointerup", function(e){ endStack(e,false); });
 window.addEventListener("pointercancel", function(e){ endStack(e,true); });
