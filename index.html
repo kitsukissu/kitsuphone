@@ -2973,8 +2973,9 @@ function ensureTypingAudio(){
   return ctx;
 }
 /* 踩雪, Apple 鍵盤 and 經典鍵盤 use three short key samples each,
-   served next to index.html (bgm/softsnow7-9.mp3, the softest snow
-   set, / bgm/applekey1-3.mp3 / bgm/mechkey1-3.mp3),
+   served next to index.html (bgm/realsnow1-3.mp3, single steps cut
+   from a real snow-crunch recording by Dragon Studio, /
+   bgm/applekey1-3.mp3 / bgm/mechkey1-3.mp3),
    preloaded and decoded so a keystroke never waits on the
    network; each key picks one at random with a slight
    playbackRate jitter, delete sits lower. If the files are
@@ -2988,8 +2989,8 @@ function preloadKeySamples(ctx,style){
   if(keySampleBuffers[style]||!window.fetch) return null;
   if(keySamplePromises[style]) return keySamplePromises[style];
   if(Date.now()<(keySampleRetryAt[style]||0)) return null;
-  var prefix=style==="apple"?"applekey":style==="mechkey"?"mechkey":"softsnow";
-  var nums=style==="snow"?[7,8,9]:[1,2,3];
+  var prefix=style==="apple"?"applekey":style==="mechkey"?"mechkey":"realsnow";
+  var nums=[1,2,3];
   var p=Promise.all(nums.map(function(i){
     return fetch("bgm/"+prefix+i+".mp3").then(function(r){
       if(!r.ok) throw new Error(prefix+" "+r.status);
@@ -9262,7 +9263,7 @@ function bgmPanelHTML(){
     +'</button>'
     +'<p class="muted" style="margin:12px 2px 8px;line-height:1.7">點任一首就播那首並循環。切到背景或鎖屏時系統可能暫停，回到前景會自動續播。iPhone 上音量以機身按鍵為準。音樂是線上串流，離線單檔版沒有音樂檔時會提示並自動關閉，其他功能照常。</p>'
     +'<p class="muted" style="margin:0 2px 2px;font-size:11.5px">音樂：Kevin MacLeod (incompetech.com) · CC BY 4.0</p>'
-    +'<p class="muted" style="margin:0 2px 8px;font-size:11.5px">海浪錄音：Dragon Studio</p>'
+    +'<p class="muted" style="margin:0 2px 8px;font-size:11.5px">海浪與踩雪錄音：Dragon Studio</p>'
     +'</div>';
 }
 function bgmSettingsHTML(){
