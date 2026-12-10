@@ -448,6 +448,24 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .toggle i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:left .25s}
 .toggle.on{background:#b388e8}
 .toggle.on i{left:25px}
+.dev-rows{display:flex;flex-direction:column}
+.dev-row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #f0e6f9;font-size:13.5px}
+.dev-row:last-child{border-bottom:0}
+.dev-row .dk{color:#93839f;flex:0 0 auto}
+.dev-row .dv{font-weight:700;text-align:right;word-break:break-all}
+.dev-live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#1e7a44}
+.dev-live i{width:8px;height:8px;border-radius:50%;background:#2ea86a;animation:devPulse 1.6s infinite}
+@keyframes devPulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dev-live i{animation:none}}
+.dev-log{background:#241a2e;border-radius:18px;padding:12px 14px;height:300px;overflow-y:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.75;color:#e8def5;overscroll-behavior:contain}
+.dev-log .lt{color:#9d8ab5}
+.dev-log .lg{display:inline-block;min-width:56px;font-weight:700}
+.dev-log .lg-err{color:#ff9db4}.dev-log .lg-api{color:#8fd0f5}.dev-log .lg-money{color:#ffd98f}.dev-log .lg-story{color:#c9aef0}.dev-log .lg-msg{color:#a8dcb8}.dev-log .lg-sys{color:#b8a8cc}
+.dev-char{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0e6f9;font-size:13.5px}
+.dev-char:last-child{border-bottom:0}
+.dev-char .cn{font-weight:800;flex:1;min-width:0}
+.dev-bar{flex:0 0 74px;height:7px;border-radius:99px;background:#f0e6f9;overflow:hidden}
+.dev-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9ec7,#b388e8)}
 .fortune-slip{background:linear-gradient(180deg,#fff8ec,#ffedd2);border:1.5px dashed #e0b978;border-radius:18px;padding:20px;text-align:center}
 .gacha-ball{width:86px;height:86px;border-radius:50%;margin:8px auto;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12),0 10px 22px rgba(120,85,170,.25)}
 .num-grid{display:flex;gap:8px;flex-wrap:wrap}
@@ -995,6 +1013,36 @@ body.local-file #stage{padding:0}
    so "下載到手機" can export the whole phone as one offline HTML file. */
 var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
 
+/* ---------- 開發者狀態：事件日誌核心 ----------
+   A read-only observer for the dev-status panel (設定 → 開發者狀態).
+   The log is a memory-only ring buffer: it never enters the save, so
+   it cannot bloat localStorage, and it clears when the phone closes.
+   Entries carry who/what/how-much, never chat text or API keys, so
+   the diagnostic report is safe to paste to the developer. */
+var APP_BUILD = "2026.12.10-devpanel";
+var DEV_LOG_MAX = 300, DEV_LOG = [], DEV_LAST_API = null, devSaveFailAt = 0;
+function devLog(type, text){
+  try{
+    DEV_LOG.push({ts:Date.now(), type:String(type||"系統"),
+      text:String(text==null?"":text).slice(0,300)});
+    if(DEV_LOG.length>DEV_LOG_MAX) DEV_LOG.splice(0, DEV_LOG.length-DEV_LOG_MAX);
+    if(typeof devPanelNotify==="function") devPanelNotify();
+  }catch(e){}
+}
+function devApiResult(ok, detail){
+  DEV_LAST_API = {ts:Date.now(), ok:!!ok, detail:String(detail||"").slice(0,300)};
+}
+window.addEventListener("error", function(e){
+  if(e && e.target && e.target!==window) return; /* resource loads, not JS errors */
+  var msg = (e && e.message) || "未知錯誤";
+  devLog("錯誤", msg + ((e && e.lineno) ? "（第 "+e.lineno+" 行）" : ""));
+});
+window.addEventListener("unhandledrejection", function(e){
+  var r = e && e.reason;
+  devLog("錯誤", "未處理的 Promise 拒絕：" + ((r && r.message) || String(r || "未知原因")));
+});
+devLog("系統", "小手機啟動 · " + APP_BUILD);
+
 function $(s, r){ return (r||document).querySelector(s); }
 function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -1483,7 +1531,11 @@ function normalizePhoneContent(raw){
 }
 normalizeExtraState();
 function save(){
-  try{ window.localStorage.setItem(LS_KEY, JSON.stringify(S)); return true; }catch(e){ return false; }
+  try{ window.localStorage.setItem(LS_KEY, JSON.stringify(S)); return true; }catch(e){
+    if(Date.now()-devSaveFailAt>60000){ devSaveFailAt=Date.now();
+      devLog("錯誤","存檔寫入失敗，儲存空間可能不足"); }
+    return false;
+  }
 }
 
 /* ---------- 世界書 (world info) & 角色卡 core ----------
@@ -2623,6 +2675,9 @@ if(from==="them" && !reading) S.unread[contactId]=(S.unread[contactId]||0)+1;
    messages, script messages, a character card's first message.
    Watching that very chat makes it much quieter, not silent. */
 if(from==="them") playNotifySound({quiet:reading});
+devLog("訊息",(from==="me"?"送出訊息 → ":"收到訊息 ← ")
+  +((contactById(contactId)||{}).name||contactId)
+  +"（"+String(text||"").length+" 字）");
 save(); refreshBadges(); refreshCharWidget();
 }
 
@@ -2686,6 +2741,10 @@ if(from==="me"&&typeof proactiveNoteActivity==="function") proactiveNoteActivity
 var reading=groupReading(g);
 if(from!=="me"&&from!=="sys"&&!reading) g.unread=(g.unread||0)+1;
 if(from!=="me"&&from!=="sys") playNotifySound({quiet:reading});
+if(from!=="sys") devLog("群組",(from==="me"?"送出群訊息 → ":"收到群訊息 ← ")
+  +"「"+groupDisplayName(g)+"」"
+  +(from==="me"?"":(" · "+((contactById(from)||{}).name||from)))
+  +"（"+String(text||"").length+" 字）");
 save(); refreshBadges();
 if(currentApp==="wechat"&&typeof RENDERERS!=="undefined"&&RENDERERS.wechat
 &&typeof wechatView!=="undefined"
@@ -2721,6 +2780,8 @@ pushGroupMessage(g,"sys",
 (creator?creator.name+" 建立了群組「"+g.name+"」，把你拉了進來"
 :"你建立了群組「"+g.name+"」")
 +" · 成員："+groupMemberNames(g).join("、")+" 和你");
+devLog("群組","建立群組「"+g.name+"」· 成員 "+ids.length+" 人 + 你 · 建立者："
+  +(creator?creator.name:"你"));
 if(creator){ g.unread=(g.unread||0)+1; save(); refreshBadges();}
 return {group:g, created:true};
 }
@@ -3416,7 +3477,8 @@ saves:{name:"存檔", icon:"save", grad:"linear-gradient(145deg,#a8d8f5,#4a7fd7)
 settings:{name:"設定", icon:"gear", grad:"linear-gradient(145deg,#c9c9d9,#7a7a99)"},
 weather:{name:"天氣", icon:"cloud", grad:"linear-gradient(145deg,#8fd0f5,#4a90d9)"},
 calendar:{name:"行事曆", icon:"calendar", grad:"linear-gradient(145deg,#ff9ec7,#c86dd7)"},
-wallet:{name:"錢包", icon:"wallet", grad:"linear-gradient(145deg,#f6c453,#e08a4a)"}
+wallet:{name:"錢包", icon:"wallet", grad:"linear-gradient(145deg,#f6c453,#e08a4a)"},
+devstatus:{name:"開發者狀態", icon:"activity", grad:"linear-gradient(145deg,#4a3a5e,#241a2e)"}
 };
 var HOME_PAGES = [
 ["mainline","messages","wechat","weibo","phone","games","music","homeapp"],
@@ -3453,6 +3515,7 @@ var ICON_GRADS=[
 ];
 var ICON_GLYPHS=["book","message","wechat","weibo","phone","game","compass","music","home","palette","sparkles","memory","heart","moon","sun","star","coffee","leaf","store","bell","key","search","find","flame","user","camera","wrench","save","gear","send","cloud","rain","storm","snow","fog","calendar","wallet"];
 ICONS.star='<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>';
+ICONS.activity='<polyline points=\"3 12 8 12 11 5 14 19 17 12 21 12\"/>';
 function iconConfig(id){ return (S.customIcons&&S.customIcons[id])||{}; }
 function iconPack(){ var f=null; ICON_PACKS.forEach(function(p){ if(p.id===S.iconPack) f=p; }); return f||ICON_PACKS[0]; }
 function iconTileStyle(id){
@@ -3569,6 +3632,7 @@ function panelBody(id){ return $("#panel-"+id+" [data-body]");}
 function panelFoot(id){ return $("#panel-"+id+" [data-foot-slot]");}
 function openApp(id){
 if(!APPS[id]) return;
+if(id!=="devstatus"&&typeof stopDevTimer==="function") stopDevTimer();
 if(currentApp==="themes"&&id!=="themes"&&typeof cancelFontPreview==="function") cancelFontPreview();
 if(id==="checkphone"&&typeof checkSelectedId!=="undefined") checkSelectedId=null;
 if(id==="wallet"&&typeof walletViewKey!=="undefined") walletViewKey=currentWalletKey();
@@ -3586,6 +3650,7 @@ renderTabbar();
 if(typeof syncStoryPet==="function") syncStoryPet();
 }
 function closeApp(){
+if(typeof stopDevTimer==="function") stopDevTimer();
 if(currentApp==="themes"&&typeof cancelFontPreview==="function") cancelFontPreview();
 if(currentApp){
 var curPanel=$("#panel-"+currentApp);
@@ -4149,6 +4214,7 @@ lines.push("先寫敘事正文，最後另起一行用「---」分隔，再給�
 return lines.join("\n");
 }
 function callChatAPI(messages){
+var t0=Date.now(), model=activeApi().model||"";
 return fetch(apiUrl("/chat/completions"), {
 method:"POST",
 headers:{"Content-Type":"application/json","Authorization":"Bearer "+activeApi().key},
@@ -4159,7 +4225,13 @@ return res.json();
 }).then(function(data){
 var content=data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
 if(!content) throw new Error("API 回應裡沒有內容");
+devApiResult(true,"模型 "+model+" · "+(Date.now()-t0)+"ms");
+devLog("API","呼叫成功 · "+model+" · "+(Date.now()-t0)+"ms");
 return String(content);
+}).catch(function(err){
+devApiResult(false,(err&&err.message)||"網路錯誤");
+devLog("錯誤","API 呼叫失敗："+((err&&err.message)||"網路錯誤"));
+throw err;
 });
 }
 
@@ -5653,6 +5725,7 @@ bumpAffectionByTexts([{text:action, amount:2},{text:result.text, amount:1}]);
 if(S.free.log.length>80) S.free.log=S.free.log.slice(-80);
 freeReroll={action:action, turn:S.free.turn, snapshot:snapshot};
 save();
+devLog("劇情","自由文遊推進 · 第 "+S.free.turn+" 回合"+(viaApi?"（API 敘事）":"（本機敘事）"));
 rememberEvent("free","自由文遊", result.text, action, {"好感":S.free.affinity,"地點":S.free.place,"回合":S.free.turn});
 freeBusy=false;
 if(currentApp==="free") RENDERERS.free();
@@ -5810,6 +5883,7 @@ function localCardReply(card, userText){
    only used for unmatched questions and ordinary chat, with this
    same list in its prompt. */
 var HELP_KB=[
+{keys:["開發者狀態","開發者面板","伺服器","實時狀態","即時狀態","診斷報告","事件日誌","報修","除錯","bug"],a:"開發者狀態在桌面第二頁「設定」往下滑的「開發者」區，點「開啟開發者狀態」：像伺服器儀表板一樣即時顯示目前劇本、天氣、錢包、每個角色的好感度與查手機解鎖狀態、API 連線狀態，還有即時滾動的事件日誌（訊息、主動訊息、劇情推進、錢包變動、錯誤都會記下來）。出問題時按最上面的「複製診斷報告」，貼給開發者就能報修，報告不含你的 API Key 和聊天內容。"},
 {keys:["群聊","群組","建群","拉群","發起群聊","邀請成員","退出群組","解散群組","群名","群頭像"],a:"微信群聊在「微信」裡：聊天列表右上角的 ＋（或通訊錄最上面的「發起群聊」）可以自己拉人建群，選至少 2 位好友、取個群名（不填就用成員名字）。同劇本裡互相認識的角色偶爾也會自己組群把你拉進去，會跳通知告訴你。成員名單是固定的：建群時是誰就是誰，不會有人被默默拉進來；要加人或移除，點進群聊右上角「⋯」的群組資訊裡操作，群裡會有系統提示。群名和群頭像也在那裡改，退出或解散群組也在那一頁最下面。在群裡點某人的頭像可以 @ 他，被 @ 的人會優先回你。"},
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
 {keys:["世界書"],a:"世界書在桌面第二頁「工具箱」裡，往下滑到「世界書」那一區：可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。"},
@@ -7643,6 +7717,9 @@ function transactWallet(key,amount,label,note,source,sc){
   S.activeWalletKey=key;
   syncWalletToProgress(key);
   save();
+  devLog("錢包",(amount>0?"+":"")+formatMoney(amount,wallet.currency)
+    +" · "+String(label||"劇情收支").slice(0,40)
+    +" · 餘額 "+formatMoney(wallet.balance,wallet.currency));
   if(currentApp==="wallet") RENDERERS.wallet();
   if(currentApp==="mainline"&&mainlineView==="play") RENDERERS.mainline();
   if(currentApp==="free"&&key==="free") RENDERERS.free();
@@ -8780,7 +8857,7 @@ RENDERERS.themes=function(){
           return '<button type="button" class="tab'+(S.iconShape===s[0]?" on":"")+'" data-icon-shape="'+s[0]+'">'+s[1]+'</button>';
         }).join("")+'</div>'
       +'<div class="sec-title">逐個修改（點一個 App）</div>'
-      +'<div class="app-pick-grid">'+Object.keys(APPS).map(function(id){
+      +'<div class="app-pick-grid">'+Object.keys(APPS).filter(function(id){ return id!=="devstatus"; }).map(function(id){
           var has=!!(S.customIcons[id]&&(S.customIcons[id].img||S.customIcons[id].glyph||S.customIcons[id].grad));
           return '<button type="button" class="app-pick'+(iconEditApp===id?" on":"")+'" data-icon-edit="'+id+'">'
             +tilePreviewHTML(id,26)+'<span>'+esc(APPS[id].name)+'</span>'
@@ -10040,6 +10117,10 @@ return g.memberIds.indexOf(contact.id)>=0&&groupMembers(g).length>=2;
 });
 if(cands.length) group=pick(cands);
 }
+devLog("主動訊息",contact.name+" 主動傳訊息（觸發："
+  +({story:"劇情",ending:"結局",affection:"好感里程碑",calendar:"行事曆",
+     weather:"天氣變化",idle:"久未回覆",catchup:"離線補送"}[ctx.type]||ctx.type||"一般")
+  +"）"+(group?"→ 群組「"+groupDisplayName(group)+"」":""));
 if(group) pushGroupMessage(group,contact.id,text,ctx.ts||undefined);
 else pushMessage(contact.id,"them",text,ctx.ts||undefined);
 st.lastAt=Date.now();
@@ -10240,6 +10321,8 @@ return true;
 }
 function proactiveStoryAdvance(ctx){
 ctx=ctx||{};
+devLog("劇情",ctx.opening?"劇本開場":ctx.ending?"劇情推進（走到結局）"
+  :"劇情節點推進"+(S.progress?" · 《"+S.progress.title+"》第 "+S.progress.round+" 回合":""));
 var st=proactiveState();
 st.lastActivityAt=Date.now();
 st.advancesSince=(st.advancesSince||0)+1;
@@ -10497,6 +10580,274 @@ RENDERERS.saves=function(){
 
 /* ---------- 設定 (incl. own API) ---------- */
 var apiTestMsg=null, apiModelsBusy=false;
+/* ---------- 開發者狀態面板 ----------
+   The in-phone "server dashboard": a read-only observer over the
+   existing state. It never writes game data (clearing the in-memory
+   log aside), never calls the mutating helpers (ensureWallet,
+   affectionOf seeding), and only refreshes while it is open — the
+   interval and the devLog notify both stop when the panel closes. */
+var devTimer=null, devNotifyTimer=null, devLogPaused=false, devLogSeen=0;
+function stopDevTimer(){
+  if(devTimer){ clearInterval(devTimer); devTimer=null; }
+  if(devNotifyTimer){ clearTimeout(devNotifyTimer); devNotifyTimer=null; }
+}
+function devPanelNotify(){
+  if(currentApp!=="devstatus"||devNotifyTimer) return;
+  devNotifyTimer=setTimeout(function(){ devNotifyTimer=null; devRefreshPanel(); },350);
+}
+function devTime(ts){
+  var d=new Date(ts);
+  function p2(n){ return (n<10?"0":"")+n; }
+  return p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds());
+}
+/* affectionOf() seeds S.affection on first read; the panel must not
+   write, so mirror its formula read-only instead */
+function devAffection(c){
+  if(isAssistantContact(c)) return 100;
+  var v=S.affection&&S.affection[c.id];
+  if(typeof v==="number"&&isFinite(v)) return clamp(Math.round(v),0,100);
+  var base;
+  if(BUILTIN_AFFECTION[c.id]!==undefined)
+    base=BUILTIN_AFFECTION[c.id]+Math.min(15,chatHistoryScore(c.id));
+  else if(c.cardId) base=18+Math.min(32,chatHistoryScore(c.id));
+  else base=12+Math.min(38,chatHistoryScore(c.id));
+  return clamp(Math.round(base),0,100);
+}
+function devStorageInfo(){
+  var total=0, main=0, keys=0;
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i), v=localStorage.getItem(k)||"";
+      var bytes=(k.length+v.length)*2; /* UTF-16 estimate */
+      total+=bytes; keys++;
+      if(k===LS_KEY) main=bytes;
+    }
+  }catch(e){}
+  var idb=(S.customFont&&S.customFont.stored==="idb")?(S.customFont.size||0):0;
+  return {total:total, main:main, keys:keys, idb:idb};
+}
+function devOverviewRows(){
+  var rows=[["版本 / 建置",APP_BUILD]];
+  var p=S.progress;
+  if(p) rows.push(["目前劇本","《"+p.title+"》· 第 "+p.round+" 回合"
+    +(p.place?" · "+p.place:"")+(p.ended?" · 已到結局":"")]);
+  else if(S.free&&S.free.turn>0)
+    rows.push(["目前劇本","自由文遊 · 第 "+S.free.turn+" 回合"
+      +(S.free.place?" · "+S.free.place:"")]);
+  else rows.push(["目前劇本","尚未開始"]);
+  var w=currentWeather();
+  rows.push(["遊戲內日期",dateLabel(todayStr())]);
+  rows.push(["世界天氣",WEATHER_CONDS[w.cond].name+" · "+w.temp+"°C · 濕度 "+w.humidity+"%"
+    +(w.source==="script"?"（劇情指定）":w.source==="manual"?"（玩家設定）":"（自動生成）")]);
+  var wk=currentWalletKey(), wallet=S.wallets&&S.wallets[wk];
+  rows.push(["目前錢包",wallet
+    ?((wallet.title||wk)+" · "+formatMoney(wallet.balance,wallet.currency))
+    :"尚未建立"]);
+  var st=devStorageInfo();
+  rows.push(["localStorage","約 "+formatBytes(st.total)
+    +"（主存檔 "+formatBytes(st.main)+" · "+st.keys+" 個鍵）"]);
+  rows.push(["IndexedDB",st.idb?("自傳字體約 "+formatBytes(st.idb)):"無自傳字體"]);
+  rows.push(["事件日誌",DEV_LOG.length+" / "+DEV_LOG_MAX+" 筆（只存記憶體）"]);
+  return rows;
+}
+function devApiRows(){
+  var cur=activeApi();
+  var rows=[["目前設定檔",cur.name||"未命名"],
+    ["Base URL",cur.base||"（未填）"],
+    ["模型",cur.model||"（未填）"],
+    ["API Key",cur.key?"已設定":"未設定"],
+    ["狀態",apiConfigured()?"已接上，敘事用這組 API":"未填完整，先用本機敘事"]];
+  rows.push(["最近一次呼叫",DEV_LAST_API
+    ?(devTime(DEV_LAST_API.ts)+" · "+(DEV_LAST_API.ok?"成功":"失敗")+" · "+DEV_LAST_API.detail)
+    :"這次開機後還沒有呼叫過"]);
+  return rows;
+}
+function devCountRows(){
+  var msgs=0;
+  Object.keys(S.messages||{}).forEach(function(k){ msgs+=(S.messages[k]||[]).length; });
+  var groups=(S.wechat&&S.wechat.groups)||[], gmsgs=0;
+  groups.forEach(function(g){ gmsgs+=(g.messages||[]).length; });
+  var wbEntries=0;
+  (S.worldBooks||[]).forEach(function(b){ wbEntries+=(b.entries||[]).length; });
+  var memEvents=0, memScripts=(S.memory&&S.memory.scripts)||{};
+  Object.keys(memScripts).forEach(function(k){
+    memEvents+=((memScripts[k]&&memScripts[k].events)||[]).length;
+  });
+  return [["聯絡人",allContacts().length],
+    ["訊息（私聊）",msgs],
+    ["微信群組",groups.length+" 個 · "+gmsgs+" 則群訊息"],
+    ["未讀",totalUnread()],
+    ["世界書",(S.worldBooks||[]).length+" 本 · "+wbEntries+" 條目"],
+    ["角色卡",(S.characterCards||[]).length],
+    ["導入劇本",(S.imported||[]).length],
+    ["記憶條目",memEvents+" 則劇情記憶 · "
+      +(((S.memory&&S.memory.notes)||[]).length)+" 則筆記"],
+    ["行事曆事件",(S.calendarEvents||[]).length],
+    ["朋友圈動態",((S.wechat&&S.wechat.moments)||[]).length],
+    ["微博帖子",((S.weibo&&S.weibo.posts)||[]).length],
+    ["錢包",Object.keys(S.wallets||{}).length],
+    ["存檔快照",(S.saves||[]).length]];
+}
+function devRowsHTML(rows){
+  return rows.map(function(r){
+    return '<div class="dev-row"><span class="dk">'+esc(r[0])
+      +'</span><span class="dv">'+esc(r[1])+'</span></div>';
+  }).join("");
+}
+function devCharsHTML(){
+  var th=phoneThreshold();
+  var list=allContacts().slice().sort(function(a,b){
+    var ra=isRomanceTarget(a)?0:1, rb=isRomanceTarget(b)?0:1;
+    if(ra!==rb) return ra-rb;
+    return devAffection(b)-devAffection(a);
+  });
+  var html='<p class="muted" style="margin-top:0">查手機解鎖門檻 '+th
+    +'（好感達門檻一半顯示數字，達門檻解鎖）</p>';
+  html+=list.map(function(c){
+    var aff=devAffection(c);
+    var open=isAssistantContact(c)||aff>=th;
+    var tags=(isAssistantContact(c)?'<span class="chip">答疑助手</span>'
+      :isRomanceTarget(c)?'<span class="chip">攻略對象</span>':"")
+      +'<span class="chip"'+(open?' style="background:#e0f5e6;color:#1e7a44"':"")
+      +'>'+(open?"查手機已解鎖":"查手機未解鎖")+'</span>';
+    return '<div class="dev-char"><span class="cn">'+esc(c.name)+" "+tags
+      +'</span><span class="dev-bar"><i style="width:'+aff+'%"></i></span>'
+      +"<b>"+aff+"</b></div>";
+  }).join("");
+  return html;
+}
+function devLogClass(t){
+  return t==="錯誤"?"lg-err":t==="API"?"lg-api":t==="錢包"?"lg-money"
+    :t==="劇情"?"lg-story"
+    :(t==="訊息"||t==="主動訊息"||t==="群組")?"lg-msg":"lg-sys";
+}
+function devLogLinesHTML(){
+  if(!DEV_LOG.length) return '<div class="lt">（尚無事件）</div>';
+  return DEV_LOG.map(function(e){
+    return '<div><span class="lt">'+devTime(e.ts)+'</span> <span class="lg '
+      +devLogClass(e.type)+'">'+esc(e.type)+"</span>"+esc(e.text)+"</div>";
+  }).join("");
+}
+function devLogText(list){
+  return list.map(function(e){
+    return "["+devTime(e.ts)+"] "+e.type+" "+e.text;
+  }).join("\n");
+}
+function devCopyFallback(text){
+  try{
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.cssText="position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    var ok=document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+function devCopyText(text, okMsg){
+  function done(ok){ toast(ok?okMsg:"複製失敗，可以截圖面板報修"); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(
+      function(){ done(true); },
+      function(){ done(devCopyFallback(text)); });
+  }else done(devCopyFallback(text));
+}
+/* overview + API state + counts + recent log; never the API key,
+   never chat text (log entries carry names and lengths only) */
+function devReportText(){
+  var lines=["【小手機診斷報告】"+new Date().toLocaleString(),"","— 總覽 —"];
+  devOverviewRows().forEach(function(r){ lines.push(r[0]+"："+r[1]); });
+  lines.push("","— API —");
+  devApiRows().forEach(function(r){ lines.push(r[0]+"："+r[1]); });
+  lines.push("","— 資料筆數 —");
+  devCountRows().forEach(function(r){ lines.push(r[0]+"："+r[1]); });
+  lines.push("","— 最近事件（"+Math.min(80,DEV_LOG.length)+" 筆）—");
+  lines.push(devLogText(DEV_LOG.slice(-80))||"（尚無事件）");
+  return lines.join("\n");
+}
+function devRefreshPanel(forceLog){
+  if(currentApp!=="devstatus") return;
+  var body=panelBody("devstatus");
+  var ov=$("#dev-overview",body);
+  if(!ov) return;
+  ov.innerHTML=devRowsHTML(devOverviewRows());
+  $("#dev-api",body).innerHTML=devRowsHTML(devApiRows());
+  $("#dev-data",body).innerHTML=devRowsHTML(devCountRows());
+  $("#dev-chars",body).innerHTML=devCharsHTML();
+  var note=$("#dev-log-note",body);
+  if(devLogPaused&&!forceLog){
+    var n=DEV_LOG.length-devLogSeen;
+    if(note) note.textContent=n>0?("已暫停 · +"+n+" 則新事件"):"已暫停";
+    return;
+  }
+  var logEl=$("#dev-log",body);
+  var nearBottom=forceLog
+    ||(logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<48);
+  logEl.innerHTML=devLogLinesHTML();
+  devLogSeen=DEV_LOG.length;
+  if(note) note.textContent=DEV_LOG.length+" 筆";
+  if(nearBottom) logEl.scrollTop=logEl.scrollHeight;
+}
+RENDERERS.devstatus=function(){
+  var body=panelBody("devstatus"); panelFoot("devstatus").innerHTML="";
+  devLogPaused=false; devLogSeen=DEV_LOG.length;
+  body.innerHTML=
+    '<div class="row" style="justify-content:space-between;margin-bottom:12px">'
+    +'<span class="dev-live"><i></i>即時監控中</span>'
+    +'<span class="muted">'+esc(APP_BUILD)+'</span></div>'
+    +'<button type="button" class="btn block" id="dev-report">複製診斷報告（報修用）</button>'
+    +'<div class="sec-title">總覽</div>'
+    +'<div class="card"><div class="dev-rows" id="dev-overview"></div>'
+    +'<div class="dev-row" id="dev-estimate" style="display:none">'
+    +'<span class="dk">瀏覽器總用量</span><span class="dv"></span></div></div>'
+    +'<div class="sec-title">事件日誌</div>'
+    +'<div class="row" style="flex-wrap:wrap;margin-bottom:10px">'
+    +'<button type="button" class="small-btn" id="dev-log-pause">暫停捲動</button>'
+    +'<button type="button" class="small-btn" id="dev-log-copy">複製全部日誌</button>'
+    +'<button type="button" class="small-btn danger" id="dev-log-clear">清除日誌</button>'
+    +'<span class="muted" id="dev-log-note"></span></div>'
+    +'<div class="dev-log" id="dev-log" aria-label="事件日誌"></div>'
+    +'<div class="sec-title">角色</div><div class="card" id="dev-chars"></div>'
+    +'<div class="sec-title">API</div>'
+    +'<div class="card"><div class="dev-rows" id="dev-api"></div></div>'
+    +'<div class="sec-title">資料</div>'
+    +'<div class="card"><div class="dev-rows" id="dev-data"></div></div>'
+    +'<p class="muted" style="text-align:center;margin-top:16px">'
+    +'唯讀面板 · 日誌只存在記憶體，關掉手機就清空</p>';
+  $("#dev-report",body).addEventListener("click",function(){
+    devCopyText(devReportText(),"診斷報告已複製，貼給開發者即可");
+  });
+  $("#dev-log-pause",body).addEventListener("click",function(e){
+    devLogPaused=!devLogPaused;
+    e.target.textContent=devLogPaused?"繼續捲動":"暫停捲動";
+    if(!devLogPaused) devRefreshPanel(true);
+    else devRefreshPanel();
+  });
+  $("#dev-log-copy",body).addEventListener("click",function(){
+    devCopyText(devLogText(DEV_LOG)||"（尚無事件）","日誌已複製");
+  });
+  $("#dev-log-clear",body).addEventListener("click",function(){
+    DEV_LOG.length=0; devLogSeen=0;
+    devRefreshPanel(true);
+    toast("日誌已清除");
+  });
+  devRefreshPanel(true);
+  if(navigator.storage&&navigator.storage.estimate){
+    navigator.storage.estimate().then(function(est){
+      var el=$("#dev-estimate",body);
+      if(el&&est&&typeof est.usage==="number"){
+        el.style.display="";
+        el.querySelector(".dv").textContent="約 "+formatBytes(est.usage)
+          +(est.quota?" / "+formatBytes(est.quota):"");
+      }
+    }).catch(function(){});
+  }
+  stopDevTimer();
+  devTimer=setInterval(function(){
+    if(currentApp!=="devstatus"){ stopDevTimer(); return; }
+    devRefreshPanel();
+  },2000);
+};
+
 RENDERERS.settings=function(){
   var body=panelBody("settings"); panelFoot("settings").innerHTML="";
   var cur=activeApi();
@@ -10561,6 +10912,10 @@ RENDERERS.settings=function(){
     +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">把整台小手機下載成一個 HTML 檔，存到手機後離線也能開。進度存在開啟它的瀏覽器本機。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="set-download">'+icon("download",17)+'下載單檔版到手機</button>'
     +'<button type="button" class="btn soft" data-open-app="saves">存檔與備份</button></div></div>'
+
+    +'<div class="sec-title">開發者</div>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">像看伺服器儀表板一樣，即時看這支手機的狀態：目前劇本、角色好感、錢包、API 連線與事件日誌。出問題時一鍵複製診斷報告貼給開發者報修（不含 API Key 與聊天內容）。</p>'
+    +'<button type="button" class="btn soft" data-open-app="devstatus">'+icon("activity",17)+'開啟開發者狀態</button></div>'
 
     +'<div class="sec-title">危險區</div>'
     +'<div class="card"><p class="muted" style="margin-top:0">清除這台手機上的所有進度、訊息、記憶、導入劇本、世界書、角色卡與 API 設定，回到剛開機的樣子。</p>'
@@ -10633,7 +10988,13 @@ RENDERERS.settings=function(){
           if(pr.id===profileId){ pr.models=models; pr.modelsAt=Date.now(); }
         });
         save();
+        devApiResult(true,"取得模型清單 · "+models.length+" 個模型");
+        devLog("API","取得模型清單成功 · "+models.length+" 個模型");
         return models;
+      }).catch(function(err){
+        devApiResult(false,"模型清單拉取失敗："+((err&&err.message)||"網路錯誤"));
+        devLog("錯誤","模型清單拉取失敗："+((err&&err.message)||"網路錯誤"));
+        throw err;
       });
   }
   var modelSelect=$("#api-model-select",body);
