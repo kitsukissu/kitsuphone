@@ -607,6 +607,10 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
   75%{transform:scale(1.07,.94)}100%{transform:scale(1,1)}}
 .mini-particle{position:absolute;z-index:5;pointer-events:none;font-size:17px;line-height:1}
 .mini-particle.crumb{width:7px;height:7px;border-radius:2px}
+.mini-sound-row{display:flex;align-items:center;gap:12px;margin-top:13px;padding-top:13px;border-top:1px solid #f0e6f9}
+.mini-sound-row .msr-main{flex:1;min-width:0}
+.mini-sound-row b{display:block;font-size:14px;color:#43304f}
+.mini-sound-row small{display:block;margin-top:3px;font-size:12.5px;line-height:1.55;color:#93839f}
 .mini-stat{margin-top:11px}
 .mini-stat:first-child{margin-top:0}
 .mini-stat .ms-label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#6d4b9e}
@@ -631,7 +635,9 @@ body[data-retro] .mini-entry-stage,body[data-retro] .mini-combo{
 body[data-retro] .mini-entry,body[data-retro] .collect-btn,
 body[data-retro] .mini-speech{background:var(--r-card);color:var(--r-ink)}
 body[data-retro] .mini-entry p,body[data-retro] .collect-btn span,
-body[data-retro] .mini-stat .ms-label{color:var(--r-muted)}
+body[data-retro] .mini-stat .ms-label,body[data-retro] .mini-sound-row small{color:var(--r-muted)}
+body[data-retro] .mini-sound-row{border-top-color:var(--r-ink)}
+body[data-retro] .mini-sound-row b{color:var(--r-ink)}
 body[data-retro] .mini-back{background:var(--r-panel);color:var(--r-ink)}
 body[data-retro] .mini-stage{background:
   repeating-linear-gradient(0deg,color-mix(in srgb,var(--r-accent) 14%,transparent) 0 2px,transparent 2px 28px),
@@ -1649,7 +1655,8 @@ function defaultState(){
     homeStats:{ affection:30, energy:70, night:false },
     outing:{ stamps:[], mood:50 },
     gacha:[], saves:[],
-    miniGames:{ slime:{variant:"clear",unlocked:["clear"],total:0,pokes:0,stretches:0,kneads:0,byVariant:{}},
+    miniGames:{ sound:true,
+                slime:{variant:"clear",unlocked:["clear"],total:0,pokes:0,stretches:0,kneads:0,byVariant:{}},
                 squish:{variant:"strawberry",unlocked:["strawberry"],total:0,byVariant:{},shell:100,bursts:0} },
     memory:{ scripts:{}, notes:[] },
     free:{ turn:0, place:"月台邊的小站", affinity:10, log:[], choices:[] },
@@ -2156,6 +2163,7 @@ function normalizeExtraState(){
     });
   }
   S.miniGames={
+    sound:rawMini.sound!==false,
     slime:{ variant:(typeof rawSlime.variant==="string"&&/^[a-z]+$/.test(rawSlime.variant))?rawSlime.variant:"clear",
       unlocked:miniIds(rawSlime.unlocked),
       total:miniNum(rawSlime.total,0,999999,0), pokes:miniNum(rawSlime.pokes,0,999999,0),
@@ -3309,7 +3317,11 @@ function ensureNotifyAudioContext(){
   return notifyAudioCtx;
 }
 function unlockNotifyAudio(){
-  if(!notifySoundEnabled()) return Promise.resolve(false);
+  /* the shared context also serves the mini games, whose sound has
+     its own switch: unlock on a gesture when either one is on, so
+     turning 消息提示音 off can never silently mute 史萊姆/捏捏 */
+  if(!notifySoundEnabled()&&!(typeof miniSoundEnabled==="function"&&miniSoundEnabled()))
+    return Promise.resolve(false);
   var ctx=ensureNotifyAudioContext();
   if(!ctx) return Promise.resolve(false);
   if(ctx.state==="running"){ notifyAudioReady=true; return Promise.resolve(true); }
@@ -7444,12 +7456,12 @@ var HELP_KB=[
 {keys:["家園"],a:"家園在桌面第一頁「家園」：可以餵小熊吃布丁、澆花、關燈看星星、一起休息，親密度和精力會跟著變。"},
 {keys:["外出","郵票"],a:"外出在桌面第二頁「外出」：點一個地點出去走走，心情會變好，去過的地方會收集成郵票。"},
 {keys:["遊戲","抽籤","扭蛋"],a:"小遊戲在桌面第一頁「遊戲大廳」：上面有玩泥的「史萊姆」和「脆皮捏捏」，下面還有抽籤、扭蛋、猜數字。"},
-{keys:["史萊姆","玩泥","史萊姆泥","戳史萊姆"],a:"史萊姆在桌面第一頁「遊戲大廳」最上面左邊，是玩泥療癒小遊戲：粉紅格紋桌布上有一坨透明史萊姆，點一點是戳、按住往外拉會拉長變形、來回揉會軟Q晃動，放開就果凍般回彈，還有吱吱、噗嘰的 ASMR 聲。累積互動次數會解鎖櫻花粉、蘇打藍、奶油、葡萄亮片、星空亮片等不同顏色與質地，在下面「史萊姆圖鑑」切換。聲音跟著設定裡的「消息提示音」開關，聽不到先確認 iPhone 靜音開關已關閉，進度都存在這台手機裡。"},
-{keys:["脆皮捏捏","捏捏","捏捏樂"],a:"脆皮捏捏在桌面第一頁「遊戲大廳」最上面右邊：按住捏捏玩具會壓扁變形，放開彈回來，還有喀滋喀滋的脆響和掉下來的脆皮屑。一直捏會讓脆皮完整度下降，降到零會「爆脆」然後長出新的脆皮；累積捏的次數會解鎖抹茶、巧克力、芋泥、蜂蜜、藍莓等不同款式，在下面「捏捏圖鑑」切換。脆響跟著設定裡的「消息提示音」開關，聽不到先確認 iPhone 靜音開關已關閉。"},
+{keys:["史萊姆","玩泥","史萊姆泥","戳史萊姆"],a:"史萊姆在桌面第一頁「遊戲大廳」最上面左邊，是玩泥療癒小遊戲：粉紅格紋桌布上有一坨透明史萊姆，點一點是戳、按住往外拉會拉長變形、來回揉會軟Q晃動，放開就果凍般回彈，還有吱吱、噗嘰的 ASMR 聲。累積互動次數會解鎖櫻花粉、蘇打藍、奶油、葡萄亮片、星空亮片等不同顏色與質地，在下面「史萊姆圖鑑」切換。聲音是獨立的「遊戲聲音」開關（預設開，史萊姆頁面和設定 → 一般「遊戲音效」都能開關），不受「消息提示音」影響；聽不到先確認 iPhone 靜音鍵已關閉、音量有調高，進度都存在這台手機裡。"},
+{keys:["脆皮捏捏","捏捏","捏捏樂"],a:"脆皮捏捏在桌面第一頁「遊戲大廳」最上面右邊：按住捏捏玩具會壓扁變形，放開彈回來，還有喀滋喀滋的脆響和掉下來的脆皮屑。一直捏會讓脆皮完整度下降，降到零會「爆脆」然後長出新的脆皮；累積捏的次數會解鎖抹茶、巧克力、芋泥、蜂蜜、藍莓等不同款式，在下面「捏捏圖鑑」切換。脆響是獨立的「遊戲聲音」開關（預設開，捏捏頁面和設定 → 一般「遊戲音效」都能開關），不受「消息提示音」影響；聽不到先確認 iPhone 靜音鍵已關閉、音量有調高。"},
 {keys:["電話","打電話","撥號"],a:"電話在桌面第一頁「電話」：上面「快速撥號」點角色名字就能打給他，或用下面的撥號盤輸入號碼。"},
 {keys:["下載","單檔","離線"],a:"下載單檔版在「設定」的「下載與備份」區，點「下載單檔版到手機」會存一個 HTML 檔，之後用瀏覽器打開就能離線玩（不要停在檔案預覽畫面）。"},
 {keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
-{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、經典鍵盤、柔和、機械鍵盤、打字機六種風格。四個互不影響。遊戲大廳「脆皮捏捏」的脆響和史萊姆的吱吱聲跟著「消息提示音」開關，關掉就不出聲；若聽不到，請確認 iPhone 靜音開關已關閉。"},
+{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、經典鍵盤、柔和、機械鍵盤、打字機六種風格。另外「遊戲音效」管遊戲大廳史萊姆的吱吱噗嘰聲和脆皮捏捏的喀滋脆響，預設開，史萊姆與捏捏頁面上也能直接開關。這些開關互不影響，關掉消息提示音不會讓史萊姆沒聲音；若聽不到，請確認 iPhone 靜音鍵已關閉、音量有調高。"},
 {keys:["改名字","角色名字","換名字"],a:"改我的名字在桌面第二頁「主題工坊」最下面的「角色名字」：輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換。"},
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本、世界書、角色卡都在裡面，往下滑就能看到各區。"},
@@ -8657,8 +8669,8 @@ var gameState={view:"lobby", fortune:null, gachaLast:null,
 /* ---------- 史萊姆 (ASMR 玩泥) + 脆皮捏捏 ----------
    Two tactile mini games. Progress lives in S.miniGames (localStorage,
    carried in the backup export like the rest of S). Sounds are
-   synthesized with WebAudio and follow the 消息提示音 switch, same
-   as the message chime; nothing plays when that switch is off. */
+   synthesized with WebAudio on their own 遊戲音效 switch (default
+   on, shown on both game pages), independent of 消息提示音. */
 var SLIME_VARIANTS=[
   {id:"clear", name:"透明水晶", short:"透明", texture:"透明果凍", body:"#ffffff",
    edge:"rgba(240,140,180,.9)", opacity:.38, gloss:.95, bubbles:true, cherry:true,
@@ -8708,6 +8720,7 @@ function ensureMiniGames(){
   var before=JSON.stringify(S.miniGames||null);
   if(!S.miniGames||typeof S.miniGames!=="object") S.miniGames=defaultState().miniGames;
   var mg=S.miniGames;
+  mg.sound=mg.sound!==false;
   [["slime",SLIME_VARIANTS],["squish",SQUISH_VARIANTS]].forEach(function(pair){
     var key=pair[0], list=pair[1];
     if(!mg[key]||typeof mg[key]!=="object") mg[key]=defaultState().miniGames[key];
@@ -8793,10 +8806,19 @@ function squishSVG(v,crackStage){
     +'<circle cx="62" cy="134" r="7" fill="'+v.accent+'" opacity=".4"/>'
     +'<circle cx="138" cy="134" r="7" fill="'+v.accent+'" opacity=".4"/></svg>';
 }
-/* synthesized tactile sounds; all follow the 消息提示音 switch */
-var miniNoiseBuffer=null, lastSqueakAt=0;
+/* synthesized tactile sounds. 史萊姆/脆皮捏捏 have their OWN
+   switch (S.miniGames.sound, default on, toggled on the game pages
+   and in 設定 → 一般「遊戲音效」): they deliberately do NOT follow
+   消息提示音 or 音樂聲音, so muting message chimes can never
+   silently take the 玩泥 ASMR away. Levels are set loud and clear
+   on purpose — wet squelch + bubble pops for the slime, staggered
+   crisp bursts for the crunch — with a compressor as a ceiling. */
+var miniNoiseBuffer=null, lastSqueakAt=0, lastKneadAt=0;
+function miniSoundEnabled(){
+  return !S.miniGames||S.miniGames.sound!==false;
+}
 function miniAudioCtx(){
-  if(!notifySoundEnabled()) return null;
+  if(!miniSoundEnabled()) return null;
   var ctx=ensureNotifyAudioContext();
   if(ctx&&ctx.state==="suspended"){ try{ ctx.resume(); }catch(e){} }
   return ctx;
@@ -8823,87 +8845,137 @@ function miniPlay(build){
 function miniMaster(ctx,level){
   var master=ctx.createGain(); master.gain.value=level;
   var comp=ctx.createDynamicsCompressor();
-  comp.threshold.value=-18; comp.knee.value=18; comp.ratio.value=6;
-  comp.attack.value=.002; comp.release.value=.12;
+  comp.threshold.value=-16; comp.knee.value=20; comp.ratio.value=5;
+  comp.attack.value=.001; comp.release.value=.14;
   master.connect(comp); comp.connect(ctx.destination);
   return master;
 }
-function playSlimePoke(pitch){ /* 噗嘰: wet squelch blip */
+/* one pitched blip: f0 -> (optional fMid) -> f1, fast attack */
+function miniTone(ctx,master,o){
+  var t0=ctx.currentTime+.001+(o.delay||0);
+  var osc=ctx.createOscillator(), g=ctx.createGain();
+  osc.type=o.type||"sine";
+  osc.frequency.setValueAtTime(Math.max(30,o.f0),t0);
+  if(o.fMid){
+    osc.frequency.linearRampToValueAtTime(Math.max(30,o.fMid),t0+(o.midAt||o.dur*.35));
+    osc.frequency.exponentialRampToValueAtTime(Math.max(30,o.f1),t0+o.dur);
+  }else{
+    osc.frequency.exponentialRampToValueAtTime(Math.max(30,o.f1),t0+o.dur);
+  }
+  g.gain.setValueAtTime(.0001,t0);
+  g.gain.exponentialRampToValueAtTime(o.peak,t0+(o.attack||.012));
+  g.gain.exponentialRampToValueAtTime(.0001,t0+o.dur);
+  osc.connect(g); g.connect(master);
+  osc.start(t0); osc.stop(t0+o.dur+.05);
+}
+/* one filtered noise hit (wet slap / crisp crackle) */
+function miniNoiseHit(ctx,master,o){
+  var t0=ctx.currentTime+.001+(o.delay||0);
+  var src=ctx.createBufferSource(); src.buffer=miniNoise(ctx);
+  src.playbackRate.value=.85+Math.random()*.4;
+  var f=ctx.createBiquadFilter(); f.type=o.filter||"bandpass";
+  f.Q.value=o.q||.8;
+  f.frequency.setValueAtTime(Math.max(40,o.f0),t0);
+  if(o.f1) f.frequency.exponentialRampToValueAtTime(Math.max(40,o.f1),t0+o.dur);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(.0001,t0);
+  g.gain.exponentialRampToValueAtTime(o.peak,t0+(o.attack||.006));
+  g.gain.exponentialRampToValueAtTime(.0001,t0+o.dur);
+  src.connect(f); f.connect(g); g.connect(master);
+  src.start(t0); src.stop(t0+o.dur+.05);
+}
+/* little air bubbles popping inside the slime */
+function miniBubblePops(ctx,master,pitch,count,delay,peak){
+  for(var i=0;i<count;i++){
+    var f0=(520+Math.random()*420)*pitch;
+    miniTone(ctx,master,{f0:f0,f1:f0*(1.45+Math.random()*.5),
+      peak:peak*(.65+Math.random()*.6),dur:.035+Math.random()*.03,
+      delay:(delay||0)+i*(.032+Math.random()*.035),attack:.004});
+  }
+}
+function playSlimePoke(pitch){ /* 噗嘰: wet squelch + bubbles */
   miniPlay(function(ctx){
-    var t0=ctx.currentTime+.001, master=miniMaster(ctx,1);
-    var osc=ctx.createOscillator(), g=ctx.createGain();
-    osc.type="sine";
-    osc.frequency.setValueAtTime(640*pitch,t0);
-    osc.frequency.exponentialRampToValueAtTime(230*pitch,t0+.15);
-    g.gain.setValueAtTime(.0001,t0);
-    g.gain.exponentialRampToValueAtTime(.07,t0+.015);
-    g.gain.exponentialRampToValueAtTime(.0001,t0+.18);
-    osc.connect(g); g.connect(master); osc.start(t0); osc.stop(t0+.22);
-    var src=ctx.createBufferSource(); src.buffer=miniNoise(ctx);
-    var lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=900*pitch;
-    var ng=ctx.createGain();
-    ng.gain.setValueAtTime(.05,t0);
-    ng.gain.exponentialRampToValueAtTime(.0001,t0+.09);
-    src.connect(lp); lp.connect(ng); ng.connect(master);
-    src.start(t0); src.stop(t0+.12);
+    pitch=(pitch||1)*(.92+Math.random()*.16);
+    var master=miniMaster(ctx,1.25);
+    miniNoiseHit(ctx,master,{f0:1500*pitch,f1:520*pitch,q:.75,peak:.20,dur:.17});
+    miniNoiseHit(ctx,master,{filter:"lowpass",f0:620*pitch,q:.4,peak:.13,dur:.13});
+    miniTone(ctx,master,{f0:560*pitch,f1:175*pitch,peak:.24,dur:.20});
+    miniTone(ctx,master,{type:"triangle",f0:980*pitch,f1:430*pitch,
+      peak:.075,dur:.13,delay:.012});
+    miniTone(ctx,master,{f0:430*pitch,f1:205*pitch,peak:.12,dur:.12,delay:.078});
+    miniBubblePops(ctx,master,pitch,3,.035,.075);
   });
 }
 function playSlimeSqueak(pitch,amount){ /* 吱吱: pitch rises as it stretches */
   var now=Date.now();
-  if(now-lastSqueakAt<110) return;
+  if(now-lastSqueakAt<95) return;
   lastSqueakAt=now;
   miniPlay(function(ctx){
-    var t0=ctx.currentTime+.001, master=miniMaster(ctx,1);
-    var base=(880+clamp(amount||0,0,1)*620)*pitch;
-    var osc=ctx.createOscillator(), g=ctx.createGain();
-    osc.type="triangle";
-    osc.frequency.setValueAtTime(base,t0);
-    osc.frequency.linearRampToValueAtTime(base*1.35,t0+.06);
-    osc.frequency.exponentialRampToValueAtTime(base*.72,t0+.16);
-    g.gain.setValueAtTime(.0001,t0);
-    g.gain.exponentialRampToValueAtTime(.03,t0+.02);
-    g.gain.exponentialRampToValueAtTime(.0001,t0+.18);
-    osc.connect(g); g.connect(master); osc.start(t0); osc.stop(t0+.22);
+    pitch=(pitch||1)*(.94+Math.random()*.12);
+    var master=miniMaster(ctx,1.2);
+    var base=(760+clamp(amount||0,0,1)*760)*pitch;
+    miniTone(ctx,master,{type:"triangle",f0:base,fMid:base*1.45,midAt:.055,
+      f1:base*.78,peak:.14,dur:.20,attack:.018});
+    miniTone(ctx,master,{f0:base*2.02,fMid:base*2.75,midAt:.05,
+      f1:base*1.6,peak:.045,dur:.17,attack:.014});
+    miniNoiseHit(ctx,master,{f0:base*2.2,f1:base*3.1,q:5,peak:.08,dur:.18,attack:.02});
+    miniBubblePops(ctx,master,pitch,2,.05,.045);
   });
 }
-function playSlimeRelease(pitch){ /* soft pop as it springs back */
-  miniPlay(function(ctx){
-    var t0=ctx.currentTime+.001, master=miniMaster(ctx,1);
-    var osc=ctx.createOscillator(), g=ctx.createGain();
-    osc.type="sine";
-    osc.frequency.setValueAtTime(360*pitch,t0);
-    osc.frequency.exponentialRampToValueAtTime(780*pitch,t0+.11);
-    g.gain.setValueAtTime(.0001,t0);
-    g.gain.exponentialRampToValueAtTime(.055,t0+.014);
-    g.gain.exponentialRampToValueAtTime(.0001,t0+.16);
-    osc.connect(g); g.connect(master); osc.start(t0); osc.stop(t0+.2);
-  });
-}
-function playCrunch(pitch,big){ /* 喀滋: staggered crisp noise bursts */
+function playSlimeKnead(pitch,amount){ /* 揉: deeper wet squelch, more bubbles */
   var now=Date.now();
-  if(now-gameState.lastCrunchAt<45) return;
+  if(now-lastKneadAt<170) return;
+  lastKneadAt=now;
+  miniPlay(function(ctx){
+    pitch=(pitch||1)*(.9+Math.random()*.18);
+    var master=miniMaster(ctx,1.25);
+    var lift=1+clamp(amount||0,0,1)*.25;
+    miniNoiseHit(ctx,master,{f0:980*pitch*lift,f1:420*pitch,q:.9,peak:.19,dur:.23});
+    miniNoiseHit(ctx,master,{filter:"lowpass",f0:540*pitch,q:.4,peak:.12,dur:.18,delay:.02});
+    miniTone(ctx,master,{f0:440*pitch,f1:185*pitch,peak:.21,dur:.22});
+    miniTone(ctx,master,{f0:525*pitch,f1:255*pitch,peak:.12,dur:.15,delay:.09});
+    miniTone(ctx,master,{type:"triangle",f0:1080*pitch,fMid:1280*pitch,midAt:.04,
+      f1:760*pitch,peak:.05,dur:.15,delay:.03,attack:.016});
+    miniBubblePops(ctx,master,pitch,4,.03,.07);
+  });
+}
+function playSlimeRelease(pitch){ /* 啵: pop + bubbles as it springs back */
+  miniPlay(function(ctx){
+    pitch=(pitch||1)*(.93+Math.random()*.14);
+    var master=miniMaster(ctx,1.2);
+    miniTone(ctx,master,{f0:300*pitch,f1:870*pitch,peak:.21,dur:.18});
+    miniTone(ctx,master,{type:"triangle",f0:620*pitch,f1:1190*pitch,
+      peak:.06,dur:.13,delay:.01});
+    miniNoiseHit(ctx,master,{f0:900*pitch,f1:2150*pitch,q:1,peak:.11,dur:.14});
+    miniBubblePops(ctx,master,pitch,3,.045,.06);
+  });
+}
+function playCrunch(pitch,big,strength){ /* 喀滋: staggered crisp bursts */
+  var now=Date.now();
+  if(now-gameState.lastCrunchAt<40) return;
   gameState.lastCrunchAt=now;
   miniPlay(function(ctx){
-    var t0=ctx.currentTime+.001, master=miniMaster(ctx,big?1.15:.95);
-    var bursts=big?11:7, i;
+    pitch=(pitch||1)*(.94+Math.random()*.12);
+    var master=miniMaster(ctx,(big?1.45:1.28)*(strength||1));
+    var bursts=big?16:11, i;
     for(i=0;i<bursts;i++){
-      var src=ctx.createBufferSource(); src.buffer=miniNoise(ctx);
-      var bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=1.15;
-      bp.frequency.value=(1700+Math.random()*3700)*pitch;
-      var g=ctx.createGain(), st=t0+i*.017+Math.random()*.013;
-      var peak=(big?.15:.11)+Math.random()*.1;
-      g.gain.setValueAtTime(peak,st);
-      g.gain.exponentialRampToValueAtTime(.0001,st+.035+Math.random()*.035);
-      src.connect(bp); bp.connect(g); g.connect(master);
-      src.start(st); src.stop(st+.1);
+      miniNoiseHit(ctx,master,{
+        f0:(2100+Math.random()*4600)*pitch,q:.75+Math.random()*.8,
+        peak:(big?.24:.19)+Math.random()*.14,
+        dur:.028+Math.random()*.045,attack:.003,
+        delay:i*(big?.013:.015)+Math.random()*.012});
     }
-    var body=ctx.createBufferSource(); body.buffer=miniNoise(ctx);
-    var lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=680*pitch;
-    var bg=ctx.createGain();
-    bg.gain.setValueAtTime(big?.22:.16,t0);
-    bg.gain.exponentialRampToValueAtTime(.0001,t0+.15);
-    body.connect(lp); lp.connect(bg); bg.connect(master);
-    body.start(t0); body.stop(t0+.18);
+    for(i=0;i<3;i++){ /* sharp top crackle */
+      miniNoiseHit(ctx,master,{filter:"highpass",
+        f0:(3200+Math.random()*1800)*pitch,q:.5,peak:.10,
+        dur:.03+Math.random()*.025,attack:.002,delay:.01+i*.045+Math.random()*.02});
+    }
+    miniNoiseHit(ctx,master,{filter:"lowpass",f0:780*pitch,q:.4,
+      peak:big?.34:.27,dur:.19});
+    miniNoiseHit(ctx,master,{f0:1250*pitch,f1:760*pitch,q:.7,
+      peak:.20,dur:.12,delay:.01});
+    miniNoiseHit(ctx,master,{filter:"lowpass",f0:640*pitch,q:.4,
+      peak:.16,dur:.13,delay:.075});
   });
 }
 function spawnMiniParticles(stage,kind,color,count){
@@ -8935,10 +9007,27 @@ function spawnMiniParticles(stage,kind,color,count){
     }
   }
 }
-function miniSoundHint(){
-  return notifySoundEnabled()
-    ? "聲音跟著「消息提示音」開關；若聽不到，請確認 iPhone 靜音開關已關閉。"
-    : "「消息提示音」目前關閉，不會出聲；到設定 → 一般打開就能聽到。";
+/* visible sound status on both game pages: its own switch, so the
+   state is never a mystery and never inherited from 消息提示音 */
+function miniSoundRowHTML(){
+  var on=miniSoundEnabled();
+  return '<div class="mini-sound-row"><span class="msr-main"><b>遊戲聲音：'+(on?"開":"關")+'</b>'
+    +'<small>'+(on
+      ? "史萊姆吱吱聲與捏捏脆響的獨立開關，不受「消息提示音」影響。若仍聽不到，請關閉 iPhone 靜音鍵並調高音量。"
+      : "目前關閉，不會出聲。點右邊開關打開；若仍聽不到，請關閉 iPhone 靜音鍵並調高音量。")
+    +'</small></span>'
+    +'<button type="button" class="toggle'+(on?" on":"")+'" data-mini-sound'
+    +' aria-label="遊戲聲音開關" aria-pressed="'+on+'"><i></i></button></div>';
+}
+function bindMiniSoundToggle(body,preview){
+  var btn=$("[data-mini-sound]",body);
+  if(!btn) return;
+  btn.addEventListener("click",function(e){
+    var mg=ensureMiniGames();
+    mg.sound=!miniSoundEnabled(); save();
+    rerenderGames(e.detail===0?"[data-mini-sound]":null);
+    if(mg.sound&&preview) preview(); /* hear it the moment it turns on */
+  });
 }
 function rerenderGames(focusSel){
   var body=panelBody("games"), st=body?body.scrollTop:0;
@@ -8982,13 +9071,14 @@ function renderSlimeGame(body,mg){
     +'<span class="chip" id="slime-pokes">戳 '+sl.pokes+'</span>'
     +'<span class="chip" id="slime-stretches">拉 '+sl.stretches+'</span>'
     +'<span class="chip" id="slime-kneads">揉 '+sl.kneads+'</span></div>'
-    +'<p class="muted" style="margin:11px 0 0">點一點是戳、按住往外拉會拉長變形、來回揉會軟Q晃動，放開就果凍般回彈。'
-    +esc(miniSoundHint())+'</p></div>'
+    +'<p class="muted" style="margin:11px 0 0">點一點是戳、按住往外拉會拉長變形、來回揉會軟Q晃動，放開就果凍般回彈，戳拉揉都有吱吱噗嘰的玩泥聲。</p>'
+    +miniSoundRowHTML()+'</div>'
     +'<div class="sec-title">史萊姆圖鑑 '+sl.unlocked.length+' / '+SLIME_VARIANTS.length+'</div>'
     +'<div class="card">'+collectGridHTML(SLIME_VARIANTS,sl.unlocked,sl.variant,sl.total,"data-slime-variant")+'</div>';
   $("[data-mini-back]",body).addEventListener("click",function(){
     gameState.view="lobby"; rerenderGames();
   });
+  bindMiniSoundToggle(body,function(){ playSlimePoke(v.pitch); });
   $$("[data-slime-variant]",body).forEach(function(btn){
     btn.addEventListener("click",function(e){
       var id=btn.getAttribute("data-slime-variant");
@@ -9039,7 +9129,8 @@ function renderSlimeGame(body,mg){
     if(drag) return;
     try{ blob.setPointerCapture(e.pointerId); }catch(err){}
     drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,
-      t0:Date.now(),maxDist:0,dirX:0,reversals:0,squeakDist:0};
+      t0:Date.now(),maxDist:0,dirX:0,dirY:0,reversals:0,squeakDist:0,
+      travel:0,kneadTravel:0};
     wrap.classList.remove("wobble");
     wrap.classList.add("dragging");
     var r=stage.getBoundingClientRect();
@@ -9054,13 +9145,26 @@ function renderSlimeGame(body,mg){
     var dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
     var dist=Math.sqrt(dx*dx+dy*dy);
     drag.maxDist=Math.max(drag.maxDist,dist);
-    var segX=e.clientX-drag.lx;
+    var segX=e.clientX-drag.lx, segY=e.clientY-drag.ly;
+    drag.travel+=Math.sqrt(segX*segX+segY*segY);
+    var turned=false;
     if(Math.abs(segX)>7){
       var dir=segX>0?1:-1;
-      if(drag.dirX&&dir!==drag.dirX) drag.reversals+=1;
+      if(drag.dirX&&dir!==drag.dirX){ drag.reversals+=1; turned=true; }
       drag.dirX=dir;
     }
+    if(Math.abs(segY)>7){
+      var dirY=segY>0?1:-1;
+      if(drag.dirY&&dirY!==drag.dirY) turned=true;
+      drag.dirY=dirY;
+    }
     drag.lx=e.clientX; drag.ly=e.clientY;
+    /* rubbing back and forth = kneading: wet squelch on each turn,
+       and every stretch of travel even without a clean reversal */
+    if((turned&&drag.travel-drag.kneadTravel>26)||drag.travel-drag.kneadTravel>110){
+      drag.kneadTravel=drag.travel;
+      playSlimeKnead(v.pitch,clamp(dist/240,0,1));
+    }
     var sx=1+Math.min(.42,Math.abs(dx)/300);
     var sy=1+Math.min(.34,Math.abs(dy)/340)-Math.min(.18,Math.abs(dx)/720);
     var skew=clamp(dx/15,-14,14);
@@ -9068,7 +9172,7 @@ function renderSlimeGame(body,mg){
     var r=stage.getBoundingClientRect();
     dent.style.left=(e.clientX-r.left)+"px";
     dent.style.top=(e.clientY-r.top)+"px";
-    if(dist>52&&dist>drag.squeakDist+36){
+    if(dist>40&&dist>drag.squeakDist+30){
       drag.squeakDist=dist;
       playSlimeSqueak(v.pitch,clamp(dist/260,0,1));
     }
@@ -9137,13 +9241,14 @@ function renderSquishGame(body,mg){
     +'<span class="chip">已捏 '+sq.total+' 次</span>'
     +'<span class="chip">這款 '+(sq.byVariant[sq.variant]||0)+' 次</span>'
     +'<span class="chip">爆脆 '+sq.bursts+' 次</span></div>'
-    +'<p class="muted" style="margin:11px 0 0">按住會壓扁、放開彈回來，脆皮會慢慢裂開，裂到底就爆脆並長出新的。'
-    +esc(miniSoundHint())+'</p></div>'
+    +'<p class="muted" style="margin:11px 0 0">按住會壓扁、放開彈回來，脆皮會慢慢裂開，裂到底就爆脆並長出新的，捏下去喀滋喀滋。</p>'
+    +miniSoundRowHTML()+'</div>'
     +'<div class="sec-title">捏捏圖鑑 '+sq.unlocked.length+' / '+SQUISH_VARIANTS.length+'</div>'
     +'<div class="card">'+collectGridHTML(SQUISH_VARIANTS,sq.unlocked,sq.variant,sq.total,"data-squish-variant")+'</div>';
   $("[data-mini-back]",body).addEventListener("click",function(){
     gameState.view="lobby"; gameState.squishCombo=0; rerenderGames();
   });
+  bindMiniSoundToggle(body,function(){ playCrunch(v.pitch,false); });
   $$("[data-squish-variant]",body).forEach(function(btn){
     btn.addEventListener("click",function(e){
       var id=btn.getAttribute("data-squish-variant");
@@ -9163,6 +9268,10 @@ function renderSquishGame(body,mg){
   toy.addEventListener("pointerdown",function(){
     soundAt=Date.now();
     playCrunch(v.pitch,false);
+  });
+  toy.addEventListener("pointerup",function(){
+    /* held squeeze: the shell crackles again as it springs back */
+    if(Date.now()-soundAt>220) playCrunch(v.pitch,false,.65);
   });
   toy.addEventListener("click",function(e){
     var now=Date.now();
@@ -14253,6 +14362,8 @@ RENDERERS.settings=function(){
     +'<button type="button" class="toggle'+(S.sound?" on":"")+'" id="set-sound" aria-label="音樂聲音開關"><i></i></button></div>'
     +'<div class="switch-row"><span class="sr-main"><b>消息提示音</b><div class="muted">新訊息與通知進來時輕輕響一聲，正在看該聊天室時會更小聲</div></span>'
     +'<button type="button" class="toggle'+(S.notifySound!==false?" on":"")+'" id="set-notify-sound" aria-label="消息提示音開關" aria-pressed="'+(S.notifySound!==false)+'"><i></i></button></div>'
+    +'<div class="switch-row"><span class="sr-main"><b>遊戲音效</b><div class="muted">遊戲大廳史萊姆的吱吱噗嘰聲與脆皮捏捏的喀滋脆響，預設開；跟消息提示音、音樂聲音分開，關掉消息提示音不影響它，史萊姆與捏捏頁面上也能直接開關</div></span>'
+    +'<button type="button" class="toggle'+(miniSoundEnabled()?" on":"")+'" id="set-mini-sound" aria-label="遊戲音效開關" aria-pressed="'+miniSoundEnabled()+'"><i></i></button></div>'
     +'<div class="switch-row"><span class="sr-main"><b>打字音效</b><div class="muted">聊天、主線自由輸入、答疑助手打字時的按鍵聲，預設是踩雪聲，刪除鍵比較低沉；跟氛圍音樂、消息提示音分開，預設關閉</div></span>'
     +'<button type="button" class="toggle'+(S.typingSound?" on":"")+'" id="set-typing-sound" aria-label="打字音效開關" aria-pressed="'+(!!S.typingSound)+'"><i></i></button></div>'
     +(S.typingSound
@@ -14469,6 +14580,17 @@ RENDERERS.settings=function(){
     if(S.notifySound) unlockNotifyAudio().then(function(){
       playNotifySound({force:true});
     });
+  });
+  $("#set-mini-sound",body).addEventListener("click", function(){
+    var mg=ensureMiniGames();
+    mg.sound=!miniSoundEnabled(); save();
+    RENDERERS.settings();
+    /* turning it on previews both sounds; this click is also the
+       gesture that unlocks audio if nothing was tapped before */
+    if(mg.sound){
+      playSlimePoke(1.1);
+      setTimeout(function(){ playCrunch(1,false); },240);
+    }
   });
   $("#set-typing-sound",body).addEventListener("click", function(){
     S.typingSound=!S.typingSound; save();
