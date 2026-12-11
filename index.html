@@ -4804,7 +4804,8 @@ function bindAvatarInputs(body, rerender){
           if(prev) S.customAvatars[c.id]=prev; else delete S.customAvatars[c.id];
           toast("手機儲存空間不足，這張圖存不進去"); return;
         }
-        toast("已更換"+c.name+"的頭像，通訊、微信、查手機都換好了");
+        toast("已更換"+c.name+"的頭像，桌面組件、通訊、微信、查手機都換好了");
+        if(typeof refreshCharWidget==="function") refreshCharWidget();
         if(rerender) rerender();
       });
     });
@@ -4816,6 +4817,7 @@ function bindAvatarInputs(body, rerender){
       if(S.customAvatars) delete S.customAvatars[c.id];
       save();
       toast("已恢復"+c.name+"的預設頭像");
+      if(typeof refreshCharWidget==="function") refreshCharWidget();
       if(rerender) rerender();
     });
   });
@@ -4840,7 +4842,7 @@ function contactDetailHTML(c){
     +affectionChipHTML(c)+romanceChipHTML(c)
     +(assistant?'<span class="target-chip">無門檻全開</span>':"")+'</div>'
     +'<p class="muted" style="margin:8px 0 0">'+esc(contactSourceLabel(c))+' · '+esc(checkStatusText(c))+'</p>'
-    +'<p class="muted" style="margin:4px 0 0">點頭像可以上傳你自己的圖片換掉他，通訊、微信、查手機會一起換。</p>'
+    +'<p class="muted" style="margin:4px 0 0">點頭像可以上傳你自己的圖片換掉他，桌面組件、通訊、微信、查手機會一起換。</p>'
     +'<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:14px">'
     +'<label class="btn soft" style="cursor:pointer">換頭像'
     +'<input type="file" accept="image/*" data-avatar-file="'+c.id+'" style="display:none" aria-label="上傳'+esc(c.name)+'的新頭像"></label>'
@@ -5812,7 +5814,8 @@ function refreshCharWidget(){
 $("#char-name").textContent = assistantName();
 var lockTitle=$("#lock-notice-title");
 if(lockTitle) lockTitle.textContent=assistantName();
-$("#char-avatar").innerHTML = bearSVG(64) + '<span class="dot"></span>';
+/* same source as 通訊/微信: S.customAvatars["muse"] wins, bear is fallback */
+$("#char-avatar").innerHTML = contactAvatarHTML(contactById("muse"),64) + '<span class="dot"></span>';
 var last=null;
 Object.keys(S.messages).forEach(function(cid){
 (S.messages[cid]||[]).forEach(function(m){ if(m.from==="them" && (!last||m.ts>last.ts)) last={cid:cid,text:m.text,ts:m.ts};});
@@ -8870,7 +8873,7 @@ var HELP_KB=[
 {keys:["下載","單檔","離線"],a:"下載單檔版在「設定」的「下載與備份」區，點「下載單檔版到手機」會存一個 HTML 檔，之後用瀏覽器打開就能離線玩（不要停在檔案預覽畫面）。"},
 {keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
 {keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、經典鍵盤、柔和、機械鍵盤、打字機六種風格。另外「遊戲音效」管遊戲大廳史萊姆的吱吱噗嘰聲和脆皮捏捏的喀滋脆響，預設開，史萊姆與捏捏頁面上也能直接開關。這些開關互不影響，關掉消息提示音不會讓史萊姆沒聲音；若聽不到，請確認 iPhone 靜音鍵已關閉、音量有調高。"},
-{keys:["改名字","角色名字","換名字"],a:"改我的名字在桌面第二頁「主題工坊」最下面的「答疑助手的名字」：可以自由取名，輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換。"},
+{keys:["改名字","角色名字","換名字"],a:"改我的名字在桌面第二頁「主題工坊」最下面的「答疑助手的名字與頭像」：可以自由取名，輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換；那裡點我的頭像也能換圖，桌面組件、通訊、微信會一起換。"},
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本和角色卡在裡面，往下滑就能看到各區。世界書已經獨立成桌面「世界書」app 了，工具箱裡有一個捷徑可以點過去。"},
 {keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有查手機門檻、角色主動訊息、音樂聲音、消息提示音與打字音效、氛圍音樂開關與曲目、Spotify 連接（填自己的 Client ID）、主線桌寵與思考鏈開關、主題、天氣、下載與備份、開發者和危險區。"},
@@ -10069,8 +10072,12 @@ var CALL_LINES=["喂？聽得到嗎？","今天過得怎麼樣？","我剛剛還
 RENDERERS.phone=function(){
   var body=panelBody("phone"); panelFoot("phone").innerHTML="";
   if(callState){
+    var callContact=callState.contactId?contactById(callState.contactId):null;
+    var callAvatar=(callContact&&(customAvatarOf(callContact)||callContact.avatar||callContact.bear))
+      ? contactAvatarHTML(callContact,76)
+      : (callState.bear?bearSVG(76):'<span style="font-size:38px;font-weight:800;color:#8a5a2b">'+esc(callState.name.charAt(0))+'</span>');
     body.innerHTML='<div style="text-align:center;padding-top:18px">'
-      +'<div class="call-avatar pulse-ring">'+(callState.bear?bearSVG(76):'<span style="font-size:38px;font-weight:800;color:#8a5a2b">'+esc(callState.name.charAt(0))+'</span>')+'</div>'
+      +'<div class="call-avatar pulse-ring">'+callAvatar+'</div>'
       +'<h3 style="font-size:23px;margin:0 0 4px">'+esc(callState.name)+'</h3>'
       +'<p class="muted" id="call-status">'+(callState.seconds<2?"撥號中……":"通話中 "+Math.floor(callState.seconds/60)+":"+String(callState.seconds%60).padStart(2,"0"))+'</p>'
       +'<div class="card" style="text-align:left"><div class="story-text" style="font-size:15.5px" id="call-line">'+esc(callState.line)+'</div></div>'
@@ -15139,7 +15146,14 @@ RENDERERS.themes=function(){
       +'</div>';
   }
 
-  html+='<div class="sec-title">答疑助手的名字</div>'
+  var assistantContact=contactById("muse");
+  html+='<div class="sec-title">答疑助手的名字與頭像</div>'
+    +'<div class="row" style="align-items:center;flex-wrap:wrap;margin-bottom:12px">'
+    +avatarUploadHTML(assistantContact,56,"","width:64px;height:64px;border-radius:20px")
+    +'<span style="flex:1;min-width:170px"><b>'+esc(assistantName())+'</b>'
+    +'<span class="muted" style="display:block;line-height:1.6">點頭像換圖，桌面組件、通訊、微信會一起換；沒換過就是預設小熊。</span></span>'
+    +(customAvatarOf(assistantContact)?'<button type="button" class="btn ghost" data-avatar-restore="muse">恢復預設頭像</button>':"")
+    +'</div>'
     +'<div class="row"><input type="text" id="char-name-input" value="'+esc(assistantName())+'" maxlength="12" aria-label="答疑助手的名字" style="flex:1">'
     +'<button type="button" class="btn" id="char-name-save">儲存</button></div>'
     +'<p class="muted">可以自由取名，桌面小組件和通訊裡會顯示這個名字。</p>';
@@ -15564,6 +15578,7 @@ RENDERERS.themes=function(){
     var v=$("#char-name-input",body).value.trim();
     if(v){ S.charName=v; save(); refreshCharWidget(); toast("名字已更新"); }
   });
+  bindAvatarInputs(body, function(){ RENDERERS.themes(); });
 };
 
 /* ---------- 工具箱 (import own scripts) ---------- */
