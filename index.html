@@ -2090,6 +2090,12 @@ function normalizeExtraState(){
             selective:!!e.selective,
             content:cleanStr(e.content,20000),
             constant:!!e.constant, enabled:e.enabled!==false,
+            /* 插入位置：舊存檔沒有這欄 → 角色設定後（現行注入位置），行為不變 */
+            position:["before_char","after_char","before_example","after_example",
+              "before_memory","after_memory","depth"].indexOf(e.position)>=0
+              ?e.position:"after_char",
+            depth:(typeof e.depth==="number"&&isFinite(e.depth))
+              ?Math.max(0,Math.min(100,Math.round(e.depth))):4,
             order:typeof e.order==="number"&&isFinite(e.order)?e.order:ei };
         }) };
   });
@@ -2427,7 +2433,79 @@ function save(){
    主線敘事; "all" additionally feeds 聊天社交 API prompts （通訊/微信
    角色卡聊天、微信群聊、角色主動訊息） with the same constant +
    keyword rules. Character cards are imported personas that join
-   通訊/微信 and feed AI narration. */
+   通訊/微信 and feed AI narration.
+   Each entry also has an 插入位置 (position): where in the prompt
+   it lands — before/after the character definitions, before/after
+   the example dialogue, before/after the memory block, or at a
+   chat depth (0 = right after the latest message, larger = further
+   back). Entries sharing a position are ordered by their 順序
+   (order, ascending; ties keep book order). Old saves without a
+   position default to after_char, which is where entries used to
+   be injected, so nothing changes until the player moves one.
+   SillyTavern imports map position/depth/order across (see
+   parseWbPosition). */
+var WB_POSITIONS=[
+  {id:"before_char", label:"角色設定前", hint:"世界觀、基礎規則，換哪個角色都適用"},
+  {id:"after_char", label:"角色設定後", hint:"角色補充、行為規則，最容易被讀到（預設）"},
+  {id:"before_example", label:"示例對話前", hint:"說話方式、口吻範例的引導"},
+  {id:"after_example", label:"示例對話後", hint:"範例之後的補充提醒"},
+  {id:"before_memory", label:"記憶前", hint:"怎麼理解舊記憶（故事寶盒）的規則"},
+  {id:"after_memory", label:"記憶後", hint:"記憶之後的補充、優先級提醒"},
+  {id:"depth", label:"聊天深度", hint:"插入聊天記錄裡，越靠近最新訊息越容易被執行"}
+];
+function wbPositionMeta(id){
+  for(var i=0;i<WB_POSITIONS.length;i++)
+    if(WB_POSITIONS[i].id===id) return WB_POSITIONS[i];
+  return WB_POSITIONS[1];
+}
+function wbEntryPosition(e){
+  return (e&&WB_POSITIONS.some(function(p){ return p.id===e.position; }))
+    ?e.position:"after_char";
+}
+function wbEntryDepth(e){
+  var d=e?e.depth:undefined;
+  return (typeof d==="number"&&isFinite(d))
+    ?Math.max(0,Math.min(100,Math.round(d))):4;
+}
+function wbPositionChip(e){
+  var pos=wbEntryPosition(e);
+  return wbPositionMeta(pos).label
+    +(pos==="depth"?" "+wbEntryDepth(e):"")
+    +" · 順序 "+(typeof e.order==="number"&&isFinite(e.order)?e.order:0);
+}
+/* SillyTavern world info position numbers:
+   0 before char, 1 after char, 2/3 before/after Author's Note
+   (here: 記憶前/記憶後， the closest anchor this phone has),
+   4 at depth, 5/6 before/after example messages, 7 outlet
+   (no equivalent here — falls back to after_char so the entry
+   still applies instead of vanishing). Character-book entries
+   carry "before_char"/"after_char" strings, sometimes with the
+   numeric form under extensions. */
+function parseWbPosition(raw){
+  var ext=(raw&&typeof raw.extensions==="object"&&raw.extensions)?raw.extensions:{};
+  var v=raw.position!==undefined?raw.position
+    :ext.position!==undefined?ext.position:raw.insertion_position;
+  var byNumber=["before_char","after_char","before_memory","after_memory",
+    "depth","before_example","after_example","after_char"];
+  var pos="after_char";
+  if(typeof v==="number"&&isFinite(v)&&byNumber[Math.round(v)])
+    pos=byNumber[Math.round(v)];
+  else if(typeof v==="string"){
+    var s=v.trim().toLowerCase();
+    if(/^\d+$/.test(s)&&byNumber[parseInt(s,10)]) pos=byNumber[parseInt(s,10)];
+    else if(s==="before_char"||s==="before"||s==="beforemessage") pos="before_char";
+    else if(s==="after_char"||s==="after") pos="after_char";
+    else if(s==="before_example"||s==="emtop"||s==="before_example_messages") pos="before_example";
+    else if(s==="after_example"||s==="embottom"||s==="after_example_messages") pos="after_example";
+    else if(s==="before_memory"||s==="antop"||s==="before_an") pos="before_memory";
+    else if(s==="after_memory"||s==="anbottom"||s==="after_an") pos="after_memory";
+    else if(s==="depth"||s==="atdepth"||s==="at_depth") pos="depth";
+  }
+  var d=raw.depth!==undefined?raw.depth:ext.depth;
+  return { position:pos,
+    depth:(typeof d==="number"&&isFinite(d))
+      ?Math.max(0,Math.min(100,Math.round(d))):4 };
+}
 function uid(prefix){
   return (prefix||"id")+"_"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
 }
@@ -2452,6 +2530,7 @@ function normalizeWorldEntry(raw, idx){
     :raw.keywords!==undefined?raw.keywords:raw.primaryKeys);
   var secondary=parseKeysField(raw.keysecondary!==undefined?raw.keysecondary
     :raw.secondaryKeys!==undefined?raw.secondaryKeys:raw.secondary_keys);
+  var placed=parseWbPosition(raw);
   return {
     id:(typeof raw.id==="string"&&/^[A-Za-z0-9_-]+$/.test(raw.id))?raw.id:uid("e"),
     title:cleanStr(raw.comment||raw.name||raw.title||"",120),
@@ -2460,6 +2539,7 @@ function normalizeWorldEntry(raw, idx){
     content:content.slice(0,20000),
     constant:raw.constant===true||raw.isConstant===true||raw.type==="constant",
     enabled:raw.disable!==true&&raw.disabled!==true&&raw.enabled!==false,
+    position:placed.position, depth:placed.depth,
     order:typeof raw.order==="number"?raw.order
       :typeof raw.insertion_order==="number"?raw.insertion_order
       :typeof raw.priority==="number"?raw.priority:idx
@@ -2526,7 +2606,11 @@ function matchedWorldEntries(book, scanText){
       return e.secondaryKeys.some(function(k){ return keyMatches(k,text); });
     return true;
   });
-  hits.sort(function(a,b){ return (a.order||0)-(b.order||0); });
+  /* 順序 ascending within a position; ties keep book order */
+  hits=hits.map(function(e,i){ return {e:e,i:i}; })
+    .sort(function(a,b){
+      return ((a.e.order||0)-(b.e.order||0))||(a.i-b.i);
+    }).map(function(x){ return x.e; });
   return hits.slice(0,12);
 }
 function fillPlaceholders(text, charName){
@@ -2538,30 +2622,86 @@ function fillPlaceholders(text, charName){
 function worldBookScopeLabel(book){
   return (book&&book.scope==="all")?"主線＋聊天社交":"只影響主線敘事";
 }
-function worldBookContextFor(book, scanText, chat){
+/* Matched entries grouped by 插入位置. Each non-depth position is
+   one formatted block ("" when nothing lands there); depth entries
+   come back as [{depth, text}] grouped by depth, for the caller to
+   splice into its chat history. The 8000-char budget is shared
+   across positions in 順序 order, as before. Callers place the
+   blocks around their own anchors: character definitions, example
+   dialogue, the memory block, and the recent-history lines. */
+function emptyWbSegments(){
+  return { before_char:"", after_char:"", before_example:"",
+    after_example:"", before_memory:"", after_memory:"", depth:[] };
+}
+function worldBookSegmentsFor(book, scanText, chat){
+  var seg=emptyWbSegments();
+  if(!book) return seg;
   var hits=matchedWorldEntries(book, scanText);
-  if(!book||!hits.length) return "";
-  var total=0, lines=[];
+  if(!hits.length) return seg;
+  var head="【世界書《"+book.name+"》設定（"
+    +(chat?"聊天時也要遵守這個世界觀設定"
+      :"敘事時必須遵守，與劇本指令衝突時以世界書的世界觀設定為準")+"）】\n";
+  var total=0, byPos={}, depthBy={};
   hits.forEach(function(e){
     var content=fillPlaceholders(e.content,"").trim();
     if(total+content.length>8000) content=content.slice(0,Math.max(0,8000-total));
     if(!content) return;
     total+=content.length;
-    lines.push((e.title?"【"+e.title+"】":"")+content);
+    var line=(e.title?"【"+e.title+"】":"")+content;
+    var pos=wbEntryPosition(e);
+    if(pos==="depth"){
+      var d=wbEntryDepth(e);
+      (depthBy[d]=depthBy[d]||[]).push(line);
+    }else (byPos[pos]=byPos[pos]||[]).push(line);
   });
-  if(!lines.length) return "";
-  return "【世界書《"+book.name+"》設定（"+(chat?"聊天時也要遵守這個世界觀設定":"敘事時必須遵守，與劇本指令衝突時以世界書的世界觀設定為準")+"）】\n"+lines.join("\n\n");
+  Object.keys(byPos).forEach(function(pos){
+    seg[pos]=head+byPos[pos].join("\n\n");
+  });
+  seg.depth=Object.keys(depthBy).map(function(d){
+    return { depth:Number(d), text:head+depthBy[d].join("\n\n") };
+  }).sort(function(a,b){ return a.depth-b.depth; });
+  return seg;
 }
-function worldBookContext(scriptKey, scanText){
-  return worldBookContextFor(effectiveWorldBook(scriptKey), scanText, false);
+function worldBookSegments(scriptKey, scanText){
+  return worldBookSegmentsFor(effectiveWorldBook(scriptKey), scanText, false);
 }
 /* 聊天社交 only eats the mounted book when its 套用範圍 is
    主線＋聊天社交；scriptKey picks the script-bound book (proactive
    messages), "" means the global mount （通訊/微信/群聊）. */
-function worldBookChatContext(scriptKey, scanText){
+function worldBookChatSegments(scriptKey, scanText){
   var book=effectiveWorldBook(scriptKey);
-  if(!book||book.scope!=="all") return "";
-  return worldBookContextFor(book, scanText, true);
+  if(!book||book.scope!=="all") return emptyWbSegments();
+  return worldBookSegmentsFor(book, scanText, true);
+}
+/* Splice depth blocks into history lines: depth 0 goes after the
+   latest line, depth n n lines back from the end (clamped to the
+   start). Returns a new array; the caller's lines are untouched. */
+function wbInsertDepthLines(lines, seg){
+  var out=(lines||[]).slice();
+  if(!seg||!seg.depth||!seg.depth.length) return out;
+  var len=out.length;
+  seg.depth.slice().sort(function(a,b){ return a.depth-b.depth; })
+    .forEach(function(d){
+      var idx=Math.max(0,Math.min(out.length,len-d.depth));
+      out.splice(idx,0,d.text);
+    });
+  return out;
+}
+/* Same for a real message array (card chat): depth blocks become
+   system messages at that point in the conversation. */
+function wbInsertDepthMessages(messages, seg){
+  var out=(messages||[]).slice();
+  if(!seg||!seg.depth||!seg.depth.length) return out;
+  var len=out.length;
+  seg.depth.slice().sort(function(a,b){ return a.depth-b.depth; })
+    .forEach(function(d){
+      var idx=Math.max(0,Math.min(out.length,len-d.depth));
+      out.splice(idx,0,{role:"system",content:d.text});
+    });
+  return out;
+}
+function wbDepthText(seg){
+  return (seg&&seg.depth)?seg.depth.map(function(d){ return d.text; }).join("\n\n"):"";
 }
 function worldBookLocalNote(scriptKey, scanText){
   var book=effectiveWorldBook(scriptKey);
@@ -2585,20 +2725,41 @@ function characterCardsInText(text, extraNames){
     return (c.name&&t.indexOf(c.name)>=0)||names.indexOf(c.name)>=0;
   });
 }
+/* Persona split at the example dialogue, so world-book entries set
+   to 示例對話前/後 can land around it. */
+function cardPersonaParts(card){
+  var main=[];
+  if(card.description) main.push("設定："+fillPlaceholders(card.description,card.name));
+  if(card.personality) main.push("性格："+fillPlaceholders(card.personality,card.name));
+  if(card.scenario) main.push("情境："+fillPlaceholders(card.scenario,card.name));
+  if(card.systemPrompt) main.push(fillPlaceholders(card.systemPrompt,card.name));
+  return { main:main.join("\n").slice(0,6000),
+    example:card.mesExample
+      ?("對話範例："+fillPlaceholders(card.mesExample,card.name)).slice(0,6000):"" };
+}
 function cardPersonaText(card){
-  var parts=[];
-  if(card.description) parts.push("設定："+fillPlaceholders(card.description,card.name));
-  if(card.personality) parts.push("性格："+fillPlaceholders(card.personality,card.name));
-  if(card.scenario) parts.push("情境："+fillPlaceholders(card.scenario,card.name));
-  if(card.mesExample) parts.push("對話範例："+fillPlaceholders(card.mesExample,card.name));
-  if(card.systemPrompt) parts.push(fillPlaceholders(card.systemPrompt,card.name));
-  return parts.join("\n").slice(0,6000);
+  var p=cardPersonaParts(card);
+  return [p.main,p.example].filter(Boolean).join("\n").slice(0,6000);
+}
+function characterContextParts(text, extraNames){
+  var cards=characterCardsInText(text, extraNames);
+  if(!cards.length) return {main:"",example:""};
+  var mains=[], examples=[];
+  cards.forEach(function(c){
+    var p=cardPersonaParts(c);
+    if(p.main) mains.push("◆ "+c.name+"\n"+p.main);
+    if(p.example) examples.push("◆ "+c.name+"\n"+p.example);
+  });
+  return {
+    main:mains.length
+      ?"【角色卡設定（這些角色出場時，言行與口吻必須符合設定）】\n"+mains.join("\n\n"):"",
+    example:examples.length
+      ?"【角色卡對話範例（口吻照這個感覺）】\n"+examples.join("\n\n"):""
+  };
 }
 function characterContext(text, extraNames){
-  var cards=characterCardsInText(text, extraNames);
-  if(!cards.length) return "";
-  return "【角色卡設定（這些角色出場時，言行與口吻必須符合設定）】\n"
-    +cards.map(function(c){ return "◆ "+c.name+"\n"+cardPersonaText(c); }).join("\n\n");
+  var p=characterContextParts(text, extraNames);
+  return [p.main,p.example].filter(Boolean).join("\n\n");
 }
 function characterLocalNote(text){
   var cards=characterCardsInText(text);
@@ -4124,16 +4285,18 @@ var line=(typeof proactivePersonaLine==="function")
 ?proactivePersonaLine(c):"和玩家相識的角色";
 return "- "+c.name+"："+String(line).slice(0,600);
 }).join("\n");
-var hist=(g.messages||[]).slice(-12).filter(function(m){
+var histLines=(g.messages||[]).slice(-12).filter(function(m){
 return m.from!=="sys";
 }).map(function(m){
 if(m.from==="me") return myName+"（玩家）："+m.text;
 var c=contactById(m.from);
 return (c?c.name:"成員")+"："+m.text;
-}).join("\n");
+});
+var hist=histLines.join("\n");
 var who=responders.map(function(c){ return c.name;}).join("、");
-var wbCtx=(typeof worldBookChatContext==="function")
-?worldBookChatContext("",String(userText||"")+" "+hist+" "+groupDisplayName(g)+" "+groupMemberNames(g).join(" ")):"";
+var wbSeg=(typeof worldBookChatSegments==="function")
+?worldBookChatSegments("",String(userText||"")+" "+hist+" "+groupDisplayName(g)+" "+groupMemberNames(g).join(" "))
+:{before_char:"",after_char:"",before_example:"",after_example:"",before_memory:"",after_memory:"",depth:[]};
 var assocGrp=assocRecall({current:String(userText||""), recent:hist,
 terms:groupMemberNames(g).concat([groupDisplayName(g)]),
 via:"群聊", chat:true, limit:5, budget:700});
@@ -4141,10 +4304,17 @@ var system="你在模擬一個微信群聊「"+groupDisplayName(g)+"」，用繁
 +"群組成員只有："+groupMemberNames(g).join("、")+"，和玩家「"+myName+"」。"
 +"絕對不要讓名單外的人說話，也不要新增、邀請或提到要拉新成員進群；成員名單是固定的。"
 +"訊息要像真人傳訊息：自然口語、符合各自性格，不要旁白、不要動作描寫括號。"
++(wbSeg.before_char?"\n\n"+wbSeg.before_char:"")
 +"\n\n【成員】\n"+persona
-+(wbCtx?"\n\n"+wbCtx:"")
-+(assocGrp?"\n\n"+assocGrp:"");
-var user=(hist?"【最近的群聊】\n"+hist+"\n\n":"")
++(wbSeg.after_char?"\n\n"+wbSeg.after_char:"")
++(wbSeg.before_example?"\n\n"+wbSeg.before_example:"")
++(wbSeg.after_example?"\n\n"+wbSeg.after_example:"")
++(wbSeg.before_memory?"\n\n"+wbSeg.before_memory:"")
++(assocGrp?"\n\n"+assocGrp:"")
++(wbSeg.after_memory?"\n\n"+wbSeg.after_memory:"");
+var histDepth=histLines.length?wbInsertDepthLines(histLines,wbSeg).join("\n"):"";
+var user=(hist?"【最近的群聊】\n"+histDepth+"\n\n"
+:(wbDepthText(wbSeg)?wbDepthText(wbSeg)+"\n\n":""))
 +(opts.opening
 ?"群組剛建立，請讓 "+who+" 各打一句招呼或開場白（可以互相接話）。"
 :"玩家剛在群裡說：「"+String(userText||"")+"」\n請讓 "+who
@@ -6883,14 +7053,23 @@ if(!storyMarkerSeen&&typeof scanStoryClockText==="function")
   scanStoryClockText(out,key);
 return out.replace(/\n{3,}/g,"\n\n").trim();
 }
-function promptSystemPrompt(sc, scriptKey, scanText){
-var parts=[sc.prompt||""];
+function promptSystemPrompt(sc, scriptKey, scanText, wbSeg){
+/* 劇本指令 is the character/setting anchor here: 角色設定前 lands
+   before it, 角色設定後 right after it (where world-book entries
+   always used to go). 記憶前/後 and depth are placed by the caller
+   around the memory block and recent-story lines in the user turn. */
+if(!wbSeg) wbSeg=worldBookSegments(scriptKey, scanText||"");
+var parts=[];
+if(wbSeg.before_char) parts.push(wbSeg.before_char);
+parts.push(sc.prompt||"");
 var ol=orientationLine(sc.orientation);
 if(ol) parts.push(ol);
-var wbCtx=worldBookContext(scriptKey, scanText||"");
-if(wbCtx) parts.push(wbCtx);
-var chCtx=characterContext(scanText||"", sc.characters||[]);
-if(chCtx) parts.push(chCtx);
+if(wbSeg.after_char) parts.push(wbSeg.after_char);
+var chParts=characterContextParts(scanText||"", sc.characters||[]);
+if(chParts.main) parts.push(chParts.main);
+if(wbSeg.before_example) parts.push(wbSeg.before_example);
+if(chParts.example) parts.push(chParts.example);
+if(wbSeg.after_example) parts.push(wbSeg.after_example);
 parts.push(weatherContextLine());
 var calCtx=calendarContextLine();
 if(calCtx) parts.push(calCtx);
@@ -6951,9 +7130,12 @@ var assocOpen=assocRecall({current:sc.title+" "+(sc.description||""),
 recent:(sc.characters||[]).join(" "),
 terms:(sc.characters||[]).concat([sc.title]),
 scriptKey:key, via:"主線", limit:5, budget:750});
+var wbSegOpen=worldBookSegments(key, sc.title+" "+(sc.description||""));
+var openMemory=[wbSegOpen.before_memory,assocOpen,wbSegOpen.after_memory,
+wbDepthText(wbSegOpen)].filter(Boolean).join("\n\n");
 callChatAPI([
-{role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""))+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
-{role:"user", content:(assocOpen?assocOpen+"\n\n":"")+"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
+{role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""), wbSegOpen)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
+{role:"user", content:(openMemory?openMemory+"\n\n":"")+"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
 ], {withThink:true, use:"story"}).then(function(content){
 applyOpening(parsePromptReply(content, sc, key));
 }).catch(function(err){
@@ -7020,9 +7202,10 @@ promptBusyText=opts.reroll?"正在重 roll，重新請你的 API 往下寫……
 save(); RENDERERS.mainline();
 var mem=S.memory.scripts[p.scriptKey];
 var recentRaw=p.log.filter(function(l){ return l.who!=="dm"; }).slice(-10);
-var recent=recentRaw.map(function(l){
+var recentLines=recentRaw.map(function(l){
 return (l.who==="me"?"玩家：":"敘事：")+l.text;
-}).join("\n");
+});
+var recent=recentLines.join("\n");
 var digest;
 if(assocEnabled()){
 var recentEvents=mem?mem.events.slice(-4):[];
@@ -7035,9 +7218,14 @@ if(assocTurn) digest+=assocTurn+"\n\n";
 }else{
 digest=mem&&mem.events.length?("【已發生的事】"+mem.events.slice(-8).join(" / ")+"\n\n"):"";
 }
+var wbSegTurn=worldBookSegments(p.scriptKey, action+" "+recent);
+var turnMemory=[wbSegTurn.before_memory,digest.replace(/\n+$/,""),
+wbSegTurn.after_memory].filter(Boolean).join("\n\n");
 callChatAPI([
-{role:"system", content:promptSystemPrompt(sc, p.scriptKey, action+" "+recent)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
-{role:"user", content:digest+"【最近劇情】\n"+recent+"\n\n【玩家行動】"+action+"\n請往下敘事。"}
+{role:"system", content:promptSystemPrompt(sc, p.scriptKey, action+" "+recent, wbSegTurn)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
+{role:"user", content:(turnMemory?turnMemory+"\n\n":"")+"【最近劇情】\n"
++wbInsertDepthLines(recentLines,wbSegTurn).join("\n")
++"\n\n【玩家行動】"+action+"\n請往下敘事。"}
 ], {withThink:true, use:"story"}).then(function(content){
 applyResult(parsePromptReply(content, sc, p.scriptKey));
 }).catch(function(err){
@@ -7688,7 +7876,8 @@ function apiUrl(path, use){
 }
 function callOwnAPI(action, dmNotes){
 var recentRaw=S.free.log.filter(function(l){ return l.who!=="dm"; }).slice(-10);
-var recent=recentRaw.map(function(l){ return (l.who==="me"?"玩家：":"敘事：")+l.text;}).join("\n");
+var recentLines=recentRaw.map(function(l){ return (l.who==="me"?"玩家：":"敘事：")+l.text;});
+var recent=recentLines.join("\n");
 var digest;
 if(assocEnabled()){
 var fmem=S.memory.scripts.free;
@@ -7705,21 +7894,28 @@ digest=digestParts.join("\n\n");
 }else{
 digest=memoryDigest();
 }
-var system="你是一個文字遊戲（文遊）的敘事者，用繁體中文寫作。根據玩家的行動把故事往下寫一小段（120-220字），保持人物與地點一致，文風溫柔有畫面感，不要替玩家做決定。最後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。";
 var freeScanText=action+" "+recent+" "+S.free.place;
-var wbCtxFree=worldBookContext("", freeScanText);
-if(wbCtxFree) system+="\n\n"+wbCtxFree;
-var chCtxFree=characterContext(freeScanText);
-if(chCtxFree) system+="\n\n"+chCtxFree;
+var wbSegFree=worldBookSegments("", freeScanText);
+var system=(wbSegFree.before_char?wbSegFree.before_char+"\n\n":"")
++"你是一個文字遊戲（文遊）的敘事者，用繁體中文寫作。根據玩家的行動把故事往下寫一小段（120-220字），保持人物與地點一致，文風溫柔有畫面感，不要替玩家做決定。最後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。";
+if(wbSegFree.after_char) system+="\n\n"+wbSegFree.after_char;
+var chPartsFree=characterContextParts(freeScanText);
+if(chPartsFree.main) system+="\n\n"+chPartsFree.main;
+if(wbSegFree.before_example) system+="\n\n"+wbSegFree.before_example;
+if(chPartsFree.example) system+="\n\n"+chPartsFree.example;
+if(wbSegFree.after_example) system+="\n\n"+wbSegFree.after_example;
 system+="\n\n"+weatherContextLine();
 var calCtxFree=calendarContextLine();
 if(calCtxFree) system+="\n\n"+calCtxFree;
 system+="\n\n"+walletContextLine("free",null);
 if(dmHas(dmNotes)) system+="\n\n"+dmPromptLine(dmNotes);
 system+="\n劇情讓天氣改變時，在敘事最後另起一行寫【天氣：雨】；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；劇情明確讓幾個互相認識的角色組微信群把玩家拉進去時寫【群聊：群名|成員1、成員2、成員3|開場白】，成員就寫那幾個人，不要多加。";
-var user=(digest?"\n"+digest+"\n\n":"")
+var freeMemory=[wbSegFree.before_memory,digest,wbSegFree.after_memory]
+.filter(Boolean).join("\n\n");
+var user=(freeMemory?"\n"+freeMemory+"\n\n":"")
 +"【地點】"+S.free.place+"【好感】"+S.free.affinity+"\n"
-+(recent?"\n【最近劇情】\n"+recent+"\n":"")
++(recent?"\n【最近劇情】\n"+wbInsertDepthLines(recentLines,wbSegFree).join("\n")+"\n"
+:(wbDepthText(wbSegFree)?"\n"+wbDepthText(wbSegFree)+"\n":""))
 +"【玩家行動】"+action+"\n請往下敘事。";
 var storyApi=apiForUse("story"), t0=Date.now();
 return fetch(apiUrl("/chat/completions","story"), {
@@ -8362,7 +8558,7 @@ var HELP_KB=[
 {keys:["群聊","群組","建群","拉群","發起群聊","邀請成員","退出群組","解散群組","群名","群頭像"],a:"微信群聊在「微信」裡：聊天列表右上角的 ＋（或通訊錄最上面的「發起群聊」）可以自己拉人建群，選至少 2 位好友、取個群名（不填就用成員名字）。同劇本裡互相認識的角色偶爾也會自己組群把你拉進去，會跳通知告訴你。成員名單是固定的：建群時是誰就是誰，不會有人被默默拉進來；要加人或移除，點進群聊右上角「⋯」的群組資訊裡操作，群裡會有系統提示。群名和群頭像也在那裡改，退出或解散群組也在那一頁最下面。在群裡點某人的頭像可以 @ 他，被 @ 的人會優先回你。"},
 {keys:["聊天背景","聊天室背景","微信背景","背景圖","一鍵更新全部","更新全部聊天室","跟隨全部","清除個別背景"],a:"聊天背景在聊天室裡換：打開「微信」任一聊天室（群聊也一樣）或「通訊」的對話，點上方「背景」按鈕（聯絡人詳情、群組資訊裡也有入口）。可以從相簿選圖（會自動壓縮存在本機），或選內建純色／漸層，也可以恢復預設。換的時候先選範圍：「只更新當前聊天室」只換這一個；「一鍵更新全部聊天室」會設為所有聊天室（含群聊）的預設背景。已經單獨設定背景的聊天室會保留自己的，不被全部更新蓋掉；想讓它跟隨全部，在那個聊天室的背景面板按「清除個別背景、跟隨全部」。通訊和微信是同一個聯絡人的話，背景會一起換。"},
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
-{keys:["世界書","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天"],a:"世界書已經獨立成桌面 app 了，在桌面第二頁「世界書」（也可以長按桌面圖標整理位置、收進資料夾）：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。"},
+{keys:["世界書","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成桌面 app 了，在桌面第二頁「世界書」（也可以長按桌面圖標整理位置、收進資料夾）：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在桌面第二頁「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
 {keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在桌面第二頁「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容和角色主動訊息。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
@@ -8548,16 +8744,24 @@ function replyToContact(c, userText, after){
         return {role:m.from==="me"?"user":"assistant", content:m.text};
       });
       var scan=userText+" "+hist.map(function(h){ return h.content; }).join(" ");
-      var wbCtx=worldBookChatContext("", scan);
+      var wbSeg=worldBookChatSegments("", scan);
       var assocChat=assocRecall({current:userText,
         recent:hist.map(function(h){ return h.content; }).join("\n"),
         terms:[card.name], via:"聊天", chat:true, limit:5, budget:700});
+      var personaParts=cardPersonaParts(card);
       var system="你正在扮演角色「"+card.name+"」，用繁體中文以第一人稱在聊天軟體裡回覆對方。"
         +"回覆要像真人傳訊息：1-3 句、自然口語、符合角色的性格與口吻，不要旁白、不要動作描寫括號、不要跳出角色。"
-        +"\n\n【角色設定】\n"+cardPersonaText(card)
-        +(wbCtx?"\n\n"+wbCtx:"")
-        +(assocChat?"\n\n"+assocChat:"");
-      callChatAPI([{role:"system",content:system}].concat(hist),
+        +(wbSeg.before_char?"\n\n"+wbSeg.before_char:"")
+        +"\n\n【角色設定】\n"+personaParts.main
+        +(wbSeg.after_char?"\n\n"+wbSeg.after_char:"")
+        +(wbSeg.before_example?"\n\n"+wbSeg.before_example:"")
+        +(personaParts.example?"\n\n"+personaParts.example:"")
+        +(wbSeg.after_example?"\n\n"+wbSeg.after_example:"")
+        +(wbSeg.before_memory?"\n\n"+wbSeg.before_memory:"")
+        +(assocChat?"\n\n"+assocChat:"")
+        +(wbSeg.after_memory?"\n\n"+wbSeg.after_memory:"");
+      callChatAPI([{role:"system",content:system}]
+        .concat(wbInsertDepthMessages(hist,wbSeg)),
         {use:"chat", timeoutMs:45000}).then(function(content){
         var text=String(content||"").trim().replace(new RegExp("^"+card.name+"[:：]\\s*"),"");
         if(text) deliver(text); else failReply();
@@ -14032,10 +14236,10 @@ function importWorldBookText(raw, filename){
   try{ data=JSON.parse(String(raw||"")); }catch(e){}
   var parsed=data?parseWorldBookData(data, String(filename||"").replace(/\.json$/i,"")):null;
   if(!parsed){
-    wbMsg={ok:false, text:"世界書導入失敗：找不到 entries 條目。支援酒館/SillyTavern world info 格式（entries 裡每條有 key、content、constant、disable），條目是物件或陣列都可以。"};
+    wbMsg={ok:false, text:"世界書導入失敗：找不到 entries 條目。支援酒館/SillyTavern world info 格式（entries 裡每條有 key、content、constant、disable、position、depth、order），條目是物件或陣列都可以。"};
   }else{
     var r=addWorldBook(parsed, true);
-    wbMsg={ok:true, text:"已導入世界書《"+r.book.name+"》（"+r.book.entries.length+" 條）"
+    wbMsg={ok:true, text:"已導入世界書《"+r.book.name+"》（"+r.book.entries.length+" 條，插入位置／深度／順序照原設定帶入）"
       +(r.mounted?"，已自動掛為全域世界書。":"。可在下方設為全域，或在主線幫每個劇本各自綁定。")};
     toast("世界書《"+r.book.name+"》已導入");
   }
@@ -14048,6 +14252,12 @@ function collectWbEntryDraft(body){
   wbEntryDraft.title=t.value;
   wbEntryDraft.keys=$("#wb-e-keys",body).value;
   wbEntryDraft.content=$("#wb-e-content",body).value;
+  var pos=$("#wb-e-position",body);
+  if(pos) wbEntryDraft.position=pos.value;
+  var dep=$("#wb-e-depth",body);
+  if(dep) wbEntryDraft.depth=dep.value;
+  var ord=$("#wb-e-order",body);
+  if(ord) wbEntryDraft.order=ord.value;
 }
 function worldBookManagerHTML(){
   var books=S.worldBooks||[];
@@ -14086,6 +14296,7 @@ function worldBookManagerHTML(){
               +'<b>'+esc(e.title||(e.keys.join("、")||"未命名條目"))+'</b> '
               +(e.constant?'<span class="chip">常駐</span>'
                 :'<span class="chip">關鍵字：'+esc(e.keys.join("、")||"未設")+'</span>')
+              +' <span class="chip">'+esc(wbPositionChip(e))+'</span>'
               +(e.enabled===false?' <span class="chip">已停用</span>':"")
               +'<div class="muted" style="margin-top:4px">'+esc(e.content.replace(/\s+/g," ").slice(0,90))
               +(e.content.length>90?"…":"")+'</div></span></div>'
@@ -14108,6 +14319,28 @@ function worldBookManagerHTML(){
           +'</div>'
           +'<div class="field-label">關鍵字<span class="muted">逗號分隔，劇情提到就注入</span></div>'
           +'<input type="text" id="wb-e-keys" value="'+esc(wbEntryDraft.keys)+'" placeholder="例：月台, 末班車, 販賣機" aria-label="關鍵字">'
+          +'<div class="field-label">插入位置<span class="muted">塞進 prompt 的哪裡，效果差很多</span></div>'
+          +'<select class="wb-select" id="wb-e-position" aria-label="插入位置">'
+          +WB_POSITIONS.map(function(p){
+              return '<option value="'+p.id+'"'
+                +(wbEntryPosition(wbEntryDraft)===p.id?" selected":"")+'>'
+                +esc(p.label)+'</option>';
+            }).join("")
+          +'</select>'
+          +'<p class="muted" style="margin:7px 2px 0;line-height:1.65">'
+          +esc(wbPositionMeta(wbEntryPosition(wbEntryDraft)).hint)
+          +'。角色設定前放世界觀與基礎規則；角色設定後放角色補充與行為規則（最容易被讀到，重要規則放這）；示例對話前／後放說話方式的範例引導；記憶前／後放怎麼理解舊記憶的規則；聊天深度直接插進聊天記錄（深度 0＝最新訊息處，數字越大越往前），越靠近最新訊息越容易被執行。</p>'
+          +'<div class="row" style="align-items:flex-start;gap:10px">'
+          +(wbEntryPosition(wbEntryDraft)==="depth"
+            ?'<span style="flex:1;min-width:0"><div class="field-label">深度<span class="muted">0＝最新處</span></div>'
+              +'<input type="number" id="wb-e-depth" min="0" max="100" step="1" value="'
+              +esc(wbEntryDraft.depth===undefined?4:wbEntryDraft.depth)
+              +'" aria-label="聊天深度"></span>'
+            :"")
+          +'<span style="flex:1;min-width:0"><div class="field-label">順序<span class="muted">小先、大的後</span></div>'
+          +'<input type="number" id="wb-e-order" step="1" value="'
+          +esc(wbEntryDraft.order===undefined?0:wbEntryDraft.order)
+          +'" aria-label="順序"></span></div>'
           +'<div class="field-label">條目內容</div>'
           +'<textarea id="wb-e-content" rows="5" placeholder="寫下這條設定，AI 敘事時會照著寫" aria-label="條目內容">'+esc(wbEntryDraft.content)+'</textarea>'
           +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
@@ -14122,7 +14355,7 @@ function worldBookManagerHTML(){
   }).join(""):'<p class="muted">還沒有世界書。新建一本自己寫，或導入你存好的世界書 JSON。</p>';
   return '<div class="card"><div class="wb-pick-row" style="margin-bottom:6px">'
     +'<span class="wb-pick-label">全域掛載</span>'+worldBookSelectHTML("global")+'</div>'
-    +'<p class="muted" style="margin:0 0 12px">有世界書時全域一定會掛一本（在上面選要掛哪本）；玩 AI 模式（自由文遊、指令劇本）時，常駐條目永遠帶入，關鍵字條目在劇情提到關鍵字時帶入。每個劇本可在「主線」各自綁一本，綁定的優先於全域。每本書下面有「套用範圍」：預設「只影響主線敘事」；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊與角色主動訊息的 API 也會帶入目前掛載的那本（常駐＋關鍵字觸發，跟主線同一套規則）。</p>'
+    +'<p class="muted" style="margin:0 0 12px">有世界書時全域一定會掛一本（在上面選要掛哪本）；玩 AI 模式（自由文遊、指令劇本）時，常駐條目永遠帶入，關鍵字條目在劇情提到關鍵字時帶入。每個劇本可在「主線」各自綁一本，綁定的優先於全域。每本書下面有「套用範圍」：預設「只影響主線敘事」；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊與角色主動訊息的 API 也會帶入目前掛載的那本（常駐＋關鍵字觸發，跟主線同一套規則）。每條條目還可以選「插入位置」（編輯條目時選：角色設定前／後、示例對話前／後、記憶前／後、聊天深度），同位置用「順序」排先後；從酒館搬書過來，位置、深度、順序會照原設定帶入。</p>'
     +'<div class="row"><input type="text" id="wb-new-name" placeholder="新世界書名稱" aria-label="新世界書名稱" style="flex:1">'
     +'<button type="button" class="btn soft" id="wb-new-btn">新建世界書</button></div>'
     +'<textarea id="wb-paste" rows="4" placeholder="把世界書 JSON 貼在這裡（酒館 world info 格式）……" aria-label="世界書 JSON" style="margin-top:12px"></textarea>'
@@ -14139,7 +14372,8 @@ function bindWorldBookManager(body){
     var name=$("#wb-new-name",body).value.trim()||"未命名世界書";
     var r=addWorldBook({name:name, description:"", entries:[]}, true);
     wbEditingBookId=r.book.id;
-    wbEntryDraft={bookId:r.book.id, entryId:null, title:"", keys:"", content:"", constant:true};
+    wbEntryDraft={bookId:r.book.id, entryId:null, title:"", keys:"", content:"", constant:true,
+      position:"after_char", depth:4, order:0};
     wbMsg={ok:true, text:"已新建世界書《"+name+"》"+(r.mounted?"，已掛為全域。":"。")+"在下面寫第一條條目吧。"};
     rerenderWorldBook();
   });
@@ -14235,16 +14469,26 @@ function bindWorldBookManager(body){
       var b=worldBookById(parts[0]), entry=null;
       if(b) b.entries.forEach(function(e){ if(e.id===parts[1]) entry=e; });
       if(entry) wbEntryDraft={ bookId:b.id, entryId:entry.id, title:entry.title||"",
-        keys:(entry.keys||[]).join(", "), content:entry.content, constant:!!entry.constant };
+        keys:(entry.keys||[]).join(", "), content:entry.content, constant:!!entry.constant,
+        position:wbEntryPosition(entry), depth:wbEntryDepth(entry),
+        order:(typeof entry.order==="number"&&isFinite(entry.order))?entry.order:0 };
       rerenderWorldBook();
     });
   });
   $$("[data-wb-add-entry]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
+      var addBook=worldBookById(btn.getAttribute("data-wb-add-entry"));
       wbEntryDraft={ bookId:btn.getAttribute("data-wb-add-entry"), entryId:null,
-        title:"", keys:"", content:"", constant:false };
+        title:"", keys:"", content:"", constant:false,
+        position:"after_char", depth:4,
+        order:addBook?addBook.entries.length:0 };
       rerenderWorldBook();
     });
+  });
+  var posSelect=$("#wb-e-position",body);
+  if(posSelect) posSelect.addEventListener("change", function(){
+    collectWbEntryDraft(body);
+    rerenderWorldBook();
   });
   $$("[data-wb-entry-constant]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -14265,19 +14509,26 @@ function bindWorldBookManager(body){
     if(!wbEntryDraft.constant&&!keys.length){
       toast("關鍵字觸發要填至少一個關鍵字，或改成常駐生效"); return;
     }
+    var draftPos=wbEntryPosition(wbEntryDraft);
+    var draftDepth=parseInt(wbEntryDraft.depth,10);
+    draftDepth=isFinite(draftDepth)?Math.max(0,Math.min(100,draftDepth)):4;
+    var draftOrder=parseFloat(wbEntryDraft.order);
+    if(!isFinite(draftOrder)) draftOrder=b.entries.length;
+    draftOrder=Math.max(-10000,Math.min(10000,draftOrder));
     if(wbEntryDraft.entryId){
       b.entries.forEach(function(e){
         if(e.id===wbEntryDraft.entryId){
           e.title=wbEntryDraft.title.trim().slice(0,120);
           e.keys=keys; e.content=content.slice(0,20000);
           e.constant=wbEntryDraft.constant;
+          e.position=draftPos; e.depth=draftDepth; e.order=draftOrder;
         }
       });
     }else{
       b.entries.push({ id:uid("e"), title:wbEntryDraft.title.trim().slice(0,120),
         keys:keys, secondaryKeys:[], selective:false,
         content:content.slice(0,20000), constant:wbEntryDraft.constant,
-        enabled:true, order:b.entries.length });
+        enabled:true, position:draftPos, depth:draftDepth, order:draftOrder });
     }
     wbEntryDraft=null;
     save(); toast("條目已保存"); rerenderWorldBook();
@@ -14955,10 +15206,11 @@ return "你想主動傳訊息給玩家";
 function apiProactiveText(ctx,contact,script){
 var p=S.progress;
 var recent=recentStoryTexts(2).join("\n\n").slice(0,900);
-var hist=(S.messages[contact.id]||[]).slice(-6).map(function(m){
+var histLines=(S.messages[contact.id]||[]).slice(-6).map(function(m){
 return (m.from==="me"?"玩家：":"你：")+m.text;
-}).join("\n");
-var wbCtx=worldBookChatContext(p?p.scriptKey:"",recent+" "+contact.name);
+});
+var hist=histLines.join("\n");
+var wbSeg=worldBookChatSegments(p?p.scriptKey:"",recent+" "+contact.name);
 var assocPro=assocRecall({current:proactiveTriggerLine(ctx,contact)+" "+contact.name,
 recent:recent+" "+hist,
 terms:[contact.name].concat((script&&script.characters)||[]),
@@ -14967,16 +15219,22 @@ excludeTexts:[recent]});
 var system="你正在扮演角色「"+contact.name+"」，用繁體中文以第一人稱在聊天軟體裡主動傳一則訊息給玩家。"
 +"像真人傳訊息：1-3 句、自然口語、符合角色性格，不要旁白、不要動作描寫括號、不要跳出角色，"
 +"不要提到系統、AI、觸發條件或好感度數字。只輸出訊息本身，不要加名字前綴或引號。"
++(wbSeg.before_char?"\n\n"+wbSeg.before_char:"")
 +"\n\n\n"+proactivePersonaLine(contact)
 +(script?"\n\n《"+script.title+"》"+(script.description?"："+String(script.description).slice(0,300):""):"")
 +(p&&p.place?"\n"+p.place:"")
 +"\n"+weatherContextLine()
 +(calendarContextLine()?"\n"+calendarContextLine():"")
 +"\n"+affectionOf(contact)+"/100（數字越高越親近想念，越低越克制禮貌）"
-+(wbCtx?"\n\n"+wbCtx:"")
-+(assocPro?"\n\n"+assocPro:"");
++(wbSeg.after_char?"\n\n"+wbSeg.after_char:"")
++(wbSeg.before_example?"\n\n"+wbSeg.before_example:"")
++(wbSeg.after_example?"\n\n"+wbSeg.after_example:"")
++(wbSeg.before_memory?"\n\n"+wbSeg.before_memory:"")
++(assocPro?"\n\n"+assocPro:"")
++(wbSeg.after_memory?"\n\n"+wbSeg.after_memory:"");
 var user=(recent?"\n"+recent+"\n\n":"")
-+(hist?"\n"+hist+"\n\n":"")
++(hist?"\n"+wbInsertDepthLines(histLines,wbSeg).join("\n")+"\n\n"
+:(wbDepthText(wbSeg)?"\n"+wbDepthText(wbSeg)+"\n\n":""))
 +""+proactiveTriggerLine(ctx,contact)+"。請寫出這則訊息。";
 return callChatAPI([{role:"system",content:system},{role:"user",content:user}], {use:"chat"})
 .then(function(content){
