@@ -244,6 +244,51 @@ body.has-device-status #home{padding-top:calc(var(--sat) + 14px)}
 .stack-dots button{width:24px;height:16px;display:flex;align-items:center;justify-content:center;padding:0}
 .stack-dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.55);display:block;transition:all .3s}
 .stack-dots button.on i{width:16px;background:#fff}
+
+/* merged overlapping widgets (friend suggestion): the 主線進度 card is
+   narrower and pulled up over the bottom edge of the 答疑助手/天氣 stack
+   card, so the two big widgets read as one layered 重疊組件. The merged
+   block is height-capped instead of flex-growing, which is what lets the
+   app icon grid move up; the freed space collects below the icons, above
+   the page dots/dock. All taps keep working: char card, weather/calendar
+   halves, stack swipe + dots, and the progress card itself. */
+#home .widget-merge{position:relative;display:flex;flex-direction:column;margin-top:12px;height:min(314px,39dvh);min-height:264px}
+#home .widget-merge .widget-stack{flex:1 1 auto;min-height:0;margin-top:0;padding-bottom:20px}
+#home .widget-merge .progress-widget{flex:0 0 auto;min-height:0;width:auto;margin:-36px 12px 0;padding:13px 16px 14px;gap:7px;border-radius:24px;z-index:4;box-shadow:0 14px 30px rgba(70,40,110,.22)}
+#home .widget-merge .char-widget{padding-bottom:34px}
+#home .widget-merge .weather-widget{padding-bottom:32px}
+#home .widget-merge .char-widget .avatar{width:76px;height:76px;border-radius:24px}
+#home .widget-merge .pw-cover{width:54px;height:54px;border-radius:17px}
+#home .widget-merge .pw-cover svg{width:24px;height:24px}
+#home .widget-merge .progress-widget .pw-title{font-size:17.5px}
+#home .widget-merge .progress-widget .pw-meta{font-size:12.5px;line-height:1.4;margin-top:2px}
+/* stack dots move to the right edge (vertical, iOS-style) so the
+   overlapping progress card never covers them */
+#home .widget-merge .stack-dots{left:auto;right:7px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;gap:0}
+#home .widget-merge .stack-dots button{width:16px;height:24px}
+#home .widget-merge .stack-dots button.on i{width:6px;height:16px}
+#home .page:not(.icons-only) .icon-grid{margin-top:12px;gap:22px 8px}
+body[data-retro] #home .widget-merge .progress-widget{border-radius:0;box-shadow:4px 4px 0 rgba(0,0,0,.4)}
+@media(max-height:760px){
+  #home .widget-merge{margin-top:10px;height:min(288px,41dvh);min-height:244px}
+  #home .widget-merge .widget-stack{padding-bottom:18px}
+  #home .widget-merge .progress-widget{margin:-32px 10px 0;padding:11px 14px 12px}
+  #home .widget-merge .char-widget{padding-bottom:30px}
+  #home .widget-merge .weather-widget{padding-bottom:28px}
+  #home .widget-merge .char-widget .avatar{width:64px;height:64px;border-radius:20px}
+  #home .widget-merge .pw-cover{width:46px;height:46px;border-radius:15px}
+  #home .page:not(.icons-only) .icon-grid{margin-top:10px;gap:15px 8px}
+}
+@media(max-height:640px){
+  #home .widget-merge{margin-top:8px;height:min(242px,42dvh);min-height:210px}
+  #home .widget-merge .widget-stack{padding-bottom:16px}
+  #home .widget-merge .progress-widget{margin:-28px 8px 0;padding:9px 12px 10px;gap:6px}
+  #home .widget-merge .char-widget{padding-bottom:26px}
+  #home .widget-merge .weather-widget{padding-bottom:24px}
+  #home .widget-merge .char-widget .avatar{width:52px;height:52px;border-radius:17px}
+  #home .widget-merge .pw-cover{width:42px;height:42px;border-radius:14px}
+  #home .page:not(.icons-only) .icon-grid{margin-top:8px;gap:10px 8px}
+}
 @media(max-height:760px){.widget-stack{margin-top:10px}}
 .avatar{flex:0 0 auto;width:54px;height:54px;border-radius:18px;background:linear-gradient(150deg,#fff3e2,#ffd9b8);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 0 0 1px rgba(180,120,60,.25)}
 .avatar .dot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#5fd68a;border:2.5px solid #fff}
@@ -1563,6 +1608,7 @@ body[data-ui="digital"] .ui-deco img{filter:drop-shadow(0 5px 9px rgba(80,96,114
           <div class="home-clock" id="home-clock">20:03</div>
           <div class="home-date" id="home-date">星期三<br>12月9日</div>
         </div>
+        <div class="widget-merge">
         <div class="widget-stack" id="widget-stack">
         <button class="widget char-widget stack-card" id="char-widget" type="button">
           <span class="cw-deco" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -1611,6 +1657,7 @@ body[data-ui="digital"] .ui-deco img{filter:drop-shadow(0 5px 9px rgba(80,96,114
             <span class="pw-go" id="pw-go">挑劇本開始 ›</span>
           </span>
         </button>
+        </div>
         <div class="icon-grid" data-home-grid="0"></div>
       </section>
       <section class="page icons-only" aria-label="桌面第 2 頁">
