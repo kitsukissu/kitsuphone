@@ -1688,6 +1688,7 @@ function defaultState(){
     typingSound:false, typingStyle:"snow", typingVolume:0.7,
     bgm:{enabled:false, volume:0.5, mode:"daily-piano"},
     showThink:true, thinkOpen:false,
+    assocMemory:true,
     wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
     retroTheme:"", retroColors:{window:{},terminal:{},pink:{}},
     fontChoice:"default", customFont:null,
@@ -1929,6 +1930,25 @@ function normalizeExtraState(){
     mode:(typeof S.bgm.mode==="string"&&/^[a-z-]+$/.test(S.bgm.mode))?S.bgm.mode:"daily-piano" };
   S.showThink=S.showThink!==false;
   S.thinkOpen=!!S.thinkOpen;
+  /* 聯想記憶 default on; old saves/backups without the flag stay on */
+  S.assocMemory=S.assocMemory!==false;
+  if(!S.memory||typeof S.memory!=="object"||Array.isArray(S.memory))
+    S.memory={scripts:{},notes:[]};
+  if(!S.memory.scripts||typeof S.memory.scripts!=="object"||Array.isArray(S.memory.scripts))
+    S.memory.scripts={};
+  if(!Array.isArray(S.memory.notes)) S.memory.notes=[];
+  var rawAssocHits=(S.memory.hits&&typeof S.memory.hits==="object"&&!Array.isArray(S.memory.hits))
+    ?S.memory.hits:{};
+  S.memory.hits={};
+  Object.keys(rawAssocHits).slice(0,400).forEach(function(id){
+    var h=rawAssocHits[id];
+    if(id.length>160||/[<>"'\s]/.test(id)||!h||typeof h!=="object") return;
+    var cnt=(typeof h.count==="number"&&isFinite(h.count))?Math.floor(h.count):0;
+    if(cnt<=0) return;
+    S.memory.hits[id]={ count:Math.min(cnt,99999),
+      lastAt:(typeof h.lastAt==="number"&&isFinite(h.lastAt))?h.lastAt:0,
+      via:cleanStr(h.via,12) };
+  });
   S.petEnabled=S.petEnabled!==false;
   S.petSeen=!!S.petSeen;
   if(!S.petPos||typeof S.petPos!=="object"||Array.isArray(S.petPos)
@@ -3949,12 +3969,16 @@ return (c?c.name:"成員")+"："+m.text;
 var who=responders.map(function(c){ return c.name;}).join("、");
 var wbCtx=(typeof worldBookChatContext==="function")
 ?worldBookChatContext("",String(userText||"")+" "+hist+" "+groupDisplayName(g)+" "+groupMemberNames(g).join(" ")):"";
+var assocGrp=assocRecall({current:String(userText||""), recent:hist,
+terms:groupMemberNames(g).concat([groupDisplayName(g)]),
+via:"群聊", chat:true, limit:5, budget:700});
 var system="你在模擬一個微信群聊「"+groupDisplayName(g)+"」，用繁體中文寫成員的訊息。"
 +"群組成員只有："+groupMemberNames(g).join("、")+"，和玩家「"+myName+"」。"
 +"絕對不要讓名單外的人說話，也不要新增、邀請或提到要拉新成員進群；成員名單是固定的。"
 +"訊息要像真人傳訊息：自然口語、符合各自性格，不要旁白、不要動作描寫括號。"
 +"\n\n【成員】\n"+persona
-+(wbCtx?"\n\n"+wbCtx:"");
++(wbCtx?"\n\n"+wbCtx:"")
++(assocGrp?"\n\n"+assocGrp:"");
 var user=(hist?"【最近的群聊】\n"+hist+"\n\n":"")
 +(opts.opening
 ?"群組剛建立，請讓 "+who+" 各打一句招呼或開場白（可以互相接話）。"
@@ -4456,6 +4480,212 @@ lines.push("");
 S.memory.notes.slice(-10).forEach(function(n){ lines.push("- "+n.title+"："+n.body);});
 }
 return lines.join("\n");
+}
+
+/* ---------- 聯想記憶 (associative recall) ----------
+   Long-term memory that surfaces by topic: before 主線敘事 (prompt
+   scripts + free play) and 聊天社交 (card chat, group chat,
+   proactive messages) build their API prompt, the current input and
+   the recent conversation are matched locally against every 故事寶盒
+   entry (script events, player choices, own notes) and the most
+   relevant old entries are injected into the context. Pure on-device
+   keyword overlap (CJK bigrams + latin words, idf-weighted, with a
+   boost for known names/places and quoted phrases) — no extra API
+   call. Relevance-ranked with a count cap and a character budget so
+   it cannot blow up the token bill, and entries already present in
+   the recent context are excluded so old memories surface instead of
+   duplicating the last few turns. Each retrieval is recorded in
+   S.memory.hits (count / last time / via which surface) so the
+   故事寶盒 page can show what was remembered; the records ride along
+   in localStorage and the backup export. Toggle: 設定 → 一般 →
+   聯想記憶 (S.assocMemory, default on). When off, story narration
+   falls back to the old whole-pack recent-memory digest and chat
+   carries no old memory, exactly as before. */
+function assocEnabled(){ return S.assocMemory!==false; }
+var ASSOC_STOP_CHARS="的了是我你他她它它們這那在有和與就都也還又把被讓給到去來上下中裡個一不沒很會要想說看著過嗎呢吧啊呀哦嗯麼什怎為因所但如雖或只非較應需每各某誰哪幾多少大小好壞新舊長短高低早晚先後左右內外旁邊";
+var ASSOC_STOP_BIGRAMS={};
+"我們 你們 他們 她們 自己 時候 覺得 知道 現在 今天 明天 昨天 這樣 那樣 什麼 怎麼 可以 沒有 不是 就是 還有 已經 真的 一下 然後 因為 所以 但是 如果 雖然 不過 或者 還是 只是 非常 比較 應該 需要 想要 這裡 那裡 哪裡 什麼時候".split(" ")
+.forEach(function(w){ ASSOC_STOP_BIGRAMS[w]=1; });
+function assocTokens(text){
+var out={}, t=String(text||"").toLowerCase();
+(t.match(/[a-z][a-z0-9_-]{1,}/g)||[]).forEach(function(w){ out[w]=1; });
+(t.match(/\d{4}-\d{1,2}-\d{1,2}/g)||[]).forEach(function(d){ out[d]=1; });
+(t.match(/[\u3400-\u9fff\uf900-\ufaff]+/g)||[]).forEach(function(run){
+for(var i=0;i<run.length-1;i++){
+var bi=run.substr(i,2);
+if(ASSOC_STOP_BIGRAMS[bi]) continue;
+if(ASSOC_STOP_CHARS.indexOf(bi.charAt(0))>=0
+&&ASSOC_STOP_CHARS.indexOf(bi.charAt(1))>=0) continue;
+out[bi]=1;
+}
+});
+return out;
+}
+function assocHash(text){
+var h=5381, t=String(text||"");
+for(var i=0;i<t.length;i++) h=((h*33)^t.charCodeAt(i))>>>0;
+return h.toString(36)+"."+t.length.toString(36);
+}
+function assocHitId(kind, scriptKey, text){
+return kind+"|"+(scriptKey||"")+"|"+assocHash(text);
+}
+function assocHits(){
+if(!S.memory.hits||typeof S.memory.hits!=="object"||Array.isArray(S.memory.hits))
+S.memory.hits={};
+return S.memory.hits;
+}
+function assocHitInfo(id){
+var h=assocHits()[id];
+return (h&&typeof h==="object"&&h.count>0)?h:null;
+}
+/* every recallable 故事寶盒 entry: script events + choices + notes.
+   "開始劇本…" bookkeeping lines are not memories worth surfacing. */
+function assocPool(){
+var pool=[];
+Object.keys(S.memory.scripts||{}).forEach(function(key){
+var m=S.memory.scripts[key]; if(!m||typeof m!=="object") return;
+var events=Array.isArray(m.events)?m.events:[];
+events.forEach(function(ev,idx){
+var text=String(ev||"").trim();
+if(text.length<4||/^開始(指令)?劇本/.test(text)) return;
+pool.push({ id:assocHitId("e",key,text), kind:"event", scriptKey:key,
+title:m.title||key, text:text,
+pos:events.length?idx/events.length:0, updated:m.updated||0 });
+});
+var choices=Array.isArray(m.choices)?m.choices:[];
+choices.forEach(function(ch,idx){
+var text=String(ch||"").trim();
+if(text.length<4) return;
+pool.push({ id:assocHitId("c",key,text), kind:"choice", scriptKey:key,
+title:m.title||key, text:text,
+pos:choices.length?idx/choices.length:0, updated:m.updated||0 });
+});
+});
+(S.memory.notes||[]).forEach(function(n){
+if(!n||typeof n!=="object") return;
+var text=((n.title||"")+"："+(n.body||"")).trim();
+if(text.length<4) return;
+pool.push({ id:"n|"+(n.id||assocHash(text)), kind:"note", scriptKey:"",
+title:"我的記憶筆記", text:text, pos:0.5, updated:n.ts||0 });
+});
+return pool;
+}
+function assocEntryLine(e, currentScriptKey){
+var text=e.text.length>150?e.text.slice(0,150)+"…":e.text;
+if(e.kind==="note") return "- （筆記）"+text;
+if(e.kind==="choice")
+return "- 玩家曾選擇："+text
++(e.scriptKey!==currentScriptKey?"（《"+e.title+"》）":"");
+if(currentScriptKey&&e.scriptKey===currentScriptKey) return "- "+text;
+return "- 《"+e.title+"》"+text;
+}
+/* opts: {current, recent, terms[], scriptKey, via, chat, limit,
+   budget, excludeTexts[]} -> prompt block ("" when nothing relevant
+   or the toggle is off); records the hits it injected. */
+function assocRecall(opts){
+opts=opts||{};
+if(!assocEnabled()) return "";
+var cur=String(opts.current||"").slice(0,800);
+var rec=String(opts.recent||"").slice(-1800);
+if(!cur.trim()&&!rec.trim()) return "";
+var pool=assocPool();
+if(!pool.length) return "";
+var curTok=assocTokens(cur), recTok=assocTokens(rec);
+var df={};
+pool.forEach(function(e){
+e.tok=assocTokens(e.text);
+Object.keys(e.tok).forEach(function(t){ df[t]=(df[t]||0)+1; });
+});
+var terms=(Array.isArray(opts.terms)?opts.terms:[])
+.filter(function(t){ return typeof t==="string"&&t.trim().length>=2; })
+.map(function(t){ return t.trim(); }).slice(0,24);
+var quoted=[], qm;
+var qre=/《([^》]{2,30})》|「([^」]{2,30})」/g, qtext=cur+" "+rec;
+while((qm=qre.exec(qtext))!==null) quoted.push(qm[1]||qm[2]);
+var exact={}, longExclude=[];
+(opts.excludeTexts||[]).forEach(function(x){
+var t=String(x||"").trim(); if(!t) return;
+exact[t]=1;
+var flat=t.replace(/\s+/g,"");
+if(flat.length>=10) longExclude.push(flat);
+});
+function excluded(e){
+if(exact[e.text]) return true;
+var flat=e.text.replace(/\s+/g,"").replace(/…$/,"");
+if(flat.length<10) return false;
+for(var i=0;i<longExclude.length;i++)
+if(longExclude[i].indexOf(flat)>=0) return true;
+return false;
+}
+var N=pool.length;
+pool.forEach(function(e){
+var score=0, shared=0;
+Object.keys(e.tok).forEach(function(t){
+var w=Math.log(1+N/(df[t]||1));
+if(curTok[t]){ score+=w*1.6; shared++; }
+else if(recTok[t]){ score+=w*0.8; shared++; }
+});
+terms.forEach(function(term){
+if(e.text.indexOf(term)>=0
+&&(cur.indexOf(term)>=0||rec.indexOf(term)>=0)) score+=5;
+});
+quoted.forEach(function(q){ if(e.text.indexOf(q)>=0) score+=4; });
+if(opts.scriptKey&&e.scriptKey===opts.scriptKey) score+=0.8;
+if(e.kind==="note") score+=1.2;
+if(e.kind==="choice") score-=0.4;
+score+=e.pos*0.4;
+e.score=score; e.shared=shared;
+});
+var hits=pool.filter(function(e){
+return !excluded(e)&&e.score>=3.2&&(e.shared>=2||e.score>=5);
+}).sort(function(a,b){
+return (b.score-a.score)||((b.updated||0)-(a.updated||0));
+});
+if(!hits.length) return "";
+var limit=opts.limit||6, budget=opts.budget||900;
+var lines=[], selected=[], used=0;
+for(var i=0;i<hits.length&&selected.length<limit;i++){
+var line=assocEntryLine(hits[i], opts.scriptKey||"");
+if(used+line.length>budget){
+if(selected.length) continue;
+line=line.slice(0,Math.max(40,budget))+"…";
+}
+used+=line.length+1;
+lines.push(line); selected.push(hits[i]);
+}
+if(!selected.length) return "";
+var store=assocHits(), now=Date.now();
+selected.forEach(function(e){
+var h=store[e.id];
+if(!h||typeof h!=="object") h=store[e.id]={count:0,lastAt:0,via:""};
+h.count=(h.count||0)+1; h.lastAt=now; h.via=opts.via||"";
+});
+var ids=Object.keys(store);
+if(ids.length>400){
+ids.sort(function(a,b){ return (store[b].lastAt||0)-(store[a].lastAt||0); });
+ids.slice(400).forEach(function(id){ delete store[id]; });
+}
+save();
+if(typeof devLog==="function")
+devLog("聯想記憶","想起 "+selected.length+" 條舊記憶"
++(opts.via?"（"+opts.via+"）":""));
+var head=opts.chat
+?"【聯想到的舊記憶（故事寶盒）】下面是之前發生過、和現在話題有關的事；聊到相關話題時可以自然提起或接上，不要逐條複述，也不要說「根據記憶」之類的話，更不要編造沒寫在這裡的細節。"
+:"【聯想到的舊記憶（故事寶盒）】下面是之前發生過、和當前劇情有關的事，敘事時要與這些事實保持一致，適時自然呼應，不要逐條複述，也不要編造沒寫在這裡的細節。";
+return head+"\n"+lines.join("\n");
+}
+/* most recently recalled entries, for the 故事寶盒 page */
+function assocRecentRecalls(limit){
+var out=[];
+assocPool().forEach(function(e){
+var h=assocHitInfo(e.id);
+if(!h) return;
+out.push({ kind:e.kind, title:e.title,
+text:e.kind==="choice"?("玩家曾選擇："+e.text):e.text,
+count:h.count, lastAt:h.lastAt||0, via:h.via||"" });
+});
+out.sort(function(a,b){ return (b.lastAt-a.lastAt)||(b.count-a.count); });
+return out.slice(0,limit||5);
 }
 
 /* ---------- toast & banner ---------- */
@@ -6131,9 +6361,13 @@ if(apiConfigured("story")){
 promptBusy=true;
 promptBusyText=opts.reroll?"正在重 roll 開場，重新請你的 API 寫……":"正在請你的 API 寫開場……";
 RENDERERS.mainline();
+var assocOpen=assocRecall({current:sc.title+" "+(sc.description||""),
+recent:(sc.characters||[]).join(" "),
+terms:(sc.characters||[]).concat([sc.title]),
+scriptKey:key, via:"主線", limit:5, budget:750});
 callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""))+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
-{role:"user", content:"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
+{role:"user", content:(assocOpen?assocOpen+"\n\n":"")+"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
 ], {withThink:true, use:"story"}).then(function(content){
 applyOpening(parsePromptReply(content, sc, key));
 }).catch(function(err){
@@ -6199,10 +6433,22 @@ promptBusy=true;
 promptBusyText=opts.reroll?"正在重 roll，重新請你的 API 往下寫……":"正在請你的 API 往下寫……";
 save(); RENDERERS.mainline();
 var mem=S.memory.scripts[p.scriptKey];
-var digest=mem&&mem.events.length?("【已發生的事】"+mem.events.slice(-8).join(" / ")+"\n\n"):"";
-var recent=p.log.filter(function(l){ return l.who!=="dm"; }).slice(-10).map(function(l){
+var recentRaw=p.log.filter(function(l){ return l.who!=="dm"; }).slice(-10);
+var recent=recentRaw.map(function(l){
 return (l.who==="me"?"玩家：":"敘事：")+l.text;
 }).join("\n");
+var digest;
+if(assocEnabled()){
+var recentEvents=mem?mem.events.slice(-4):[];
+digest=recentEvents.length?("【已發生的事】"+recentEvents.join(" / ")+"\n\n"):"";
+var assocTurn=assocRecall({current:action, recent:recent,
+terms:(sc.characters||[]).concat(p.place?[p.place]:[]),
+scriptKey:p.scriptKey, via:"主線", limit:6, budget:900,
+excludeTexts:recentRaw.map(function(l){ return l.text; }).concat(recentEvents)});
+if(assocTurn) digest+=assocTurn+"\n\n";
+}else{
+digest=mem&&mem.events.length?("【已發生的事】"+mem.events.slice(-8).join(" / ")+"\n\n"):"";
+}
 callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, p.scriptKey, action+" "+recent)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
 {role:"user", content:digest+"【最近劇情】\n"+recent+"\n\n【玩家行動】"+action+"\n請往下敘事。"}
@@ -6854,8 +7100,24 @@ function apiUrl(path, use){
   return apiForUse(use).base.replace(/\/+$/,"")+path;
 }
 function callOwnAPI(action, dmNotes){
-var digest=memoryDigest();
-var recent=S.free.log.filter(function(l){ return l.who!=="dm"; }).slice(-10).map(function(l){ return (l.who==="me"?"玩家：":"敘事：")+l.text;}).join("\n");
+var recentRaw=S.free.log.filter(function(l){ return l.who!=="dm"; }).slice(-10);
+var recent=recentRaw.map(function(l){ return (l.who==="me"?"玩家：":"敘事：")+l.text;}).join("\n");
+var digest;
+if(assocEnabled()){
+var fmem=S.memory.scripts.free;
+var digestParts=[];
+var freeRecentEvents=fmem?fmem.events.slice(-5):[];
+if(freeRecentEvents.length)
+digestParts.push("【已發生的事】"+freeRecentEvents.join(" / "));
+var assocFree=assocRecall({current:action, recent:recent+" "+S.free.place,
+terms:[S.free.place].concat(allContacts().map(function(c){ return c.name; })),
+scriptKey:"free", via:"自由文遊", limit:6, budget:900,
+excludeTexts:recentRaw.map(function(l){ return l.text; }).concat(freeRecentEvents)});
+if(assocFree) digestParts.push(assocFree);
+digest=digestParts.join("\n\n");
+}else{
+digest=memoryDigest();
+}
 var system="你是一個文字遊戲（文遊）的敘事者，用繁體中文寫作。根據玩家的行動把故事往下寫一小段（120-220字），保持人物與地點一致，文風溫柔有畫面感，不要替玩家做決定。最後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。";
 var freeScanText=action+" "+recent+" "+S.free.place;
 var wbCtxFree=worldBookContext("", freeScanText);
@@ -6869,9 +7131,9 @@ system+="\n\n"+walletContextLine("free",null);
 if(dmHas(dmNotes)) system+="\n\n"+dmPromptLine(dmNotes);
 system+="\n劇情讓天氣改變時，在敘事最後另起一行寫【天氣：雨】；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；劇情明確讓幾個互相認識的角色組微信群把玩家拉進去時寫【群聊：群名|成員1、成員2、成員3|開場白】，成員就寫那幾個人，不要多加。";
 var user=(digest?"\n"+digest+"\n\n":"")
-+""+S.free.place+""+S.free.affinity+"\n"
-+(recent?"\n"+recent+"\n":"")
-+""+action+"\n請往下敘事。";
++"【地點】"+S.free.place+"【好感】"+S.free.affinity+"\n"
++(recent?"\n【最近劇情】\n"+recent+"\n":"")
++"【玩家行動】"+action+"\n請往下敘事。";
 var storyApi=apiForUse("story"), t0=Date.now();
 return fetch(apiUrl("/chat/completions","story"), {
 method:"POST",
@@ -7532,7 +7794,8 @@ var HELP_KB=[
 {keys:["朋友圈"],a:"朋友圈在「微信」→底部「發現」→「朋友圈」：上面可以發新動態，下面的動態可以按讚和評論。換封面背景也在那一頁最上方。"},
 {keys:["微信頭像","微信大頭貼","微信名字","個人資訊","微信號","個性簽名"],a:"微信個人資料在「微信」→底部「我」→點最上面的個人資料列（或「個人資訊」）：大頭貼、名字、微信號、性別、地區、個性簽名都在那裡改，改完按「保存」。"},
 {keys:["發微博","微博"],a:"微博在桌面第一頁「微博」：底部中間的 ＋ 是發微博，推薦頁看大家的帖子，「熱搜」分頁看榜單，底部「我」看自己發過的。"},
-{keys:["故事寶盒","記憶宮殿","記憶區","劇情記憶"],a:"故事寶盒在桌面第二頁「故事寶盒」（底部 Dock 也有）：上面是每個劇本自動記錄的劇情記憶，下面「我的記憶筆記」可以自己新增筆記，AI 敘事時會參考這些內容。"},
+{keys:["聯想記憶","長期記憶","被想起","記憶浮上來","聊過的事","舊記憶","想起以前"],a:"聯想記憶是故事寶盒的長期記憶：主線敘事和聊天社交（通訊／微信的角色卡聊天、微信群聊、角色主動訊息）組 prompt 前，會依你當前輸入和最近對話裡的人名、地點、事件關鍵字，從故事寶盒挑出相關的舊記憶帶進上下文，聊過的事會自己浮上來；比對在手機本機做，不另外呼叫 API。哪條記憶被想起過、想起幾次、最近一次是什麼時候，在桌面第二頁「故事寶盒」最上面的「最近被想起」和每條記憶下面都看得到。開關在「設定」的「一般」區「聯想記憶」，預設開；關掉後主線改回整包帶入最近記憶，聊天就不帶舊記憶。"},
+{keys:["故事寶盒","記憶宮殿","記憶區","劇情記憶"],a:"故事寶盒在桌面第二頁「故事寶盒」（底部 Dock 也有）：最上面「最近被想起」顯示聯想記憶最近撈起的舊條目，下面是每個劇本自動記錄的劇情記憶（被想起過的條目會標次數），再下面「我的記憶筆記」可以自己新增筆記。接上 API 後，主線敘事和聊天會依話題把相關舊記憶帶進上下文，開關在「設定」的「一般」區「聯想記憶」。"},
 {keys:["自由文遊"],a:"自由文遊在桌面第二頁「自由文遊」：輸入你想做的事或點選項，故事就往下寫；接了自己的 API 會用你的模型敘事，沒接就用本機敘事。最上面可以選要掛哪本世界書。"},
 {keys:["主線","模擬器","劇本列表"],a:"劇本都在桌面第一頁「主線」（底部 Dock 也有）：內建劇本和你導入的劇本都在列表裡，點「開始」就能玩，進行中的會顯示回合數。新建或導入劇本點列表最上面的入口。"},
 {keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。每個聯絡人旁邊有「詳情」，裡面可以標記攻略對象、換他的頭像。"},
@@ -7632,10 +7895,14 @@ function replyToContact(c, userText, after){
     });
     var scan=userText+" "+hist.map(function(h){ return h.content; }).join(" ");
     var wbCtx=worldBookChatContext("", scan);
+    var assocChat=assocRecall({current:userText,
+      recent:hist.map(function(h){ return h.content; }).join("\n"),
+      terms:[card.name], via:"聊天", chat:true, limit:5, budget:700});
     var system="你正在扮演角色「"+card.name+"」，用繁體中文以第一人稱在聊天軟體裡回覆對方。"
       +"回覆要像真人傳訊息：1-3 句、自然口語、符合角色的性格與口吻，不要旁白、不要動作描寫括號、不要跳出角色。"
       +"\n\n【角色設定】\n"+cardPersonaText(card)
-      +(wbCtx?"\n\n"+wbCtx:"");
+      +(wbCtx?"\n\n"+wbCtx:"")
+      +(assocChat?"\n\n"+assocChat:"");
     callChatAPI([{role:"system",content:system}].concat(hist), {use:"chat"}).then(function(content){
       var text=String(content||"").trim().replace(new RegExp("^"+card.name+"[:：]\\s*"),"");
       deliver(text||localCardReply(card,userText));
@@ -13709,14 +13976,45 @@ RENDERERS.toolbox=function(){
 var editingNoteId=null;
 RENDERERS.memory=function(){
   var body=panelBody("memory"); panelFoot("memory").innerHTML="";
+  function hitMeta(id){
+    var h=assocHitInfo(id);
+    if(!h) return "";
+    return "被想起 "+h.count+" 次"
+      +(h.lastAt?" · 最近 "+timeAgo(h.lastAt):"")
+      +(h.via?"（"+h.via+"）":"");
+  }
+  var recalls=assocRecentRecalls(5);
+  var recallHTML='<div class="card"><h3 style="margin:0 0 6px;font-size:15.5px">最近被想起</h3>'
+    +(recalls.length?recalls.map(function(r){
+        return '<div class="log-item">'+esc(r.text.length>90?r.text.slice(0,90)+"…":r.text)
+          +'<div class="muted" style="font-size:12px;margin-top:3px">'
+          +(r.kind!=="note"?"《"+esc(r.title)+"》":"")
+          +"被想起 "+r.count+" 次"
+          +(r.lastAt?" · 最近 "+timeAgo(r.lastAt):"")
+          +(r.via?"（"+esc(r.via)+"）":"")+'</div></div>';
+      }).join("")
+      :'<p class="muted" style="margin:0;line-height:1.75">'
+        +(assocEnabled()
+          ?"聯想記憶開著：主線或聊天聊到相關的人、地點或舊事時，相關條目會自己浮上來被帶進上下文，被想起的紀錄會顯示在這裡。"
+          :"聯想記憶已關閉，舊記憶不會依話題浮上來。到「設定」的「一般」區打開「聯想記憶」就會恢復；關閉期間主線改回整包帶入最近記憶，聊天不帶舊記憶。")
+        +'</p>')
+    +'</div>';
   var keys=Object.keys(S.memory.scripts).sort(function(a,b){
     return (S.memory.scripts[b].updated||0)-(S.memory.scripts[a].updated||0);
   });
   var scriptsHTML=keys.length?keys.map(function(key){
     var m=S.memory.scripts[key];
     var vars=Object.keys(m.vars||{}).map(function(k){ return '<span class="chip">'+esc(k)+' '+esc(m.vars[k])+'</span>'; }).join("");
-    var events=m.events.slice(-6).map(function(ev){ return '<div class="log-item">'+esc(ev)+'</div>'; }).join("");
-    var choices=m.choices.slice(-6).map(function(c){ return '<span class="chip">▸ '+esc(c)+'</span>'; }).join("");
+    var events=m.events.slice(-6).map(function(ev){
+      var meta=hitMeta(assocHitId("e",key,ev));
+      return '<div class="log-item">'+esc(ev)
+        +(meta?'<div class="muted" style="font-size:12px;margin-top:3px">'+esc(meta)+'</div>':"")
+        +'</div>';
+    }).join("");
+    var choices=m.choices.slice(-6).map(function(c){
+      var h=assocHitInfo(assocHitId("c",key,c));
+      return '<span class="chip">▸ '+esc(c)+(h?" · 想起×"+h.count:"")+'</span>';
+    }).join("");
     return '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:16.5px">'+esc(m.title)+'</h3>'
       +'<button type="button" class="small-btn danger" data-mem-clear="'+esc(key)+'">清除</button></div>'
       +(vars?'<div class="chips" style="margin:10px 0 4px">'+vars+'</div>':"")
@@ -13735,9 +14033,12 @@ RENDERERS.memory=function(){
       +'<b style="font-size:15.5px">'+esc(n.title)+'</b>'
       +'<span class="row" style="flex:0 0 auto"><button type="button" class="small-btn" data-note-edit="'+n.id+'">編輯</button>'
       +'<button type="button" class="small-btn danger" data-note-del="'+n.id+'">刪除</button></span></div>'
-      +'<p style="margin:7px 0 0;line-height:1.75;white-space:pre-wrap">'+esc(n.body)+'</p></div>';
+      +'<p style="margin:7px 0 0;line-height:1.75;white-space:pre-wrap">'+esc(n.body)+'</p>'
+      +(hitMeta("n|"+n.id)?'<div class="muted" style="font-size:12px;margin-top:5px">'+esc(hitMeta("n|"+n.id))+'</div>':"")
+      +'</div>';
   }).join(""):'<p class="muted">還沒有自己的筆記。把角色設定、世界觀或想記住的約定寫在下面。</p>';
-  body.innerHTML='<p class="muted" style="margin-top:0">劇本進行時，關鍵事件、選擇和重要數值會自動寫進這裡；接上自己的 API 後，自由文遊敘事也會帶上這些記憶，讓模型記得之前發生過的事。</p>'
+  body.innerHTML='<p class="muted" style="margin-top:0">劇本進行時，關鍵事件、選擇和重要數值會自動寫進這裡。接上自己的 API 後，聯想記憶會在主線敘事與聊天（通訊／微信／群聊／主動訊息）組 prompt 前，依當前話題的人名、地點與關鍵字，從這裡挑出相關的舊記憶帶進上下文——聊過的事會自己浮上來。比對在手機本機做，不另外呼叫 API；開關在「設定」的「一般」區。</p>'
+    +recallHTML
     +'<div class="sec-title">劇情記憶</div>'+scriptsHTML
     +'<div class="sec-title">我的記憶筆記</div>'+notesHTML
     +'<div class="card"><h3 style="margin-top:0;font-size:15.5px">新增筆記</h3>'
@@ -13746,7 +14047,13 @@ RENDERERS.memory=function(){
     +'<button type="button" class="btn" id="note-add" style="margin-top:11px">'+icon("plus",17)+'加入記憶</button></div>';
   $$("[data-mem-clear]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
-      delete S.memory.scripts[btn.getAttribute("data-mem-clear")];
+      var clearKey=btn.getAttribute("data-mem-clear");
+      delete S.memory.scripts[clearKey];
+      var hits=assocHits();
+      Object.keys(hits).forEach(function(id){
+        if(id.indexOf("e|"+clearKey+"|")===0||id.indexOf("c|"+clearKey+"|")===0)
+          delete hits[id];
+      });
       save(); RENDERERS.memory(); toast("已清除這段劇情記憶");
     });
   });
@@ -13764,6 +14071,7 @@ RENDERERS.memory=function(){
     btn.addEventListener("click", function(){
       var id=btn.getAttribute("data-note-del");
       S.memory.notes=S.memory.notes.filter(function(n){ return n.id!==id; });
+      delete assocHits()["n|"+id];
       save(); RENDERERS.memory(); toast("筆記已刪除");
     });
   });
@@ -13981,6 +14289,11 @@ var hist=(S.messages[contact.id]||[]).slice(-6).map(function(m){
 return (m.from==="me"?"玩家：":"你：")+m.text;
 }).join("\n");
 var wbCtx=worldBookChatContext(p?p.scriptKey:"",recent+" "+contact.name);
+var assocPro=assocRecall({current:proactiveTriggerLine(ctx,contact)+" "+contact.name,
+recent:recent+" "+hist,
+terms:[contact.name].concat((script&&script.characters)||[]),
+scriptKey:p?p.scriptKey:"", via:"主動訊息", chat:true, limit:4, budget:600,
+excludeTexts:[recent]});
 var system="你正在扮演角色「"+contact.name+"」，用繁體中文以第一人稱在聊天軟體裡主動傳一則訊息給玩家。"
 +"像真人傳訊息：1-3 句、自然口語、符合角色性格，不要旁白、不要動作描寫括號、不要跳出角色，"
 +"不要提到系統、AI、觸發條件或好感度數字。只輸出訊息本身，不要加名字前綴或引號。"
@@ -13990,7 +14303,8 @@ var system="你正在扮演角色「"+contact.name+"」，用繁體中文以第�
 +"\n"+weatherContextLine()
 +(calendarContextLine()?"\n"+calendarContextLine():"")
 +"\n"+affectionOf(contact)+"/100（數字越高越親近想念，越低越克制禮貌）"
-+(wbCtx?"\n\n"+wbCtx:"");
++(wbCtx?"\n\n"+wbCtx:"")
++(assocPro?"\n\n"+assocPro:"");
 var user=(recent?"\n"+recent+"\n\n":"")
 +(hist?"\n"+hist+"\n\n":"")
 +""+proactiveTriggerLine(ctx,contact)+"。請寫出這則訊息。";
@@ -14396,6 +14710,7 @@ RENDERERS.saves=function(){
         if(data.latinFontChoice===undefined) S.latinFontChoice="follow";
         if(data.customLatinFont===undefined) S.customLatinFont=null;
         if(data.chatBg===undefined) S.chatBg={global:null,per:{}};
+        if(data.assocMemory===undefined) S.assocMemory=true;
         if(typeof cancelFontPreview==="function") cancelFontPreview();
         if(typeof cancelLatinFontPreview==="function") cancelLatinFontPreview();
         normalizeApiProfiles();
@@ -14546,7 +14861,12 @@ function devCountRows(){
     ["角色卡",(S.characterCards||[]).length],
     ["導入劇本",(S.imported||[]).length],
     ["故事寶盒",memEvents+" 則劇情記憶 · "
-      +(((S.memory&&S.memory.notes)||[]).length)+" 則筆記"],
+      +(((S.memory&&S.memory.notes)||[]).length)+" 則筆記"
+      +" · 聯想記憶"+(S.assocMemory!==false?"開":"關")
+      +" · 被想起 "+Object.keys((S.memory&&S.memory.hits)||{}).reduce(function(n,id){
+          var h=S.memory.hits[id];
+          return n+((h&&typeof h.count==="number")?h.count:0);
+        },0)+" 次"],
     ["行事曆事件",(S.calendarEvents||[]).length],
     ["朋友圈動態",((S.wechat&&S.wechat.moments)||[]).length],
     ["微博帖子",((S.weibo&&S.weibo.posts)||[]).length],
@@ -14813,6 +15133,8 @@ RENDERERS.settings=function(){
     +'<button type="button" class="toggle'+(S.showThink!==false?" on":"")+'" id="set-show-think" aria-label="顯示思考鏈開關" aria-pressed="'+(S.showThink!==false)+'"><i></i></button></div>'
     +'<div class="switch-row"><span class="sr-main"><b>思考鏈預設展開</b><div class="muted">開：每段思考過程直接展開；關：先摺疊起來，點「思考過程」再展開看全文</div></span>'
     +'<button type="button" class="toggle'+(S.thinkOpen?" on":"")+'" id="set-think-open" aria-label="思考鏈預設展開開關" aria-pressed="'+(!!S.thinkOpen)+'"><i></i></button></div>'
+    +'<div class="switch-row"><span class="sr-main"><b>聯想記憶</b><div class="muted">開（預設）：主線敘事與聊天社交（通訊／微信／群聊／主動訊息）組 prompt 前，依當前輸入與最近對話的人名、地點、事件關鍵字，從故事寶盒挑相關舊記憶帶進上下文，聊過的事會自己浮上來；比對在手機本機做，不另外呼叫 API，被想起的條目會在故事寶盒顯示次數。關：主線改回整包帶入最近記憶，聊天不帶舊記憶</div></span>'
+    +'<button type="button" class="toggle'+(S.assocMemory!==false?" on":"")+'" id="set-assoc-memory" aria-label="聯想記憶開關" aria-pressed="'+(S.assocMemory!==false)+'"><i></i></button></div>'
     +'<div class="switch-row" style="border-bottom:0"><span class="sr-main"><b>主題（鎖屏／桌布／圖標／字體）</b><div class="muted">'
     +(S.retroTheme&&RETRO_PRESETS[S.retroTheme]?'古早電腦「'+esc(RETRO_PRESETS[S.retroTheme].name)+'」使用中，原設定保存中 · ':"")
     +'鎖屏：'+esc(wallLabel(S.wallLock))+' · 桌布：'+esc(wallLabel(S.wallHome))+'</div></span>'
@@ -15061,6 +15383,11 @@ RENDERERS.settings=function(){
   $("#set-think-open",body).addEventListener("click", function(){
     S.thinkOpen=!S.thinkOpen; save();
     RENDERERS.settings();
+  });
+  $("#set-assoc-memory",body).addEventListener("click", function(){
+    S.assocMemory=S.assocMemory===false; save();
+    RENDERERS.settings();
+    toast(S.assocMemory?"聯想記憶已開啟，舊事會依話題浮上來":"聯想記憶已關閉");
   });
   $("#set-download",body).addEventListener("click", downloadPhoneFile);
   var resetArmed=false;
