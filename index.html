@@ -673,6 +673,7 @@ body[data-retro="pink"] .mini-entry-stage{border-color:var(--r-accent)}
 .font-option .muted{display:block;margin-top:2px}
 .font-preview-card{background:linear-gradient(150deg,#fff7fb,#f3eafd);border:1.5px dashed #d9bde8;border-radius:20px;padding:16px;margin-bottom:13px}
 .font-preview-card .fp-story{font-size:17px;line-height:1.85}
+.font-preview-card .fp-latin{font-size:20px;font-weight:700;line-height:1.55;margin-top:9px;overflow-wrap:anywhere}
 .photo-tile{aspect-ratio:1;border-radius:14px;display:flex;align-items:flex-end;padding:8px;color:#fff;font-size:11.5px;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.35)}
 .target-chip{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#ffd9ec,#e3c8ff);color:#7a3d6e;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .avatar-upload{position:relative;cursor:pointer}
@@ -1680,6 +1681,7 @@ function defaultState(){
     wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
     retroTheme:"", retroColors:{window:{},terminal:{},pink:{}},
     fontChoice:"default", customFont:null,
+    latinFontChoice:"follow", customLatinFont:null,
     apiProfiles:null, activeApiId:null, apiYueqiDefaulted:false,
     apiUse:{story:null, chat:null},
     progress:null, imported:[],
@@ -1747,6 +1749,23 @@ function normalizeWall(w){
   w.dim=Math.max(0,Math.min(0.6,w.dim));
   return w;
 }
+/* a saved custom-font value is either metadata ({name,format,size,
+   stored:"idb"}, body in IndexedDB) or a legacy/backup shape carrying
+   the font inline as data:"data:font/...;base64,..."; anything else
+   (e.g. from a hand-edited backup) is dropped */
+function normalizeFontMeta(cf){
+  var cfDataOk=!!(cf&&typeof cf==="object"&&typeof cf.data==="string"
+     &&/^data:font\/(ttf|otf|woff|woff2);base64,[A-Za-z0-9+/=]+$/.test(cf.data));
+  var cfMetaOk=!!(cf&&typeof cf==="object"&&cf.stored==="idb"
+     &&["ttf","otf","woff","woff2"].indexOf(cf.format)>=0);
+  if(!cfDataOk&&!cfMetaOk) return null;
+  var meta={ name:(typeof cf.name==="string"?cf.name.slice(0,80):"自傳字體")||"自傳字體",
+    format:cfDataOk?cf.data.slice(10,cf.data.indexOf(";")):cf.format,
+    size:(typeof cf.size==="number"&&isFinite(cf.size))?Math.max(0,Math.floor(cf.size)):0 };
+  if(cfDataOk) meta.data=cf.data;
+  else meta.stored="idb";
+  return meta;
+}
 function normalizeThemeState(){
   S.wallLock=normalizeWall(S.wallLock);
   S.wallHome=normalizeWall(S.wallHome);
@@ -1770,25 +1789,12 @@ function normalizeThemeState(){
   });
   if(typeof S.iconShape!=="string" || !/^[a-z]+$/.test(S.iconShape)) S.iconShape="squircle";
   if(["default","rounded","serif","kai","mono","custom"].indexOf(S.fontChoice)<0) S.fontChoice="default";
-  var cf=S.customFont;
-  /* customFont in localStorage is metadata only ({name,format,size,
-     stored:"idb"}); the font file itself lives in IndexedDB. A legacy
-     {data:"data:font/...;base64,..."} shape (old saves / old backups)
-     is kept as-is here and migrated to IndexedDB at startup. */
-  var cfDataOk=!!(cf&&typeof cf==="object"&&typeof cf.data==="string"
-     &&/^data:font\/(ttf|otf|woff|woff2);base64,[A-Za-z0-9+/=]+$/.test(cf.data));
-  var cfMetaOk=!!(cf&&typeof cf==="object"&&cf.stored==="idb"
-     &&["ttf","otf","woff","woff2"].indexOf(cf.format)>=0);
-  if(!cfDataOk&&!cfMetaOk){
-    S.customFont=null;
-  }else{
-    S.customFont={ name:(typeof cf.name==="string"?cf.name.slice(0,80):"自傳字體")||"自傳字體",
-      format:cfDataOk?cf.data.slice(10,cf.data.indexOf(";")):cf.format,
-      size:(typeof cf.size==="number"&&isFinite(cf.size))?Math.max(0,Math.floor(cf.size)):0 };
-    if(cfDataOk) S.customFont.data=cf.data;
-    else S.customFont.stored="idb";
-  }
+  S.customFont=normalizeFontMeta(S.customFont);
   if(S.fontChoice==="custom"&&!S.customFont) S.fontChoice="default";
+  if(["follow","rounded","serif","script","hand","pixel","mono","custom"].indexOf(S.latinFontChoice)<0)
+    S.latinFontChoice="follow";
+  S.customLatinFont=normalizeFontMeta(S.customLatinFont);
+  if(S.latinFontChoice==="custom"&&!S.customLatinFont) S.latinFontChoice="follow";
 }
 normalizeThemeState();
 /* dynamic contacts / wechat / weibo can also arrive via an imported
@@ -4672,6 +4678,7 @@ function openApp(id){
 if(!APPS[id]) return;
 if(id!=="devstatus"&&typeof stopDevTimer==="function") stopDevTimer();
 if(currentApp==="themes"&&id!=="themes"&&typeof cancelFontPreview==="function") cancelFontPreview();
+if(currentApp==="themes"&&id!=="themes"&&typeof cancelLatinFontPreview==="function") cancelLatinFontPreview();
 if(id==="checkphone"&&typeof checkSelectedId!=="undefined") checkSelectedId=null;
 if(id==="wallet"&&typeof walletViewKey!=="undefined") walletViewKey=currentWalletKey();
 if(currentApp && currentApp!==id){
@@ -4690,6 +4697,7 @@ if(typeof syncStoryPet==="function") syncStoryPet();
 function closeApp(){
 if(typeof stopDevTimer==="function") stopDevTimer();
 if(currentApp==="themes"&&typeof cancelFontPreview==="function") cancelFontPreview();
+if(currentApp==="themes"&&typeof cancelLatinFontPreview==="function") cancelLatinFontPreview();
 if(currentApp){
 var curPanel=$("#panel-"+currentApp);
 curPanel.classList.remove("open");
@@ -7484,7 +7492,7 @@ var HELP_KB=[
 {keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題在桌面第二頁「主題工坊」→上方「古早電腦」分頁：一鍵套用整支手機，有「老視窗」（米白灰藍）、「終端機」（黑底綠字）和「粉紅古早」（Y2K 粉紅視窗、像素愛心）三種，套用後同一頁可以自己改主色、背景色、面板色和文字色（點色票或選色碼，即時生效），也有「回復預設配色」。主題期間只是先蓋住顯示，你自己換好的鎖屏、桌布、圖標和字體都還保存著，不會被洗掉；想換回原本的樣子，在同一頁最上方按「換回原本主題」，就會原樣回來。如果之前真的不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。"},
 {keys:["圖標","圖示","icon"],a:"換圖標在桌面第二頁「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
 {keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"換主題在桌面第二頁「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
-{keys:["字體","字型","font","ttf","woff"],a:"換字體在桌面第二頁「主題工坊」→上方「字體」分頁：有內建字體可以選，也可以上傳自己的 ttf / otf / woff / woff2 字體檔。選了會先整支手機即時預覽，按「套用這個字體」才保存；同一頁有「恢復預設字體」。字體檔存在手機本機的大容量空間，完整的中文大字庫也放得下（上限 50 MB），重開還在。"},
+{keys:["字體","字型","font","ttf","woff","數字字體","英文字體","英文與數字"],a:"換字體在桌面第二頁「主題工坊」→上方「字體」分頁，分兩區、各自獨立設定：上面「中文與系統字體」管中文，下面「英文與數字字體」只換英文和數字（時鐘、日期、溫度、金額、英文標籤），中文維持上面的選擇。英文與數字有圓潤、襯線、花體、手寫、像素、等寬等內建風格，預設是「跟隨中文／系統字體」。兩區都可以上傳自己的 ttf / otf / woff / woff2 字體檔，選了會先整支手機即時預覽，按各自的套用按鈕才保存；上傳的英文／數字字體就算裡面有中文，也不會蓋掉中文字體。字體檔存在手機本機的大容量空間（上限 50 MB），重開還在，也會包含在備份裡。"},
 {keys:["備份","匯出備份","導入備份","換手機"],a:"備份在桌面第二頁「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆和各劇本錢包都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在桌面第二頁「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
 {keys:["查手機","好感度","好感","解鎖手機","門檻"],a:"查手機在桌面第二頁「查手機」：裡面只列攻略對象的手機，外加我（答疑助手，無門檻全開）。攻略對象好感度達到你設的門檻（查手機頁面或「設定」裡的「查手機解鎖門檻」可以調，預設 60）就能看他的手機；達到門檻一半時，好感數字會從「？？？」變成可見。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
@@ -11883,13 +11891,18 @@ function applyTheme(){
 
 /* ---------- 字體 (builtin stacks + uploaded font file) ----------
    The whole phone reads --app-font, so one variable restyles the
-   status bar, app names, chat and story text together. An uploaded
-   font file (ttf/otf/woff/woff2) is stored as a raw Blob in
-   IndexedDB (localStorage's ~5MB cap cannot hold a full CJK font);
-   localStorage only keeps the small metadata in S.customFont.
-   Legacy base64 fonts from old saves/backups are migrated into
-   IndexedDB automatically. Picking a font previews it live first;
-   only 套用 writes it. */
+   status bar, app names, chat and story text together. Two
+   independent choices compose that stack: the main （中文／系統）
+   font, and an optional 英文與數字 font placed in front of it --
+   builtin latin fonts carry no CJK glyphs so Chinese falls through
+   to the main font, and an uploaded latin font is fenced in with
+   unicode-range so even a full CJK file cannot override Chinese.
+   Uploaded font files (ttf/otf/woff/woff2) are stored as raw Blobs
+   in IndexedDB (localStorage's ~5MB cap cannot hold a full CJK
+   font); localStorage only keeps the small metadata. Legacy base64
+   fonts from old saves/backups are migrated into IndexedDB
+   automatically. Picking a font previews it live first; only 套用
+   writes it. */
 var BUILTIN_FONTS=[
 {id:"default", name:"預設字體", desc:"手機原本的黑體",
  stack:'"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif'},
@@ -11902,12 +11915,53 @@ var BUILTIN_FONTS=[
 {id:"mono", name:"等寬字體", desc:"整齊俐落，數字對齊",
  stack:'ui-monospace,"SF Mono",Menlo,Consolas,"PingFang TC",monospace'}
 ];
+/* 英文與數字 builtins: webfonts (OFL) loaded lazily from Google
+   Fonts only when one is picked or the font tab is open; the named
+   fallbacks keep each style recognisable offline. Stacks end
+   without a generic family so CJK text falls through to the main
+   font behind them. */
+var LATIN_FONTS=[
+{id:"follow", name:"跟隨中文／系統字體", desc:"英文和數字跟著上面選的字體走（預設）", stack:""},
+{id:"rounded", name:"圓潤英文", desc:"圓滾滾的，時鐘和溫度都很可愛",
+ stack:'"Baloo 2",ui-rounded,"SF Pro Rounded"'},
+{id:"serif", name:"襯線英文", desc:"優雅書卷，數字像雜誌標題",
+ stack:'"Playfair Display",Georgia,"Times New Roman"'},
+{id:"script", name:"花體英文", desc:"手寫花體，英文標籤很浪漫，數字也會跟著變花",
+ stack:'"Dancing Script","Snell Roundhand","Brush Script MT"'},
+{id:"hand", name:"手寫英文", desc:"隨手寫的感覺，像紙條上的字",
+ stack:'"Caveat","Bradley Hand","Segoe Print"'},
+{id:"pixel", name:"像素英文", desc:"復古螢幕感，數字像老遊戲",
+ stack:'"VT323","Courier New"'},
+{id:"mono", name:"等寬英文", desc:"每個字一樣寬，金額和時間很整齊",
+ stack:'"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas'}
+];
 var fontPreview=null; /* {choice, customFont?} not yet applied */
 var fontMsg=null;
+var latinFontPreview=null; /* same shape, for 英文與數字 */
+var latinFontMsg=null;
 function builtinFont(id){
   var f=null;
   BUILTIN_FONTS.forEach(function(x){ if(x.id===id) f=x; });
   return f||BUILTIN_FONTS[0];
+}
+function builtinLatinFont(id){
+  var f=null;
+  LATIN_FONTS.forEach(function(x){ if(x.id===id) f=x; });
+  return f||LATIN_FONTS[0];
+}
+var latinWebfontsLoaded=false;
+function ensureLatinWebfonts(){
+  if(latinWebfontsLoaded||document.getElementById("latin-webfonts")){
+    latinWebfontsLoaded=true; return;
+  }
+  latinWebfontsLoaded=true;
+  var l=document.createElement("link");
+  l.id="latin-webfonts"; l.rel="stylesheet";
+  l.href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800"
+    +"&family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700"
+    +"&family=IBM+Plex+Mono:wght@500;700&family=Playfair+Display:wght@500;700;800"
+    +"&family=VT323&display=swap";
+  document.head.appendChild(l);
 }
 function fontStackFor(choice, customFont){
   if(choice==="custom"&&customFont)
@@ -11924,6 +11978,16 @@ function clearCustomFontRuntime(){
   setCustomFontRuntime(null);
   customFontMissing=false;
 }
+var customLatinFontBlob=null, customLatinFontUrl=null, customLatinFontMissing=false;
+function setCustomLatinFontRuntime(blob){
+  if(customLatinFontUrl) URL.revokeObjectURL(customLatinFontUrl);
+  customLatinFontBlob=blob||null;
+  customLatinFontUrl=blob?URL.createObjectURL(blob):null;
+}
+function clearCustomLatinFontRuntime(){
+  setCustomLatinFontRuntime(null);
+  customLatinFontMissing=false;
+}
 function injectCustomFontFace(src, format){
   var el=document.getElementById("custom-font-face");
   if(!src){ if(el) el.remove(); return; }
@@ -11936,6 +12000,21 @@ function injectCustomFontFace(src, format){
   el.textContent='@font-face{font-family:"KitsuCustomFont";src:url("'+src+'") format("'
     +fmt+'");font-display:swap}';
 }
+/* the uploaded 英文與數字 font, fenced to latin letters, digits and
+   their punctuation so Chinese always stays on the main font */
+function injectCustomLatinFontFace(src, format){
+  var el=document.getElementById("custom-latin-font-face");
+  if(!src){ if(el) el.remove(); return; }
+  if(!el){
+    el=document.createElement("style");
+    el.id="custom-latin-font-face";
+    document.head.appendChild(el);
+  }
+  var fmt=format==="ttf"?"truetype":format==="otf"?"opentype":(format||"woff2");
+  el.textContent='@font-face{font-family:"KitsuLatinCustomFont";src:url("'+src+'") format("'
+    +fmt+'");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20BF,'
+    +'U+2100-214F,U+FF10-FF19,U+FF21-FF3A,U+FF41-FF5A}';
+}
 function applyFont(){
   var choice=fontPreview?fontPreview.choice:S.fontChoice;
   var pending=fontPreview&&fontPreview.customFont?fontPreview.customFont:null;
@@ -11944,7 +12023,24 @@ function applyFont(){
   else if(S.customFont&&(customFontUrl||S.customFont.data))
     injectCustomFontFace(customFontUrl||S.customFont.data, S.customFont.format);
   else injectCustomFontFace(null);
-  document.documentElement.style.setProperty("--app-font", fontStackFor(choice, customFont));
+  var latinChoice=latinFontPreview?latinFontPreview.choice:S.latinFontChoice;
+  var latinPending=latinFontPreview&&latinFontPreview.customFont
+    ? latinFontPreview.customFont : null;
+  var customLatinFont=latinPending||S.customLatinFont;
+  if(latinPending&&latinPending.url)
+    injectCustomLatinFontFace(latinPending.url, latinPending.format);
+  else if(S.customLatinFont&&(customLatinFontUrl||S.customLatinFont.data))
+    injectCustomLatinFontFace(customLatinFontUrl||S.customLatinFont.data,
+      S.customLatinFont.format);
+  else injectCustomLatinFontFace(null);
+  var stack=fontStackFor(choice, customFont);
+  if(latinChoice==="custom"&&customLatinFont)
+    stack='"KitsuLatinCustomFont",'+stack;
+  else if(latinChoice!=="follow"){
+    ensureLatinWebfonts();
+    stack=builtinLatinFont(latinChoice).stack+","+stack;
+  }
+  document.documentElement.style.setProperty("--app-font", stack);
 }
 function cancelFontPreview(){
   if(!fontPreview) return;
@@ -11953,8 +12049,16 @@ function cancelFontPreview(){
   fontPreview=null;
   applyFont();
 }
+function cancelLatinFontPreview(){
+  if(!latinFontPreview) return;
+  if(latinFontPreview.customFont&&latinFontPreview.customFont.url)
+    URL.revokeObjectURL(latinFontPreview.customFont.url);
+  latinFontPreview=null;
+  applyFont();
+}
 /* --- IndexedDB: the font file body lives here, as a raw Blob --- */
-var FONT_DB_NAME="xiao-shou-ji-fonts", FONT_STORE="fonts", FONT_KEY="custom";
+var FONT_DB_NAME="xiao-shou-ji-fonts", FONT_STORE="fonts", FONT_KEY="custom",
+    FONT_LATIN_KEY="customLatin";
 var FONT_MAX_BYTES=50*1024*1024;
 function fontDbOpen(cb){
   if(!window.indexedDB){ cb(null); return; }
@@ -11966,33 +12070,33 @@ function fontDbOpen(cb){
     req.onblocked=function(){ cb(null); };
   }catch(e){ cb(null); }
 }
-function idbPutCustomFont(record, cb){
+function idbPutCustomFont(record, cb, key){
   fontDbOpen(function(db){
     if(!db){ cb(false); return; }
     try{
       var tx=db.transaction(FONT_STORE,"readwrite");
-      tx.objectStore(FONT_STORE).put(record,FONT_KEY);
+      tx.objectStore(FONT_STORE).put(record,key||FONT_KEY);
       tx.oncomplete=function(){ db.close(); cb(true); };
       tx.onerror=tx.onabort=function(){ db.close(); cb(false); };
     }catch(e){ db.close(); cb(false); }
   });
 }
-function idbGetCustomFont(cb){
+function idbGetCustomFont(cb, key){
   fontDbOpen(function(db){
     if(!db){ cb(null); return; }
     try{
-      var req=db.transaction(FONT_STORE,"readonly").objectStore(FONT_STORE).get(FONT_KEY);
+      var req=db.transaction(FONT_STORE,"readonly").objectStore(FONT_STORE).get(key||FONT_KEY);
       req.onsuccess=function(){ db.close(); cb(req.result||null); };
       req.onerror=function(){ db.close(); cb(null); };
     }catch(e){ db.close(); cb(null); }
   });
 }
-function idbDeleteCustomFont(cb){
+function idbDeleteCustomFont(cb, key){
   fontDbOpen(function(db){
     if(!db){ if(cb) cb(false); return; }
     try{
       var tx=db.transaction(FONT_STORE,"readwrite");
-      tx.objectStore(FONT_STORE).delete(FONT_KEY);
+      tx.objectStore(FONT_STORE).delete(key||FONT_KEY);
       tx.oncomplete=function(){ db.close(); if(cb) cb(true); };
       tx.onerror=tx.onabort=function(){ db.close(); if(cb) cb(false); };
     }catch(e){ db.close(); if(cb) cb(false); }
@@ -12041,6 +12145,41 @@ function loadCustomFontFromStorage(){
     applyFont();
     if(currentApp==="themes"&&themeTab==="font") RENDERERS.themes();
   });
+}
+/* same as loadCustomFontFromStorage, for the 英文與數字 font */
+function loadCustomLatinFontFromStorage(){
+  customLatinFontMissing=false;
+  var meta=S.customLatinFont;
+  if(!meta){ clearCustomLatinFontRuntime(); applyFont(); return; }
+  if(meta.data){
+    var blob=fontDataUrlToBlob(meta.data, meta.format);
+    if(blob){
+      setCustomLatinFontRuntime(blob);
+      applyFont();
+      idbPutCustomFont({blob:blob,name:meta.name,format:meta.format,
+        size:meta.size||blob.size,savedAt:Date.now()}, function(ok){
+        if(ok&&S.customLatinFont&&S.customLatinFont.data){
+          S.customLatinFont={name:meta.name,format:meta.format,
+            size:meta.size||blob.size,stored:"idb"};
+          save();
+        }
+      }, FONT_LATIN_KEY);
+      return;
+    }
+  }
+  idbGetCustomFont(function(record){
+    if(record&&record.blob
+       &&(!record.name||record.name===meta.name)
+       &&(!record.size||!meta.size||record.size===meta.size)){
+      setCustomLatinFontRuntime(record.blob);
+      customLatinFontMissing=false;
+    }else{
+      setCustomLatinFontRuntime(null);
+      customLatinFontMissing=true;
+    }
+    applyFont();
+    if(currentApp==="themes"&&themeTab==="font") RENDERERS.themes();
+  }, FONT_LATIN_KEY);
 }
 function formatBytes(n){
   if(!n&&n!==0) return "";
@@ -12294,17 +12433,33 @@ RENDERERS.themes=function(){
       ? S.customFont.name : builtinFont(S.fontChoice).name;
     var previewFontName=previewChoice==="custom"&&shownCustom
       ? shownCustom.name : builtinFont(previewChoice).name;
+    ensureLatinWebfonts(); /* so the 英文與數字 samples show the real thing */
+    var latinPreviewChoice=latinFontPreview?latinFontPreview.choice:S.latinFontChoice;
+    var latinPendingCustom=latinFontPreview&&latinFontPreview.customFont
+      ? latinFontPreview.customFont : null;
+    var shownLatinCustom=latinPendingCustom||S.customLatinFont;
+    var currentLatinName=(S.latinFontChoice==="custom"&&S.customLatinFont)
+      ? S.customLatinFont.name : builtinLatinFont(S.latinFontChoice).name;
+    var previewLatinName=latinPreviewChoice==="custom"&&shownLatinCustom
+      ? shownLatinCustom.name : builtinLatinFont(latinPreviewChoice).name;
     html+=retroActiveBannerHTML("font")
       +'<div class="font-preview-card">'
-      +'<div class="muted" style="margin-bottom:6px">'
-      +(fontPreview
-        ? '預覽中：「'+esc(previewFontName)+'」（整支手機都先換給你看，按套用才保存）'
-        : '目前使用：「'+esc(currentFontName)+'」')
+      +'<div class="muted" style="margin-bottom:6px;line-height:1.7">'
+      +'中文：'+(fontPreview
+        ? '預覽中「'+esc(previewFontName)+'」'
+        : '目前使用「'+esc(currentFontName)+'」')
+      +'<br>英文與數字：'+(latinFontPreview
+        ? '預覽中「'+esc(previewLatinName)+'」'
+        : '目前使用「'+esc(currentLatinName)+'」')
+      +((fontPreview||latinFontPreview)
+        ? '<br>整支手機都先換給你看，按套用才保存' : "")
       +'</div>'
       +'<div class="fp-story">月亮很圓，適合開一本新劇本。<br>「你找我，我都會認真回。」</div>'
-      +'<div class="muted" style="margin-top:8px">主線 · 通訊 · 微信 · 查手機 · ABC abc 0123</div></div>'
+      +'<div class="fp-latin">11:23 · 18°C · NT$1,280<br>Kitsukiss ABC abc</div>'
+      +'<div class="muted" style="margin-top:8px">主線 · 通訊 · 微信 · 查手機</div></div>'
       +(fontMsg?'<div class="'+(fontMsg.ok?"ok-box":"err-box")+'" style="margin:0 0 13px">'+esc(fontMsg.text)+'</div>':"")
-      +'<div class="sec-title" style="margin-top:0">內建字體</div>'
+      +'<div class="sec-title" style="margin-top:0">中文與系統字體</div>'
+      +'<p class="muted" style="margin-top:0;line-height:1.7">整支手機的中文用這個；英文與數字在下面另外選，沒另外選就跟著這個走。</p>'
       +BUILTIN_FONTS.map(function(f){
         return '<button type="button" class="font-option'+(previewChoice===f.id?" on":"")+'" data-font-choice="'+f.id+'">'
           +'<span class="fo-name">'+esc(f.name)
@@ -12313,7 +12468,7 @@ RENDERERS.themes=function(){
           +'</span><span class="muted">'+esc(f.desc)+'</span>'
           +'<span class="fo-sample" style=\'font-family:'+f.stack+'\'>月亮很圓，適合寫新劇本。</span></button>';
       }).join("")
-      +'<div class="sec-title">上傳自己的字體</div>'
+      +'<div class="sec-title">上傳自己的中文字體</div>'
       +(shownCustom
         ? '<button type="button" class="font-option'+(previewChoice==="custom"?" on":"")+'" data-font-choice="custom">'
           +'<span class="fo-name">'+esc(shownCustom.name)
@@ -12337,6 +12492,45 @@ RENDERERS.themes=function(){
       +'<div class="row" style="flex-wrap:wrap">'
       +'<button type="button" class="btn soft" id="font-restore">恢復預設字體</button>'
       +(S.customFont?'<button type="button" class="btn danger" id="font-delete-custom">刪除自傳字體</button>':"")
+      +'</div>'
+      +'<div class="sec-title">英文與數字字體</div>'
+      +'<p class="muted" style="margin-top:0;line-height:1.7">只換英文和數字（時鐘、日期、溫度、金額、英文標籤），中文維持上面選的字體。跟中文分開設定、分開保存。</p>'
+      +(latinFontMsg?'<div class="'+(latinFontMsg.ok?"ok-box":"err-box")+'" style="margin:0 0 13px">'+esc(latinFontMsg.text)+'</div>':"")
+      +LATIN_FONTS.map(function(f){
+        return '<button type="button" class="font-option'+(latinPreviewChoice===f.id?" on":"")+'" data-latin-font-choice="'+f.id+'">'
+          +'<span class="fo-name">'+esc(f.name)
+          +(S.latinFontChoice===f.id?'<span class="chip">目前使用</span>':"")
+          +(latinFontPreview&&latinPreviewChoice===f.id?'<span class="chip">預覽中</span>':"")
+          +'</span><span class="muted">'+esc(f.desc)+'</span>'
+          +'<span class="fo-sample" style=\'font-family:'
+          +(f.id==="follow"?fontStackFor(previewChoice,shownCustom):f.stack)
+          +'\'>Kitsukiss 11:23 · 18°C · $1,280</span></button>';
+      }).join("")
+      +'<div class="sec-title">上傳自己的英文／數字字體</div>'
+      +(shownLatinCustom
+        ? '<button type="button" class="font-option'+(latinPreviewChoice==="custom"?" on":"")+'" data-latin-font-choice="custom">'
+          +'<span class="fo-name">'+esc(shownLatinCustom.name)
+          +(S.latinFontChoice==="custom"&&!latinPendingCustom?'<span class="chip">目前使用</span>':"")
+          +(latinPendingCustom?'<span class="chip">預覽中</span>':"")
+          +'</span><span class="muted">自傳字體 · '+esc(shownLatinCustom.format)+' · '+formatBytes(shownLatinCustom.size)+'</span>'
+          +'<span class="fo-sample">Kitsukiss 11:23 · 18°C · $1,280</span></button>'
+        : "")
+      +'<label class="btn" style="cursor:pointer">'+icon("upload",17)+'上傳字體檔（ttf / otf / woff / woff2）'
+      +'<input type="file" id="latin-font-file" accept=".ttf,.otf,.woff,.woff2" style="display:none"></label>'
+      +(S.customLatinFont&&customLatinFontMissing&&!latinPendingCustom
+        ? '<div class="err-box" style="margin:13px 0 0">「'+esc(S.customLatinFont.name)
+          +'」的字體檔不在這台裝置上（可能換了瀏覽器或清過資料），重新上傳一次就會回來。</div>' : "")
+      +'<p class="muted" style="line-height:1.75">上傳後會先整支手機即時預覽，按「套用英文／數字字體」才保存，下次打開還在，也會包含在備份裡。'
+      +'只套用在英文與數字，就算字體檔裡有中文，也不會蓋掉上面的中文字體。'
+      +'字體檔存在手機本機的大容量空間（IndexedDB）；超過 50 MB 才會擋下並明講。</p>'
+      +(latinFontPreview
+        ? '<div class="row" style="flex-wrap:wrap;margin-bottom:12px">'
+          +'<button type="button" class="btn" id="latin-font-apply">套用英文／數字字體</button>'
+          +'<button type="button" class="btn ghost" id="latin-font-cancel">取消預覽</button></div>'
+        : "")
+      +'<div class="row" style="flex-wrap:wrap">'
+      +'<button type="button" class="btn soft" id="latin-font-restore">恢復跟隨系統字體</button>'
+      +(S.customLatinFont?'<button type="button" class="btn danger" id="latin-font-delete-custom">刪除自傳英文／數字字體</button>':"")
       +'</div>';
   }
 
@@ -12632,6 +12826,126 @@ RENDERERS.themes=function(){
     save(); applyFont();
     fontMsg={ok:true, text:"自傳字體已刪除，本機空間空出來了。"};
     RENDERERS.themes(); toast("自傳字體已刪除");
+  });
+
+  $$("[data-latin-font-choice]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var choice=btn.getAttribute("data-latin-font-choice");
+      if(choice==="custom"&&!S.customLatinFont
+         &&!(latinFontPreview&&latinFontPreview.customFont)) return;
+      latinFontPreview={choice:choice,
+        customFont:(latinFontPreview&&latinFontPreview.customFont)||null};
+      latinFontMsg=null;
+      applyFont(); RENDERERS.themes();
+    });
+  });
+  var latinFontFile=$("#latin-font-file",body);
+  if(latinFontFile) latinFontFile.addEventListener("change", function(e){
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    toast("字體讀取中……");
+    readFontFile(file, function(customFont, err){
+      if(!customFont){
+        latinFontMsg={ok:false, text:err||"這個字體檔讀不進來，換一個試試。"};
+        RENDERERS.themes();
+        return;
+      }
+      if(latinFontPreview&&latinFontPreview.customFont&&latinFontPreview.customFont.url)
+        URL.revokeObjectURL(latinFontPreview.customFont.url);
+      latinFontPreview={choice:"custom", customFont:customFont};
+      latinFontMsg={ok:true, text:"已載入「"+customFont.name+"」（"+formatBytes(customFont.size)
+        +"），整支手機的英文與數字正在預覽，中文不變。按「套用英文／數字字體」保存到手機本機，下次打開還在。"};
+      applyFont(); RENDERERS.themes();
+    });
+  });
+  var latinFontApply=$("#latin-font-apply",body);
+  if(latinFontApply) latinFontApply.addEventListener("click", function(){
+    if(!latinFontPreview) return;
+    var choice=latinFontPreview.choice, pending=latinFontPreview.customFont;
+    function appliedOk(){
+      var appliedName=S.latinFontChoice==="custom"&&S.customLatinFont
+        ? S.customLatinFont.name : builtinLatinFont(S.latinFontChoice).name;
+      latinFontPreview=null;
+      latinFontMsg={ok:true, text:"已套用「"+appliedName+"」，整支手機的英文與數字都換好了，中文維持原樣，下次打開還在。"};
+      applyFont(); RENDERERS.themes();
+      toast("英文與數字字體已換成「"+appliedName+"」");
+    }
+    if(!pending){
+      S.latinFontChoice=choice;
+      save();
+      appliedOk();
+      return;
+    }
+    latinFontMsg={ok:true, text:"正在把「"+pending.name+"」存進手機本機……"};
+    RENDERERS.themes();
+    idbPutCustomFont({blob:pending.blob,name:pending.name,format:pending.format,
+      size:pending.size,savedAt:Date.now()}, function(ok){
+      if(ok){
+        S.customLatinFont={name:pending.name,format:pending.format,size:pending.size,stored:"idb"};
+        S.latinFontChoice=choice;
+        setCustomLatinFontRuntime(pending.blob);
+        customLatinFontMissing=false;
+        save();
+        appliedOk();
+        return;
+      }
+      /* IndexedDB unavailable/failed: small fonts can still ride in
+         localStorage the old way; big ones get an honest message */
+      if(pending.size<=2*1024*1024){
+        var reader=new FileReader();
+        reader.onload=function(){
+          var prevChoice=S.latinFontChoice, prevCustom=S.customLatinFont;
+          S.customLatinFont={name:pending.name,format:pending.format,size:pending.size,
+            data:"data:font/"+pending.format+";base64,"
+              +String(reader.result||"").split(",")[1]};
+          S.latinFontChoice=choice;
+          if(save()){
+            setCustomLatinFontRuntime(pending.blob);
+            customLatinFontMissing=false;
+            appliedOk();
+          }else{
+            S.latinFontChoice=prevChoice; S.customLatinFont=prevCustom;
+            latinFontMsg={ok:false, text:"這台裝置的大容量儲存（IndexedDB）寫不進去，本機小空間也塞不下這個字體，所以沒有套用成功，現在還是預覽狀態。"};
+            applyFont(); RENDERERS.themes();
+            toast("字體存不進去");
+          }
+        };
+        reader.onerror=function(){
+          latinFontMsg={ok:false, text:"這台裝置的大容量儲存（IndexedDB）寫不進去，字體沒有套用成功，現在還是預覽狀態。換個瀏覽器或清一點空間再試。"};
+          applyFont(); RENDERERS.themes();
+        };
+        reader.readAsDataURL(pending.blob);
+        return;
+      }
+      latinFontMsg={ok:false, text:"這台裝置的大容量儲存（IndexedDB）寫不進去，"
+        +"這個字體（"+formatBytes(pending.size)+"）又太大、塞不進本機小空間，所以沒有套用成功，現在還是預覽狀態。"
+        +"可以清一點裝置空間，或換個瀏覽器再試。"};
+      applyFont(); RENDERERS.themes();
+      toast("字體存不進去");
+    }, FONT_LATIN_KEY);
+  });
+  var latinFontCancel=$("#latin-font-cancel",body);
+  if(latinFontCancel) latinFontCancel.addEventListener("click", function(){
+    cancelLatinFontPreview(); latinFontMsg=null; RENDERERS.themes();
+  });
+  var latinFontRestore=$("#latin-font-restore",body);
+  if(latinFontRestore) latinFontRestore.addEventListener("click", function(){
+    latinFontPreview=null;
+    S.latinFontChoice="follow";
+    save(); applyFont();
+    latinFontMsg={ok:true, text:"英文與數字已恢復跟隨中文／系統字體。"
+      +(S.customLatinFont?"自傳字體還留著，隨時可以再選它。":"")};
+    RENDERERS.themes(); toast("英文與數字已恢復跟隨系統字體");
+  });
+  var latinFontDelete=$("#latin-font-delete-custom",body);
+  if(latinFontDelete) latinFontDelete.addEventListener("click", function(){
+    cancelLatinFontPreview();
+    S.customLatinFont=null;
+    if(S.latinFontChoice==="custom") S.latinFontChoice="follow";
+    clearCustomLatinFontRuntime();
+    idbDeleteCustomFont(null, FONT_LATIN_KEY);
+    save(); applyFont();
+    latinFontMsg={ok:true, text:"自傳英文／數字字體已刪除，本機空間空出來了。"};
+    RENDERERS.themes(); toast("自傳英文／數字字體已刪除");
   });
 
   $("#char-name-save",body).addEventListener("click", function(){
@@ -13966,23 +14280,37 @@ RENDERERS.saves=function(){
        another device (import migrates them back into IndexedDB
        and out of localStorage) */
     embedChatBgImages(copy, function(chatBgNote){
-    if(copy.customFont&&!copy.customFont.data){
-      var meta=copy.customFont;
-      function embed(blob){
-        if(!blob){ finish(chatBgNote+"，字體檔不在這台裝置上，備份只帶字體設定"); return; }
-        var reader=new FileReader();
-        reader.onload=function(){
-          meta.data="data:font/"+meta.format+";base64,"
-            +String(reader.result||"").split(",")[1];
-          delete meta.stored;
-          finish(chatBgNote);
-        };
-        reader.onerror=function(){ finish(chatBgNote+"，字體檔讀不出來，備份只帶字體設定"); };
-        reader.readAsDataURL(blob);
+      var notes=chatBgNote||"";
+      function embedFont(meta, blob, getter, next){
+        if(!meta||meta.data){ next(); return; }
+        function embed(b){
+          if(!b){
+            if(notes.indexOf("字體檔不在")<0)
+              notes+="，字體檔不在這台裝置上，備份只帶字體設定";
+            next(); return;
+          }
+          var reader=new FileReader();
+          reader.onload=function(){
+            meta.data="data:font/"+meta.format+";base64,"
+              +String(reader.result||"").split(",")[1];
+            delete meta.stored;
+            next();
+          };
+          reader.onerror=function(){
+            if(notes.indexOf("字體檔讀不出來")<0)
+              notes+="，字體檔讀不出來，備份只帶字體設定";
+            next();
+          };
+          reader.readAsDataURL(b);
+        }
+        if(blob) embed(blob);
+        else getter(function(record){ embed(record&&record.blob); });
       }
-      if(customFontBlob) embed(customFontBlob);
-      else idbGetCustomFont(function(record){ embed(record&&record.blob); });
-    }else finish(chatBgNote);
+      embedFont(copy.customFont, customFontBlob, idbGetCustomFont, function(){
+        embedFont(copy.customLatinFont, customLatinFontBlob,
+          function(cb){ idbGetCustomFont(cb, FONT_LATIN_KEY); },
+          function(){ finish(notes); });
+      });
     });
   });
   $("#backup-file",body).addEventListener("change", function(e){
@@ -14016,8 +14344,11 @@ RENDERERS.saves=function(){
         if(data.miniGames===undefined) S.miniGames=defaultState().miniGames;
         if(data.fontChoice===undefined) S.fontChoice="default";
         if(data.customFont===undefined) S.customFont=null;
+        if(data.latinFontChoice===undefined) S.latinFontChoice="follow";
+        if(data.customLatinFont===undefined) S.customLatinFont=null;
         if(data.chatBg===undefined) S.chatBg={global:null,per:{}};
         if(typeof cancelFontPreview==="function") cancelFontPreview();
+        if(typeof cancelLatinFontPreview==="function") cancelLatinFontPreview();
         normalizeApiProfiles();
         S.apiProfiles.forEach(function(pr){ if(!pr.key && keepKeys[pr.id]) pr.key=keepKeys[pr.id]; });
         if(data.apiYueqiDefaulted===undefined) S.apiYueqiDefaulted=false;
@@ -14028,6 +14359,7 @@ RENDERERS.saves=function(){
         wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; checkSelectedId=null;
         save(); applyTheme(); renderHome();
         loadCustomFontFromStorage();
+        loadCustomLatinFontFromStorage();
         migrateChatBgImagesFromBackup();
         if(typeof bgmSyncFromState==="function") bgmSyncFromState();
         toast("備份已導入"); RENDERERS.saves();
@@ -14082,7 +14414,8 @@ function devStorageInfo(){
       if(k===LS_KEY) main=bytes;
     }
   }catch(e){}
-  var idb=(S.customFont&&S.customFont.stored==="idb")?(S.customFont.size||0):0;
+  var idb=((S.customFont&&S.customFont.stored==="idb")?(S.customFont.size||0):0)
+    +((S.customLatinFont&&S.customLatinFont.stored==="idb")?(S.customLatinFont.size||0):0);
   return {total:total, main:main, keys:keys, idb:idb};
 }
 function devOverviewRows(){
@@ -14685,7 +15018,9 @@ RENDERERS.settings=function(){
   $("#set-reset",body).addEventListener("click", function(e){
     if(!resetArmed){ resetArmed=true; e.target.textContent="確定要清除全部資料？再點一次"; return; }
     try{ window.localStorage.removeItem(LS_KEY); }catch(err){}
-    cancelFontPreview(); clearCustomFontRuntime(); idbDeleteCustomFont(); idbClearChatBgImages();
+    cancelFontPreview(); clearCustomFontRuntime(); idbDeleteCustomFont();
+    cancelLatinFontPreview(); clearCustomLatinFontRuntime(); idbDeleteCustomFont(null, FONT_LATIN_KEY);
+    idbClearChatBgImages();
     S=defaultState(); S.apiProfiles=defaultApiProfiles(); S.activeApiId=S.apiProfiles[0].id; normalizeApiUse(); normalizeThemeState(); normalizeExtraState(); save(); applyTheme();
     openContactId=null; mainlineView="list"; editingIndex=null; createMsg=null;
     wechatView="chats"; wechatChatId=null; momentCommentId=null; wxSearch="";
@@ -14706,6 +15041,7 @@ function downloadPhoneFile(){
 /* ---------- init ---------- */
 applyTheme();
 loadCustomFontFromStorage();
+loadCustomLatinFontFromStorage();
 preloadChatBgImages();
 buildPanels();
 seedMessages();
