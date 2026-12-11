@@ -1942,6 +1942,7 @@ function normalizeExtraState(){
   }).slice(0,50).map(function(b){
     var entries=Array.isArray(b.entries)?b.entries:[];
     return { id:b.id, name:cleanStr(b.name,80).trim(), description:cleanStr(b.description,1000),
+      scope:b.scope==="all"?"all":"story",
       entries:entries.filter(function(e){ return e&&typeof e==="object"&&cleanStr(e.content,20000).trim(); })
         .slice(0,500).map(function(e,ei){
           return { id:(typeof e.id==="string"&&/^[A-Za-z0-9_-]+$/.test(e.id))?e.id:("e"+ei),
@@ -2285,8 +2286,12 @@ function save(){
    A world book is a list of entries: constant entries always apply,
    keyword entries apply when the recent story/chat text mentions one
    of their keys. One book can be mounted globally; a script can bind
-   its own book, which wins over the global one. Character cards are
-   imported personas that join 通訊/微信 and feed AI narration. */
+   its own book, which wins over the global one. Each book also has
+   a 套用範圍 (scope): "story" (default, incl. old saves) feeds only
+   主線敘事; "all" additionally feeds 聊天社交 API prompts （通訊/微信
+   角色卡聊天、微信群聊、角色主動訊息） with the same constant +
+   keyword rules. Character cards are imported personas that join
+   通訊/微信 and feed AI narration. */
 function uid(prefix){
   return (prefix||"id")+"_"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
 }
@@ -2394,8 +2399,10 @@ function fillPlaceholders(text, charName){
     .replace(/\{\{char\}\}/gi, charName||"角色")
     .replace(/\{\{user\}\}/gi, userName);
 }
-function worldBookContext(scriptKey, scanText){
-  var book=effectiveWorldBook(scriptKey);
+function worldBookScopeLabel(book){
+  return (book&&book.scope==="all")?"主線＋聊天社交":"只影響主線敘事";
+}
+function worldBookContextFor(book, scanText, chat){
   var hits=matchedWorldEntries(book, scanText);
   if(!book||!hits.length) return "";
   var total=0, lines=[];
@@ -2407,7 +2414,18 @@ function worldBookContext(scriptKey, scanText){
     lines.push((e.title?"【"+e.title+"】":"")+content);
   });
   if(!lines.length) return "";
-  return "【世界書《"+book.name+"》設定（敘事時必須遵守，與劇本指令衝突時以世界書的世界觀設定為準）】\n"+lines.join("\n\n");
+  return "【世界書《"+book.name+"》設定（"+(chat?"聊天時也要遵守這個世界觀設定":"敘事時必須遵守，與劇本指令衝突時以世界書的世界觀設定為準")+"）】\n"+lines.join("\n\n");
+}
+function worldBookContext(scriptKey, scanText){
+  return worldBookContextFor(effectiveWorldBook(scriptKey), scanText, false);
+}
+/* 聊天社交 only eats the mounted book when its 套用範圍 is
+   主線＋聊天社交；scriptKey picks the script-bound book (proactive
+   messages), "" means the global mount （通訊/微信/群聊）. */
+function worldBookChatContext(scriptKey, scanText){
+  var book=effectiveWorldBook(scriptKey);
+  if(!book||book.scope!=="all") return "";
+  return worldBookContextFor(book, scanText, true);
 }
 function worldBookLocalNote(scriptKey, scanText){
   var book=effectiveWorldBook(scriptKey);
@@ -3929,11 +3947,14 @@ var c=contactById(m.from);
 return (c?c.name:"成員")+"："+m.text;
 }).join("\n");
 var who=responders.map(function(c){ return c.name;}).join("、");
+var wbCtx=(typeof worldBookChatContext==="function")
+?worldBookChatContext("",String(userText||"")+" "+hist+" "+groupDisplayName(g)+" "+groupMemberNames(g).join(" ")):"";
 var system="你在模擬一個微信群聊「"+groupDisplayName(g)+"」，用繁體中文寫成員的訊息。"
 +"群組成員只有："+groupMemberNames(g).join("、")+"，和玩家「"+myName+"」。"
 +"絕對不要讓名單外的人說話，也不要新增、邀請或提到要拉新成員進群；成員名單是固定的。"
 +"訊息要像真人傳訊息：自然口語、符合各自性格，不要旁白、不要動作描寫括號。"
-+"\n\n【成員】\n"+persona;
++"\n\n【成員】\n"+persona
++(wbCtx?"\n\n"+wbCtx:"");
 var user=(hist?"【最近的群聊】\n"+hist+"\n\n":"")
 +(opts.opening
 ?"群組剛建立，請讓 "+who+" 各打一句招呼或開場白（可以互相接話）。"
@@ -6380,7 +6401,7 @@ body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：�
 +'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px"><span class="wb-pick-label">全域世界書</span>'
 +worldBookSelectHTML("global")
 +'<button type="button" class="small-btn" data-open-app="toolbox">管理世界書／角色卡</button></div>'
-+'<p class="muted" style="margin:0">有世界書時一定會掛一本（預設全域那本，可以換）；AI 模式（指令劇本、自由文遊）會自動帶入常駐條目與被關鍵字觸發的條目；每個劇本也可以在下面各自綁一本，綁定的優先於全域。還沒有世界書也能照常開玩，去工具箱新增／導入一本就會自動掛上。</p></div>'
++'<p class="muted" style="margin:0">有世界書時一定會掛一本（預設全域那本，可以換）；AI 模式（指令劇本、自由文遊）會自動帶入常駐條目與被關鍵字觸發的條目；每個劇本也可以在下面各自綁一本，綁定的優先於全域。聊天社交（通訊／微信／群聊／主動訊息）要不要也吃世界書，在工具箱每本世界書的「套用範圍」選。還沒有世界書也能照常開玩，去工具箱新增／導入一本就會自動掛上。</p></div>'
 +cards
 +'<button type="button" class="btn soft block" data-open-app="free">自由文遊：自己輸入行動往下寫</button>';
 bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
@@ -7491,7 +7512,7 @@ var HELP_KB=[
 {keys:["群聊","群組","建群","拉群","發起群聊","邀請成員","退出群組","解散群組","群名","群頭像"],a:"微信群聊在「微信」裡：聊天列表右上角的 ＋（或通訊錄最上面的「發起群聊」）可以自己拉人建群，選至少 2 位好友、取個群名（不填就用成員名字）。同劇本裡互相認識的角色偶爾也會自己組群把你拉進去，會跳通知告訴你。成員名單是固定的：建群時是誰就是誰，不會有人被默默拉進來；要加人或移除，點進群聊右上角「⋯」的群組資訊裡操作，群裡會有系統提示。群名和群頭像也在那裡改，退出或解散群組也在那一頁最下面。在群裡點某人的頭像可以 @ 他，被 @ 的人會優先回你。"},
 {keys:["聊天背景","聊天室背景","微信背景","背景圖","一鍵更新全部","更新全部聊天室","跟隨全部","清除個別背景"],a:"聊天背景在聊天室裡換：打開「微信」任一聊天室（群聊也一樣）或「通訊」的對話，點上方「背景」按鈕（聯絡人詳情、群組資訊裡也有入口）。可以從相簿選圖（會自動壓縮存在本機），或選內建純色／漸層，也可以恢復預設。換的時候先選範圍：「只更新當前聊天室」只換這一個；「一鍵更新全部聊天室」會設為所有聊天室（含群聊）的預設背景。已經單獨設定背景的聊天室會保留自己的，不被全部更新蓋掉；想讓它跟隨全部，在那個聊天室的背景面板按「清除個別背景、跟隨全部」。通訊和微信是同一個聯絡人的話，背景會一起換。"},
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
-{keys:["世界書"],a:"世界書在桌面第二頁「工具箱」裡，往下滑到「世界書」那一區：可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。"},
+{keys:["世界書","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天"],a:"世界書在桌面第二頁「工具箱」裡，往下滑到「世界書」那一區：可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在工具箱世界書列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在桌面第二頁「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
 {keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在桌面第二頁「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容和角色主動訊息。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
@@ -7610,7 +7631,7 @@ function replyToContact(c, userText, after){
       return {role:m.from==="me"?"user":"assistant", content:m.text};
     });
     var scan=userText+" "+hist.map(function(h){ return h.content; }).join(" ");
-    var wbCtx=worldBookContext("", scan);
+    var wbCtx=worldBookChatContext("", scan);
     var system="你正在扮演角色「"+card.name+"」，用繁體中文以第一人稱在聊天軟體裡回覆對方。"
       +"回覆要像真人傳訊息：1-3 句、自然口語、符合角色的性格與口吻，不要旁白、不要動作描寫括號、不要跳出角色。"
       +"\n\n【角色設定】\n"+cardPersonaText(card)
@@ -13071,6 +13092,7 @@ function importScriptText(raw, filename){
 var wbEditingBookId=null, wbEntryDraft=null, cardViewingId=null;
 function addWorldBook(parsed, autoMount){
   var book={ id:uid("wb"), name:parsed.name, description:parsed.description||"",
+    scope:parsed.scope==="all"?"all":"story",
     entries:parsed.entries };
   S.worldBooks.push(book);
   var mounted=false;
@@ -13112,6 +13134,7 @@ function worldBookManagerHTML(){
     var html='<div class="card"><div class="row" style="align-items:flex-start">'
       +'<span style="flex:1;min-width:0"><b style="font-size:16px">'+esc(b.name)+'</b>'
       +(isGlobal?' <span class="chip">全域掛載中</span>':"")
+      +' <span class="chip">'+worldBookScopeLabel(b)+'</span>'
       +'<div class="muted">'+b.entries.length+' 條（常駐 '+constCount+'）'
       +(boundCount?' · '+boundCount+' 個劇本綁定':"")+'</div></span></div>'
       +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
@@ -13120,7 +13143,12 @@ function worldBookManagerHTML(){
         : '<button type="button" class="small-btn" data-wb-global-set="'+b.id+'">設為全域</button>')
       +'<button type="button" class="small-btn" data-wb-edit-book="'+b.id+'">'
       +(wbEditingBookId===b.id?"收起條目":"編輯條目")+'</button>'
-      +'<button type="button" class="small-btn danger" data-wb-del-book="'+b.id+'">刪除整本</button></div>';
+      +'<button type="button" class="small-btn danger" data-wb-del-book="'+b.id+'">刪除整本</button></div>'
+      +'<div class="field-label">套用範圍<span class="muted">聊天社交要不要也吃這本</span></div>'
+      +'<div class="orient-row" role="group" aria-label="《'+esc(b.name)+'》的套用範圍">'
+      +'<button type="button" class="orient-btn'+(b.scope!=="all"?" on":"")+'" data-wb-scope="'+b.id+':story" aria-pressed="'+(b.scope!=="all")+'"><i></i>只影響主線敘事</button>'
+      +'<button type="button" class="orient-btn'+(b.scope==="all"?" on":"")+'" data-wb-scope="'+b.id+':all" aria-pressed="'+(b.scope==="all")+'"><i></i>主線＋聊天社交</button>'
+      +'</div>';
     if(wbEditingBookId===b.id){
       html+='<div style="margin-top:14px"><div class="field-label">世界書名稱</div>'
         +'<div class="row"><input type="text" id="wb-rename-'+b.id+'" value="'+esc(b.name)+'" aria-label="世界書名稱" style="flex:1">'
@@ -13169,7 +13197,7 @@ function worldBookManagerHTML(){
   return '<div class="sec-title">世界書</div>'
     +'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px">'
     +'<span class="wb-pick-label">全域掛載</span>'+worldBookSelectHTML("global")+'</div>'
-    +'<p class="muted" style="margin:0 0 12px">有世界書時全域一定會掛一本（在上面選要掛哪本）；玩 AI 模式（自由文遊、指令劇本）時，常駐條目永遠帶入，關鍵字條目在劇情提到關鍵字時帶入；角色卡聊天也會參考。每個劇本可在「主線」各自綁一本，綁定的優先於全域。</p>'
+    +'<p class="muted" style="margin:0 0 12px">有世界書時全域一定會掛一本（在上面選要掛哪本）；玩 AI 模式（自由文遊、指令劇本）時，常駐條目永遠帶入，關鍵字條目在劇情提到關鍵字時帶入。每個劇本可在「主線」各自綁一本，綁定的優先於全域。每本書下面有「套用範圍」：預設「只影響主線敘事」；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊與角色主動訊息的 API 也會帶入目前掛載的那本（常駐＋關鍵字觸發，跟主線同一套規則）。</p>'
     +'<div class="row"><input type="text" id="wb-new-name" placeholder="新世界書名稱" aria-label="新世界書名稱" style="flex:1">'
     +'<button type="button" class="btn soft" id="wb-new-btn">新建世界書</button></div>'
     +'<textarea id="wb-paste" rows="4" placeholder="把世界書 JSON 貼在這裡（酒館 world info 格式）……" aria-label="世界書 JSON" style="margin-top:12px"></textarea>'
@@ -13211,6 +13239,17 @@ function bindWorldBookManager(body){
       save();
       var b=globalWorldBook();
       toast(b?"全域世界書已掛上《"+b.name+"》":"還沒有世界書");
+      RENDERERS.toolbox();
+    });
+  });
+  $$("[data-wb-scope]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var parts=btn.getAttribute("data-wb-scope").split(":");
+      var b=worldBookById(parts[0]);
+      if(!b) return;
+      b.scope=(parts[1]==="all")?"all":"story";
+      save();
+      toast("《"+b.name+"》套用範圍："+worldBookScopeLabel(b));
       RENDERERS.toolbox();
     });
   });
@@ -13941,7 +13980,7 @@ var recent=recentStoryTexts(2).join("\n\n").slice(0,900);
 var hist=(S.messages[contact.id]||[]).slice(-6).map(function(m){
 return (m.from==="me"?"玩家：":"你：")+m.text;
 }).join("\n");
-var wbCtx=worldBookContext(p?p.scriptKey:"",recent+" "+contact.name);
+var wbCtx=worldBookChatContext(p?p.scriptKey:"",recent+" "+contact.name);
 var system="你正在扮演角色「"+contact.name+"」，用繁體中文以第一人稱在聊天軟體裡主動傳一則訊息給玩家。"
 +"像真人傳訊息：1-3 句、自然口語、符合角色性格，不要旁白、不要動作描寫括號、不要跳出角色，"
 +"不要提到系統、AI、觸發條件或好感度數字。只輸出訊息本身，不要加名字前綴或引號。"
