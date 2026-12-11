@@ -195,20 +195,22 @@ body.has-device-status #lock{padding-top:calc(var(--sat) + 40px)}
    widgets and icons) swipes sideways as one sheet and snaps to a
    page; it never scrolls or drifts vertically. Only the page dots
    and the dock stay put, and icons that don't fit live on page 2. */
-#home{z-index:20;display:flex;flex-direction:column;padding:calc(58px + var(--sat)) 20px calc(14px + var(--sab-eff));color:#fff;touch-action:none;overscroll-behavior:none}
+/* top padding keeps the greeting + big clock clear of the Dynamic
+   Island / device status bar: the clock sits well below the safe
+   area instead of hugging the top edge */
+#home{z-index:20;display:flex;flex-direction:column;padding:max(calc(78px + var(--sat)),56px) 20px calc(14px + var(--sab-eff));color:#fff;touch-action:none;overscroll-behavior:none}
 #lock,#boot{touch-action:none;overscroll-behavior:none}
-body.has-device-status #home{padding-top:calc(var(--sat) + 14px)}
+body.has-device-status #home{padding-top:max(calc(var(--sat) + 32px),56px)}
 #home .greet{font-size:12.5px;letter-spacing:.3em;opacity:.95;text-shadow:0 1px 6px rgba(60,30,90,.4)}
-#home .home-clockrow{display:flex;align-items:flex-end;gap:14px;margin-top:2px}
+#home .home-clockrow{display:flex;align-items:flex-end;gap:14px;margin-top:4px}
 #home .home-clock{font-size:62px;font-weight:800;line-height:1;text-shadow:0 3px 16px rgba(60,30,90,.35);font-variant-numeric:tabular-nums}
 #home .home-date{font-size:14px;font-weight:700;line-height:1.35;padding-bottom:6px;text-shadow:0 1px 6px rgba(60,30,90,.4)}
 .widget{margin-top:14px;background:rgba(255,255,255,.36);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.5);border-radius:28px;padding:16px 18px;color:#43304f;text-align:left;width:100%;display:block;position:relative;overflow:hidden}
 .widget:active{transform:scale(.985)}
-/* the two home widget sets are tall rounded-rectangle cards: they
-   flex-grow to absorb the space between the clock and the icon grid,
-   so the desktop fills one page with no empty band and no scrolling */
-#home .widget-stack{flex:1.06 1 0;min-height:128px}
-#home .progress-widget{flex:.94 1 0;min-height:120px;display:flex;flex-direction:column;justify-content:center;gap:11px}
+/* the ONE home widget (see .widget-one below): 答疑助手, 天氣/行事曆
+   and 主線進度 are three faces stacked in the same single card slot,
+   like an iOS widget stack — only one face shows at a time */
+#home .progress-widget{display:flex;flex-direction:column;justify-content:center;gap:11px}
 .char-widget{display:flex;flex-direction:column;justify-content:center;gap:13px}
 .cw-main{display:flex;gap:15px;align-items:center;min-width:0;position:relative;z-index:1}
 .cw-text{flex:1;min-width:0}
@@ -227,69 +229,82 @@ body.has-device-status #home{padding-top:calc(var(--sat) + 14px)}
 .pw-deco i:nth-child(1){width:14px;height:14px;right:56px;bottom:66px}
 .pw-deco i:nth-child(2){width:9px;height:9px;right:94px;bottom:44px;opacity:.75}
 .pw-deco i:nth-child(3){width:8px;height:8px;right:36px;bottom:38px;opacity:.6}
-/* overlapping widget stack: the character card and the weather/calendar
-   card share one slot like an iOS widget stack — swipe up/down on it (or
-   tap the dots / the peeking edge) to flip between the two */
-.widget-stack{position:relative;display:grid;margin-top:14px;padding-bottom:20px}
-#home .widget-stack .stack-card{grid-area:1/1;margin-top:0;background:rgba(255,255,255,.58);
-  box-shadow:0 10px 26px rgba(70,40,110,.18);
+/* widget stack: the three faces share one grid slot inside the single
+   card — swipe up/down anywhere on the card (or tap the side dots) to
+   flip between them, wrapping around. The face below waits shifted
+   down, the face above shifted up, both faded out inside the card;
+   JS (show()) sets each face's transform/opacity/inert from the
+   current index, the rules here are only the pre-JS first face. */
+.widget-stack{position:relative;display:grid;grid-template-rows:minmax(0,1fr)}
+#home .widget-stack .stack-card{grid-area:1/1;margin-top:0;min-width:0;min-height:0;overflow:hidden;
   transition:transform .45s cubic-bezier(.3,.85,.3,1),opacity .35s,filter .35s;will-change:transform}
 .widget-stack.dragging .stack-card{transition:none}
 #char-widget{z-index:2;transform:translateY(var(--stack-drag,0px))}
-#weather-widget{z-index:1;transform:translateY(10px) scale(.95);opacity:.45;filter:blur(1.5px);pointer-events:none}
-.widget-stack.show-weather #weather-widget{z-index:2;transform:translateY(var(--stack-drag,0px));opacity:1;filter:none;pointer-events:auto}
-.widget-stack.show-weather #char-widget{z-index:1;transform:translateY(10px) scale(.95);opacity:.45;filter:blur(1.5px);pointer-events:none}
-#home .widget-stack + .progress-widget{margin-top:4px}
-.stack-dots{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:2px;z-index:3}
-.stack-dots button{width:24px;height:16px;display:flex;align-items:center;justify-content:center;padding:0}
-.stack-dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.55);display:block;transition:all .3s}
-.stack-dots button.on i{width:16px;background:#fff}
+#weather-widget,#progress-widget{z-index:1;transform:translateY(18px) scale(.985);opacity:0;filter:blur(2px);pointer-events:none}
+/* stack indicator dots down the card's right edge, iOS-stack style;
+   the faces keep a right gutter (padding on .widget-stack below) so
+   the dots never cover text or the corner buttons */
+.stack-dots{position:absolute;right:7px;top:50%;transform:translateY(-50%);z-index:5;
+  display:flex;flex-direction:column;gap:2px}
+.stack-dots button{width:18px;height:24px;display:flex;align-items:center;justify-content:center;padding:0}
+.stack-dots i{width:6px;height:6px;border-radius:99px;background:rgba(107,74,134,.35);display:block;transition:all .3s}
+.stack-dots button.on i{height:16px;background:#b388e8}
 
-/* merged overlapping widgets (friend suggestion): the 主線進度 card is
-   narrower and pulled up over the bottom edge of the 答疑助手/天氣 stack
-   card, so the two big widgets read as one layered 重疊組件. The merged
-   block is height-capped instead of flex-growing, which is what lets the
-   app icon grid move up; the freed space collects below the icons, above
-   the page dots/dock. All taps keep working: char card, weather/calendar
-   halves, stack swipe + dots, and the progress card itself. */
-#home .widget-merge{position:relative;display:flex;flex-direction:column;margin-top:12px;height:min(314px,39dvh);min-height:264px}
-#home .widget-merge .widget-stack{flex:1 1 auto;min-height:0;margin-top:0;padding-bottom:20px}
-#home .widget-merge .progress-widget{flex:0 0 auto;min-height:0;width:auto;margin:-36px 12px 0;padding:13px 16px 14px;gap:7px;border-radius:24px;z-index:4;box-shadow:0 14px 30px rgba(70,40,110,.22)}
-#home .widget-merge .char-widget{padding-bottom:34px}
-#home .widget-merge .weather-widget{padding-bottom:32px}
-#home .widget-merge .char-widget .avatar{width:76px;height:76px;border-radius:24px}
-#home .widget-merge .pw-cover{width:54px;height:54px;border-radius:17px}
-#home .widget-merge .pw-cover svg{width:24px;height:24px}
-#home .widget-merge .progress-widget .pw-title{font-size:17.5px}
-#home .widget-merge .progress-widget .pw-meta{font-size:12.5px;line-height:1.4;margin-top:2px}
-/* stack dots move to the right edge (vertical, iOS-style) so the
-   overlapping progress card never covers them */
-#home .widget-merge .stack-dots{left:auto;right:7px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;gap:0}
-#home .widget-merge .stack-dots button{width:16px;height:24px}
-#home .widget-merge .stack-dots button.on i{width:6px;height:16px}
-#home .page:not(.icons-only) .icon-grid{margin-top:12px;gap:22px 8px}
-body[data-retro] #home .widget-merge .progress-widget{border-radius:0;box-shadow:4px 4px 0 rgba(0,0,0,.4)}
+/* ONE home widget card (friend suggestion, corrected twice): not two
+   sections in one frame, but a single card about one widget tall
+   whose three faces （答疑助手 / 天氣行事曆 / 主線進度） overlap in the
+   same slot and flip by swipe or the side dots. The outer .widget-one
+   carries the card surface for every theme (original glass, 粉銀/藍感
+   ui glass, 古早 panel, via its .widget class); the faces inside are
+   transparent. With only one card up top the app icon grid moves up
+   by roughly a whole widget; freed space collects below the icons,
+   above the page dots/dock, so the dock is never crowded. All taps
+   keep working per face: 點我聊天， weather/calendar halves, and
+   挑劇本/繼續遊玩. */
+#home .page .widget-one{display:flex;flex-direction:column;margin-top:12px;padding:15px 18px;
+  height:min(178px,25dvh);min-height:158px}
+#home .page .widget-one:active{transform:none}
+#home .widget-one .widget-stack{flex:1 1 auto;min-height:0;margin-top:0;padding:0 14px 0 0}
+#home .widget-one .char-widget{padding:0;gap:10px;text-align:left}
+#home .widget-one .char-widget .avatar{width:68px;height:68px;border-radius:22px}
+#home .widget-one .weather-widget{padding:0}
+#home .widget-one .weather-widget .ww-main{padding-left:0}
+#home .widget-one .weather-widget .ww-cal{padding-right:0}
+body[data-retro] .stack-dots i{background:var(--r-muted);border-radius:0}
+body[data-retro] .stack-dots button.on i{background:var(--r-accent)}
+#home .widget-one .progress-widget{min-height:0;width:100%;margin:0;padding:0;gap:7px;position:relative;text-align:left}
+#home .widget-one .pw-cover{width:54px;height:54px;border-radius:17px}
+#home .widget-one .pw-cover svg{width:25px;height:25px}
+#home .widget-one .progress-widget .pw-title{font-size:18px;line-height:1.3}
+#home .widget-one .progress-widget .pw-meta{font-size:13px;line-height:1.4;margin-top:2px}
+#home .widget-one .cw-go,#home .widget-one .pw-go{padding:6px 12px}
+#home .widget-one #pw-round{padding:2px 10px}
+/* the ui themes glass every .stack-card; inside the one card the
+   faces stay transparent so only the single outer surface shows */
+body[data-ui] #home .widget-one .widget-stack .stack-card{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* original theme: the single surface sits between the old stack
+   card's .58 and the progress card's .36 opacity */
+body:not([data-ui]):not([data-retro]) #home .page .widget-one{background:rgba(255,255,255,.48)}
+body[data-retro] #home .widget-one .char-widget .avatar{border-radius:0}
+#home .page:not(.icons-only) .icon-grid{margin-top:18px;gap:24px 8px}
 @media(max-height:760px){
-  #home .widget-merge{margin-top:10px;height:min(288px,41dvh);min-height:244px}
-  #home .widget-merge .widget-stack{padding-bottom:18px}
-  #home .widget-merge .progress-widget{margin:-32px 10px 0;padding:11px 14px 12px}
-  #home .widget-merge .char-widget{padding-bottom:30px}
-  #home .widget-merge .weather-widget{padding-bottom:28px}
-  #home .widget-merge .char-widget .avatar{width:64px;height:64px;border-radius:20px}
-  #home .widget-merge .pw-cover{width:46px;height:46px;border-radius:15px}
-  #home .page:not(.icons-only) .icon-grid{margin-top:10px;gap:15px 8px}
+  #home .page .widget-one{margin-top:10px;padding:13px 16px;height:min(162px,26dvh);min-height:146px}
+  #home .widget-one .char-widget{gap:8px}
+  #home .widget-one .char-widget .avatar{width:60px;height:60px;border-radius:20px}
+  #home .widget-one .progress-widget{gap:6px}
+  #home .widget-one .pw-cover{width:46px;height:46px;border-radius:15px}
+  #home .page:not(.icons-only) .icon-grid{margin-top:12px;gap:16px 8px}
 }
 @media(max-height:640px){
-  #home .widget-merge{margin-top:8px;height:min(242px,42dvh);min-height:210px}
-  #home .widget-merge .widget-stack{padding-bottom:16px}
-  #home .widget-merge .progress-widget{margin:-28px 8px 0;padding:9px 12px 10px;gap:6px}
-  #home .widget-merge .char-widget{padding-bottom:26px}
-  #home .widget-merge .weather-widget{padding-bottom:24px}
-  #home .widget-merge .char-widget .avatar{width:52px;height:52px;border-radius:17px}
-  #home .widget-merge .pw-cover{width:42px;height:42px;border-radius:14px}
-  #home .page:not(.icons-only) .icon-grid{margin-top:8px;gap:10px 8px}
+  #home .page .widget-one{margin-top:8px;padding:10px 14px;height:min(144px,27dvh);min-height:132px}
+  #home .widget-one .char-widget{gap:6px}
+  #home .widget-one .char-widget .avatar{width:50px;height:50px;border-radius:16px}
+  .stack-dots{right:5px}
+  .stack-dots button{width:16px;height:20px}
+  #home .widget-one .progress-widget{gap:5px}
+  #home .widget-one .pw-cover{width:40px;height:40px;border-radius:13px}
+  #home .page:not(.icons-only) .icon-grid{margin-top:10px;gap:11px 8px}
 }
-@media(max-height:760px){.widget-stack{margin-top:10px}}
 .avatar{flex:0 0 auto;width:54px;height:54px;border-radius:18px;background:linear-gradient(150deg,#fff3e2,#ffd9b8);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 0 0 1px rgba(180,120,60,.25)}
 .avatar .dot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#5fd68a;border:2.5px solid #fff}
 .char-widget .cw-name{font-size:19px;font-weight:800;display:flex;align-items:center;gap:8px}
@@ -321,10 +336,9 @@ body[data-retro] #home .widget-merge .progress-widget{border-radius:0;box-shadow
 .page:not(.icons-only) .icon-grid{margin-top:14px}
 .page.icons-only .icon-grid{margin-top:6px}
 @media(max-height:760px){
-  #home{padding-top:calc(50px + var(--sat))}
+  #home{padding-top:max(calc(66px + var(--sat)),56px)}
   #home .home-clock{font-size:48px}
   #home .widget{margin-top:10px;padding:13px 15px}
-  #home .widget-stack{margin-top:10px;min-height:106px}
   #home .progress-widget{min-height:100px;gap:9px}
   #home .char-widget{gap:10px}
   #home .char-widget .avatar{width:62px;height:62px;border-radius:20px}
@@ -335,11 +349,10 @@ body[data-retro] #home .widget-merge .progress-widget{border-radius:0;box-shadow
   #dots{padding:5px 0 7px}
 }
 @media(max-height:640px){
-  #home{padding-top:calc(46px + var(--sat))}
+  #home{padding-top:max(calc(58px + var(--sat)),56px)}
   #home .home-clock{font-size:40px}
   #home .greet{display:none}
   #home .widget{margin-top:8px;padding:10px 13px}
-  #home .widget-stack{margin-top:8px;min-height:90px;padding-bottom:17px}
   #home .progress-widget{min-height:84px;gap:7px}
   #home .char-widget{gap:8px}
   #home .char-widget .avatar{width:52px;height:52px;border-radius:17px}
@@ -949,7 +962,11 @@ body.has-device-status #banner{top:calc(var(--sat) + 8px)}
 @media(max-width:560px),(display-mode:standalone){
 #statusbar{display:none!important}
 #lock{padding-top:calc(var(--sat) + 40px)}
-#home{padding-top:calc(var(--sat) + 14px)}
+/* greeting + big clock clear the Dynamic Island: a full 32px below
+   the top safe area, floored at 56px so a zero/missed safe-area
+   inset can never let the island overlap them; matching
+   body.has-device-status above */
+#home{padding-top:max(calc(var(--sat) + 32px),56px)}
 .app-head{padding-top:calc(var(--sat) + 10px)}
 #banner{top:calc(var(--sat) + 8px)}
 }
@@ -1608,9 +1625,9 @@ body[data-ui="digital"] .ui-deco img{filter:drop-shadow(0 5px 9px rgba(80,96,114
           <div class="home-clock" id="home-clock">20:03</div>
           <div class="home-date" id="home-date">星期三<br>12月9日</div>
         </div>
-        <div class="widget-merge">
+        <div class="widget widget-one" id="widget-one">
         <div class="widget-stack" id="widget-stack">
-        <button class="widget char-widget stack-card" id="char-widget" type="button">
+        <button class="char-widget stack-card" id="char-widget" type="button">
           <span class="cw-deco" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="cw-main">
             <span class="avatar" id="char-avatar"></span>
@@ -1624,7 +1641,7 @@ body[data-ui="digital"] .ui-deco img{filter:drop-shadow(0 5px 9px rgba(80,96,114
             <span class="cw-go">點我聊天 ›</span>
           </span>
         </button>
-        <div class="widget weather-widget stack-card" id="weather-widget" aria-hidden="true">
+        <div class="weather-widget stack-card" id="weather-widget" aria-hidden="true">
           <button class="ww-main" id="weather-widget-main" type="button" aria-label="打開天氣">
             <span class="ww-head"><span class="ww-ic" id="ww-icon"></span><span class="ww-label" id="ww-label">劇本天氣</span></span>
             <span class="ww-temp-row"><span class="ww-temp" id="ww-temp">--°</span><span class="ww-sub" id="ww-cond">天氣載入中</span></span>
@@ -1637,12 +1654,7 @@ body[data-ui="digital"] .ui-deco img{filter:drop-shadow(0 5px 9px rgba(80,96,114
             <span class="ww-extra" id="ww-cal-extra"></span>
           </button>
         </div>
-        <div class="stack-dots" role="group" aria-label="切換小組件">
-          <button type="button" class="on" data-stack-card="0" aria-label="顯示角色訊息小組件" aria-pressed="true"><i></i></button>
-          <button type="button" data-stack-card="1" aria-label="顯示天氣與行事曆小組件" aria-pressed="false"><i></i></button>
-        </div>
-        </div>
-        <button class="widget progress-widget" id="progress-widget" type="button">
+        <button class="progress-widget stack-card" id="progress-widget" type="button" aria-hidden="true">
           <span class="pw-deco" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="pw-top"><span>主線進度</span><span id="pw-round">尚未開始</span></span>
           <span class="pw-body">
@@ -1657,6 +1669,12 @@ body[data-ui="digital"] .ui-deco img{filter:drop-shadow(0 5px 9px rgba(80,96,114
             <span class="pw-go" id="pw-go">挑劇本開始 ›</span>
           </span>
         </button>
+        </div>
+        <div class="stack-dots" role="group" aria-label="切換小組件">
+          <button type="button" class="on" data-stack-card="0" aria-label="顯示答疑助手小組件" aria-pressed="true"><i></i></button>
+          <button type="button" data-stack-card="1" aria-label="顯示天氣與行事曆小組件" aria-pressed="false"><i></i></button>
+          <button type="button" data-stack-card="2" aria-label="顯示主線進度小組件" aria-pressed="false"><i></i></button>
+        </div>
         </div>
         <div class="icon-grid" data-home-grid="0"></div>
       </section>
@@ -6135,37 +6153,48 @@ $("#char-widget").addEventListener("click", function(){ openApp("messages");});
 $("#progress-widget").addEventListener("click", function(){ openApp("mainline");});
 $("#weather-widget-main").addEventListener("click", function(){ openApp("weather");});
 $("#weather-widget-cal").addEventListener("click", function(){ openApp("calendar");});
-/* widget stack: swipe up/down flips between the character card and the
-   weather/calendar card; the dots and the peeking back edge flip too.
-   A flip swallows the click it ends with so it never opens an app,
-   but that suppression is cleared by the next touch so it can never
-   eat a genuine tap — on the weather side that opens the weather
-   app, on the calendar side the calendar. The tap is also acted on
-   at pointerup (small movement, started on that side), so it lands
-   even if the click after it is retargeted or swallowed by the
-   home paging gesture; the click handler stays for keyboard use. */
+/* widget stack: ONE card, three overlapping faces — 答疑助手,
+   天氣/行事曆, 主線進度. Swipe up anywhere on the card for the next
+   face, down for the previous (wrapping around), or tap the side
+   dots. A flip swallows the click it ends with so it never opens an
+   app, but that suppression is cleared by the next touch so it can
+   never eat a genuine tap — 點我聊天 on the first face, weather /
+   calendar halves on the second, 挑劇本/繼續遊玩 on the third. The
+   weather tap is also acted on at pointerup (small movement, started
+   on that side), so it lands even if the click after it is
+   retargeted or swallowed by the home paging gesture; the click
+   handlers above stay for keyboard use. Back faces are inert, so
+   only the visible face is tappable or focusable. */
 (function(){
 var stack=$("#widget-stack"); if(!stack) return;
-var cards=[$("#char-widget"),$("#weather-widget")];
-var dots=$$(".stack-dots button",stack);
+var wrap=$("#widget-one")||stack;
+var cards=[$("#char-widget"),$("#weather-widget"),$("#progress-widget")];
+var dots=$$(".stack-dots button",document);
 var current=0, sy=null, sx=null, dy=0, suppressUntil=0, downSide=null;
 function show(i){
-current=i;
-stack.classList.toggle("show-weather", i===1);
+current=((i%cards.length)+cards.length)%cards.length;
+stack.setAttribute("data-face", String(current));
 cards.forEach(function(card,idx){
-var back=idx!==i;
+var diff=(idx-current+cards.length)%cards.length;
+var back=diff!==0;
+card.style.transform=diff===0?"translateY(var(--stack-drag,0px))"
+  :(diff===1?"translateY(18px) scale(.985)":"translateY(-18px) scale(.985)");
+card.style.opacity=back?"0":"1";
+card.style.filter=back?"blur(2px)":"none";
+card.style.zIndex=back?"1":"2";
+card.style.pointerEvents=back?"none":"auto";
 card.setAttribute("aria-hidden", back?"true":"false");
 if("inert" in card) card.inert=back;
 });
 dots.forEach(function(dot,idx){
-dot.classList.toggle("on", idx===i);
-dot.setAttribute("aria-pressed", idx===i?"true":"false");
+dot.classList.toggle("on", idx===current);
+dot.setAttribute("aria-pressed", idx===current?"true":"false");
 });
 }
 dots.forEach(function(dot){
 dot.addEventListener("click", function(){ show(Number(dot.getAttribute("data-stack-card"))||0); });
 });
-stack.addEventListener("pointerdown", function(e){
+wrap.addEventListener("pointerdown", function(e){
 if(e.button!==undefined && e.button!==0) return;
 sx=e.clientX; sy=e.clientY; dy=0;
 suppressUntil=0;
@@ -6190,7 +6219,7 @@ if(e && typeof e.clientY==="number"){ dy=e.clientY-sy; dx=e.clientX-sx; }
 stack.classList.remove("dragging");
 stack.style.removeProperty("--stack-drag");
 if(!cancelled && Math.abs(dy)>34 && Math.abs(dy)>Math.abs(dx)){
-show(current===0?1:0);
+show(current+(dy<0?1:-1));
 suppressUntil=Date.now()+350;
 }else if(!cancelled && downSide && Math.abs(dx)<=14 && Math.abs(dy)<=14){
 openApp(downSide);
@@ -6200,10 +6229,8 @@ sy=null; sx=null; dy=0; downSide=null;
 }
 window.addEventListener("pointerup", function(e){ endStack(e,false); });
 window.addEventListener("pointercancel", function(e){ endStack(e,true); });
-stack.addEventListener("click", function(e){
-if(Date.now()<suppressUntil){ e.preventDefault(); e.stopPropagation(); suppressUntil=0; return; }
-/* tapping the peeking back edge (outside both cards and the dots) flips */
-if(!e.target.closest(".stack-card") && !e.target.closest(".stack-dots")) show(current===0?1:0);
+wrap.addEventListener("click", function(e){
+if(Date.now()<suppressUntil){ e.preventDefault(); e.stopPropagation(); suppressUntil=0; }
 }, true);
 show(0);
 })();
