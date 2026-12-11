@@ -377,6 +377,12 @@ textarea{resize:vertical;line-height:1.6}
 .bubble-row.me{justify-content:flex-end}
 .bubble{max-width:78%;padding:10px 14px;border-radius:19px;font-size:15px;line-height:1.6;background:#fff;border:1px solid #eee2f8;border-bottom-left-radius:6px;white-space:pre-wrap;word-break:break-word}
 .bubble-row.me .bubble{background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;border:0;border-bottom-left-radius:19px;border-bottom-right-radius:6px}
+.bubble.typing{color:#9a8ab5;font-size:14px}
+.typing-dots i{display:inline-block;width:5px;height:5px;margin-left:3px;border-radius:50%;background:#b388e8;opacity:.35;animation:typingDot 1.2s infinite}
+.typing-dots i:nth-child(2){animation-delay:.2s}
+.typing-dots i:nth-child(3){animation-delay:.4s}
+@keyframes typingDot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.typing-dots i{animation:none}}
 .chat-inputbar{flex:0 0 auto;display:flex;gap:9px;padding:10px 14px calc(12px + var(--sab-eff));background:#faf6ff;border-top:1px solid #eadff5}
 .chat-inputbar input{flex:1;border-radius:999px}
 .chat-inputbar .btn{flex:0 0 auto}
@@ -3701,6 +3707,38 @@ document.addEventListener("input",function(e){
     playTypingSound("key");
   /* insertFromPaste / insertFromDrop / autofill stay silent */
 },{capture:true,passive:true});
+/* ---------- chat typing indicator + API failure notice ----------
+   A sent chat message must never meet silence: while a reply is
+   on its way (an API call can take a while) the open chat shows
+   a transient "輸入中" bubble, and if the API fails or hangs,
+   the conversation itself gets a friendly notice. The bubble is
+   DOM-only and never saved into history. */
+var chatTypingEls={}, chatTypingCount={};
+function showChatTyping(key, label){
+  chatTypingCount[key]=(chatTypingCount[key]||0)+1;
+  if(chatTypingEls[key]) return;
+  try{
+    if(currentApp!=="messages"&&currentApp!=="wechat") return;
+    var body=panelBody(currentApp); if(!body) return;
+    var row=document.createElement("div");
+    row.className="bubble-row chat-typing";
+    row.innerHTML='<div class="bubble typing">'+esc(label||"對方輸入中")
+      +'<span class="typing-dots"><i></i><i></i><i></i></span></div>';
+    body.appendChild(row);
+    chatTypingEls[key]=row;
+    body.scrollTop=body.scrollHeight;
+  }catch(e){}
+}
+function hideChatTyping(key){
+  chatTypingCount[key]=Math.max(0,(chatTypingCount[key]||0)-1);
+  if(chatTypingCount[key]>0) return;
+  var el=chatTypingEls[key];
+  if(el&&el.parentNode) el.parentNode.removeChild(el);
+  delete chatTypingEls[key];
+}
+function chatApiErrorText(){
+  return "我這邊連不上 API，剛剛那句沒能好好回你……去「設定」檢查一下 API 連接，再傳一次給我好嗎？";
+}
 function pushMessage(contactId, from, text, ts){
 if(!S.messages[contactId]) S.messages[contactId]=[];
 S.messages[contactId].push({from:from, text:text,
@@ -3926,22 +3964,27 @@ return members.slice().sort(function(a,b){
 return (affectionOf(b)/10+Math.random()*10)-(affectionOf(a)/10+Math.random()*10);
 }).slice(0,count);
 }
-function deliverGroupLines(g, lines){
-var prevName="";
+function deliverGroupLines(g, lines, onFirst){
+var first=true;
 lines.forEach(function(line, i){
 setTimeout(function(){
-if(wxGroups().indexOf(g)<0) return; /* left/dissolved meanwhile */
-if(g.memberIds.indexOf(line.contact.id)<0) return; /* removed meanwhile */
+if(wxGroups().indexOf(g)>=0&&g.memberIds.indexOf(line.contact.id)>=0){
 pushGroupMessage(g, line.contact.id, line.text);
 bumpAffection(line.contact, 1);
+}
+if(first){ first=false; if(onFirst) onFirst(); }
 }, 950+i*1400);
-prevName=line.contact.name;
 });
+if(!lines.length&&onFirst) onFirst();
 }
 function groupReply(g, userText, opts){
 opts=opts||{};
 var responders=pickGroupResponders(g, userText, opts.opening);
 if(!responders.length) return;
+var typingKey="group:"+g.id;
+showChatTyping(typingKey,
+  responders[0].name+(responders.length>1?" 等":"")+" 輸入中");
+var settled=false;
 function localLines(){
 var prev="";
 return responders.map(function(c){
@@ -3950,6 +3993,18 @@ prev=c.name;
 return {contact:c, text:text};
 });
 }
+/* Never silent: API failure (or a hang past the watchdog) puts a
+   friendly notice in the group and members still answer locally. */
+function deliverLocal(withErrorNotice){
+if(settled) return;
+settled=true;
+clearTimeout(watchdog);
+if(withErrorNotice)
+pushGroupMessage(g,"sys","連不上 API，先用本機回覆；去「設定」檢查一下 API 連接。");
+deliverGroupLines(g, localLines(), function(){ hideChatTyping(typingKey); });
+}
+var watchdog=setTimeout(function(){ deliverLocal(true); }, 50000);
+try{
 if(typeof apiConfigured==="function"&&apiConfigured("chat")
 &&typeof callChatAPI==="function"){
 var members=groupMembers(g);
@@ -3985,8 +4040,10 @@ var user=(hist?"【最近的群聊】\n"+hist+"\n\n":"")
 :"玩家剛在群裡說：「"+String(userText||"")+"」\n請讓 "+who
 +" 回應玩家（也可以互相接話、可以 @ 對方），每人 1 句、最多 2 句，不要全員一起洗版。")
 +"\n只輸出訊息本身，每行一則，格式「名字：內容」，不要加其他說明。";
-callChatAPI([{role:"system",content:system},{role:"user",content:user}], {use:"chat"})
+callChatAPI([{role:"system",content:system},{role:"user",content:user}],
+  {use:"chat", timeoutMs:45000})
 .then(function(content){
+if(settled) return;
 var lines=[];
 String(content||"").split(/\n+/).forEach(function(raw){
 var m=raw.trim().match(/^([^：:]{1,24})[：:]\s*(.+)$/);
@@ -3998,11 +4055,15 @@ var text=m[2].trim().slice(0,300);
 if(text) lines.push({contact:c, text:text});
 });
 lines=lines.slice(0,3);
-deliverGroupLines(g, lines.length?lines:localLines());
-}).catch(function(){ deliverGroupLines(g, localLines());});
+if(!lines.length){ deliverLocal(true); return; }
+settled=true;
+clearTimeout(watchdog);
+deliverGroupLines(g, lines, function(){ hideChatTyping(typingKey); });
+}).catch(function(){ deliverLocal(true); });
 return;
 }
-deliverGroupLines(g, localLines());
+}catch(e){ deliverLocal(true); return; }
+deliverLocal(false);
 }
 
 /* ---------- 好感度 (affection) + 攻略對象 ----------
@@ -5606,11 +5667,25 @@ var use=(opts&&(opts.use==="story"||opts.use==="chat"))?opts.use:"chat";
 var api=apiForUse(use);
 var useLabel=use==="story"?"主線":"聊天";
 var t0=Date.now(), model=api.model||"";
-return fetch(api.base.replace(/\/+$/,"")+"/chat/completions", {
+/* Chat callers pass timeoutMs: a hung relay must fail into the
+   friendly in-chat notice instead of leaving the conversation
+   silent forever. Story-length calls pass none and keep waiting. */
+var ctrl=null, timer=null;
+if(opts&&opts.timeoutMs&&typeof AbortController!=="undefined"){
+ctrl=new AbortController();
+timer=setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, opts.timeoutMs);
+}
+function done(){ if(timer){ clearTimeout(timer); timer=null; } }
+var req;
+try{
+req=fetch(String(api.base||"").replace(/\/+$/,"")+"/chat/completions", {
 method:"POST",
 headers:{"Content-Type":"application/json","Authorization":"Bearer "+api.key},
-body:JSON.stringify({model:api.model, messages:messages, temperature:0.85})
-}).then(function(res){
+body:JSON.stringify({model:api.model, messages:messages, temperature:0.85}),
+signal:ctrl?ctrl.signal:undefined
+});
+}catch(e){ done(); return Promise.reject(e); }
+return req.then(function(res){
 if(!res.ok) throw new Error("API 回應錯誤（HTTP "+res.status+"）");
 return res.json();
 }).then(function(data){
@@ -5621,10 +5696,14 @@ devApiResult(true,"模型 "+model+" · "+(Date.now()-t0)+"ms",use);
 devLog("API","呼叫成功（"+useLabel+"）· "+model+" · "+(Date.now()-t0)+"ms");
 return (opts&&opts.withThink)?{content:split.text, think:split.think}:split.text;
 }).catch(function(err){
-devApiResult(false,(err&&err.message)||"網路錯誤",use);
-devLog("錯誤","API 呼叫失敗（"+useLabel+"）："+((err&&err.message)||"網路錯誤"));
-throw err;
-});
+var msg=(err&&err.name==="AbortError")
+?"API 回應逾時（超過 "+Math.round((opts.timeoutMs||0)/1000)+" 秒）"
+:((err&&err.message)||"網路錯誤");
+devApiResult(false,msg,use);
+devLog("錯誤","API 呼叫失敗（"+useLabel+"）："+msg);
+throw (err&&err.name==="AbortError")?new Error(msg):err;
+}).then(function(v){ done(); return v; },
+        function(e){ done(); throw e; });
 }
 
 /* ----- playing a script ----- */
@@ -7770,6 +7849,7 @@ function localCardReply(card, userText){
    only used for unmatched questions and ordinary chat, with this
    same list in its prompt. */
 var HELP_KB=[
+{keys:["沒回覆","不回覆","沒反應","連不上api","api連不上","傳了沒下文"],a:"傳訊息後對方名字旁邊會先出現「輸入中」，那就是正在等 API 回覆；等太久或連不上時，對話裡會直接跳出一句提醒（答疑助手會先用本機回你，角色會說連不上 API），不會沒下文。常連不上的話，到桌面第二頁「設定」最上面的「接自己的 API」按「測試連接」檢查位址、Key 和模型，聊天用的是「用途指派」裡「聊天社交使用」那一組。"},
 {keys:["開發者狀態","開發者面板","伺服器","實時狀態","即時狀態","診斷報告","事件日誌","報修","除錯","bug"],a:"開發者狀態在桌面第二頁「設定」往下滑的「開發者」區，點「開啟開發者狀態」：像伺服器儀表板一樣即時顯示目前劇本、天氣、錢包、每個角色的好感度與查手機解鎖狀態、API 連線狀態，還有即時滾動的事件日誌（訊息、主動訊息、劇情推進、錢包變動、錯誤都會記下來）。出問題時按最上面的「複製診斷報告」，貼給開發者就能報修，報告不含你的 API Key 和聊天內容。"},
 {keys:["群聊","群組","建群","拉群","發起群聊","邀請成員","退出群組","解散群組","群名","群頭像"],a:"微信群聊在「微信」裡：聊天列表右上角的 ＋（或通訊錄最上面的「發起群聊」）可以自己拉人建群，選至少 2 位好友、取個群名（不填就用成員名字）。同劇本裡互相認識的角色偶爾也會自己組群把你拉進去，會跳通知告訴你。成員名單是固定的：建群時是誰就是誰，不會有人被默默拉進來；要加人或移除，點進群聊右上角「⋯」的群組資訊裡操作，群裡會有系統提示。群名和群頭像也在那裡改，退出或解散群組也在那一頁最下面。在群裡點某人的頭像可以 @ 他，被 @ 的人會優先回你。"},
 {keys:["聊天背景","聊天室背景","微信背景","背景圖","一鍵更新全部","更新全部聊天室","跟隨全部","清除個別背景"],a:"聊天背景在聊天室裡換：打開「微信」任一聊天室（群聊也一樣）或「通訊」的對話，點上方「背景」按鈕（聯絡人詳情、群組資訊裡也有入口）。可以從相簿選圖（會自動壓縮存在本機），或選內建純色／漸層，也可以恢復預設。換的時候先選範圍：「只更新當前聊天室」只換這一個；「一鍵更新全部聊天室」會設為所有聊天室（含群聊）的預設背景。已經單獨設定背景的聊天室會保留自己的，不被全部更新蓋掉；想讓它跟隨全部，在那個聊天室的背景面板按「清除個別背景、跟隨全部」。通訊和微信是同一個聯絡人的話，背景會一起換。"},
@@ -7838,7 +7918,7 @@ function helpAnswerFor(text){
     if(score>bestScore){ bestScore=score; best=entry; }
   });
   if(!best) return null;
-  var asksWhere=/在哪|哪裡|哪邊|怎麼|如何|怎樣|找不到|找不著|沒看到|沒看見|去哪|教我|幫我|可以嗎|能不能|嗎[？?]?$|[？?]/.test(t);
+  var asksWhere=/在哪|哪裡|哪邊|怎麼|如何|怎樣|為什麼|找不到|找不著|沒看到|沒看見|去哪|教我|幫我|可以嗎|能不能|嗎[？?]?$|[？?]/.test(t);
   var exactName=best.keys.some(function(k){ return t===k.toLowerCase(); });
   var actionAsk=t.length<=14&&/換|改|導入|匯入|匯出|新增|刪除|設定|掛載|綁定|打開|查看/.test(t)
     &&!/了|過|喜歡|好玩|難用|不錯|謝謝/.test(t);
@@ -7849,75 +7929,141 @@ function assistantLocalReply(userText){
   var u=String(userText||"").trim();
   if(/你是誰|介紹一下|你叫什麼|你的名字/.test(u))
     return "我是"+assistantName()+"，住在這支小手機裡。找不到功能在哪就問我，像「世界書在哪」「怎麼導入角色卡」；想閒聊也完全可以。";
-  if(/^(你好|嗨|哈囉|hi|hello|早安|午安|晚安)/i.test(u))
-    return "嗨，我在。今天想玩劇本、整理世界書，還是先隨便聊聊？找不到功能也可以直接問我。";
+  if(/謝謝|感謝|辛苦了/.test(u))
+    return pick(["不客氣，能幫上忙就好。","嘿嘿，被你謝謝了，今天心情很好。",
+      "小事啦，找不到功能再問我。"]);
+  if(/晚安|去睡|想睡|好累|累死|疲倦/.test(u))
+    return pick(["累了就先休息，進度我都幫你收好了，醒來再玩。",
+      "晚安，手機我幫你顧著，明天見。",
+      "辛苦啦，躺平吧，故事不會跑掉的。"]);
+  if(/早安|早上好/.test(u))
+    return pick(["早安，今天想先推進主線，還是先聊聊？",
+      "早呀，睡得好嗎？找不到功能一樣可以問我。"]);
+  if(/^(你好|嗨|哈囉|哈啰|hi|hello|hey|在嗎|在不在)/i.test(u))
+    return pick(["嗨，我在。今天想玩劇本、整理世界書，還是先隨便聊聊？",
+      "哈囉，醒啦？找不到功能在哪，問我就好。",
+      "你好呀，我一直都在。想聊天還是想找功能？",
+      "嗨嗨，今天也要一起把故事往下寫嗎？"]);
+  if(/無聊|沒事做|陪我聊|聊聊天/.test(u))
+    return pick(["那陪你聊。最近劇情走到哪了？還是有什麼想吐槽的？",
+      "無聊的話，去主線推進一回合？我陪你。",
+      "好啊，我在聽。先說說你今天過得怎樣？"]);
   if(/在哪|哪裡|怎麼|如何|怎樣|找不到|沒看到|沒看見/.test(u))
     return "這個我先不亂指路，怕指錯地方。你可以換個說法問我，像「世界書在哪」「怎麼導入角色卡」「API 在哪設定」「怎麼換朋友圈背景」「存檔在哪」，我都答得出來。";
+  if(/[？?]$/.test(u))
+    return pick(["嗯……這個我想一下。先說說你的想法？我陪你一起想。",
+      "好問題，我先不亂答，你多講一點，我聽完再回你。"]);
   var reps=[
-    "嗯嗯，我有在聽。你剛剛說的我都記下來了。",
+    "嗯嗯，我有在聽，繼續說。",
     "要不要先去主線推進一回合？我陪你。",
     "今天的月亮很圓，適合寫新劇本。",
-    "我把你的進度都收好啦，不會弄丟的。找不到功能在哪也可以問我喔。"
+    "我把你的進度都收好啦，不會弄丟的。找不到功能在哪也可以問我喔。",
+    "收到，我記下來了。還有想說的嗎？",
+    "哈哈，我懂。然後呢？",
+    "好，我陪你。想聊劇情，還是隨便聊聊都行。"
   ];
+  if(u&&u.length<=24) reps.push("「"+u+"」——嗯，我聽到了。");
   return pick(reps);
 }
+
 function replyToContact(c, userText, after){
-  var card=c.cardId?characterCardById(c.cardId):null;
+  var card=null;
+  try{ card=c.cardId?characterCardById(c.cardId):null; }catch(e){ card=null; }
+  var delivered=false;
+  showChatTyping(c.id, c.name+" 輸入中");
   function deliver(text){
-    pushMessage(c.id,"them",text);
-    if(after) after();
+    if(delivered) return;
+    delivered=true;
+    clearTimeout(watchdog);
+    hideChatTyping(c.id);
+    try{ pushMessage(c.id,"them",text); }catch(e){}
+    if(after){ try{ after(); }catch(e){} }
   }
-  if(isAssistantContact(c)){
-    var help=helpAnswerFor(userText);
-    if(help){ setTimeout(function(){ deliver(help); }, 700); return; }
-    if(apiConfigured("chat")){
-      var ahist=(S.messages[c.id]||[]).slice(-10).map(function(m){
-        return {role:m.from==="me"?"user":"assistant", content:m.text};
-      });
-      var kbText=HELP_KB.map(function(e){ return "- "+e.a; }).join("\n");
-      var asystem="你是「"+assistantName()+"」，住在這支小手機裡的答疑助手，用繁體中文在聊天軟體裡回覆，1-3 句、簡短、講人話、口吻親切，不要旁白。"
-        +"使用者問功能在哪、怎麼操作時，只能依照下面這份功能位置清單回答，指出在哪個 app 的哪裡，不可以自己編位置；清單裡沒有的就老實說不確定，並建議換個說法問。不是功能問題時就正常聊天，不要硬塞教學。"
-        +"\n\n【功能位置清單】\n"+kbText;
-      callChatAPI([{role:"system",content:asystem}].concat(ahist), {use:"chat"}).then(function(content){
-        var text=String(content||"").trim();
-        deliver(text||assistantLocalReply(userText));
-      }).catch(function(){
-        deliver(assistantLocalReply(userText));
-      });
-      return;
-    }
-    setTimeout(function(){ deliver(assistantLocalReply(userText)); }, 900);
-    return;
-  }
-  if(card&&apiConfigured("chat")){
-    var hist=(S.messages[c.id]||[]).slice(-10).map(function(m){
-      return {role:m.from==="me"?"user":"assistant", content:m.text};
-    });
-    var scan=userText+" "+hist.map(function(h){ return h.content; }).join(" ");
-    var wbCtx=worldBookChatContext("", scan);
-    var assocChat=assocRecall({current:userText,
-      recent:hist.map(function(h){ return h.content; }).join("\n"),
-      terms:[card.name], via:"聊天", chat:true, limit:5, budget:700});
-    var system="你正在扮演角色「"+card.name+"」，用繁體中文以第一人稱在聊天軟體裡回覆對方。"
-      +"回覆要像真人傳訊息：1-3 句、自然口語、符合角色的性格與口吻，不要旁白、不要動作描寫括號、不要跳出角色。"
-      +"\n\n【角色設定】\n"+cardPersonaText(card)
-      +(wbCtx?"\n\n"+wbCtx:"")
-      +(assocChat?"\n\n"+assocChat:"");
-    callChatAPI([{role:"system",content:system}].concat(hist), {use:"chat"}).then(function(content){
-      var text=String(content||"").trim().replace(new RegExp("^"+card.name+"[:：]\\s*"),"");
-      deliver(text||localCardReply(card,userText));
-    }).catch(function(){
-      deliver(localCardReply(card,userText));
-    });
-    return;
-  }
-  setTimeout(function(){
-    if(card){ deliver(localCardReply(card,userText)); return; }
+  function cannedReply(){
     replyIdx[c.id]=((replyIdx[c.id]||0)+1);
     var reps=(c.replies&&c.replies.length)?c.replies:defaultReplies(c.name);
-    deliver(reps[(replyIdx[c.id]-1)%reps.length]);
-  }, 1100);
+    return reps[(replyIdx[c.id]-1)%reps.length];
+  }
+  /* The one rule: a sent message always gets an answer. API
+     failure — or a hang past the watchdog — falls back inside
+     the conversation: the assistant answers locally with a note,
+     a character card says the API is unreachable. Never silence. */
+  function failReply(){
+    try{
+      if(isAssistantContact(c))
+        deliver(assistantLocalReply(userText)
+          +"\n（剛剛連不上 API，我先用本機回你；想檢查的話去「設定」看看 API 連接。）");
+      else if(card&&apiConfigured("chat"))
+        deliver(chatApiErrorText());
+      else if(card)
+        deliver(localCardReply(card,userText));
+      else
+        deliver(cannedReply());
+    }catch(e){
+      deliver(chatApiErrorText());
+    }
+  }
+  var watchdog=setTimeout(failReply, 50000);
+  try{
+    if(isAssistantContact(c)){
+      var help=helpAnswerFor(userText);
+      if(help){ setTimeout(function(){ deliver(help); }, 700); return; }
+      if(apiConfigured("chat")){
+        var ahist=(S.messages[c.id]||[]).slice(-10).map(function(m){
+          return {role:m.from==="me"?"user":"assistant", content:m.text};
+        });
+        /* Only function questions carry the whole location list;
+           ordinary chat stays light so the reply comes back fast
+           instead of waiting on a huge prompt. */
+        var asksFunction=/在哪|哪裡|哪邊|怎麼|如何|怎樣|為什麼|找不到|找不著|沒看到|沒看見|去哪|教我|功能|設定|導入|匯入|匯出|掛載/.test(userText);
+        var asystem="你是「"+assistantName()+"」，住在這支小手機裡的答疑助手，用繁體中文在聊天軟體裡回覆，1-3 句、簡短、講人話、口吻親切，不要旁白。";
+        if(asksFunction){
+          var kbText=HELP_KB.map(function(e){ return "- "+e.a; }).join("\n");
+          asystem+="使用者問功能在哪、怎麼操作時，只能依照下面這份功能位置清單回答，指出在哪個 app 的哪裡，不可以自己編位置；清單裡沒有的就老實說不確定，並建議換個說法問。不是功能問題時就正常聊天，不要硬塞教學。"
+            +"\n\n【功能位置清單】\n"+kbText;
+        }else{
+          asystem+="正常聊天就好，不要硬塞教學；如果對方問功能在哪、怎麼操作，你不確定位置時就老實說不確定，請他換個說法問（像「世界書在哪」），不要自己編位置。";
+        }
+        callChatAPI([{role:"system",content:asystem}].concat(ahist),
+          {use:"chat", timeoutMs:45000}).then(function(content){
+          var text=String(content||"").trim();
+          if(text) deliver(text); else failReply();
+        }).catch(failReply);
+        return;
+      }
+      setTimeout(function(){ deliver(assistantLocalReply(userText)); }, 900);
+      return;
+    }
+    if(card&&apiConfigured("chat")){
+      var hist=(S.messages[c.id]||[]).slice(-10).map(function(m){
+        return {role:m.from==="me"?"user":"assistant", content:m.text};
+      });
+      var scan=userText+" "+hist.map(function(h){ return h.content; }).join(" ");
+      var wbCtx=worldBookChatContext("", scan);
+      var assocChat=assocRecall({current:userText,
+        recent:hist.map(function(h){ return h.content; }).join("\n"),
+        terms:[card.name], via:"聊天", chat:true, limit:5, budget:700});
+      var system="你正在扮演角色「"+card.name+"」，用繁體中文以第一人稱在聊天軟體裡回覆對方。"
+        +"回覆要像真人傳訊息：1-3 句、自然口語、符合角色的性格與口吻，不要旁白、不要動作描寫括號、不要跳出角色。"
+        +"\n\n【角色設定】\n"+cardPersonaText(card)
+        +(wbCtx?"\n\n"+wbCtx:"")
+        +(assocChat?"\n\n"+assocChat:"");
+      callChatAPI([{role:"system",content:system}].concat(hist),
+        {use:"chat", timeoutMs:45000}).then(function(content){
+        var text=String(content||"").trim().replace(new RegExp("^"+card.name+"[:：]\\s*"),"");
+        if(text) deliver(text); else failReply();
+      }).catch(failReply);
+      return;
+    }
+    setTimeout(function(){
+      if(card){ deliver(localCardReply(card,userText)); return; }
+      deliver(cannedReply());
+    }, 1100);
+  }catch(e){
+    failReply();
+  }
 }
+
 RENDERERS.messages=function(){
   var body=panelBody("messages"), foot=panelFoot("messages");
   seedMessages();
