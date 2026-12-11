@@ -990,7 +990,7 @@ body[data-retro] .app-body.chat-bg-on .wx-head,body[data-retro] .app-body.chat-b
 .wb-orange-btn{background:linear-gradient(135deg,#ffb03d,#ff8200);color:#fff;border-radius:999px;min-height:46px;padding:0 22px;font-size:15.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 5px 14px rgba(255,130,0,.32)}
 .wb-orange-btn:active{transform:scale(.97)}
 
-/* ===== 開一本新故事: cat hero, paw-trail path picker, notebook sheet ===== */
+/* ===== 開一個新主線: cat hero, paw-trail path picker, notebook sheet ===== */
 .creator-back{margin-bottom:12px}
 .creator-hero{position:relative;display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#fff0f6,#efe4fb 62%,#e6f3ff);border:1.5px solid #f0d3e6;border-radius:28px;padding:18px 16px 16px 20px;margin-bottom:6px;overflow:hidden}
 .creator-hero::after{content:"";position:absolute;right:64px;top:-26px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(255,158,199,.38),rgba(255,158,199,0) 68%);pointer-events:none}
@@ -5031,7 +5031,7 @@ if(APPS[id]) openApp(id);
 });
 }
 
-/* ---------- 主線 app（含開一本新故事） ---------- */
+/* ---------- 主線 app（含開一個新主線） ---------- */
 var mainlineView="list"; /* list | play | create */
 var createMode="paste"; /* paste | write | json | text | form */
 var editingIndex=null, createMsg=null, createBusy=false;
@@ -6365,7 +6365,7 @@ return '<div class="card script-card">'
 body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：數值、選項分支、條件與多結局。劇情中認識的角色會自動加入通訊錄與微信，大事還可能登上微博熱搜。</p>'
 +'<button type="button" class="create-entry" id="ml-create">'
 +'<span class="ce-ic">'+icon("book",25)+'</span>'
-+'<span><b>開一本新故事，帶來自己的也行</b>'
++'<span><b>開一個新主線，帶來自己的也行</b>'
 +'<span>五條路都能進來：貼整段玩法、從念頭開始、搬節點劇本、寫場景筆記、一格一格拼</span></span></button>'
 +'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px"><span class="wb-pick-label">全域世界書</span>'
 +worldBookSelectHTML("global")
@@ -6401,9 +6401,9 @@ exportImportedScript(Number(btn.getAttribute("data-ml-export-txt")), "txt");
 });
 };
 
-/* ----- 開一本新故事 page ----- */
+/* ----- 開一個新主線 page ----- */
 function orientationHTML(){
-return '<div class="field-label">感情線走向<span class="muted">不選，就照故事原本的走</span></div>'
+return '<div class="field-label">感情線走向<span class="muted">不選，就照主線原本的走</span></div>'
 +'<div class="orient-row">'+["GL","BL","全性向"].map(function(o){
 return '<button type="button" class="orient-btn'+(createDraft.orientation===o?" on":"")+'" data-orient="'+o+'"><i></i>'+o+'</button>';
 }).join("")+'</div>';
@@ -6417,12 +6417,12 @@ var modes=[
 ["form","一格一格慢慢拼","不用背任何格式，照著空格把每一幕填滿","wrench","慢慢拼"]
 ];
 var pawSVG='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><ellipse cx="5.2" cy="10.5" rx="2" ry="2.7" transform="rotate(-18 5.2 10.5)"/><ellipse cx="9.3" cy="7.4" rx="2.1" ry="2.9" transform="rotate(-6 9.3 7.4)"/><ellipse cx="14.7" cy="7.4" rx="2.1" ry="2.9" transform="rotate(6 14.7 7.4)"/><ellipse cx="18.8" cy="10.5" rx="2" ry="2.7" transform="rotate(18 18.8 10.5)"/></svg>';
-var html='<button type="button" class="small-btn creator-back" id="create-back">‹ 回故事架</button>'
+var html='<button type="button" class="small-btn creator-back" id="create-back">‹ 回主線列表</button>'
 +'<div class="creator-hero"><div class="creator-hero-text">'
-+'<div class="creator-title">'+(editingIndex!==null?"修一修這本故事":"開一本新故事")+'</div>'
-+'<p class="creator-sub">'+(editingIndex!==null?"改好再收回寶盒，下次打開還是你熟悉的那個世界。":"貓咪把空白頁推到你面前了。選一條路進來，把故事收進寶盒，翻開就能演。")+'</p>'
++'<div class="creator-title">'+(editingIndex!==null?"修一修這條主線":"開一個新主線")+'</div>'
++'<p class="creator-sub">'+(editingIndex!==null?"改好再收回寶盒，下次打開還是你熟悉的那個世界。":"貓咪把新主線的起點推到你面前了。選一條路進來，把主線收進寶盒，點開就能演。")+'</p>'
 +'</div><span class="creator-cat cat-photo" aria-hidden="true"></span></div>'
-+'<div class="creator-step"><i>1</i>先選一條路進故事<span>五條路，通到同一個寶盒</span></div>'
++'<div class="creator-step"><i>1</i>先選一條路進主線<span>五條路，通到同一個寶盒</span></div>'
 +'<div class="mode-grid">'+modes.map(function(m){
 return '<button type="button" class="mode-card'+(createMode===m[0]?" on":"")+'" data-create-mode="'+m[0]+'" aria-pressed="'+(createMode===m[0])+'">'
 +'<span class="mode-ic">'+icon(m[3],23)+'</span>'
@@ -6431,14 +6431,14 @@ return '<button type="button" class="mode-card'+(createMode===m[0]?" on":"")+'" 
 +(createMode===m[0]?'<span class="mode-paw">'+pawSVG+'</span>':'<span class="mode-go" aria-hidden="true">›</span>')
 +'</button>';
 }).join("")+'</div>'
-+'<div class="creator-step"><i>2</i>把故事放進這一頁<span>換一條路，這頁跟著換</span></div>'
++'<div class="creator-step"><i>2</i>把主線放進這一頁<span>換一條路，這頁跟著換</span></div>'
 +'<div class="creator-sheet">'
 +(createMsg?'<div class="'+(createMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(createMsg.text)+'</div>':"");
 
 if(createMode==="paste"){
 html+='<p class="creator-sheet-note">整段玩法，整份放進來——它怎麼寫，故事就怎麼演。</p>'
-+'<div class="field-label">這本故事叫什麼？</div>'
-+'<input type="text" id="cp-title" placeholder="例：月台邊的貓咪咖啡館" value="'+esc(createDraft.pasteTitle)+'" aria-label="這本故事的名字">'
++'<div class="field-label">這條主線叫什麼？</div>'
++'<input type="text" id="cp-title" placeholder="例：月台邊的貓咪咖啡館" value="'+esc(createDraft.pasteTitle)+'" aria-label="這條主線的名字">'
 +'<div class="field-label">整段玩法文字<span class="muted">世界、人物、怎麼推進，全在這裡</span></div>'
 +'<textarea id="cp-prompt" rows="11" placeholder="把你拿到的整段文字放進來。世界長什麼樣、誰會出場、每一回合怎麼往下走，都寫在這一段裡。" aria-label="整段玩法文字">'+esc(createDraft.pastePrompt)+'</textarea>'
 +orientationHTML()
@@ -6447,8 +6447,8 @@ html+='<p class="creator-sheet-note">整段玩法，整份放進來——它怎�
 +'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div>';
 }else if(createMode==="write"){
 html+='<p class="creator-sheet-note">先寫畫面就好，剩下的交給 AI 慢慢養。</p>'
-+'<div class="field-label">這本故事叫什麼？</div>'
-+'<input type="text" id="cw-title" placeholder="例：雨停以後的小鎮" value="'+esc(createDraft.writeTitle)+'" aria-label="這本故事的名字">'
++'<div class="field-label">這條主線叫什麼？</div>'
++'<input type="text" id="cw-title" placeholder="例：雨停以後的小鎮" value="'+esc(createDraft.writeTitle)+'" aria-label="這條主線的名字">'
 +'<div class="field-label">你腦中的畫面<span class="muted">世界、人物、想怎麼玩，想到什麼寫什麼</span></div>'
 +'<textarea id="cw-idea" rows="6" placeholder="例：深夜的便利商店只賣故事，客人拿一段回憶來換一杯熱可可，店長是一隻會說話的貓……" aria-label="你腦中的畫面">'+esc(createDraft.writeIdea)+'</textarea>'
 +orientationHTML()
@@ -6467,16 +6467,16 @@ html+='<p class="creator-sheet-note">把排好的場景和分支，原樣搬進�
 +'<label class="btn soft" style="cursor:pointer">選檔案搬進來<input type="file" id="cj-file" accept=".json,.txt,application/json,text/plain" style="display:none"></label>'
 +'<button type="button" class="btn ghost" id="cj-template">先放一份範本看看</button></div>'
 +'<div class="card" style="margin-top:14px"><p class="muted" style="margin:0;line-height:1.85">'
-+'搬進來之前先看一眼：<b>title</b> 是這本故事的名字、<b>variables</b> 初始數值、<b>start</b> 第一幕、<b>nodes</b> 場景表、<b>characters</b> 角色名單（自動加入通訊錄）、<b>hotsearch</b> 這本故事的微博熱搜。可選 <b>weather</b>（開局天氣）、<b>startMoney</b>（錢包起始金額）、<b>currency</b>（貨幣單位）；沒寫起始金額會依主角身分推斷，開局前可改。<br>'
++'搬進來之前先看一眼：<b>title</b> 是這條主線的名字、<b>variables</b> 初始數值、<b>start</b> 第一幕、<b>nodes</b> 場景表、<b>characters</b> 角色名單（自動加入通訊錄）、<b>hotsearch</b> 這條主線的微博熱搜。可選 <b>weather</b>（開局天氣）、<b>startMoney</b>（錢包起始金額）、<b>currency</b>（貨幣單位）；沒寫起始金額會依主角身分推斷，開局前可改。<br>'
 +'每個場景有 <b>text</b>，可選 <b>speaker</b>（說話者，會自動加入通訊錄）、<b>place</b>、<b>weather</b>、<b>calendar</b>、<b>money</b>、<b>choices</b>、<b>actions</b> 或 <b>ending:true</b>。<br>'
 +'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>hot</b>（推上熱搜）、<b>weather</b>（改天氣）、<b>calendar</b>（加行程）、<b>money</b>（錢包收支）、<b>notice</b>、<b>music</b>、<b>openApp</b>。</p></div>'
 +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">搬進來，翻開第一頁</button>'
 +'<button type="button" class="btn soft" data-create-save="only">只搬進來收好</button></div>';
 }else if(createMode==="text"){
 html+='<p class="creator-sheet-note">一幕一幕寫在筆記裡，選項指到下一幕。</p>'
-+'<div class="field-label">這本故事叫什麼？</div>'
-+'<input type="text" id="ct-title" placeholder="例：圖書館的第十三排書架" value="'+esc(createDraft.textTitle)+'" aria-label="這本故事的名字">'
-+'<div class="field-label">你的場景筆記<span class="muted">寫好就轉成能玩的故事</span></div>'
++'<div class="field-label">這條主線叫什麼？</div>'
++'<input type="text" id="ct-title" placeholder="例：圖書館的第十三排書架" value="'+esc(createDraft.textTitle)+'" aria-label="這條主線的名字">'
++'<div class="field-label">你的場景筆記<span class="muted">寫好就轉成能玩的主線</span></div>'
 +'<textarea id="ct-body" rows="12" placeholder="#場景 走廊&#10;你抱著課本站在走廊，看著會自己移動的樓梯發呆。&#10;- 跟著一群學生走 → 教室&#10;- 問旁邊的女生 → 諾諾" aria-label="你的場景筆記">'+esc(createDraft.textBody)+'</textarea>'
 +'<div class="row" style="margin-top:11px;flex-wrap:wrap"><button type="button" class="btn soft" id="ct-example">填一份範例進來</button></div>'
 +'<div class="card" style="margin-top:14px"><p class="muted" style="margin:0;line-height:1.9">'
@@ -6488,8 +6488,8 @@ html+='<p class="creator-sheet-note">一幕一幕寫在筆記裡，選項指到�
 +'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div>';
 }else{
 html+='<p class="creator-sheet-note">每一幕一格，填多少算多少，之後還能再修。</p>'
-+'<div class="field-label">這本故事叫什麼？</div>'
-+'<input type="text" id="cf-title" placeholder="例：巷口小店的營業日記" value="'+esc(createDraft.formTitle)+'" aria-label="這本故事的名字">'
++'<div class="field-label">這條主線叫什麼？</div>'
++'<input type="text" id="cf-title" placeholder="例：巷口小店的營業日記" value="'+esc(createDraft.formTitle)+'" aria-label="這條主線的名字">'
 +'<div class="field-label">封面上的那句話</div>'
 +'<input type="text" id="cf-desc" placeholder="例：把小店的人氣，一天天養起來" value="'+esc(createDraft.formDesc)+'" aria-label="封面上的那句話">'
 +'<div class="field-label">一幕一幕排好<span class="muted">第一幕就是開場</span></div>'
@@ -6689,7 +6689,7 @@ function saveCreator(startNow){
 var script=null;
 if(createMode==="paste"){
 if(!createDraft.pasteTitle.trim()||!createDraft.pastePrompt.trim()){
-createMsg={ok:false,text:"這本故事的名字和整段玩法都要有，放好再收進寶盒。"};
+createMsg={ok:false,text:"這條主線的名字和整段玩法都要有，放好再收進寶盒。"};
 RENDERERS.mainline(); return;
 }
 script={title:createDraft.pasteTitle.trim(), description:"", icon:"sparkles", kind:"prompt",
@@ -6728,7 +6728,7 @@ RENDERERS.mainline(); return;
 script=rt.script; script.sourceType="text"; script.sourceText=createDraft.textBody;
 }else{
 if(!createDraft.formTitle.trim()){
-createMsg={ok:false,text:"先給這本故事取個名字。"};
+createMsg={ok:false,text:"先給這條主線取個名字。"};
 RENDERERS.mainline(); return;
 }
 var nodes={}, variables={};
@@ -7486,8 +7486,8 @@ var HELP_KB=[
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在桌面第二頁「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
 {keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在桌面第二頁「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容和角色主動訊息。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
 {keys:["匯出劇本","導出劇本","分享劇本"],a:"匯出劇本在「主線」列表或桌面第二頁「工具箱」的「我的劇本」：每個自己做的劇本都有「匯出 JSON」，指令劇本和文字劇本還能「匯出文字檔」。匯出的檔案之後貼回導入就能再玩。"},
-{keys:["新建劇本","自己寫劇本","創作劇本","寫劇本","開一本新故事","貼上整段玩法","從一個念頭開始","搬進節點劇本","用筆記寫場景","一格一格慢慢拼"],a:"開一本新故事點「主線」列表最上面的「開一本新故事，帶來自己的也行」（工具箱最上面也有同一個入口），有五條路：貼上整段玩法、從一個念頭開始（讓 AI 把念頭養大）、搬進節點劇本（JSON）、用筆記寫場景、一格一格慢慢拼。"},
-{keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"帶來自己的故事點「主線」列表最上面的「開一本新故事，帶來自己的也行」：有整段玩法文字就選「貼上整段玩法」整份放進來；節點式 JSON 選「搬進節點劇本」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
+{keys:["新建劇本","自己寫劇本","創作劇本","寫劇本","開一個新主線","開一本新故事","貼上整段玩法","從一個念頭開始","搬進節點劇本","用筆記寫場景","一格一格慢慢拼"],a:"開新主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」（工具箱最上面也有同一個入口），有五條路：貼上整段玩法、從一個念頭開始（讓 AI 把念頭養大）、搬進節點劇本（JSON）、用筆記寫場景、一格一格慢慢拼。"},
+{keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"帶來自己的主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」：有整段玩法文字就選「貼上整段玩法」整份放進來；節點式 JSON 選「搬進節點劇本」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
 {keys:["熱搜"],a:"熱搜在「微博」裡：打開微博，推薦頁上方就有熱搜榜，點「更多熱搜」或「熱搜」分頁看完整榜單。榜單會跟著正在玩的劇本劇情變。微信「發現」裡的「看一看 · 微博熱搜」也能跳過去。"},
 {keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題在桌面第二頁「主題工坊」→上方「古早電腦」分頁：一鍵套用整支手機，有「老視窗」（米白灰藍）、「終端機」（黑底綠字）和「粉紅古早」（Y2K 粉紅視窗、像素愛心）三種，套用後同一頁可以自己改主色、背景色、面板色和文字色（點色票或選色碼，即時生效），也有「回復預設配色」。主題期間只是先蓋住顯示，你自己換好的鎖屏、桌布、圖標和字體都還保存著，不會被洗掉；想換回原本的樣子，在同一頁最上方按「換回原本主題」，就會原樣回來。如果之前真的不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。"},
 {keys:["圖標","圖示","icon"],a:"換圖標在桌面第二頁「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
@@ -13577,10 +13577,10 @@ RENDERERS.toolbox=function(){
             ? '<button type="button" class="small-btn" data-tool-export-txt="'+i+'">匯出文字檔</button>' : "")
           +'<button type="button" class="small-btn danger" data-tool-del="'+i+'">刪除</button></div>';
       }).join("")
-    : '<p class="muted">寶盒裡還沒有自己的故事。點上面「開一本新故事」，五條路都能進來。</p>';
+    : '<p class="muted">寶盒裡還沒有自己的主線。點上面「開一個新主線」，五條路都能進來。</p>';
   body.innerHTML='<button type="button" class="create-entry" id="tool-create">'
     +'<span class="ce-ic">'+icon("book",25)+'</span>'
-    +'<span><b>開一本新故事，帶來自己的也行</b>'
+    +'<span><b>開一個新主線，帶來自己的也行</b>'
     +'<span>五條路都能進來：貼整段玩法、從念頭開始、搬節點劇本、寫場景筆記、一格一格拼</span></span></button>'
     +'<p class="muted" style="margin-top:0">也可以在這裡直接導入節點式劇本 JSON，之後在「主線」就能跑。劇本存在這台手機本機。</p>'
     +(toolboxMsg?'<div class="'+(toolboxMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(toolboxMsg.text)+'</div>':"")
