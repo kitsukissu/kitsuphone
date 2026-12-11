@@ -989,30 +989,62 @@ body[data-retro] .app-body.chat-bg-on .wx-head,body[data-retro] .app-body.chat-b
 .wb-orange-btn{background:linear-gradient(135deg,#ffb03d,#ff8200);color:#fff;border-radius:999px;min-height:46px;padding:0 22px;font-size:15.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 5px 14px rgba(255,130,0,.32)}
 .wb-orange-btn:active{transform:scale(.97)}
 
-/* ===== 新建劇本 ===== */
-.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
-.mode-card{position:relative;text-align:left;background:#fff;border:2px solid #eee2f8;border-radius:18px;padding:14px 14px 12px;min-height:96px;color:#43304f}
-.mode-card b{font-size:15.5px;display:block;margin:7px 0 4px}
-.mode-card span{font-size:12.5px;color:#93839f;line-height:1.55;display:block}
-.mode-card .mode-ic{color:#8b6bb8;display:flex}
-.mode-card.on{border-color:#e88bb8;background:#fff7fb}
-.mode-card.on::after{content:"✓";position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:#f4a9c8;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
-.mode-card.wide{grid-column:1/-1;min-height:0}
+/* ===== 開一本新故事: cat hero, paw-trail path picker, notebook sheet ===== */
+.creator-back{margin-bottom:12px}
+.creator-hero{position:relative;display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#fff0f6,#efe4fb 62%,#e6f3ff);border:1.5px solid #f0d3e6;border-radius:28px;padding:18px 16px 16px 20px;margin-bottom:6px;overflow:hidden}
+.creator-hero::after{content:"";position:absolute;right:64px;top:-26px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(255,158,199,.38),rgba(255,158,199,0) 68%);pointer-events:none}
+.creator-hero-text{flex:1;min-width:0;position:relative;z-index:1}
+.creator-title{font-size:25px;font-weight:900;letter-spacing:.01em;color:#43304f;line-height:1.25}
+.creator-sub{margin:7px 0 0;font-size:13.5px;line-height:1.7;color:#7d6890}
+.creator-cat{flex:0 0 auto;width:72px;height:94px;position:relative;z-index:1;filter:drop-shadow(0 8px 12px rgba(120,85,170,.28))}
+.creator-step{display:flex;align-items:center;gap:9px;margin:20px 2px 11px;font-size:16px;font-weight:900;color:#43304f}
+.creator-step i{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-style:normal;font-weight:900;box-shadow:0 4px 10px rgba(179,136,232,.35)}
+.creator-step span{margin-left:auto;font-size:12px;color:#93839f;font-weight:700;text-align:right}
+.mode-grid{position:relative;display:flex;flex-direction:column;gap:10px;margin-bottom:4px}
+.mode-grid::before{content:"";position:absolute;left:35px;top:28px;bottom:28px;border-left:2.5px dashed #eec3da}
+.mode-card{position:relative;z-index:1;display:flex;gap:13px;align-items:center;width:calc(100% - 14px);text-align:left;background:rgba(255,255,255,.94);border:1.5px solid #eee2f8;border-radius:22px;padding:13px 15px 13px 13px;color:#43304f;box-shadow:0 3px 12px rgba(120,85,170,.05)}
+.mode-card:nth-child(even){margin-left:14px}
+.mode-card .mode-ic{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:#f3eafd;color:#8b6bb8;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 0 1.5px #e2d2f2}
+.mode-card .mode-main{flex:1;min-width:0}
+.mode-card b{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.35}
+.mode-card .mode-tag{font-size:11px;font-weight:800;color:#a13d6e;background:#fff0f6;border-radius:99px;padding:2.5px 8px;line-height:1.4}
+.mode-card .mode-desc{font-size:12.5px;color:#93839f;line-height:1.55;display:block;margin-top:3px}
+.mode-card .mode-go{flex:0 0 auto;color:#cbb3e6;font-size:21px;font-weight:800;line-height:1}
+.mode-card .mode-paw{flex:0 0 auto;color:#e88bb8;display:flex;transform:rotate(-12deg)}
+.mode-card.on{border-color:#e88bb8;background:linear-gradient(135deg,#fff7fb,#f3eafd);box-shadow:0 8px 20px rgba(232,139,184,.22)}
+.mode-card.on .mode-ic{background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;box-shadow:0 5px 12px rgba(179,136,232,.35)}
+.creator-sheet{position:relative;background:#fff;border:1.5px solid #f0d3e6;border-radius:26px;padding:18px 16px 18px 32px;box-shadow:0 8px 24px rgba(120,85,170,.08);overflow:hidden}
+.creator-sheet::before{content:"";position:absolute;left:0;top:0;bottom:0;width:19px;border-right:1.5px dashed #f0d3e6;background-image:radial-gradient(circle at 9.5px 16px,#f3eafd 4.5px,transparent 5.2px);background-size:19px 34px;background-repeat:repeat-y}
+.creator-sheet-note{margin:0;font-size:13.5px;line-height:1.7;color:#7d6890;background:#fff7fb;border:1px dashed #eec3da;border-radius:16px;padding:11px 13px}
+.creator-sheet .field-label{justify-content:flex-start;gap:7px;margin:18px 0 8px}
+.creator-sheet .field-label::before{content:"";flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#f4a9c8;align-self:center}
+.creator-sheet .field-label .muted{margin-left:auto;text-align:right;font-size:12px}
+.creator-sheet input[type=text],.creator-sheet textarea{background:#fffafc;border-color:#efd7e8;border-radius:16px}
+.creator-sheet input[type=text]:focus,.creator-sheet textarea:focus{border-color:#e88bb8;background:#fff}
+.creator-sheet .card{background:#fffafc;border-color:#f3e2ee;box-shadow:none}
 .orient-row{display:flex;gap:9px;margin:9px 0 4px}
-.orient-btn{flex:1;min-height:46px;border-radius:999px;border:1.5px solid #e2d2f2;background:#fff;font-size:14.5px;font-weight:700;color:#6d5a7d;display:flex;align-items:center;justify-content:center;gap:7px}
+.orient-btn{flex:1;min-height:46px;border-radius:18px;border:1.5px solid #e2d2f2;background:#fff;font-size:14.5px;font-weight:700;color:#6d5a7d;display:flex;align-items:center;justify-content:center;gap:7px}
 .orient-btn i{width:17px;height:17px;border-radius:50%;border:2px solid #cbb3e6;display:block;position:relative;flex:0 0 auto}
-.orient-btn.on{border-color:#e88bb8;background:#fff0f6;color:#a13d6e}
+.orient-btn.on{border-color:#e88bb8;background:linear-gradient(135deg,#fff0f6,#f3eafd);color:#a13d6e}
 .orient-btn.on i{border-color:#e88bb8}
 .orient-btn.on i::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:#e88bb8}
 .field-label{font-size:14px;font-weight:800;margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}
 .field-label .muted{font-weight:600}
-.scene-editor{background:#fff;border:1px solid #eee2f8;border-radius:18px;padding:14px;margin-bottom:12px}
+.scene-editor{background:#fffafc;border:1.5px dashed #e8b8d9;border-radius:20px;padding:14px;margin-bottom:12px}
+body[data-retro] .creator-hero,body[data-retro] .creator-sheet{background:var(--r-card);color:var(--r-ink);border:2px solid var(--r-ink);border-radius:0;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+body[data-retro] .creator-sheet::before,body[data-retro] .creator-hero::after{display:none}
+body[data-retro] .creator-title,body[data-retro] .creator-step{color:var(--r-ink)}
+body[data-retro] .creator-sub,body[data-retro] .creator-step span,body[data-retro] .creator-sheet-note{color:var(--r-muted)}
+body[data-retro] .creator-sheet-note{background:var(--r-card);border:1.5px dashed var(--r-muted);border-radius:0}
+body[data-retro] .creator-step i,body[data-retro] .mode-card .mode-ic{border-radius:0}
+body[data-retro] .mode-grid::before{border-left-color:var(--r-muted)}
+body[data-retro] .mode-card .mode-tag{border-radius:0;background:var(--r-panel);color:var(--r-ink)}
 .scene-editor textarea,.scene-editor input[type=text]{margin-bottom:9px}
 .choice-editor{display:flex;gap:8px;align-items:flex-start;margin-bottom:9px}
 .choice-editor .ce-main{flex:1;min-width:0}
 .choice-editor input{margin-bottom:7px}
 .create-entry{display:flex;gap:13px;align-items:center;width:100%;text-align:left;background:linear-gradient(135deg,#fff0f6,#f3eafd);border:2px dashed #e8b8d9;border-radius:20px;padding:16px;margin-bottom:13px;color:#43304f}
-.create-entry .ce-ic{flex:0 0 auto;width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;display:flex;align-items:center;justify-content:center}
+.create-entry .ce-ic{flex:0 0 auto;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;display:flex;align-items:center;justify-content:center}
 .create-entry b{font-size:16.5px;display:block}
 .create-entry span{font-size:13px;color:#93839f;line-height:1.55;display:block;margin-top:2px}
 select.wb-select{width:100%;border:1.5px solid #e2d2f2;border-radius:14px;padding:11px 13px;font-size:14.5px;background:#fff;color:#3d2c46;outline:none;min-height:44px}
@@ -4991,7 +5023,7 @@ if(APPS[id]) openApp(id);
 });
 }
 
-/* ---------- 主線 app（含新建劇本） ---------- */
+/* ---------- 主線 app（含開一本新故事） ---------- */
 var mainlineView="list"; /* list | play | create */
 var createMode="paste"; /* paste | write | json | text | form */
 var editingIndex=null, createMsg=null, createBusy=false;
@@ -5140,8 +5172,8 @@ else{ S.imported.push(script); idx=S.imported.length-1;}
 editingIndex=null;
 (script.targets||[]).forEach(function(name){ ensureContact(name, script.title); });
 save();
-rememberEvent("imported:"+idx, script.title, "保存了自己的劇本《"+script.title+"》", "", script.variables||{});
-toast("已保存《"+script.title+"》");
+rememberEvent("imported:"+idx, script.title, "把自己的故事《"+script.title+"》收進了寶盒", "", script.variables||{});
+toast("已收進寶盒《"+script.title+"》");
 if(startNow) startScript("imported:"+idx);
 else{ mainlineView="list"; RENDERERS.mainline();}
 refreshProgressWidget();
@@ -5231,20 +5263,20 @@ return result;
 }
 function localExpandIdea(title, idea, orientation){
 var lines=[];
-lines.push("【劇本名稱】"+(title||"未命名劇本"));
+lines.push("【這本故事】"+(title||"還沒取名字的故事"));
 lines.push("");
-lines.push("【世界觀與設定】");
-lines.push(idea||"（在這裡補上想要的世界觀、人物與玩法）");
+lines.push("【世界和人物】");
+lines.push(idea||"（在這裡補上你想要的世界、人物和玩法）");
 lines.push("");
-lines.push("【玩法規則】");
+lines.push("【怎麼演】");
 lines.push("1. 你是敘事者，用繁體中文推進劇情，每回合寫 250-450 字，有描寫、有對話、有氛圍，不要兩三句就跳選項。");
 lines.push("2. 不要替玩家做決定；玩家的行動是劇情的中心，世界要對行動做出真實的反應。");
 lines.push("3. 保持人物性格、地點與時間線一致，記得之前發生過的事。");
 lines.push("4. 重要角色第一次出場時，要讓玩家知道他的名字與特徵。");
 var ol=orientationLine(orientation);
-if(ol){ lines.push(""); lines.push("【性向】"); lines.push(ol);}
+if(ol){ lines.push(""); lines.push("【感情線】"); lines.push(ol);}
 lines.push("");
-lines.push("【輸出格式】");
+lines.push("【每回合的樣子】");
 lines.push("先寫敘事正文，最後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭。");
 return lines.join("\n");
 }
@@ -6300,7 +6332,7 @@ var ic=sc.kind==="prompt"?"sparkles":(sc.icon==="store"?"store":sc.icon==="spark
 return '<div class="card script-card">'
 +'<span class="sc-ic" style="background:'+(it.builtin?"linear-gradient(145deg,#ff9ec7,#c86dd7)":"linear-gradient(145deg,#8fe3d4,#2ea8a0)")+'">'+icon(ic,26)+'</span>'
 +'<span style="flex:1;min-width:0"><h3>'+esc(sc.title)
-+(sc.kind==="prompt"?' <span class="chip">文遊指令</span>':"")
++(sc.kind==="prompt"?' <span class="chip">整段玩法</span>':"")
 +(isCurrent?' <span class="chip">進行中 · 第 '+S.progress.round+' 回合</span>':"")+'</h3>'
 +'<p>'+esc(scriptExcerpt(sc))+'</p>'
 +((S.wallets&&S.wallets[it.key])
@@ -6324,9 +6356,9 @@ return '<div class="card script-card">'
 }).join("");
 body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：數值、選項分支、條件與多結局。劇情中認識的角色會自動加入通訊錄與微信，大事還可能登上微博熱搜。</p>'
 +'<button type="button" class="create-entry" id="ml-create">'
-+'<span class="ce-ic">'+icon("plus",26)+'</span>'
-+'<span><b>導入我的劇本／新建劇本</b>'
-+'<span>粘貼文遊指令、自己寫一個、導入 JSON、文字格式、表單編輯器，五種方式都可以</span></span></button>'
++'<span class="ce-ic">'+icon("book",25)+'</span>'
++'<span><b>開一本新故事，帶來自己的也行</b>'
++'<span>五條路都能進來：貼整段玩法、從念頭開始、搬節點劇本、寫場景筆記、一格一格拼</span></span></button>'
 +'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px"><span class="wb-pick-label">全域世界書</span>'
 +worldBookSelectHTML("global")
 +'<button type="button" class="small-btn" data-open-app="toolbox">管理世界書／角色卡</button></div>'
@@ -6361,112 +6393,127 @@ exportImportedScript(Number(btn.getAttribute("data-ml-export-txt")), "txt");
 });
 };
 
-/* ----- 新建劇本 page ----- */
+/* ----- 開一本新故事 page ----- */
 function orientationHTML(){
-return '<div class="field-label">性向<span class="muted">不勾選則保持劇本原本的性向</span></div>'
+return '<div class="field-label">感情線走向<span class="muted">不選，就照故事原本的走</span></div>'
 +'<div class="orient-row">'+["GL","BL","全性向"].map(function(o){
 return '<button type="button" class="orient-btn'+(createDraft.orientation===o?" on":"")+'" data-orient="'+o+'"><i></i>'+o+'</button>';
 }).join("")+'</div>';
 }
 function renderCreator(body){
 var modes=[
-["paste","粘貼文遊指令","已經有別人寫好的指令，整段粘進來","edit"],
-["write","自己寫一個","寫下想要的世界觀、人物、玩法，AI 擴寫成完整劇本","sparkles"],
-["json","導入 JSON","節點式劇本 JSON，貼上或選檔案","download"],
-["text","簡易文字格式","用人話打字寫場景與選項，貼上就能玩","book"],
-["form","表單編輯器","照表單一格一格填，不用記格式","wrench"]
+["paste","貼上整段玩法","別人已經寫好的整段文字，整份放進來就能開演","edit","有現成的"],
+["write","從一個念頭開始","先丟下幾句畫面，讓 AI 陪你把世界養完整","sparkles","AI 陪寫"],
+["json","搬進節點劇本","場景和分支都排好的 JSON，貼上或選檔案搬進來","download","檔案搬家"],
+["text","用筆記寫場景","像手帳一樣一行一行排場景和選項，排好就能玩","book","手帳式"],
+["form","一格一格慢慢拼","不用背任何格式，照著空格把每一幕填滿","wrench","慢慢拼"]
 ];
-var html='<div class="row" style="justify-content:space-between;margin-bottom:12px">'
-+'<button type="button" class="small-btn" id="create-back">‹ 劇本列表</button>'
-+'<b style="font-size:17px">'+(editingIndex!==null?"編輯劇本":"新建劇本")+'</b>'
-+'<span style="width:86px"></span></div>'
+var pawSVG='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><ellipse cx="5.2" cy="10.5" rx="2" ry="2.7" transform="rotate(-18 5.2 10.5)"/><ellipse cx="9.3" cy="7.4" rx="2.1" ry="2.9" transform="rotate(-6 9.3 7.4)"/><ellipse cx="14.7" cy="7.4" rx="2.1" ry="2.9" transform="rotate(6 14.7 7.4)"/><ellipse cx="18.8" cy="10.5" rx="2" ry="2.7" transform="rotate(18 18.8 10.5)"/></svg>';
+var html='<button type="button" class="small-btn creator-back" id="create-back">‹ 回故事架</button>'
++'<div class="creator-hero"><div class="creator-hero-text">'
++'<div class="creator-title">'+(editingIndex!==null?"修一修這本故事":"開一本新故事")+'</div>'
++'<p class="creator-sub">'+(editingIndex!==null?"改好再收回寶盒，下次打開還是你熟悉的那個世界。":"貓咪把空白頁推到你面前了。選一條路進來，把故事收進寶盒，翻開就能演。")+'</p>'
++'</div><span class="creator-cat cat-photo" aria-hidden="true"></span></div>'
++'<div class="creator-step"><i>1</i>先選一條路進故事<span>五條路，通到同一個寶盒</span></div>'
 +'<div class="mode-grid">'+modes.map(function(m){
-return '<button type="button" class="mode-card'+(createMode===m[0]?" on":"")+(m[0]==="form"?" wide":"")+'" data-create-mode="'+m[0]+'">'
-+'<span class="mode-ic">'+icon(m[3],24)+'</span><b>'+m[1]+'</b><span>'+m[2]+'</span></button>';
+return '<button type="button" class="mode-card'+(createMode===m[0]?" on":"")+'" data-create-mode="'+m[0]+'" aria-pressed="'+(createMode===m[0])+'">'
++'<span class="mode-ic">'+icon(m[3],23)+'</span>'
++'<span class="mode-main"><b>'+m[1]+'<span class="mode-tag">'+m[4]+'</span></b>'
++'<span class="mode-desc">'+m[2]+'</span></span>'
++(createMode===m[0]?'<span class="mode-paw">'+pawSVG+'</span>':'<span class="mode-go" aria-hidden="true">›</span>')
++'</button>';
 }).join("")+'</div>'
++'<div class="creator-step"><i>2</i>把故事放進這一頁<span>換一條路，這頁跟著換</span></div>'
++'<div class="creator-sheet">'
 +(createMsg?'<div class="'+(createMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(createMsg.text)+'</div>':"");
 
 if(createMode==="paste"){
-html+='<div class="field-label">劇本名稱</div>'
-+'<input type="text" id="cp-title" placeholder="例：財閥繼承人模擬器" value="'+esc(createDraft.pasteTitle)+'" aria-label="劇本名稱">'
-+'<div class="field-label">指令規則<span class="muted">把整段文遊指令粘貼在這裡</span></div>'
-+'<textarea id="cp-prompt" rows="11" placeholder="世界觀、玩法規則、輸出格式、角色設定……AI 會按這段規則推進劇情" aria-label="指令規則">'+esc(createDraft.pastePrompt)+'</textarea>'
+html+='<p class="creator-sheet-note">整段玩法，整份放進來——它怎麼寫，故事就怎麼演。</p>'
++'<div class="field-label">這本故事叫什麼？</div>'
++'<input type="text" id="cp-title" placeholder="例：月台邊的貓咪咖啡館" value="'+esc(createDraft.pasteTitle)+'" aria-label="這本故事的名字">'
++'<div class="field-label">整段玩法文字<span class="muted">世界、人物、怎麼推進，全在這裡</span></div>'
++'<textarea id="cp-prompt" rows="11" placeholder="把你拿到的整段文字放進來。世界長什麼樣、誰會出場、每一回合怎麼往下走，都寫在這一段裡。" aria-label="整段玩法文字">'+esc(createDraft.pastePrompt)+'</textarea>'
 +orientationHTML()
-+'<p class="muted">保存後就能開玩：用你在「設定」接的 API 照這段規則推進劇情，沒接 API 或呼叫失敗時退回本機敘事。劇情中認識的角色會連動通訊、微信與微博熱搜，並有自己的存檔與記憶區紀錄。</p>'
-+'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">保存並開始玩</button>'
-+'<button type="button" class="btn soft" data-create-save="only">只保存</button></div>';
++'<p class="muted">收好就能開演：用你在「設定」接的 API 照這段文字往下演，沒接 API 或呼叫失敗時退回本機敘事。故事裡認識的人會自己走進通訊和微信，大事還可能爬上微博熱搜，重要片段會收進故事寶盒。</p>'
++'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
++'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div>';
 }else if(createMode==="write"){
-html+='<div class="field-label">劇本名稱</div>'
-+'<input type="text" id="cw-title" placeholder="例：海邊小鎮的夏天" value="'+esc(createDraft.writeTitle)+'" aria-label="劇本名稱">'
-+'<div class="field-label">你的想法<span class="muted">世界觀、人物、玩法，隨便寫</span></div>'
-+'<textarea id="cw-idea" rows="6" placeholder="例：我想玩一個在海邊小鎮經營民宿的故事，客人都是有秘密的旅人，女主角是返鄉的青梅竹馬……" aria-label="你的想法">'+esc(createDraft.writeIdea)+'</textarea>'
+html+='<p class="creator-sheet-note">先寫畫面就好，剩下的交給 AI 慢慢養。</p>'
++'<div class="field-label">這本故事叫什麼？</div>'
++'<input type="text" id="cw-title" placeholder="例：雨停以後的小鎮" value="'+esc(createDraft.writeTitle)+'" aria-label="這本故事的名字">'
++'<div class="field-label">你腦中的畫面<span class="muted">世界、人物、想怎麼玩，想到什麼寫什麼</span></div>'
++'<textarea id="cw-idea" rows="6" placeholder="例：深夜的便利商店只賣故事，客人拿一段回憶來換一杯熱可可，店長是一隻會說話的貓……" aria-label="你腦中的畫面">'+esc(createDraft.writeIdea)+'</textarea>'
 +orientationHTML()
 +'<button type="button" class="btn block" id="cw-ai" style="margin-top:14px" '+(createBusy?"disabled":"")+'>'
-+icon("sparkles",18)+(createBusy?"AI 配置中……":"AI 一鍵配置")+'</button>'
-+'<p class="muted">用你在「設定」接的 API 把想法擴寫整理成完整指令劇本；沒接 API 時退回本地簡易整理。生成後可以在下面再修改。</p>'
-+'<div class="field-label">生成的指令規則</div>'
-+'<textarea id="cw-generated" rows="10" placeholder="按「AI 一鍵配置」後，完整指令會出現在這裡，也可以自己改" aria-label="生成的指令規則">'+esc(createDraft.writeGenerated)+'</textarea>'
-+'<div class="row" style="margin-top:13px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">保存並開始玩</button>'
-+'<button type="button" class="btn soft" data-create-save="only">只保存</button></div>';
++icon("sparkles",18)+(createBusy?"AI 正在養大中……":"讓 AI 把念頭養大")+'</button>'
++'<p class="muted">用你在「設定」接的 API 把念頭養成完整的玩法文字；沒接 API 時退回本機簡易整理。養好之後可以在下面再修幾句。</p>'
++'<div class="field-label">養好的完整版本</div>'
++'<textarea id="cw-generated" rows="10" placeholder="按「讓 AI 把念頭養大」後，完整的玩法文字會躺在這裡，你也可以自己修幾句。" aria-label="養好的完整版本">'+esc(createDraft.writeGenerated)+'</textarea>'
++'<div class="row" style="margin-top:13px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
++'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div>';
 }else if(createMode==="json"){
-html+='<div class="field-label">劇本 JSON</div>'
-+'<textarea id="cj-text" rows="11" placeholder="把劇本 JSON 貼在這裡……" aria-label="劇本 JSON">'+esc(createDraft.jsonText)+'</textarea>'
+html+='<p class="creator-sheet-note">把排好的場景和分支，原樣搬進寶盒裡。</p>'
++'<div class="field-label">節點劇本的 JSON</div>'
++'<textarea id="cj-text" rows="11" placeholder="把 JSON 整段放進來，或用下面選檔案搬進來……" aria-label="節點劇本的 JSON">'+esc(createDraft.jsonText)+'</textarea>'
 +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
-+'<label class="btn soft" style="cursor:pointer">選檔案導入<input type="file" id="cj-file" accept=".json,.txt,application/json,text/plain" style="display:none"></label>'
-+'<button type="button" class="btn ghost" id="cj-template">填入範本</button></div>'
++'<label class="btn soft" style="cursor:pointer">選檔案搬進來<input type="file" id="cj-file" accept=".json,.txt,application/json,text/plain" style="display:none"></label>'
++'<button type="button" class="btn ghost" id="cj-template">先放一份範本看看</button></div>'
 +'<div class="card" style="margin-top:14px"><p class="muted" style="margin:0;line-height:1.85">'
-+'<b>title</b> 劇本名、<b>variables</b> 初始數值、<b>start</b> 起始場景、<b>nodes</b> 場景表、<b>characters</b> 角色名單（自動加入通訊錄）、<b>hotsearch</b> 這個劇本的微博熱搜。可選 <b>weather</b>（開局天氣）、<b>startMoney</b>（錢包起始金額）、<b>currency</b>（貨幣單位）；沒寫起始金額會依主角身分推斷，開局前可改。<br>'
++'搬進來之前先看一眼：<b>title</b> 是這本故事的名字、<b>variables</b> 初始數值、<b>start</b> 第一幕、<b>nodes</b> 場景表、<b>characters</b> 角色名單（自動加入通訊錄）、<b>hotsearch</b> 這本故事的微博熱搜。可選 <b>weather</b>（開局天氣）、<b>startMoney</b>（錢包起始金額）、<b>currency</b>（貨幣單位）；沒寫起始金額會依主角身分推斷，開局前可改。<br>'
 +'每個場景有 <b>text</b>，可選 <b>speaker</b>（說話者，會自動加入通訊錄）、<b>place</b>、<b>weather</b>、<b>calendar</b>、<b>money</b>、<b>choices</b>、<b>actions</b> 或 <b>ending:true</b>。<br>'
 +'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>hot</b>（推上熱搜）、<b>weather</b>（改天氣）、<b>calendar</b>（加行程）、<b>money</b>（錢包收支）、<b>notice</b>、<b>music</b>、<b>openApp</b>。</p></div>'
-+'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">導入並開始玩</button>'
-+'<button type="button" class="btn soft" data-create-save="only">只導入</button></div>';
++'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">搬進來，翻開第一頁</button>'
++'<button type="button" class="btn soft" data-create-save="only">只搬進來收好</button></div>';
 }else if(createMode==="text"){
-html+='<div class="field-label">劇本名稱</div>'
-+'<input type="text" id="ct-title" placeholder="例：會移動的樓梯" value="'+esc(createDraft.textTitle)+'" aria-label="劇本名稱">'
-+'<div class="field-label">文字劇本<span class="muted">貼上就轉成可玩劇本</span></div>'
-+'<textarea id="ct-body" rows="12" placeholder="#場景 走廊&#10;你抱著課本站在走廊，看著會自己移動的樓梯發呆。&#10;- 跟著一群學生走 → 教室&#10;- 問旁邊的女生 → 諾諾" aria-label="文字劇本">'+esc(createDraft.textBody)+'</textarea>'
-+'<div class="row" style="margin-top:11px;flex-wrap:wrap"><button type="button" class="btn soft" id="ct-example">填入範例</button></div>'
+html+='<p class="creator-sheet-note">一幕一幕寫在筆記裡，選項指到下一幕。</p>'
++'<div class="field-label">這本故事叫什麼？</div>'
++'<input type="text" id="ct-title" placeholder="例：圖書館的第十三排書架" value="'+esc(createDraft.textTitle)+'" aria-label="這本故事的名字">'
++'<div class="field-label">你的場景筆記<span class="muted">寫好就轉成能玩的故事</span></div>'
++'<textarea id="ct-body" rows="12" placeholder="#場景 走廊&#10;你抱著課本站在走廊，看著會自己移動的樓梯發呆。&#10;- 跟著一群學生走 → 教室&#10;- 問旁邊的女生 → 諾諾" aria-label="你的場景筆記">'+esc(createDraft.textBody)+'</textarea>'
++'<div class="row" style="margin-top:11px;flex-wrap:wrap"><button type="button" class="btn soft" id="ct-example">填一份範例進來</button></div>'
 +'<div class="card" style="margin-top:14px"><p class="muted" style="margin:0;line-height:1.9">'
-+'<b>#場景 名稱</b> 開一個新場景，下面寫內文（可以很多行）。<br>'
-+'<b>- 選項文字 → 目標場景</b> 一行一個選項，箭頭後面是跳去的場景名。<br>'
++'筆記這樣寫：<b>#場景 名稱</b> 開新的一幕，下面寫內文（可以很多行）。<br>'
++'<b>- 選項文字 → 目標場景</b> 一行一個選項，箭頭後面是跳去的那一幕。<br>'
 +'可選：<b>@地點：走廊</b>、<b>@說話者：諾諾</b>（說話者會自動加入通訊錄）、<b>@天氣：雨</b>、<b>@起始金額：5000</b>、<b>@行事曆：市集|週六|10:00</b>、<b>@錢包：+1000|獎金</b>、<b>@結局</b>。<br>'
-+'沒有選項的場景會自動當成結局。選項後面加 <b>[效果 人氣+5,心情-2]</b> 可以改數值。</p></div>'
-+'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">保存並開始玩</button>'
-+'<button type="button" class="btn soft" data-create-save="only">只保存</button></div>';
++'沒有選項的那一幕會自動當成結局。選項後面加 <b>[效果 人氣+5,心情-2]</b> 可以改數值。</p></div>'
++'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
++'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div>';
 }else{
-html+='<div class="field-label">劇本名稱</div>'
-+'<input type="text" id="cf-title" placeholder="例：我的小店物語" value="'+esc(createDraft.formTitle)+'" aria-label="劇本名稱">'
-+'<div class="field-label">一句話簡介</div>'
-+'<input type="text" id="cf-desc" placeholder="例：經營小店，把人氣衝上去" value="'+esc(createDraft.formDesc)+'" aria-label="劇本簡介">'
-+'<div class="field-label">場景<span class="muted">第一個場景是開場</span></div>'
+html+='<p class="creator-sheet-note">每一幕一格，填多少算多少，之後還能再修。</p>'
++'<div class="field-label">這本故事叫什麼？</div>'
++'<input type="text" id="cf-title" placeholder="例：巷口小店的營業日記" value="'+esc(createDraft.formTitle)+'" aria-label="這本故事的名字">'
++'<div class="field-label">封面上的那句話</div>'
++'<input type="text" id="cf-desc" placeholder="例：把小店的人氣，一天天養起來" value="'+esc(createDraft.formDesc)+'" aria-label="封面上的那句話">'
++'<div class="field-label">一幕一幕排好<span class="muted">第一幕就是開場</span></div>'
 +'<datalist id="scene-names">'+formScenes.map(function(sc){
 return '<option value="'+esc(sc.name)+'"></option>';
 }).join("")+'</datalist>'
 +formScenes.map(function(sc,si){
 return '<div class="scene-editor" data-ending="'+(sc.ending?1:0)+'">'
-+'<div class="row" style="justify-content:space-between;margin-bottom:9px"><b>場景 '+(si+1)+'</b>'
-+'<span class="row"><button type="button" class="small-btn" data-form-ending="'+si+'">'+(sc.ending?"結局場景 ✓":"設為結局")+'</button>'
-+(formScenes.length>1?'<button type="button" class="small-btn danger" data-form-del-scene="'+si+'">刪除場景</button>':"")
++'<div class="row" style="justify-content:space-between;margin-bottom:9px"><b>第 '+(si+1)+' 幕</b>'
++'<span class="row"><button type="button" class="small-btn" data-form-ending="'+si+'">'+(sc.ending?"這幕是結局 ✓":"把這幕設成結局")+'</button>'
++(formScenes.length>1?'<button type="button" class="small-btn danger" data-form-del-scene="'+si+'">刪掉這一幕</button>':"")
 +'</span></div>'
-+'<input type="text" class="f-name" placeholder="場景名稱（選項跳轉用）" value="'+esc(sc.name)+'" aria-label="場景名稱">'
-+'<div class="row"><input type="text" class="f-place" placeholder="地點（可空）" value="'+esc(sc.place)+'" aria-label="地點" style="flex:1">'
-+'<input type="text" class="f-speaker" placeholder="說話者（可空）" value="'+esc(sc.speaker)+'" aria-label="說話者" style="flex:1"></div>'
-+'<textarea class="f-text" rows="4" placeholder="場景內文：寫長一點，有描寫、有對話更好看" aria-label="場景內文">'+esc(sc.text)+'</textarea>'
-+(sc.ending?'<p class="muted" style="margin:0">結局場景不需要選項。</p>'
++'<input type="text" class="f-name" placeholder="這一幕叫什麼（選項會指到這裡）" value="'+esc(sc.name)+'" aria-label="這一幕的名字">'
++'<div class="row"><input type="text" class="f-place" placeholder="在哪裡（可空）" value="'+esc(sc.place)+'" aria-label="在哪裡" style="flex:1">'
++'<input type="text" class="f-speaker" placeholder="誰在說話（可空）" value="'+esc(sc.speaker)+'" aria-label="誰在說話" style="flex:1"></div>'
++'<textarea class="f-text" rows="4" placeholder="這一幕發生什麼：寫長一點，有描寫、有對話更好看" aria-label="這一幕的內文">'+esc(sc.text)+'</textarea>'
++(sc.ending?'<p class="muted" style="margin:0">結局幕不需要選項，故事在這裡收尾。</p>'
 : sc.choices.map(function(c,ci){
 return '<div class="choice-editor"><div class="ce-main">'
-+'<input type="text" class="ce-text" placeholder="選項文字" value="'+esc(c.text)+'" aria-label="選項文字">'
-+'<div class="row"><input type="text" class="ce-goto" list="scene-names" placeholder="跳去場景" value="'+esc(c.goto)+'" aria-label="跳去場景" style="flex:1">'
++'<input type="text" class="ce-text" placeholder="選項寫什麼" value="'+esc(c.text)+'" aria-label="選項寫什麼">'
++'<div class="row"><input type="text" class="ce-goto" list="scene-names" placeholder="跳到哪一幕" value="'+esc(c.goto)+'" aria-label="跳到哪一幕" style="flex:1">'
 +'<input type="text" class="ce-effects" placeholder="效果 人氣+5,心情-2" value="'+esc(c.effects)+'" aria-label="效果" style="flex:1"></div>'
 +'</div><button type="button" class="small-btn danger" data-form-del-choice="'+si+':'+ci+'">刪</button></div>';
 }).join("")
-+'<button type="button" class="small-btn" data-form-add-choice="'+si+'">＋ 加一個選項</button>')
++'<button type="button" class="small-btn" data-form-add-choice="'+si+'">＋ 再加一個選項</button>')
 +'</div>';
 }).join("")
-+'<button type="button" class="btn soft block" id="cf-add-scene">＋ 加一個場景</button>'
-+'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">保存並開始玩</button>'
-+'<button type="button" class="btn soft" data-create-save="only">只保存</button></div>';
++'<button type="button" class="btn soft block" id="cf-add-scene">＋ 再加一幕</button>'
++'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
++'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div>';
 }
+html+='</div>';
 body.innerHTML=html;
 
 $("#create-back",body).addEventListener("click", function(){
@@ -6500,12 +6547,12 @@ function showGenerated(){ setTimeout(function(){ var g=document.querySelector("#
 if(aiBtn) aiBtn.addEventListener("click", function(){
 collectDraft(body);
 if(!createDraft.writeIdea.trim()){
-createMsg={ok:false,text:"先寫下你想要的世界觀、人物或玩法，再按 AI 一鍵配置。"};
+createMsg={ok:false,text:"先寫下你腦中的畫面，再按「讓 AI 把念頭養大」。"};
 RENDERERS.mainline(); return;
 }
 if(!apiConfigured("story")){
 createDraft.writeGenerated=localExpandIdea(createDraft.writeTitle, createDraft.writeIdea, createDraft.orientation);
-createMsg={ok:true,text:"尚未接 API，已用本地簡易整理把想法擴寫成指令；到「設定」接上自己的 API 後，可以再按一次 AI 一鍵配置。"};
+createMsg={ok:true,text:"還沒接 API，先用本機的簡易整理把念頭養成完整版本；到「設定」接上自己的 API 後，可以再按一次「讓 AI 把念頭養大」。"};
 RENDERERS.mainline(); showGenerated(); return;
 }
 createBusy=true; createMsg=null; RENDERERS.mainline();
@@ -6516,12 +6563,12 @@ callChatAPI([
 ], {use:"story"}).then(function(content){
 createBusy=false;
 createDraft.writeGenerated=content.trim();
-createMsg={ok:true,text:"AI 已把想法擴寫成完整指令，可以在下面再修改，確認後保存就能開玩。"};
+createMsg={ok:true,text:"AI 把念頭養好了，完整版本在下面，修幾句或直接收好都能開演。"};
 if(currentApp==="mainline"){ RENDERERS.mainline(); showGenerated(); }
 }).catch(function(err){
 createBusy=false;
 createDraft.writeGenerated=localExpandIdea(createDraft.writeTitle, createDraft.writeIdea, createDraft.orientation);
-createMsg={ok:false,text:"API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已退回本地簡易整理，指令在下面，可以直接保存開玩。"};
+createMsg={ok:false,text:"API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），先用本機簡易整理養了一版，放在下面，可以直接收好開演。"};
 if(currentApp==="mainline"){ RENDERERS.mainline(); showGenerated(); }
 });
 });
@@ -6537,17 +6584,17 @@ if(parsed.body.indexOf("#場景")>=0){
 createMode="text";
 createDraft.textTitle=parsed.title;
 createDraft.textBody=parsed.body;
-createMsg={ok:true,text:"文字劇本已讀入，確認後按「保存並開始玩」或「只保存」。"};
+createMsg={ok:true,text:"場景筆記已讀進來，確認後按「收好，翻開第一頁」或「先收進寶盒」。"};
 }else{
 createMode="paste";
 createDraft.pasteTitle=parsed.title;
 createDraft.pastePrompt=parsed.body;
 createDraft.orientation=parsed.orientation||"";
-createMsg={ok:true,text:"指令劇本已讀入，確認後按「保存並開始玩」或「只保存」。"};
+createMsg={ok:true,text:"整段玩法已讀進來，確認後按「收好，翻開第一頁」或「先收進寶盒」。"};
 }
 }else{
 createDraft.jsonText=text;
-createMsg={ok:true,text:"檔案已讀入，按「導入並開始玩」或「只導入」完成。"};
+createMsg={ok:true,text:"檔案搬進來了，按「搬進來，翻開第一頁」或「只搬進來收好」就完成。"};
 }
 RENDERERS.mainline();
 };
@@ -6634,14 +6681,14 @@ function saveCreator(startNow){
 var script=null;
 if(createMode==="paste"){
 if(!createDraft.pasteTitle.trim()||!createDraft.pastePrompt.trim()){
-createMsg={ok:false,text:"劇本名稱和指令規則都要填，貼上整段文遊指令後再保存。"};
+createMsg={ok:false,text:"這本故事的名字和整段玩法都要有，放好再收進寶盒。"};
 RENDERERS.mainline(); return;
 }
 script={title:createDraft.pasteTitle.trim(), description:"", icon:"sparkles", kind:"prompt",
 prompt:createDraft.pastePrompt, orientation:createDraft.orientation, variables:{}, sourceType:"paste"};
 }else if(createMode==="write"){
 if(!createDraft.writeTitle.trim()||!createDraft.writeIdea.trim()){
-createMsg={ok:false,text:"劇本名稱和你的想法都要填。"};
+createMsg={ok:false,text:"名字和你腦中的畫面都要寫一點。"};
 RENDERERS.mainline(); return;
 }
 var generated=createDraft.writeGenerated.trim()
@@ -6651,29 +6698,29 @@ icon:"sparkles", kind:"prompt", prompt:generated, idea:createDraft.writeIdea,
 orientation:createDraft.orientation, variables:{}, sourceType:"write"};
 }else if(createMode==="json"){
 if(!createDraft.jsonText.trim()){
-createMsg={ok:false,text:"先把劇本 JSON 貼進框框，或選檔案導入。"};
+createMsg={ok:false,text:"JSON 先放進框框，或選檔案搬進來。"};
 RENDERERS.mainline(); return;
 }
 var rj=parseScript(createDraft.jsonText);
 if(rj.errors.length){
-createMsg={ok:false,text:"導入失敗：\n· "+rj.errors.join("\n· ")};
+createMsg={ok:false,text:"這份 JSON 搬不進來：\n· "+rj.errors.join("\n· ")};
 RENDERERS.mainline(); return;
 }
 script=rj.script; script.sourceType="json";
 }else if(createMode==="text"){
 if(!createDraft.textTitle.trim()||!createDraft.textBody.trim()){
-createMsg={ok:false,text:"劇本名稱和文字劇本都要填，可以先按「填入範例」照著改。"};
+createMsg={ok:false,text:"名字和場景筆記都要有，可以先按「填一份範例進來」照著改。"};
 RENDERERS.mainline(); return;
 }
 var rt=parseTextScript(createDraft.textTitle.trim(), createDraft.textBody);
 if(rt.errors.length){
-createMsg={ok:false,text:"轉換失敗：\n· "+rt.errors.join("\n· ")};
+createMsg={ok:false,text:"筆記轉不成故事：\n· "+rt.errors.join("\n· ")};
 RENDERERS.mainline(); return;
 }
 script=rt.script; script.sourceType="text"; script.sourceText=createDraft.textBody;
 }else{
 if(!createDraft.formTitle.trim()){
-createMsg={ok:false,text:"先填劇本名稱。"};
+createMsg={ok:false,text:"先給這本故事取個名字。"};
 RENDERERS.mainline(); return;
 }
 var nodes={}, variables={};
@@ -6693,7 +6740,7 @@ var rf=parseScript(JSON.stringify({ title:createDraft.formTitle.trim(),
 description:createDraft.formDesc.trim(), icon:"book", variables:variables,
 start:(formScenes[0]&&formScenes[0].name.trim())||"", nodes:nodes}));
 if(rf.errors.length){
-createMsg={ok:false,text:"保存失敗：\n· "+rf.errors.join("\n· ")};
+createMsg={ok:false,text:"收不進寶盒：\n· "+rf.errors.join("\n· ")};
 RENDERERS.mainline(); return;
 }
 script=rf.script; script.sourceType="form";
@@ -7429,10 +7476,10 @@ var HELP_KB=[
 {keys:["世界書"],a:"世界書在桌面第二頁「工具箱」裡，往下滑到「世界書」那一區：可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在桌面第二頁「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
-{keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在桌面第二頁「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、指令劇本敘事和 AI 一鍵配置等劇本生成，「聊天社交使用」管通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容和角色主動訊息。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
+{keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在桌面第二頁「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容和角色主動訊息。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
 {keys:["匯出劇本","導出劇本","分享劇本"],a:"匯出劇本在「主線」列表或桌面第二頁「工具箱」的「我的劇本」：每個自己做的劇本都有「匯出 JSON」，指令劇本和文字劇本還能「匯出文字檔」。匯出的檔案之後貼回導入就能再玩。"},
-{keys:["新建劇本","自己寫劇本","創作劇本","寫劇本"],a:"新建劇本點「主線」列表最上面的「導入我的劇本／新建劇本」（工具箱最上面也有同一個入口），有五種方式：粘貼文遊指令、自己寫一個（AI 一鍵配置）、導入 JSON、簡易文字格式、表單編輯器。"},
-{keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"導入劇本點「主線」列表最上面的「導入我的劇本／新建劇本」：有指令就選「粘貼文遊指令」整段貼上；節點式 JSON 選「導入 JSON」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
+{keys:["新建劇本","自己寫劇本","創作劇本","寫劇本","開一本新故事","貼上整段玩法","從一個念頭開始","搬進節點劇本","用筆記寫場景","一格一格慢慢拼"],a:"開一本新故事點「主線」列表最上面的「開一本新故事，帶來自己的也行」（工具箱最上面也有同一個入口），有五條路：貼上整段玩法、從一個念頭開始（讓 AI 把念頭養大）、搬進節點劇本（JSON）、用筆記寫場景、一格一格慢慢拼。"},
+{keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"帶來自己的故事點「主線」列表最上面的「開一本新故事，帶來自己的也行」：有整段玩法文字就選「貼上整段玩法」整份放進來；節點式 JSON 選「搬進節點劇本」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
 {keys:["熱搜"],a:"熱搜在「微博」裡：打開微博，推薦頁上方就有熱搜榜，點「更多熱搜」或「熱搜」分頁看完整榜單。榜單會跟著正在玩的劇本劇情變。微信「發現」裡的「看一看 · 微博熱搜」也能跳過去。"},
 {keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題在桌面第二頁「主題工坊」→上方「古早電腦」分頁：一鍵套用整支手機，有「老視窗」（米白灰藍）、「終端機」（黑底綠字）和「粉紅古早」（Y2K 粉紅視窗、像素愛心）三種，套用後同一頁可以自己改主色、背景色、面板色和文字色（點色票或選色碼，即時生效），也有「回復預設配色」。主題期間只是先蓋住顯示，你自己換好的鎖屏、桌布、圖標和字體都還保存著，不會被洗掉；想換回原本的樣子，在同一頁最上方按「換回原本主題」，就會原樣回來。如果之前真的不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。"},
 {keys:["圖標","圖示","icon"],a:"換圖標在桌面第二頁「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
@@ -13207,7 +13254,7 @@ RENDERERS.toolbox=function(){
   var importedHTML=S.imported.length
     ? S.imported.map(function(sc,i){
         return '<div class="list-row" style="flex-wrap:wrap"><span class="lr-main" style="flex:1 1 150px"><span class="lr-title">'+esc(sc.title)
-          +(sc.kind==="prompt"?' <span class="chip">文遊指令</span>':"")+'</span>'
+          +(sc.kind==="prompt"?' <span class="chip">整段玩法</span>':"")+'</span>'
           +'<div class="lr-sub">'+esc(scriptExcerpt(sc))+'</div></span>'
           +'<button type="button" class="small-btn" data-tool-play="'+i+'">遊玩</button>'
           +'<button type="button" class="small-btn" data-tool-edit="'+i+'">編輯</button>'
@@ -13216,11 +13263,11 @@ RENDERERS.toolbox=function(){
             ? '<button type="button" class="small-btn" data-tool-export-txt="'+i+'">匯出文字檔</button>' : "")
           +'<button type="button" class="small-btn danger" data-tool-del="'+i+'">刪除</button></div>';
       }).join("")
-    : '<p class="muted">還沒有自己的劇本。點上面「新建劇本」，五種方式都可以創作。</p>';
+    : '<p class="muted">寶盒裡還沒有自己的故事。點上面「開一本新故事」，五條路都能進來。</p>';
   body.innerHTML='<button type="button" class="create-entry" id="tool-create">'
-    +'<span class="ce-ic">'+icon("plus",26)+'</span>'
-    +'<span><b>新建劇本／導入我的劇本</b>'
-    +'<span>粘貼文遊指令、自己寫一個、導入 JSON、文字格式、表單編輯器</span></span></button>'
+    +'<span class="ce-ic">'+icon("book",25)+'</span>'
+    +'<span><b>開一本新故事，帶來自己的也行</b>'
+    +'<span>五條路都能進來：貼整段玩法、從念頭開始、搬節點劇本、寫場景筆記、一格一格拼</span></span></button>'
     +'<p class="muted" style="margin-top:0">也可以在這裡直接導入節點式劇本 JSON，之後在「主線」就能跑。劇本存在這台手機本機。</p>'
     +(toolboxMsg?'<div class="'+(toolboxMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(toolboxMsg.text)+'</div>':"")
     +'<div class="sec-title">我的劇本</div>'+importedHTML
@@ -14310,7 +14357,7 @@ RENDERERS.settings=function(){
     +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">主線和聊天可以各用一組配置：例如主線用情感濃郁的模型、聊天用便宜快速的模型。</p>'
     +'<label class="muted" for="api-use-story">主線敘事使用</label>'
     +'<select class="wb-select" id="api-use-story" aria-label="主線敘事使用的 API 配置" style="margin:6px 0 4px">'+apiUseOptions("story")+'</select>'
-    +'<p class="muted" style="margin:0 0 10px">自由文遊、指令劇本敘事、AI 一鍵配置等劇本生成。</p>'
+    +'<p class="muted" style="margin:0 0 10px">自由文遊、整段玩法劇本的敘事、「讓 AI 把念頭養大」等故事生成。</p>'
     +'<label class="muted" for="api-use-chat">聊天社交使用</label>'
     +'<select class="wb-select" id="api-use-chat" aria-label="聊天社交使用的 API 配置" style="margin:6px 0 4px">'+apiUseOptions("chat")+'</select>'
     +'<p class="muted" style="margin:0 0 14px">通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容、角色主動訊息。</p>'
