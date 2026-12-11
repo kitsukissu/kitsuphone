@@ -1633,7 +1633,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.10-bgm-native";
+var APP_BUILD = "2026.12.11-spotify";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -1790,7 +1790,8 @@ function defaultState(){
              momentsBg:null, moments:[], seeded:false, groups:[] },
     chatBg:{ global:null, per:{} },
     weibo:{ posts:[], pushed:[], seeded:false },
-    musicTrack:null, charStatusIdx:0
+    musicTrack:null, charStatusIdx:0,
+    spotify:{clientId:"",accessToken:"",refreshToken:"",expiresAt:0,userName:"",product:""}
   };
 }
 var S = defaultState();
@@ -8603,7 +8604,8 @@ var HELP_KB=[
 {keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。每個聯絡人旁邊有「詳情」，裡面可以標記攻略對象、換他的頭像。"},
 {keys:["氛圍音樂","背景音樂","bgm","白噪音","粉紅噪音","雨聲","雷雨聲","海浪","火柴聲","下雪聲","營火","噪音"],a:"氛圍音樂在桌面第二頁「設定」往下滑的「氛圍音樂」區：開關預設關，自己打開才播；下面有五首氛圍曲（日常鋼琴、雨夜安靜、夢幻、空靈、治癒）和七種白噪音（白噪音、粉紅噪音、雨聲、雷雨聲、海浪、火柴聲、下雪聲），點任一首就播那首並循環，也可以選「隨機輪播」，音量在同一區調。聽歌 app 下面也有同一區，可以看目前曲目、暫停和切換。開著的時候解鎖進桌面就會開始播，切到背景或鎖屏可能被系統暫停，回到前景會自動續播。音樂是線上串流，離線單檔版沒有音樂檔時會提示並自動關閉，其他功能照常。"},
 {keys:["打字音效","打字聲音","鍵盤聲","按鍵音","打字機聲","Apple鍵盤","蘋果鍵盤","iPhone鍵盤","經典鍵盤","機械鍵盤聲"],a:"打字音效在桌面第二頁「設定」的「一般」區，預設關閉；打開後聊天（通訊、微信、群聊）、主線自由輸入、答疑助手打字時會有輕柔按鍵聲，刪除鍵比較低沉。開關下面可以選風格：踩雪（預設，就是那種踩雪 ASMR 鍵盤聲）、Apple 鍵盤（iPhone 那種短促清脆的咔嗒聲）、經典鍵盤（清脆的經典機械鍵盤聲）、柔和、機械鍵盤、打字機，點了會先試聽，風格下面還有音量滑桿可以自己調大小（跟氛圍音樂音量分開）。它跟氛圍音樂、消息提示音是分開的開關，互不影響。"},
-{keys:["聽歌","音樂","歌曲"],a:"聽歌在桌面第一頁「聽歌」（底部 Dock 也有），點歌單裡的歌就能播本機合成曲；往下滑還有「氛圍音樂」區（五首氛圍曲＋七種白噪音，含雷雨聲、火柴聲、下雪聲），可以看目前曲目、暫停和切換，開關和音量也在那裡，設定裡也有同一區。"},
+{keys:["spotify","client id","clientid","連接spotify","登入spotify","串流","premium","redirect uri"],a:"Spotify 在桌面第二頁「設定」往下滑的「Spotify」區連接，聽歌在桌面第一頁「聽歌」最上面。第一次要自己建一個 app：去 Spotify 開發者後台（developer.spotify.com/dashboard）登入、Create app，Redirect URI 填設定裡顯示的那一串（一字不差，就是 https://kitsukissu.github.io/kitsuphone/ ），API 勾選 Web Playback SDK 與 Web API；再把那個 app 的 Client ID 貼回設定，按「儲存 Client ID」再按「連接 Spotify」登入授權，跳回來就連好了。連好後在「聽歌」搜尋歌名或歌手、點歌就能在手機裡播，還能暫停、上一首、下一首；手機內播放需要 Spotify Premium，免費帳號可以搜尋、點「Spotify 開啟」用 App 聽。播 Spotify 時氛圍音樂會自動暫停，不會疊聲。登入過期會自動續期；想斷開在設定「Spotify」區按「中斷連接」。Client ID 每個人填自己的，只存在自己手機本機，備份不含登入狀態，換手機重新連一次就好。若登入被擋，回後台那個 app 的 User Management 把自己的 Spotify email 加進去。"},
+{keys:["聽歌","音樂","歌曲"],a:"聽歌在桌面第一頁「聽歌」（底部 Dock 也有）。最上面是 Spotify：連接好之後（在「設定」的「Spotify」區填自己的 Client ID 登入）可以搜尋、播放、暫停、切上一首下一首，手機內播放需要 Premium；還沒連接時那裡會有引導按鈕。下面是本機合成曲歌單，點了就能播，離線也行；再往下滑是「氛圍音樂」區（五首氛圍曲＋七種白噪音，含雷雨聲、火柴聲、下雪聲），開關和音量也在那裡，設定裡也有同一區。播 Spotify 時氛圍音樂會自動暫停。"},
 {keys:["家園"],a:"家園在桌面第一頁「家園」：可以餵小熊吃布丁、澆花、關燈看星星、一起休息，親密度和精力會跟著變。"},
 {keys:["外出","郵票"],a:"外出在桌面第二頁「外出」：點一個地點出去走走，心情會變好，去過的地方會收集成郵票。"},
 {keys:["遊戲","抽籤","扭蛋"],a:"小遊戲在桌面第一頁「遊戲大廳」：上面有玩泥的「史萊姆」和「脆皮捏捏」，下面還有抽籤、扭蛋、猜數字。"},
@@ -8616,7 +8618,7 @@ var HELP_KB=[
 {keys:["改名字","角色名字","換名字"],a:"改我的名字在桌面第二頁「主題工坊」最下面的「角色名字」：輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換。"},
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本和角色卡在裡面，往下滑就能看到各區。世界書已經獨立成桌面「世界書」app 了，工具箱裡有一個捷徑可以點過去。"},
-{keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有查手機門檻、角色主動訊息、音樂聲音、消息提示音與打字音效、氛圍音樂開關與曲目、主線桌寵與思考鏈開關、主題、下載與備份、開發者和危險區。"},
+{keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有查手機門檻、角色主動訊息、音樂聲音、消息提示音與打字音效、氛圍音樂開關與曲目、Spotify 連接（填自己的 Client ID）、主線桌寵與思考鏈開關、主題、天氣、下載與備份、開發者和危險區。"},
 {keys:["即時天氣","現實天氣","真的天氣","改天氣地點","換天氣城市","天氣地點","open-meteo","基隆天氣"],a:"即時天氣在桌面第二頁「天氣」最上面那張卡：是現實世界的天氣（資料來源 Open-Meteo，免金鑰），預設地點是基隆，會顯示溫度、天氣、濕度、風速和觀測時間，按「重新抓取」更新。換地點也在同一張卡：常用城市直接點，或打城市名搜尋（大陸城市可打中文，台灣城市也可以打英文名，如 Taipei），選擇會存在手機裡。抓不到時會先顯示上次抓到的資料。即時天氣跟劇本天氣是分開的，不影響劇情；想讓桌面小組件顯示即時天氣，到「設定」的「天氣」區切換。"},
 {keys:["天氣預報推送","預報推送","推送天氣","劇情天氣預報","天氣通知","關掉天氣推送","關閉天氣推送"],a:"天氣預報推送跟的是劇情時間，不是現實時間：主線劇情日期推進到新的一天（例如劇情進行到 2026 年 4 月 8 日、或跑到隔天早上）時，會依劇本所在地點與那天的日期推一則當日天氣預報通知（有真實城市和日期時會抓 Open-Meteo 的那天天氣資料，不然就依季節生成），同一劇情日期只推一次，不會洗版，點通知進天氣 app。推送的天氣跟劇本天氣是同一份、會餵給敘事，你在天氣 app 手動改過就以你改的為準。想關掉或打開，到桌面第二頁「設定」的「天氣」區切換「劇情天氣預報推送」（預設開）。"},
 {keys:["天氣","天氣預報","下雨","晴天"],a:"天氣在桌面第二頁「天氣」，主畫面最上面的小組件堆疊上下滑一下，就能翻到天氣那張。裡面有兩種天氣：最上面是現實世界的「即時天氣」（預設基隆，可改地點），下面是劇本世界的天氣，每天自動生成、劇情可以指定或改變，你也可以手動切換，AI 敘事會帶入劇本天氣。桌面小組件顯示哪一種，在「設定」的「天氣」區選，預設劇本天氣。"},
@@ -12572,6 +12574,7 @@ function bgmStart(id){
 function bgmMaybeStart(){
   var st=bgmState();
   if(!st.enabled||bgmPausedByUser||bgmStatus==="error"||!bgmGesture) return;
+  if(typeof spotifyIsPlaying==="function"&&spotifyIsPlaying()) return;
   if(typeof unlocked!=="undefined"&&!unlocked) return;
   if(bgmStatus==="loading") return;
   if(bgmAudio&&!bgmAudio.paused&&bgmStatus==="playing") return;
@@ -12592,6 +12595,7 @@ window.addEventListener("pageshow",function(){ bgmMaybeStart(); });
 function bgmSetEnabled(on){
   var st=bgmState(); st.enabled=!!on; save();
   if(on){
+    if(typeof spotifyPauseForLocal==="function") spotifyPauseForLocal();
     bgmPausedByUser=false; bgmErrorText=""; bgmGesture=true;
     var firstId=st.mode==="shuffle"?bgmRandomId(bgmCurrentId):st.mode;
     toast("氛圍音樂載入中："+(bgmTrackById(firstId)||BGM_TRACKS[0]).name+"…");
@@ -12605,6 +12609,7 @@ function bgmSetEnabled(on){
   }
 }
 function bgmSelectMode(mode){
+  if(typeof spotifyPauseForLocal==="function") spotifyPauseForLocal();
   var st=bgmState();
   st.mode=(mode==="shuffle"||bgmTrackById(mode))?mode:"daily-piano";
   st.enabled=true; save();
@@ -12733,6 +12738,928 @@ function bindBgmPanel(body){
   }
 }
 
+/* ---------- Spotify（使用者自填 Client ID，OAuth PKCE） ----------
+   No client secret and no embedded Client ID: each player creates
+   their own app in the Spotify developer dashboard, pastes its
+   Client ID in 設定, and signs in with PKCE. Tokens live only in
+   S.spotify (this device's localStorage); the backup export strips
+   them like API keys. Playback uses the Web Playback SDK, which
+   needs Spotify Premium; search works on any connected account.
+   While Spotify is actually playing, 氛圍音樂 BGM and the local
+   synth tracks pause so the two never overlap. */
+var SP_SCOPES="streaming user-read-email user-read-private"
+  +" user-read-playback-state user-modify-playback-state"
+  +" user-read-currently-playing";
+var SP_PKCE_KEY="kitsu-spotify-pkce";
+var SP_HOME_URL="https://kitsukissu.github.io/kitsuphone/";
+var spPlayer=null, spDeviceId="", spPlayerState=null, spPlayerError="";
+var spSdkPromise=null, spDeviceWaiters=[];
+var spQuery="", spResults=[], spSearching=false, spSearchMsg="";
+var spSettingsMsg=null, spBusy=false, spRefreshPromise=null;
+var spProgressTimer=null, spStateSig="", spBgmToasted=false;
+function spotifyState(){
+  if(!S.spotify||typeof S.spotify!=="object"||Array.isArray(S.spotify))
+    S.spotify={clientId:"",accessToken:"",refreshToken:"",
+      expiresAt:0,userName:"",product:""};
+  var st=S.spotify;
+  ["clientId","accessToken","refreshToken","userName","product"]
+    .forEach(function(k){ if(typeof st[k]!=="string") st[k]=""; });
+  st.clientId=st.clientId.trim();
+  if(typeof st.expiresAt!=="number"||!isFinite(st.expiresAt))
+    st.expiresAt=0;
+  return st;
+}
+function spotifyConnected(){
+  var st=spotifyState();
+  return !!(st.clientId&&(st.accessToken||st.refreshToken));
+}
+function spotifyRedirectUri(){
+  /* The registered Redirect URI, fixed: Spotify requires an exact
+     match with the dashboard, and the PKCE verifier is stored on
+     this origin, so connecting has to start on the deployed site.
+     (A future public build on another domain changes this one
+     constant and registers the new URI in each player's app.) */
+  return SP_HOME_URL;
+}
+function spotifyStatusText(){
+  var st=spotifyState();
+  if(!st.clientId) return "還沒填 Client ID";
+  if(!spotifyConnected()) return "已填 Client ID，還沒連接 Spotify";
+  var who=st.userName?("「"+st.userName+"」"):"";
+  var plan=st.product==="premium"?"Premium"
+    :(st.product?st.product:"方案未知");
+  return "已連接"+who+"（"+plan+"）";
+}
+function spRandomString(len){
+  var chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  var out="", buf=new Uint8Array(len);
+  (window.crypto||{}).getRandomValues
+    ? window.crypto.getRandomValues(buf)
+    : buf.forEach(function(_,i){ buf[i]=Math.floor(Math.random()*256); });
+  for(var i=0;i<len;i++) out+=chars.charAt(buf[i]%chars.length);
+  return out;
+}
+function spBase64Url(bytes){
+  var bin="";
+  bytes.forEach(function(b){ bin+=String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_")
+    .replace(/=+$/,"");
+}
+function spErrText(status,data){
+  var code="", desc="";
+  if(data&&data.error){
+    if(typeof data.error==="string"){
+      code=data.error; desc=data.error_description||"";
+    }else{
+      code=String(data.error.status||status||"");
+      desc=data.error.message||"";
+    }
+  }
+  if(/redirect/i.test(desc))
+    return "Spotify 後台的 Redirect URI 跟這裡不一致。請回開發者後台，"
+      +"把 Redirect URI 改成設定裡顯示的那一串（一字不差，結尾斜線也要）。";
+  if(code==="invalid_client")
+    return "Client ID 不對（Spotify 回 invalid_client），請確認貼的是"
+      +"開發者後台那個 app 的 Client ID，沒有多貼空白。";
+  if(code==="invalid_grant")
+    return "登入已失效，請重新連接 Spotify。";
+  if(status===401) return "Spotify 登入已過期，請重新連接。";
+  if(status===403)
+    return "Spotify 不允許這個操作：手機內播放需要 Premium；"
+      +"若已是 Premium，請確認後台 app 有勾選 Web Playback SDK，"
+      +"並在 User Management 把自己的 Spotify email 加進去。";
+  if(status===404)
+    return "找不到播放裝置，播放器可能斷線了，請再點一次播放試試。";
+  if(status===429) return "Spotify 請求太頻繁，稍等幾秒再試。";
+  return "Spotify 回應錯誤"+(status?("（"+status+"）"):"")
+    +(desc?("："+desc):"")+"，請稍後再試。";
+}
+function spTokenRequest(params){
+  var body=Object.keys(params).map(function(k){
+    return encodeURIComponent(k)+"="+encodeURIComponent(params[k]);
+  }).join("&");
+  return fetch("https://accounts.spotify.com/api/token",{
+    method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:body
+  }).then(function(res){
+    return res.json().catch(function(){ return null; })
+      .then(function(data){
+        if(!res.ok) throw new Error(spErrText(res.status,data));
+        return data;
+      });
+  },function(){
+    throw new Error("連不上 Spotify（網路問題），請確認網路後再試。");
+  });
+}
+function spStoreTokens(data){
+  var st=spotifyState();
+  if(data.access_token) st.accessToken=data.access_token;
+  if(data.refresh_token) st.refreshToken=data.refresh_token;
+  st.expiresAt=Date.now()
+    +Math.max(60,Number(data.expires_in)||3600)*1000;
+  save();
+}
+function spEnsureToken(force){
+  var st=spotifyState();
+  if(!st.clientId)
+    return Promise.reject(new Error("還沒填 Client ID，先去設定填好。"));
+  if(!force&&st.accessToken&&st.expiresAt-Date.now()>60000)
+    return Promise.resolve(st.accessToken);
+  if(!st.refreshToken){
+    if(st.accessToken&&!force) return Promise.resolve(st.accessToken);
+    return Promise.reject(new Error("Spotify 登入已過期，請重新連接。"));
+  }
+  if(spRefreshPromise) return spRefreshPromise;
+  spRefreshPromise=spTokenRequest({
+    grant_type:"refresh_token",
+    refresh_token:st.refreshToken,
+    client_id:st.clientId
+  }).then(function(data){
+    spRefreshPromise=null;
+    spStoreTokens(data);
+    devLog("音樂","Spotify token 已自動續期");
+    return spotifyState().accessToken;
+  },function(err){
+    spRefreshPromise=null;
+    if(/失效|過期/.test(err.message)){
+      var s2=spotifyState();
+      s2.accessToken=""; s2.refreshToken=""; s2.expiresAt=0; save();
+      devLog("音樂","Spotify 登入已失效，需要重新連接");
+      spRefreshApp("settings"); spRefreshApp("music");
+    }
+    throw err;
+  });
+  return spRefreshPromise;
+}
+function spFetch(path,opts,retried){
+  opts=opts||{};
+  return spEnsureToken(false).then(function(token){
+    var headers={"Authorization":"Bearer "+token};
+    if(opts.body) headers["Content-Type"]="application/json";
+    return fetch("https://api.spotify.com/v1"+path,{
+      method:opts.method||"GET", headers:headers,
+      body:opts.body?JSON.stringify(opts.body):undefined
+    });
+  }).then(function(res){
+    if(res.status===204) return null;
+    return res.json().catch(function(){ return null; })
+      .then(function(data){
+        if(res.ok) return data;
+        if(res.status===401&&!retried)
+          return spEnsureToken(true)
+            .then(function(){ return spFetch(path,opts,true); });
+        throw new Error(spErrText(res.status,data));
+      });
+  },function(err){
+    if(err&&err.message&&/Spotify|Client ID/.test(err.message))
+      throw err;
+    throw new Error("連不上 Spotify（網路問題），請確認網路後再試。");
+  });
+}
+function spFetchMe(){
+  return spFetch("/me").then(function(me){
+    if(!me) return;
+    var st=spotifyState();
+    st.userName=me.display_name||me.id||"";
+    st.product=me.product||"";
+    save();
+  });
+}
+function spotifyConnect(returnApp){
+  var st=spotifyState();
+  if(!st.clientId){
+    spSettingsMsg={ok:false,
+      text:"先填好 Client ID 再連接。還沒有的話，照上面步驟去 Spotify 開發者後台建一個 app。"};
+    spRefreshApp("settings");
+    if(currentApp!=="settings") spotifyGotoSettings();
+    return;
+  }
+  if(location.hostname!=="kitsukissu.github.io"){
+    spSettingsMsg={ok:false,
+      text:"Spotify 連接要在線上版進行：請打開 "+SP_HOME_URL
+        +" 在那邊的設定按「連接 Spotify」（登入後會跳回那個網址，驗證資料也存在那邊）。離線單檔版和預覽畫面沒辦法完成登入跳轉。"};
+    spRefreshApp("settings");
+    if(currentApp!=="settings") spotifyGotoSettings();
+    return;
+  }
+  if(!window.crypto||!window.crypto.subtle){
+    spSettingsMsg={ok:false,
+      text:"這個瀏覽器不支援 PKCE 登入需要的加密功能，請換 Safari／Chrome 用 https 網址打開再連接。"};
+    spRefreshApp("settings");
+    return;
+  }
+  var verifier=spRandomString(64), state=spRandomString(24);
+  try{
+    window.localStorage.setItem(SP_PKCE_KEY,JSON.stringify({
+      verifier:verifier,state:state,
+      returnApp:(returnApp==="music"?"music":"settings"),
+      ts:Date.now()
+    }));
+  }catch(e){}
+  var enc=new TextEncoder().encode(verifier);
+  window.crypto.subtle.digest("SHA-256",enc).then(function(hash){
+    var challenge=spBase64Url(new Uint8Array(hash));
+    var url="https://accounts.spotify.com/authorize"
+      +"?response_type=code"
+      +"&client_id="+encodeURIComponent(st.clientId)
+      +"&scope="+encodeURIComponent(SP_SCOPES)
+      +"&redirect_uri="+encodeURIComponent(spotifyRedirectUri())
+      +"&state="+encodeURIComponent(state)
+      +"&code_challenge_method=S256"
+      +"&code_challenge="+encodeURIComponent(challenge);
+    devLog("音樂","前往 Spotify 登入（PKCE）");
+    location.assign(url);
+  },function(){
+    spSettingsMsg={ok:false,text:"產生登入驗證失敗，請再按一次連接。"};
+    spRefreshApp("settings");
+  });
+}
+function spotifyDisconnectRuntime(){
+  if(spPlayer){ try{ spPlayer.disconnect(); }catch(e){} }
+  spPlayer=null; spDeviceId=""; spPlayerState=null;
+  spPlayerError=""; spSdkPromise=null; spStateSig="";
+  spStopProgress();
+}
+function spotifyDisconnect(){
+  var st=spotifyState();
+  st.accessToken=""; st.refreshToken=""; st.expiresAt=0;
+  st.userName=""; st.product="";
+  save();
+  spotifyDisconnectRuntime();
+  devLog("音樂","Spotify 已中斷連接（Client ID 保留）");
+}
+function spotifyResetRuntime(){
+  spotifyDisconnectRuntime();
+  spResults=[]; spQuery=""; spSearchMsg=""; spSettingsMsg=null;
+}
+function spotifyIsPlaying(){
+  return !!(spPlayerState&&!spPlayerState.paused
+    &&spPlayerState.track_window
+    &&spPlayerState.track_window.current_track);
+}
+function spotifyPauseForLocal(){
+  /* 氛圍音樂／本機合成曲開始時，先讓 Spotify 停下來，兩邊不疊聲 */
+  if(spPlayer&&spotifyIsPlaying()){
+    try{ spPlayer.pause(); }catch(e){}
+    toast("已暫停 Spotify，避免跟氛圍音樂疊在一起");
+  }
+}
+function spPauseBgmForSpotify(){
+  if(typeof stopMusic==="function"&&typeof playingTrack!=="undefined"
+      &&playingTrack){
+    stopMusic();
+    if(currentApp==="music") spRefreshApp("music");
+  }
+  if(typeof bgmState!=="function") return;
+  var st=bgmState();
+  if(st.enabled&&typeof bgmAudio!=="undefined"&&bgmAudio
+      &&!bgmAudio.paused){
+    bgmLoadToken++;
+    bgmPausedByUser=true; bgmStatus="paused";
+    try{ bgmAudio.pause(); }catch(e){}
+    devLog("音樂","Spotify 播放中，氛圍音樂已自動暫停");
+    if(!spBgmToasted){
+      spBgmToasted=true;
+      toast("Spotify 播放中，氛圍音樂已自動暫停");
+    }
+    if(typeof bgmRefreshUI==="function") bgmRefreshUI();
+  }
+}
+function spRefreshApp(id){
+  if(typeof currentApp==="undefined"||currentApp!==id) return;
+  if(!RENDERERS[id]) return;
+  var body=panelBody(id), top=body?body.scrollTop:0;
+  RENDERERS[id]();
+  body=panelBody(id); if(body) body.scrollTop=top;
+}
+function spotifyGotoSettings(){
+  openApp("settings");
+  setTimeout(function(){
+    var el=$("#spotify-settings-card"), body=panelBody("settings");
+    if(!el||!body) return;
+    /* scroll only the settings panel, never the page around it */
+    var top=body.scrollTop
+      +el.getBoundingClientRect().top
+      -body.getBoundingClientRect().top-46;
+    body.scrollTop=Math.max(0,top);
+    window.scrollTo(0,0);
+  },380);
+}
+function spFmtMs(ms){
+  var s=Math.max(0,Math.round((Number(ms)||0)/1000));
+  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+function spTrackImg(images){
+  if(!images||!images.length) return "";
+  var pick=images[images.length-1];
+  images.forEach(function(im){
+    if(im&&im.url&&(im.width||0)>=64&&(im.width||0)<=300) pick=im;
+  });
+  return (pick&&pick.url)||"";
+}
+function spNormalizeTrack(t){
+  if(!t) return null;
+  return {
+    id:t.id||"", uri:t.uri||"", name:t.name||"（無歌名）",
+    artists:(t.artists||[]).map(function(a){ return a.name; })
+      .filter(Boolean).join("、"),
+    album:(t.album&&t.album.name)||"",
+    img:spTrackImg(t.album&&t.album.images),
+    durationMs:t.duration_ms||0,
+    url:(t.external_urls&&t.external_urls.spotify)||""
+  };
+}
+function spCurrentTrack(){
+  if(!spPlayerState||!spPlayerState.track_window) return null;
+  return spNormalizeTrack(spPlayerState.track_window.current_track);
+}
+function spStopProgress(){
+  if(spProgressTimer){ clearInterval(spProgressTimer); spProgressTimer=null; }
+}
+function spStartProgress(){
+  spStopProgress();
+  if(!spotifyIsPlaying()) return;
+  spProgressTimer=setInterval(function(){
+    if(currentApp!=="music"||!spPlayerState){ spStopProgress(); return; }
+    var bar=$("#sp-progress"), lab=$("#sp-time");
+    if(!bar){ spStopProgress(); return; }
+    var pos=spPlayerState.position
+      +(spPlayerState.paused?0:(Date.now()-spPlayerState.timestamp));
+    var dur=spPlayerState.duration||1;
+    bar.style.width=clamp(pos/dur*100,0,100)+"%";
+    if(lab) lab.textContent=spFmtMs(Math.min(pos,dur))
+      +" / "+spFmtMs(dur);
+  },1000);
+}
+function spOnPlayerState(state){
+  spPlayerState=state||null;
+  if(spotifyIsPlaying()) spPauseBgmForSpotify();
+  else spBgmToasted=false;
+  var cur=spCurrentTrack();
+  var sig=(cur?cur.uri:"")+"|"+(state&&state.paused?"1":"0");
+  var typing=document.activeElement
+    &&document.activeElement.id==="sp-search-input";
+  if(sig!==spStateSig){
+    spStateSig=sig;
+    if(currentApp==="music"&&!typing) spRefreshApp("music");
+  }
+  spStartProgress();
+}
+function spCreatePlayer(){
+  if(spPlayer) return spPlayer;
+  var player=new window.Spotify.Player({
+    name:"Kitsukiss",
+    getOAuthToken:function(cb){
+      spEnsureToken(false).then(cb,function(){ cb(""); });
+    },
+    volume:0.8
+  });
+  player.addListener("ready",function(e){
+    spDeviceId=(e&&e.device_id)||"";
+    spPlayerError="";
+    devLog("音樂","Spotify 播放器就緒（Kitsukiss 裝置）");
+    var waiters=spDeviceWaiters; spDeviceWaiters=[];
+    waiters.forEach(function(w){ w.resolve(spDeviceId); });
+    if(currentApp==="music") spRefreshApp("music");
+  });
+  player.addListener("not_ready",function(){
+    spDeviceId="";
+    devLog("音樂","Spotify 播放器離線");
+  });
+  player.addListener("player_state_changed",spOnPlayerState);
+  player.addListener("initialization_error",function(e){
+    spPlayerError="這個瀏覽器沒辦法在手機裡直接播 Spotify"
+      +"（Web Playback SDK 不支援此瀏覽器）。搜尋還是可以用，"
+      +"點歌曲旁的「Spotify 開啟」用 Spotify App 聽。";
+    devLog("錯誤","Spotify 播放器初始化失敗："
+      +((e&&e.message)||"unknown"));
+    var waiters=spDeviceWaiters; spDeviceWaiters=[];
+    waiters.forEach(function(w){ w.reject(new Error(spPlayerError)); });
+    if(currentApp==="music") spRefreshApp("music");
+  });
+  player.addListener("authentication_error",function(e){
+    spPlayerError="Spotify 播放器驗證失敗，登入可能已過期，"
+      +"請到設定重新連接。";
+    devLog("錯誤","Spotify 播放器驗證失敗："
+      +((e&&e.message)||"unknown"));
+    if(currentApp==="music") spRefreshApp("music");
+  });
+  player.addListener("account_error",function(e){
+    spPlayerError="手機內播放需要 Spotify Premium。"
+      +"搜尋還是可以用，點歌曲旁的「Spotify 開啟」用 Spotify App 聽。";
+    devLog("錯誤","Spotify 帳號不是 Premium，無法用 SDK 播放");
+    var waiters=spDeviceWaiters; spDeviceWaiters=[];
+    waiters.forEach(function(w){ w.reject(new Error(spPlayerError)); });
+    if(currentApp==="music") spRefreshApp("music");
+  });
+  player.addListener("playback_error",function(e){
+    spPlayerError="播放出問題："+((e&&e.message)||"未知原因")
+      +"，請再點一次歌曲試試。";
+    devLog("錯誤","Spotify 播放錯誤："+((e&&e.message)||"unknown"));
+    if(currentApp==="music") spRefreshApp("music");
+  });
+  spPlayer=player;
+  player.connect().then(function(ok){
+    if(!ok){
+      spPlayerError="Spotify 播放器連不上，請確認網路與 Premium 後再試。";
+      if(currentApp==="music") spRefreshApp("music");
+    }
+  });
+  return player;
+}
+function spEnsurePlayer(){
+  if(!spotifyConnected())
+    return Promise.reject(new Error("還沒連接 Spotify，先連接再播放。"));
+  if(spPlayer&&spDeviceId) return Promise.resolve(spDeviceId);
+  if(!spSdkPromise){
+    spSdkPromise=new Promise(function(resolve,reject){
+      if(window.Spotify&&window.Spotify.Player){ resolve(); return; }
+      var prev=window.onSpotifyWebPlaybackSDKReady;
+      window.onSpotifyWebPlaybackSDKReady=function(){
+        if(typeof prev==="function") prev();
+        resolve();
+      };
+      var script=document.createElement("script");
+      script.src="https://sdk.scdn.co/spotify-player.js";
+      script.async=true;
+      script.onerror=function(){
+        spSdkPromise=null;
+        reject(new Error("載入 Spotify 播放器失敗（網路問題），"
+          +"搜尋還是可以用，也可以點「Spotify 開啟」用 App 聽。"));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return spSdkPromise.then(function(){
+    spCreatePlayer();
+    if(spDeviceId) return spDeviceId;
+    return new Promise(function(resolve,reject){
+      spDeviceWaiters.push({resolve:resolve,reject:reject});
+      setTimeout(function(){
+        var idx=-1;
+        spDeviceWaiters.forEach(function(w,i){
+          if(w.resolve===resolve) idx=i;
+        });
+        if(idx>=0){
+          spDeviceWaiters.splice(idx,1);
+          reject(new Error(spPlayerError
+            ||"Spotify 播放器一直沒就緒，請確認 Premium 與網路後再點一次。"));
+        }
+      },15000);
+    });
+  });
+}
+function spotifySearch(){
+  var q=spQuery.trim();
+  if(!q){ spSearchMsg="先打歌名或歌手名再搜尋。"; spRefreshApp("music"); return; }
+  if(spSearching) return;
+  spSearching=true; spSearchMsg="";
+  spRefreshApp("music");
+  spFetch("/search?type=track&limit=10&q="+encodeURIComponent(q))
+    .then(function(data){
+      var items=(data&&data.tracks&&data.tracks.items)||[];
+      spResults=items.map(spNormalizeTrack).filter(Boolean);
+      spSearchMsg=spResults.length?""
+        :"找不到「"+q+"」，換個關鍵字試試。";
+      devLog("音樂","Spotify 搜尋「"+q+"」→ "+spResults.length+" 首");
+    },function(err){
+      spResults=[];
+      spSearchMsg=err.message;
+    }).then(function(){
+      spSearching=false;
+      spRefreshApp("music");
+    });
+}
+function spotifyPlayAt(index){
+  var track=spResults[index];
+  if(!track) return;
+  spPlayerError="";
+  if(spPlayer&&spPlayer.activateElement){
+    try{ spPlayer.activateElement(); }catch(e){}
+  }
+  spEnsurePlayer().then(function(deviceId){
+    if(spPlayer&&spPlayer.activateElement){
+      try{ spPlayer.activateElement(); }catch(e){}
+    }
+    return spFetch("/me/player/play?device_id="
+      +encodeURIComponent(deviceId),{
+      method:"PUT",
+      body:{
+        uris:spResults.map(function(t){ return t.uri; }),
+        offset:{position:index}
+      }
+    });
+  }).then(function(){
+    devLog("音樂","Spotify 播放："+track.name);
+    toast("Spotify 播放中："+track.name);
+    setTimeout(function(){
+      if(spPlayer&&spPlayer.getCurrentState)
+        spPlayer.getCurrentState().then(spOnPlayerState);
+    },600);
+  },function(err){
+    spPlayerError=err.message;
+    if(/找不到播放裝置/.test(err.message)) spDeviceId="";
+    devLog("錯誤","Spotify 播放失敗："+err.message);
+    spRefreshApp("music");
+  });
+}
+function spotifyTogglePlay(){
+  if(!spPlayer||!spCurrentTrack()){
+    if(spResults.length){ spotifyPlayAt(0); return; }
+    toast("先搜尋一首歌，點下去就會播");
+    return;
+  }
+  if(spPlayer.activateElement){
+    try{ spPlayer.activateElement(); }catch(e){}
+  }
+  spPlayer.togglePlay().then(function(){
+    setTimeout(function(){
+      if(spPlayer&&spPlayer.getCurrentState)
+        spPlayer.getCurrentState().then(spOnPlayerState);
+    },350);
+  },function(){
+    spPlayerError="播放／暫停失敗，請再點一次歌曲。";
+    spRefreshApp("music");
+  });
+}
+function spotifySkip(next){
+  if(!spPlayer||!spCurrentTrack()){
+    toast("還沒在播歌，先點一首搜尋結果");
+    return;
+  }
+  var p=next?spPlayer.nextTrack():spPlayer.previousTrack();
+  if(p&&p.then) p.then(function(){
+    setTimeout(function(){
+      if(spPlayer&&spPlayer.getCurrentState)
+        spPlayer.getCurrentState().then(spOnPlayerState);
+    },500);
+  });
+}
+function spotifySettingsHTML(){
+  var st=spotifyState(), connected=spotifyConnected();
+  var uri=spotifyRedirectUri();
+  var statusChip=connected
+    ? '<span class="chip" style="background:#e4f7ec;color:#1e7a44">已連接</span>'
+    : (st.clientId
+      ? '<span class="chip">未連接</span>'
+      : '<span class="chip">未設定</span>');
+  return '<div class="sec-title">Spotify</div>'
+    +'<div class="card" id="spotify-settings-card">'
+    +'<div class="row" style="justify-content:space-between">'
+    +'<b>連接狀態</b>'+statusChip+'</div>'
+    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">'
+    +esc(spotifyStatusText())
+    +'。連好之後在「聽歌」裡搜尋、播放你的 Spotify（手機內播放需要 Premium）。'
+    +'Client ID 每個人填自己的，不用跟別人共用。</p>'
+    +'<p class="muted" style="margin:0 0 10px;line-height:1.85">'
+    +'第一次設定（只要做一次）：<br>'
+    +'1. 去 <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener" style="color:#7a55ad;font-weight:700">Spotify 開發者後台</a>登入你的 Spotify 帳號，按 Create app 建一個 app（名稱隨意）。<br>'
+    +'2. 建 app 時 Redirect URI 填下面這一串（一字不差），API 勾選 Web Playback SDK 與 Web API，存檔。<br>'
+    +'3. 打開那個 app，把 Client ID 複製貼到下面，按「儲存」再按「連接 Spotify」登入授權。<br>'
+    +'若登入被擋，回後台那個 app 的 User Management 把自己的 Spotify email 加進去再試。</p>'
+    +'<label class="muted" for="sp-redirect-uri">Redirect URI（填進後台的那一串）</label>'
+    +'<div class="row" style="align-items:stretch;margin:6px 0 12px">'
+    +'<input type="text" id="sp-redirect-uri" readonly value="'+esc(uri)
+    +'" style="flex:1;min-width:0;font-size:13px">'
+    +'<button type="button" class="btn soft" id="sp-copy-uri" style="flex:0 0 auto">'
+    +icon("copy",16)+'複製</button></div>'
+    +'<label class="muted" for="sp-client-id">Client ID</label>'
+    +'<input type="text" id="sp-client-id" placeholder="貼上後台 app 的 Client ID" value="'
+    +esc(st.clientId)+'" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin:6px 0 12px">'
+    +'<div class="row" style="flex-wrap:wrap">'
+    +'<button type="button" class="btn soft" id="sp-save-client">儲存 Client ID</button>'
+    +'<button type="button" class="btn" id="sp-connect">'
+    +(connected?"重新連接 Spotify":"連接 Spotify")+'</button>'
+    +(connected
+      ? '<button type="button" class="btn soft" data-open-app="music">去聽歌</button>'
+        +'<button type="button" class="btn danger" id="sp-disconnect">中斷連接</button>'
+      : "")
+    +'</div>'
+    +(spBusy?'<p class="muted" style="margin:10px 0 0">正在跟 Spotify 確認登入……</p>':"")
+    +(spSettingsMsg
+      ? '<div class="'+(spSettingsMsg.ok?"ok-box":"err-box")
+        +'" style="white-space:pre-wrap">'+esc(spSettingsMsg.text)+'</div>'
+      : "")
+    +'<p class="muted" style="margin:12px 0 0;line-height:1.7">'
+    +'Client ID 與登入 token 只存在這台手機本機；整機備份不含登入 token'
+    +'（換手機要重新連接一次，Client ID 會跟著備份走）。'
+    +'登入過期會自動續期，不用重登；播 Spotify 時氛圍音樂會自動暫停。</p>'
+    +'</div>';
+}
+function spSaveClientIdFrom(body){
+  var input=$("#sp-client-id",body);
+  var value=input?input.value.trim():"";
+  var st=spotifyState();
+  var changed=value!==st.clientId;
+  if(changed&&spotifyConnected()){
+    st.accessToken=""; st.refreshToken=""; st.expiresAt=0;
+    st.userName=""; st.product="";
+    spotifyDisconnectRuntime();
+  }
+  st.clientId=value;
+  save();
+  return {value:value,changed:changed};
+}
+function bindSpotifySettings(body){
+  var copyBtn=$("#sp-copy-uri",body);
+  if(copyBtn) copyBtn.addEventListener("click",function(){
+    var uri=spotifyRedirectUri();
+    function done(){ toast("Redirect URI 已複製，貼到後台即可"); }
+    function fail(){
+      var input=$("#sp-redirect-uri",body);
+      if(input){ input.focus(); input.select(); }
+      toast("複製失敗，已幫你選取，長按複製即可");
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(uri).then(done,fail);
+    else fail();
+  });
+  var saveBtn=$("#sp-save-client",body);
+  if(saveBtn) saveBtn.addEventListener("click",function(){
+    var r=spSaveClientIdFrom(body);
+    spSettingsMsg=r.value
+      ? {ok:true,text:r.changed
+          ? "Client ID 已儲存到本機。接著按「連接 Spotify」登入授權。"
+          : "Client ID 已儲存到本機。"}
+      : {ok:false,text:"Client ID 是空的。照上面步驟去後台建 app，把 Client ID 貼進來。"};
+    spRefreshApp("settings");
+    if(r.value) toast("Client ID 已儲存");
+  });
+  var connectBtn=$("#sp-connect",body);
+  if(connectBtn) connectBtn.addEventListener("click",function(){
+    var r=spSaveClientIdFrom(body);
+    if(!r.value){
+      spSettingsMsg={ok:false,
+        text:"還沒填 Client ID。先照上面步驟去 Spotify 開發者後台建 app，把 Client ID 貼進來再連接。"};
+      spRefreshApp("settings");
+      return;
+    }
+    spSettingsMsg=null;
+    spotifyConnect("settings");
+  });
+  var disBtn=$("#sp-disconnect",body);
+  if(disBtn) disBtn.addEventListener("click",function(){
+    spotifyDisconnect();
+    spSettingsMsg={ok:true,
+      text:"已中斷 Spotify 連接，登入 token 已清除；Client ID 還留著，想再連按「連接 Spotify」即可。"};
+    spRefreshApp("settings");
+    toast("Spotify 已中斷連接");
+  });
+}
+function spotifyMusicHTML(){
+  var st=spotifyState(), connected=spotifyConnected();
+  var html='<div class="sec-title" style="margin-top:2px">Spotify</div>';
+  if(!st.clientId){
+    return html+'<div class="card">'
+      +'<b>還沒連接 Spotify</b>'
+      +'<p class="muted" style="margin:6px 0 12px;line-height:1.75">'
+      +'填好你自己的 Client ID 並登入後，就能在這裡搜尋、播放你的 Spotify'
+      +'（手機內播放需要 Premium）。設定只要做一次，照步驟走大約兩分鐘。</p>'
+      +'<button type="button" class="btn" data-sp-goto-settings>'
+      +'去設定填 Client ID</button></div>';
+  }
+  if(!connected){
+    return html+'<div class="card">'
+      +'<b>Client ID 已填好，還差登入</b>'
+      +'<p class="muted" style="margin:6px 0 12px;line-height:1.75">'
+      +'按下面連接、登入你的 Spotify 帳號授權，跳回來就能搜尋播放'
+      +'（手機內播放需要 Premium）。</p>'
+      +'<div class="row" style="flex-wrap:wrap">'
+      +'<button type="button" class="btn" data-sp-connect-music>連接 Spotify</button>'
+      +'<button type="button" class="btn soft" data-sp-goto-settings>去設定檢查</button>'
+      +'</div>'
+      +(spBusy?'<p class="muted" style="margin:10px 0 0">正在跟 Spotify 確認登入……</p>':"")
+      +'</div>';
+  }
+  var cur=spCurrentTrack();
+  var playing=spotifyIsPlaying();
+  var pos=spPlayerState
+    ? spPlayerState.position
+      +(spPlayerState.paused?0:(Date.now()-spPlayerState.timestamp))
+    : 0;
+  var dur=spPlayerState?spPlayerState.duration:0;
+  html+='<div class="card">'
+    +'<div class="row" style="justify-content:space-between">'
+    +'<b>'+esc(spotifyStatusText())+'</b>'
+    +'<span class="chip" style="background:#e4f7ec;color:#1e7a44">已連接</span></div>';
+  if(st.product&&st.product!=="premium"){
+    html+='<p class="muted" style="margin:8px 0 0;line-height:1.7">'
+      +'你的帳號目前不是 Premium：搜尋可以用，手機內播放不行，'
+      +'點歌曲旁的「Spotify 開啟」用 Spotify App 聽。</p>';
+  }
+  if(cur){
+    html+='<div class="row" style="align-items:center;margin-top:13px">'
+      +(cur.img
+        ? '<img src="'+esc(cur.img)+'" alt="'+esc(cur.album||cur.name)
+          +' 專輯封面" style="width:64px;height:64px;border-radius:16px;object-fit:cover;flex:0 0 auto">'
+        : '<span class="tr-ic" style="width:64px;height:64px;border-radius:16px;background:linear-gradient(145deg,#1ed760,#148a3c);display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto">'
+          +icon("music",30)+'</span>')
+      +'<span style="flex:1;min-width:0">'
+      +'<span style="font-weight:800;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'
+      +esc(cur.name)+'</span>'
+      +'<span class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'
+      +esc(cur.artists)+(playing?" · 播放中":" · 已暫停")+'</span>'
+      +(cur.url
+        ? '<a href="'+esc(cur.url)+'" target="_blank" rel="noopener" style="color:#1e7a44;font-size:12.5px;font-weight:700;text-decoration:none">在 Spotify 開啟</a>'
+        : "")
+      +'</span></div>'
+      +'<div class="progress-track" style="margin:13px 0 6px">'
+      +'<i id="sp-progress" style="width:'
+      +(dur?clamp(pos/dur*100,0,100):0)+'%"></i></div>'
+      +'<div class="muted" id="sp-time" style="text-align:right;font-size:12px">'
+      +spFmtMs(Math.min(pos,dur||pos))+" / "+spFmtMs(dur)+'</div>';
+  }else{
+    html+='<p class="muted" style="margin:10px 0 0;line-height:1.7">'
+      +'還沒在播歌。搜尋一首點下去，就會在這支手機裡播；'
+      +'播的時候氛圍音樂會自動暫停。</p>';
+  }
+  html+='<div class="row" style="flex-wrap:wrap;margin-top:12px">'
+    +'<button type="button" class="btn soft" data-sp-prev>上一首</button>'
+    +'<button type="button" class="btn" data-sp-toggle>'
+    +icon(playing?"pause":"play",17)+(playing?"暫停":"播放")+'</button>'
+    +'<button type="button" class="btn soft" data-sp-next>下一首</button>'
+    +'</div>';
+  if(spPlayerError){
+    html+='<div class="err-box" style="white-space:pre-wrap">'
+      +esc(spPlayerError)+'</div>'
+      +'<div class="row" style="margin-top:10px">'
+      +'<button type="button" class="btn soft" data-sp-retry>重新連接播放器</button></div>';
+  }
+  html+='<div class="row" style="align-items:stretch;margin-top:14px">'
+    +'<input type="text" id="sp-search-input" placeholder="搜尋歌名或歌手" value="'
+    +esc(spQuery)+'" autocomplete="off" style="flex:1;min-width:0">'
+    +'<button type="button" class="btn" data-sp-search style="flex:0 0 auto"'
+    +(spSearching?" disabled":"")+'>'
+    +icon("search",16)+(spSearching?"搜尋中……":"搜尋")+'</button></div>';
+  if(spSearchMsg)
+    html+='<p class="muted" style="margin:10px 0 0;line-height:1.7">'
+      +esc(spSearchMsg)+'</p>';
+  if(spResults.length){
+    html+='<div style="margin-top:6px">'
+      +spResults.map(function(t,i){
+        var isCur=cur&&cur.uri===t.uri;
+        return '<div class="track-row'+(isCur?" playing":"")+'">'
+          +'<button type="button" data-sp-play="'+i+'" '
+          +'style="flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;padding:0" '
+          +'aria-label="播放 '+esc(t.name)+'">'
+          +(t.img
+            ? '<img src="'+esc(t.img)+'" alt="'+esc(t.album||t.name)
+              +' 專輯封面" loading="lazy" style="width:46px;height:46px;border-radius:12px;object-fit:cover;flex:0 0 auto">'
+            : '<span class="tr-ic" style="background:linear-gradient(145deg,#1ed760,#148a3c)">'
+              +icon("music",22)+'</span>')
+          +'<span style="flex:1;min-width:0">'
+          +'<span class="tr-name" style="font-weight:800;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'
+          +esc(t.name)+'</span>'
+          +'<span class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'
+          +esc(t.artists)+' · '+spFmtMs(t.durationMs)+'</span></span>'
+          +(isCur&&playing
+            ? '<span class="eq"><i></i><i></i><i></i></span>'
+            : isCur?'<span class="chip">目前這首</span>':"")
+          +'</button>'
+          +(t.url
+            ? '<a class="chip" href="'+esc(t.url)
+              +'" target="_blank" rel="noopener" style="flex:0 0 auto;text-decoration:none">Spotify 開啟</a>'
+            : "")
+          +'</div>';
+      }).join("")
+      +'</div>';
+  }
+  html+='</div>';
+  return html;
+}
+function bindSpotifyMusic(body){
+  $$("[data-sp-goto-settings]",body).forEach(function(btn){
+    btn.addEventListener("click",spotifyGotoSettings);
+  });
+  $$("[data-sp-connect-music]",body).forEach(function(btn){
+    btn.addEventListener("click",function(){ spotifyConnect("music"); });
+  });
+  var input=$("#sp-search-input",body);
+  if(input){
+    input.addEventListener("input",function(){ spQuery=input.value; });
+    input.addEventListener("keydown",function(e){
+      if(e.key==="Enter"){ spQuery=input.value; spotifySearch(); }
+    });
+  }
+  $$("[data-sp-search]",body).forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(input) spQuery=input.value;
+      spotifySearch();
+    });
+  });
+  $$("[data-sp-play]",body).forEach(function(btn){
+    btn.addEventListener("click",function(){
+      spotifyPlayAt(Number(btn.getAttribute("data-sp-play")));
+    });
+  });
+  $$("[data-sp-toggle]",body).forEach(function(btn){
+    btn.addEventListener("click",spotifyTogglePlay);
+  });
+  $$("[data-sp-prev]",body).forEach(function(btn){
+    btn.addEventListener("click",function(){ spotifySkip(false); });
+  });
+  $$("[data-sp-next]",body).forEach(function(btn){
+    btn.addEventListener("click",function(){ spotifySkip(true); });
+  });
+  $$("[data-sp-retry]",body).forEach(function(btn){
+    btn.addEventListener("click",function(){
+      spPlayerError=""; spDeviceId="";
+      if(spPlayer){ try{ spPlayer.disconnect(); }catch(e){} spPlayer=null; }
+      spRefreshApp("music");
+      spEnsurePlayer().then(function(){
+        toast("Spotify 播放器已就緒，點一首歌播吧");
+        spRefreshApp("music");
+      },function(err){
+        spPlayerError=err.message;
+        spRefreshApp("music");
+      });
+    });
+  });
+  if(spotifyConnected()&&spPlayer&&spPlayer.getCurrentState){
+    spPlayer.getCurrentState().then(function(state){
+      if(state) spOnPlayerState(state);
+    });
+  }
+  spStartProgress();
+}
+function spotifyInit(){
+  var params=null;
+  try{ params=new URLSearchParams(location.search); }catch(e){}
+  if(!params) return;
+  var code=params.get("code"), state=params.get("state");
+  var error=params.get("error");
+  if(!code&&!error) return;
+  var saved=null;
+  try{
+    saved=JSON.parse(window.localStorage.getItem(SP_PKCE_KEY)||"null");
+    window.localStorage.removeItem(SP_PKCE_KEY);
+  }catch(e){}
+  /* clean the one-time code out of the address bar right away */
+  try{
+    history.replaceState(null,"",location.pathname);
+  }catch(e){}
+  var returnApp=(saved&&saved.returnApp==="music")?"music":"settings";
+  /* coming back from Spotify: skip splash + lock, land where she left */
+  var boot=$("#boot");
+  if(boot){ boot.classList.add("hidden"); boot.setAttribute("aria-hidden","true"); }
+  document.body.classList.add("splash-done");
+  var wallLock=$("#wall-lock");
+  if(wallLock) wallLock.classList.add("wall-off");
+  unlock();
+  openApp(returnApp);
+  if(error){
+    spSettingsMsg={ok:false,text:error==="access_denied"
+      ? "你剛剛取消了 Spotify 授權，所以還沒連接。想連的時候再按一次「連接 Spotify」就好。"
+      : "Spotify 登入沒有完成（"+error+"），請再按一次連接試試。"};
+    devLog("音樂","Spotify 授權未完成："+error);
+    spRefreshApp("settings"); spRefreshApp("music");
+    toast("Spotify 還沒連接");
+    return;
+  }
+  if(!saved||!saved.verifier||saved.state!==state){
+    spSettingsMsg={ok:false,
+      text:"這次登入驗證對不上（可能是在別的瀏覽器開的連結），請在這支手機上重新按「連接 Spotify」。"};
+    devLog("錯誤","Spotify 回跳 state 驗證失敗");
+    spRefreshApp("settings"); spRefreshApp("music");
+    toast("Spotify 連接失敗，請重新連接");
+    return;
+  }
+  spBusy=true;
+  spRefreshApp("settings"); spRefreshApp("music");
+  toast("正在完成 Spotify 連接……");
+  spTokenRequest({
+    grant_type:"authorization_code",
+    code:code,
+    redirect_uri:spotifyRedirectUri(),
+    client_id:spotifyState().clientId,
+    code_verifier:saved.verifier
+  }).then(function(data){
+    spStoreTokens(data);
+    return spFetchMe().catch(function(){});
+  }).then(function(){
+    spBusy=false;
+    var st=spotifyState();
+    spSettingsMsg={ok:true,
+      text:"Spotify 已連接"+(st.userName?("（"+st.userName+"）"):"")
+        +"。去「聽歌」搜尋一首歌點下去就能播"
+        +(st.product&&st.product!=="premium"
+          ? "；不過你的帳號不是 Premium，手機內播放需要 Premium，搜尋與用 Spotify App 開啟還是可以用。"
+          : "。")};
+    devLog("音樂","Spotify 已連接（"+(st.product||"方案未知")+"）");
+    spRefreshApp("settings"); spRefreshApp("music");
+    toast("Spotify 已連接，去聽歌吧");
+    if(returnApp==="music") spEnsurePlayer().catch(function(){});
+  },function(err){
+    spBusy=false;
+    spSettingsMsg={ok:false,
+      text:"Spotify 連接失敗："+err.message};
+    devLog("錯誤","Spotify 換 token 失敗："+err.message);
+    spRefreshApp("settings"); spRefreshApp("music");
+    toast("Spotify 連接失敗，看設定裡的說明");
+  });
+}
+
 /* ---------- 音樂 (WebAudio, generated locally) ---------- */
 var TRACKS=[
   {name:"小店午後", desc:"輕快的木吉他旋律", grad:"linear-gradient(145deg,#ffd98f,#f0a84a)", notes:[523,587,659,784,659,587,523,440]},
@@ -12746,6 +13673,7 @@ function playTrackByName(name){
   playTrack(t||TRACKS[0]);
 }
 function playTrack(track){
+  if(typeof spotifyPauseForLocal==="function") spotifyPauseForLocal();
   stopMusic();
   playingTrack=track; S.musicTrack=track.name; save();
   if(!S.sound){ if(currentApp==="music") RENDERERS.music(); return; }
@@ -12781,7 +13709,9 @@ function stopMusic(){
 RENDERERS.music=function(){
   var body=panelBody("music"); panelFoot("music").innerHTML="";
   var current=playingTrack || TRACKS.filter(function(t){ return t.name===S.musicTrack; })[0] || TRACKS[0];
-  body.innerHTML='<div class="card" style="text-align:center">'
+  body.innerHTML=spotifyMusicHTML()
+    +'<div class="sec-title">本機合成曲</div>'
+    +'<div class="card" style="text-align:center">'
     +'<div class="gacha-ball" style="background:'+current.grad+';width:104px;height:104px;border-radius:30px">'+icon("music",44)+'</div>'
     +'<h3 style="margin:8px 0 2px;font-size:19px">'+esc(current.name)+'</h3>'
     +'<p class="muted" style="margin:0 0 13px">'+esc(current.desc)+(playingTrack?" · 播放中":"")+'</p>'
@@ -12790,7 +13720,7 @@ RENDERERS.music=function(){
       ? '<button type="button" class="btn" id="music-stop">'+icon("pause",18)+'暫停</button>'
       : '<button type="button" class="btn" id="music-play">'+icon("play",18)+'播放</button>')
     +'</div>'
-    +'<div class="sec-title">歌單</div>'
+    +'<div class="sec-title">本機歌單</div>'
     +TRACKS.map(function(t,i){
       var isPlaying=playingTrack&&playingTrack.name===t.name;
       return '<button type="button" class="track-row'+(isPlaying?" playing":"")+'" data-track="'+i+'">'
@@ -12809,6 +13739,7 @@ RENDERERS.music=function(){
     btn.addEventListener("click", function(){ playTrack(TRACKS[Number(btn.getAttribute("data-track"))]); });
   });
   bindBgmPanel(body);
+  bindSpotifyMusic(body);
 };
 </script>
 <script>
@@ -15599,9 +16530,13 @@ RENDERERS.saves=function(){
   $("#backup-export",body).addEventListener("click", function(){
     var copy=JSON.parse(JSON.stringify(S));
     (copy.apiProfiles||[]).forEach(function(pr){ pr.key=""; });
+    if(copy.spotify){
+      copy.spotify.accessToken=""; copy.spotify.refreshToken="";
+      copy.spotify.expiresAt=0;
+    }
     function finish(note){
       downloadTextFile("小手機備份.json", JSON.stringify(copy,null,2), "application/json;charset=utf-8");
-      toast("備份已匯出（不含 API Key）"+(note||""));
+      toast("備份已匯出（不含 API Key 與 Spotify 登入）"+(note||""));
     }
     /* chat-background photos and the font body live in IndexedDB;
        embed both in the backup file so they survive a move to
@@ -15650,6 +16585,14 @@ RENDERERS.saves=function(){
         if(!isRecord(data)) throw new Error("bad");
         var keepKeys={};
         (S.apiProfiles||[]).forEach(function(pr){ if(pr.key) keepKeys[pr.id]=pr.key; });
+        var keepSpotify=(S.spotify&&S.spotify.clientId)
+          ? {clientId:S.spotify.clientId,
+             accessToken:S.spotify.accessToken||"",
+             refreshToken:S.spotify.refreshToken||"",
+             expiresAt:S.spotify.expiresAt||0,
+             userName:S.spotify.userName||"",
+             product:S.spotify.product||""}
+          : null;
         var d=defaultState();
         for(var k in d){ if(data[k]!==undefined) S[k]=data[k]; }
         if(data.affection===undefined) S.affection={};
@@ -15677,6 +16620,17 @@ RENDERERS.saves=function(){
         if(data.chatBg===undefined) S.chatBg={global:null,per:{}};
         if(data.homeLayout===undefined) S.homeLayout=null;
         if(data.assocMemory===undefined) S.assocMemory=true;
+        if(keepSpotify&&S.spotify
+            &&S.spotify.clientId===keepSpotify.clientId
+            &&!S.spotify.accessToken&&!S.spotify.refreshToken){
+          S.spotify.accessToken=keepSpotify.accessToken;
+          S.spotify.refreshToken=keepSpotify.refreshToken;
+          S.spotify.expiresAt=keepSpotify.expiresAt;
+          if(!S.spotify.userName) S.spotify.userName=keepSpotify.userName;
+          if(!S.spotify.product) S.spotify.product=keepSpotify.product;
+        }
+        if(typeof spotifyDisconnectRuntime==="function")
+          spotifyDisconnectRuntime();
         if(typeof cancelFontPreview==="function") cancelFontPreview();
         if(typeof cancelLatinFontPreview==="function") cancelLatinFontPreview();
         normalizeApiProfiles();
@@ -16107,6 +17061,7 @@ RENDERERS.settings=function(){
     +'<button type="button" class="small-btn" data-open-app="themes">更換</button></div></div>'
 
     +bgmSettingsHTML()
+    +spotifySettingsHTML()
     +'<div class="sec-title">天氣</div>'
     +'<div class="card"><b>桌面天氣小組件顯示</b>'
     +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">劇本天氣是故事世界裡的天氣，會餵給 AI 敘事；即時天氣是現實世界「'+esc(realWxPlace().name)+'」的天氣（Open-Meteo，免金鑰），兩者分開、互不影響。即時天氣的地點在天氣 app 裡改，預設基隆。</p>'
@@ -16149,6 +17104,7 @@ RENDERERS.settings=function(){
   bindThresholdControls(body, null);
   bindProactiveSettings(body, function(){ RENDERERS.settings(); });
   bindBgmPanel(body);
+  bindSpotifySettings(body);
   function readApiFields(){
     return {
       name:$("#api-name",body).value.trim(),
@@ -16369,6 +17325,7 @@ RENDERERS.settings=function(){
     weiboView="feed"; weiboQuery=""; weiboCommentId=null; weiboDraft="";
     wbEditingBookId=null; wbEntryDraft=null; wbMsg=null; cardViewingId=null; toolboxMsg=null; checkSelectedId=null;
     stopMusic();
+    if(typeof spotifyResetRuntime==="function") spotifyResetRuntime();
     if(typeof bgmSyncFromState==="function") bgmSyncFromState();
     closeApp(); toast("已清除全部資料，回到剛開機的樣子");
   });
@@ -16391,6 +17348,7 @@ seedSocial();
 tickClock();
 renderHome();
 proactiveInit();
+if(typeof spotifyInit==="function") spotifyInit();
 </script>
 </body>
 </html>
