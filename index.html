@@ -323,6 +323,44 @@ body.has-device-status #home{padding-top:calc(var(--sat) + 14px)}
 #dock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:rgba(255,255,255,.34);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.45);border-radius:30px;padding:12px 10px 9px}
 #dock .app-icon{font-size:11.5px}
 #dock .tile{width:56px;height:56px}
+/* home folders + long-press organize mode, like a real phone:
+   icons wiggle, the dragged icon floats as a ghost, hovering the
+   middle of an icon offers to merge into a folder, hovering its
+   edge offers to insert beside it */
+#home .app-icon{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:relative}
+#home .app-icon .tile{transition:transform .18s,box-shadow .18s}
+.app-icon .tile.folder-tile{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:7px;align-content:center;background:rgba(255,255,255,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6)}
+.folder-mini{width:100%;aspect-ratio:1;border-radius:26%;display:flex;align-items:center;justify-content:center;color:#fff;overflow:hidden;position:relative}
+#home.editing .icon-grid .app-icon,#home.editing #folder-grid .app-icon{animation:homeWiggle .26s ease-in-out infinite alternate}
+#home.editing .icon-grid .app-icon:nth-child(2n),#home.editing #folder-grid .app-icon:nth-child(2n){animation-delay:-.13s}
+#home.editing .icon-grid .app-icon:nth-child(3n),#home.editing #folder-grid .app-icon:nth-child(3n){animation-delay:-.07s}
+@keyframes homeWiggle{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+@media (prefers-reduced-motion:reduce){#home.editing .icon-grid .app-icon,#home.editing #folder-grid .app-icon{animation:none}}
+#home .app-icon.drag-source{opacity:.22;animation:none}
+#home .app-icon.drop-merge .tile{transform:scale(1.2);box-shadow:0 0 0 3px rgba(255,255,255,.95),0 10px 22px rgba(70,40,110,.4)}
+#home .app-icon.drop-before::before,#home .app-icon.drop-after::after{content:"";position:absolute;top:4px;bottom:22px;width:4px;border-radius:99px;background:#fff;box-shadow:0 0 0 1.5px rgba(139,107,184,.65),0 2px 8px rgba(70,40,110,.45);z-index:3}
+#home .app-icon.drop-before::before{left:-6px}
+#home .app-icon.drop-after::after{right:-6px}
+.drag-ghost{position:fixed;z-index:95;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:12.5px;font-weight:600;filter:drop-shadow(0 14px 22px rgba(50,25,85,.45))}
+.drag-ghost .tile{width:60px;height:60px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#fff;position:relative}
+.drag-ghost .app-label{text-shadow:0 1px 6px rgba(60,30,90,.8)}
+#home-edit-bar{position:absolute;bottom:calc(108px + var(--sab-eff));left:16px;right:16px;-webkit-user-select:none;user-select:none;z-index:8;display:flex;align-items:center;gap:10px;background:rgba(56,41,74,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:7px 8px 7px 16px;color:#fff;font-size:12.5px;font-weight:600}
+#home-edit-bar span{flex:1;min-width:0;line-height:1.45}
+#home-edit-done{flex:0 0 auto;min-height:38px;padding:0 18px;border-radius:99px;background:#fff;color:#6d4b9e;font-size:14px;font-weight:800}
+#home-edit-bar[hidden],#folder-overlay[hidden]{display:none!important}
+#folder-overlay{position:absolute;inset:0;z-index:9;background:rgba(56,36,82,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:22px 18px calc(22px + var(--sab-eff))}
+#folder-sheet{width:100%;max-width:360px;max-height:100%;overflow-y:auto;background:rgba(255,255,255,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.7);border-radius:32px;padding:18px 18px 14px;box-shadow:0 24px 50px rgba(50,25,85,.35);color:#43304f}
+#folder-name{width:100%;border:0;background:transparent;text-align:center;font-size:19px;font-weight:800;color:#43304f;padding:4px 8px;outline:none;border-radius:12px}
+#folder-name:focus{background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1.5px #c9a7eb}
+#folder-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;margin-top:14px}
+#folder-grid .app-icon{color:#43304f;text-shadow:none}
+#folder-hint{margin:14px 2px 2px;text-align:center;font-size:12px;line-height:1.6;color:#7a6a8d}
+body[data-retro] #home-edit-bar,body[data-retro] #folder-sheet{background:var(--r-panel);color:var(--r-ink);border:2px solid var(--r-ink);border-radius:0;box-shadow:4px 4px 0 rgba(0,0,0,.4);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-retro] #home-edit-done{background:var(--r-accent);color:var(--r-accent-ink);border:2px solid var(--r-ink);border-radius:0}
+body[data-retro] #folder-name{color:var(--r-ink)}
+body[data-retro] #folder-grid .app-icon{color:var(--r-ink)}
+body[data-retro] #folder-hint{color:var(--r-muted)}
+body[data-retro] .folder-mini{border-radius:0}
 
 /* app panels */
 .app-panel{position:absolute;inset:0;z-index:25;background:#faf6ff;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .4s cubic-bezier(.3,.85,.3,1);visibility:hidden}
@@ -1404,6 +1442,17 @@ body[data-retro="pink"] .retro-swatch,body[data-retro="pink"] input[type=color]{
     </div></div>
     <div id="dots"></div>
     <div id="dock"></div>
+    <div id="home-edit-bar" hidden>
+      <span>拖曳調整順序，疊到另一個 app 上建資料夾，拖到螢幕邊緣翻頁</span>
+      <button type="button" id="home-edit-done">完成</button>
+    </div>
+    <div id="folder-overlay" hidden>
+      <div id="folder-sheet" role="dialog" aria-label="資料夾">
+        <input type="text" id="folder-name" maxlength="24" aria-label="資料夾名稱" autocomplete="off">
+        <div id="folder-grid"></div>
+        <p id="folder-hint"></p>
+      </div>
+    </div>
   </div>
 
   <div id="panels"></div>
@@ -1658,7 +1707,8 @@ var ICONS = {
   snow:'<path d="M7 14h10.5a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.6 7 3.8 3.8 0 0 0 7 14z"/><path d="M8.5 17.5h.01M12.5 19.5h.01M16.5 17.5h.01M10.5 21h.01M14.5 21h.01"/>',
   fog:'<path d="M7 13h10.5a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.6 6 3.8 3.8 0 0 0 7 13z"/><path d="M5 17h14M7 20.5h10"/>',
   calendar:'<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 17.5h.01M12 17.5h.01"/>',
-  wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 8h13a3 3 0 0 1 3 3v2h-4.5a2.5 2.5 0 0 1 0-5H20"/><path d="M16.8 13.5h.01"/>'
+  wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 8h13a3 3 0 0 1 3 3v2h-4.5a2.5 2.5 0 0 1 0-5H20"/><path d="M16.8 13.5h.01"/>',
+  worldbook:'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h14"/><circle cx="12.5" cy="9" r="3.4"/><path d="M9.1 9h6.8M12.5 5.6c1.6 2.2 1.6 4.6 0 6.8-1.6-2.2-1.6-4.6 0-6.8z"/>'
 };
 function brainIconSVG(size){
   /* 故事寶盒: a soft pink brain, filled so it reads at tile size */
@@ -1696,6 +1746,7 @@ function defaultState(){
     showThink:true, thinkOpen:false,
     assocMemory:true,
     wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
+    homeLayout:null,
     retroTheme:"", retroColors:{window:{},terminal:{},pink:{}},
     fontChoice:"default", customFont:null,
     latinFontChoice:"follow", customLatinFont:null,
@@ -1851,7 +1902,66 @@ function cleanChatBg(v){
   }
   return null;
 }
+/* desktop layout: two fixed pages of items, each item an app or a
+   folder of apps. Saved in S (localStorage + backup). Anything
+   missing (a newly added app, an old save) is appended to page 2,
+   duplicates and unknown ids are dropped, a folder left with one
+   app dissolves back into that app. */
+var DESKTOP_APP_IDS=["mainline","messages","wechat","weibo","phone","games","music","homeapp",
+"free","outing","checkphone","memory","weather","calendar","wallet","toolbox","worldbook","themes","saves","settings"];
+var HOME_PAGE_CAPS=[8,16];
+function defaultHomeLayout(){
+  function items(ids){ return ids.map(function(id){ return {t:"app",id:id}; }); }
+  return {pages:[
+    items(["mainline","messages","wechat","weibo","phone","games","music","homeapp"]),
+    items(["free","outing","checkphone","memory","weather","calendar","wallet","toolbox","worldbook","themes","saves","settings"])
+  ]};
+}
+function normalizeHomeLayout(){
+  var raw=S.homeLayout, seen={}, folderIds={}, pages=[[],[]];
+  if(!raw||!Array.isArray(raw.pages)
+      ||!raw.pages.some(function(pg){ return Array.isArray(pg)&&pg.length; })){
+    S.homeLayout=defaultHomeLayout();
+    return;
+  }
+  var rawPages=(raw&&Array.isArray(raw.pages))?raw.pages:[];
+  for(var p=0;p<2;p++){
+    var list=Array.isArray(rawPages[p])?rawPages[p]:[];
+    list.forEach(function(item){
+      if(!item||typeof item!=="object") return;
+      if(item.t==="app"){
+        if(DESKTOP_APP_IDS.indexOf(item.id)>=0&&!seen[item.id]){
+          seen[item.id]=1; pages[p].push({t:"app",id:item.id});
+        }
+      }else if(item.t==="folder"&&typeof item.id==="string"
+          &&/^[A-Za-z0-9_-]+$/.test(item.id)&&!folderIds[item.id]&&Array.isArray(item.apps)){
+        var apps=[];
+        item.apps.forEach(function(id){
+          if(apps.length<24&&DESKTOP_APP_IDS.indexOf(id)>=0&&!seen[id]){
+            seen[id]=1; apps.push(id);
+          }
+        });
+        if(apps.length>=2){
+          folderIds[item.id]=1;
+          pages[p].push({t:"folder",id:item.id,
+            name:cleanStr(item.name,24).trim()||"資料夾",apps:apps});
+        }else if(apps.length===1){
+          pages[p].push({t:"app",id:apps[0]});
+        }
+      }
+    });
+  }
+  DESKTOP_APP_IDS.forEach(function(id){
+    if(seen[id]) return;
+    seen[id]=1;
+    var target=pages[1].length<HOME_PAGE_CAPS[1]?1
+      :(pages[0].length<HOME_PAGE_CAPS[0]?0:1);
+    pages[target].push({t:"app",id:id});
+  });
+  S.homeLayout={pages:pages};
+}
 function normalizeExtraState(){
+  normalizeHomeLayout();
   if(!Array.isArray(S.extraContacts)) S.extraContacts=[];
   S.extraContacts=S.extraContacts.filter(function(c){
     return c && typeof c==="object" && cleanStr(c.name,40).trim() && typeof c.id==="string" && /^[A-Za-z0-9_-]+$/.test(c.id);
@@ -2529,7 +2639,7 @@ function parseCharacterCardData(data){
 function worldBookSelectHTML(kind, scriptKey){
   var books=S.worldBooks||[];
   if(!books.length)
-    return '<span class="muted" style="flex:1;min-width:0;line-height:1.6">還沒有世界書，去工具箱新增／導入一本，就會自動掛上；沒有書也能照常開玩。</span>';
+    return '<span class="muted" style="flex:1;min-width:0;line-height:1.6">還沒有世界書，新增／導入一本就會自動掛上；沒有書也能照常開玩。</span>';
   var globalBook=globalWorldBook();
   var opts="";
   if(kind==="global"){
@@ -2565,7 +2675,7 @@ function bindWorldBookSelects(root, after){
       else S.scriptWorldBooks[key]=sel.value;
       save();
       var b=effectiveWorldBook(key);
-      toast(b?"這個劇本的世界書：《"+b.name+"》":"還沒有世界書，去工具箱新增一本吧");
+      toast(b?"這個劇本的世界書：《"+b.name+"》":"還沒有世界書，去「世界書」app 新增一本吧");
       if(after) after();
     });
   });
@@ -4792,6 +4902,7 @@ homeapp:{name:"家園", icon:"home", grad:"linear-gradient(145deg,#ffd98f,#f0a84
 free:{name:"自由文遊", icon:"sparkles", grad:"linear-gradient(145deg,#a8c8f5,#6a7fd7)"},
 memory:{name:"故事寶盒", icon:"memory", grad:"linear-gradient(145deg,#f5b8d9,#b85aa8)"},
 toolbox:{name:"工具箱", icon:"wrench", grad:"linear-gradient(145deg,#b8d9a8,#6aa84f)"},
+worldbook:{name:"世界書", icon:"worldbook", grad:"linear-gradient(145deg,#8fd8c8,#2e9e8f)"},
 themes:{name:"主題工坊", icon:"palette", grad:"linear-gradient(145deg,#f5d98f,#e08a4a)"},
 saves:{name:"存檔", icon:"save", grad:"linear-gradient(145deg,#a8d8f5,#4a7fd7)"},
 settings:{name:"設定", icon:"gear", grad:"linear-gradient(145deg,#c9c9d9,#7a7a99)"},
@@ -4800,12 +4911,9 @@ calendar:{name:"行事曆", icon:"calendar", grad:"linear-gradient(145deg,#ff9ec
 wallet:{name:"錢包", icon:"wallet", grad:"linear-gradient(145deg,#f6c453,#e08a4a)"},
 devstatus:{name:"開發者狀態", icon:"activity", grad:"linear-gradient(145deg,#4a3a5e,#241a2e)"}
 };
-var HOME_PAGES = [
-["mainline","messages","wechat","weibo","phone","games","music","homeapp"],
-["free","outing","checkphone","memory","weather","calendar","wallet","toolbox","themes","saves","settings"]
-];
 var DOCK = ["messages","mainline","music","memory"];
 var currentApp=null, unlocked=false, homePage=0;
+var homeEdit=false, openFolderId=null;
 
 /* ---------- customizable app icons ----------
    A style pack recolors every tile; a per-app override (photo, glyph
@@ -4826,7 +4934,7 @@ var ICON_GRADS=[
 {id:"brown",css:"linear-gradient(145deg,#d9b894,#8a5a33)"},{id:"gray",css:"linear-gradient(145deg,#c9c9d9,#6e6e85)"},
 {id:"black",css:"linear-gradient(145deg,#4a4a55,#17171d)"},{id:"cream",css:"linear-gradient(145deg,#fff3e2,#f0c98f)",fg:"#8a5a2b"}
 ];
-var ICON_GLYPHS=["book","message","wechat","weibo","phone","game","compass","music","home","palette","sparkles","memory","heart","moon","sun","star","coffee","leaf","store","bell","key","search","find","flame","user","camera","wrench","save","gear","send","cloud","rain","storm","snow","fog","calendar","wallet"];
+var ICON_GLYPHS=["book","message","wechat","weibo","phone","game","compass","music","home","palette","sparkles","memory","heart","moon","sun","star","coffee","leaf","store","bell","key","search","find","flame","user","camera","wrench","save","gear","send","cloud","rain","storm","snow","fog","calendar","wallet","worldbook"];
 ICONS.star='<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>';
 ICONS.activity='<polyline points=\"3 12 8 12 11 5 14 19 17 12 21 12\"/>';
 function iconConfig(id){ return (S.customIcons&&S.customIcons[id])||{}; }
@@ -4849,11 +4957,24 @@ function tilePreviewHTML(id,size){
 return '<span class="tile-preview" style="'+iconTileStyle(id)+'">'+iconTileInner(id,size||27)+'</span>';
 }
 
-function appIconHTML(id){
+function appIconHTML(id, attrs){
 var a=APPS[id];
 var badge = (id==="messages"||id==="wechat") && totalUnread()>0? '<span class="badge">'+totalUnread()+'</span>': "";
-return '<button type="button" class="app-icon" data-open-app="'+id+'" aria-label="打開'+a.name+'">'
+return '<button type="button" class="app-icon" data-open-app="'+id+'"'+(attrs||"")+' aria-label="打開'+a.name+'">'
 +'<span class="tile" style="'+iconTileStyle(id)+'">'+iconTileInner(id,29)+badge+'</span><span class="app-label">'+a.name+'</span></button>';
+}
+function homeItemHTML(item, pageIdx, idx){
+var attrs=' data-home-item data-page-idx="'+pageIdx+'" data-item-idx="'+idx+'"';
+if(item.t==="app") return appIconHTML(item.id, attrs+' data-app-id="'+item.id+'"');
+var minis=item.apps.slice(0,9).map(function(id){
+return '<span class="folder-mini" style="'+iconTileStyle(id)+'">'+iconTileInner(id,11)+'</span>';
+}).join("");
+var badge=(item.apps.indexOf("messages")>=0||item.apps.indexOf("wechat")>=0)
+  && totalUnread()>0? '<span class="badge">'+totalUnread()+'</span>': "";
+return '<button type="button" class="app-icon"'+attrs+' data-folder-id="'+item.id+'"'
++' aria-label="打開資料夾 '+esc(item.name)+'，'+item.apps.length+' 個 app">'
++'<span class="tile folder-tile">'+minis+badge+'</span>'
++'<span class="app-label">'+esc(item.name)+'</span></button>';
 }
 function applyHomePage(animate){
 var pages=$("#pages");
@@ -4862,18 +4983,20 @@ pages.style.transform = "translateX(-"+(homePage*100)+"%)";
 $$("#dots button").forEach(function(dot,i){ dot.classList.toggle("on", i===homePage); });
 }
 function goHomePage(i){
-homePage = clamp(i, 0, HOME_PAGES.length-1);
+homePage = clamp(i, 0, S.homeLayout.pages.length-1);
 applyHomePage(true);
 }
 function renderHome(){
 /* page shells (clock/widgets) are static; only the icon grids refill,
    so a re-render never tears down the page you are looking at */
-HOME_PAGES.forEach(function(page,i){
+S.homeLayout.pages.forEach(function(page,i){
 var grid=$('[data-home-grid="'+i+'"]');
-if(grid) grid.innerHTML = page.map(appIconHTML).join("");
+if(grid) grid.innerHTML = page.map(function(item,idx){
+return homeItemHTML(item,i,idx);
+}).join("");
 });
-$("#dock").innerHTML = DOCK.map(appIconHTML).join("");
-$("#dots").innerHTML = HOME_PAGES.map(function(_,i){
+$("#dock").innerHTML = DOCK.map(function(id){ return appIconHTML(id); }).join("");
+$("#dots").innerHTML = S.homeLayout.pages.map(function(_,i){
 return '<button type="button" data-page="'+i+'" class="'+(i===homePage?"on":"")+'" aria-label="桌面第 '+(i+1)+' 頁"><i></i></button>';
 }).join("");
 applyHomePage(false);
@@ -4883,6 +5006,382 @@ if(typeof refreshWeatherWidget==="function") refreshWeatherWidget();
 function refreshBadges(){
 if(unlocked) renderHome();
 }
+/* ---------- home organize: long-press, drag, folders ----------
+   Long-press a desktop icon (or an app inside a folder) to enter
+   organize mode and pick it up in the same gesture. Dragging onto
+   the middle of an app merges into a folder, onto a folder drops
+   inside, beside an icon inserts there, and holding at the screen
+   edge flips the page mid-drag. Apps drag out of an open folder
+   back to the desktop; a folder left with one app dissolves.
+   The dock stays fixed. Layout persists in S.homeLayout. */
+var homeDrag=null, homePress=null, homeSuppressClickUntil=0, homeDragEndedAt=0;
+function folderById(id){
+var found=null;
+S.homeLayout.pages.forEach(function(page){ page.forEach(function(it){
+if(it.t==="folder"&&it.id===id) found=it;
+});});
+return found;
+}
+function folderLocation(id){
+for(var p=0;p<S.homeLayout.pages.length;p++){
+var page=S.homeLayout.pages[p];
+for(var i=0;i<page.length;i++)
+if(page[i].t==="folder"&&page[i].id===id) return {page:p,idx:i,item:page[i]};
+}
+return null;
+}
+function enterHomeEdit(){
+if(homeEdit) return;
+homeEdit=true;
+$("#home").classList.add("editing");
+$("#home-edit-bar").hidden=false;
+}
+function exitHomeEdit(){
+homeEdit=false;
+$("#home").classList.remove("editing");
+$("#home-edit-bar").hidden=true;
+closeFolder();
+}
+function openFolder(id){
+if(!folderById(id)) return;
+openFolderId=id;
+renderFolder();
+$("#folder-overlay").hidden=false;
+}
+function closeFolder(){
+openFolderId=null;
+var o=$("#folder-overlay");
+if(o) o.hidden=true;
+}
+function renderFolder(){
+var f=folderById(openFolderId);
+if(!f){ closeFolder(); return; }
+var nameEl=$("#folder-name");
+if(document.activeElement!==nameEl) nameEl.value=f.name;
+$("#folder-grid").innerHTML=f.apps.map(function(id,idx){
+return appIconHTML(id,' data-folder-app data-folder-idx="'+idx+'" data-app-id="'+id+'"');
+}).join("");
+$("#folder-hint").textContent=homeEdit
+?"拖曳調整順序；把 app 拖出資料夾就能移回桌面。點名稱可以改名。"
+:"點 app 直接打開；點名稱可以改名。長按桌面圖標可以整理桌面、建資料夾。";
+}
+function clearDropMarks(){
+$$("#home .drop-merge,#home .drop-before,#home .drop-after").forEach(function(el){
+el.classList.remove("drop-merge","drop-before","drop-after");
+});
+}
+function markDrop(drop){
+if(drop&&drop.el) drop.el.classList.add(drop.markClass||"drop-merge");
+}
+function insertDrop(page, idx, els){
+var src=homeDrag.src, items=S.homeLayout.pages[page];
+if(src.kind==="page"&&src.page===page&&(idx===src.idx||idx===src.idx+1)) return null;
+var delta=0;
+if(src.kind==="page"&&src.page!==page) delta=1;
+if(src.kind==="folder"){
+var loc=folderLocation(src.folderId);
+delta=(loc&&loc.page===page&&loc.item.apps.length===2)?0:1;
+}
+if(items.length+delta>HOME_PAGE_CAPS[page]) return {type:"full",page:page};
+var markEl=null, markClass=null;
+if(idx<els.length){ markEl=els[idx]; markClass="drop-before"; }
+else if(els.length){ markEl=els[els.length-1]; markClass="drop-after"; }
+return {type:"insert",page:page,idx:idx,el:markEl,markClass:markClass};
+}
+function desktopDrop(x,y){
+var page=homePage, items=S.homeLayout.pages[page];
+var grid=$('[data-home-grid="'+page+'"]');
+if(!grid) return null;
+var els=$$("[data-home-item]",grid), src=homeDrag.src, i, r;
+for(i=0;i<els.length;i++){
+r=els[i].getBoundingClientRect();
+if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){
+var item=items[i];
+if(src.kind==="page"&&src.page===page&&src.idx===i) return null;
+var tr=els[i].querySelector(".tile").getBoundingClientRect();
+var mergeZone=x>tr.left+tr.width*.24&&x<tr.right-tr.width*.24
+&&y>tr.top+tr.height*.24&&y<tr.bottom-tr.height*.24;
+var srcAppId=src.kind==="folder"?src.appId:(src.item.t==="app"?src.item.id:null);
+if(mergeZone&&srcAppId){
+if(item.t==="folder"){
+if(src.kind==="folder"&&src.folderId===item.id) return null;
+return {type:"into-folder",folderId:item.id,el:els[i]};
+}
+return {type:"make-folder",page:page,targetAppId:item.id,el:els[i]};
+}
+return insertDrop(page, i+(x>r.left+r.width/2?1:0), els);
+}
+}
+var gr=grid.getBoundingClientRect(), wr=$("#pages-wrap").getBoundingClientRect();
+if(x>=gr.left&&x<=gr.right&&y>=gr.top&&y<=wr.bottom){
+var col=clamp(Math.floor((x-gr.left)/(gr.width/4)),0,3);
+var rowH=els.length?els[0].getBoundingClientRect().height+18:102;
+var row=Math.max(0,Math.floor((y-gr.top)/rowH));
+return insertDrop(page, Math.min(row*4+col,items.length), els);
+}
+return null;
+}
+function folderInsertDrop(x,y){
+var f=folderById(openFolderId);
+if(!f) return null;
+var grid=$("#folder-grid"), els=$$("[data-folder-app]",grid), src=homeDrag.src, i, r;
+for(i=0;i<els.length;i++){
+r=els[i].getBoundingClientRect();
+if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){
+var idx=i+(x>r.left+r.width/2?1:0);
+if(idx===src.idx||idx===src.idx+1) return null;
+return {type:"folder-insert",folderId:openFolderId,idx:idx,
+el:idx<els.length?els[idx]:els[els.length-1],
+markClass:idx<els.length?"drop-before":"drop-after"};
+}
+}
+var gr=grid.getBoundingClientRect();
+if(x>=gr.left&&x<=gr.right&&y>=gr.top&&y<=gr.bottom+30){
+var col=clamp(Math.floor((x-gr.left)/(gr.width/4)),0,3);
+var rowH=els.length?els[0].getBoundingClientRect().height+18:102;
+var row=Math.max(0,Math.floor((y-gr.top)/rowH));
+var idx2=Math.min(row*4+col,f.apps.length);
+if(idx2===src.idx||idx2===src.idx+1) return null;
+return {type:"folder-insert",folderId:openFolderId,idx:idx2,
+el:idx2<els.length?els[idx2]:(els.length?els[els.length-1]:null),
+markClass:idx2<els.length?"drop-before":"drop-after"};
+}
+return null;
+}
+function cancelEdgeFlip(){
+if(homeDrag&&homeDrag.edgeTimer){ clearTimeout(homeDrag.edgeTimer); homeDrag.edgeTimer=null; homeDrag.edgeDir=0; }
+}
+function scheduleEdgeFlip(dir){
+if(homeDrag.edgeDir===dir&&homeDrag.edgeTimer) return;
+cancelEdgeFlip();
+homeDrag.edgeDir=dir;
+homeDrag.edgeTimer=setTimeout(function(){
+if(!homeDrag) return;
+homeDrag.edgeTimer=null; homeDrag.edgeDir=0;
+goHomePage(homePage+dir);
+updateDropTarget(homeDrag.x,homeDrag.y);
+},450);
+}
+function updateDropTarget(x,y){
+clearDropMarks();
+var drop=null;
+if(openFolderId&&!$("#folder-overlay").hidden){
+var sheet=$("#folder-sheet").getBoundingClientRect();
+var inside=x>=sheet.left-6&&x<=sheet.right+6&&y>=sheet.top-6&&y<=sheet.bottom+6;
+if(inside){
+cancelEdgeFlip();
+if(homeDrag.src.kind==="folder") drop=folderInsertDrop(x,y);
+homeDrag.drop=drop; markDrop(drop);
+return;
+}
+if(homeDrag.src.kind==="folder") closeFolder();
+else{ homeDrag.drop=null; return; }
+}
+var hr=$("#home").getBoundingClientRect(), dir=0;
+if(x<hr.left+30&&homePage>0) dir=-1;
+else if(x>hr.right-30&&homePage<S.homeLayout.pages.length-1) dir=1;
+if(dir) scheduleEdgeFlip(dir); else cancelEdgeFlip();
+drop=desktopDrop(x,y);
+homeDrag.drop=drop; markDrop(drop);
+}
+function positionGhost(x,y){
+homeDrag.ghost.style.left=(x-homeDrag.offX)+"px";
+homeDrag.ghost.style.top=(y-homeDrag.offY)+"px";
+}
+function beginDrag(x,y){
+var press=homePress;
+if(!press) return;
+homePress=null;
+clearTimeout(press.timer);
+var rect=press.el.getBoundingClientRect();
+var ghost=document.createElement("div");
+ghost.className="drag-ghost";
+ghost.innerHTML=press.el.innerHTML;
+ghost.style.width=rect.width+"px";
+document.body.appendChild(ghost);
+press.el.classList.add("drag-source");
+homeDrag={src:press.src,el:press.el,ghost:ghost,
+offX:x-rect.left,offY:y-rect.top,drop:null,edgeTimer:null,edgeDir:0,x:x,y:y};
+positionGhost(x,y);
+updateDropTarget(x,y);
+}
+function applyDrop(src,drop){
+var pages=S.homeLayout.pages;
+var srcAppId=src.kind==="folder"?src.appId:(src.item.t==="app"?src.item.id:null);
+function removeFromFolder(){
+var loc=folderLocation(src.folderId);
+if(!loc) return;
+loc.item.apps=loc.item.apps.filter(function(id){ return id!==src.appId; });
+if(loc.item.apps.length===1) pages[loc.page][loc.idx]={t:"app",id:loc.item.apps[0]};
+else if(loc.item.apps.length===0) pages[loc.page].splice(loc.idx,1);
+}
+if(drop.type==="insert"){
+if(src.kind==="page"){
+var item=pages[src.page].splice(src.idx,1)[0];
+var idx=drop.idx;
+if(src.page===drop.page&&src.idx<idx) idx--;
+pages[drop.page].splice(idx,0,item);
+}else{
+removeFromFolder();
+pages[drop.page].splice(drop.idx,0,{t:"app",id:src.appId});
+}
+}else if(drop.type==="make-folder"){
+if(src.kind==="page") pages[src.page].splice(src.idx,1);
+else removeFromFolder();
+for(var p=0;p<pages.length;p++){
+var done=false;
+for(var i=0;i<pages[p].length;i++){
+if(pages[p][i].t==="app"&&pages[p][i].id===drop.targetAppId){
+pages[p][i]={t:"folder",id:uid("folder"),name:"資料夾",
+apps:[drop.targetAppId,srcAppId]};
+done=true; break;
+}
+}
+if(done) break;
+}
+toast("已建立資料夾，點開可以改名");
+}else if(drop.type==="into-folder"){
+if(src.kind==="page") pages[src.page].splice(src.idx,1);
+else removeFromFolder();
+var f=folderById(drop.folderId);
+if(f&&f.apps.indexOf(srcAppId)<0) f.apps.push(srcAppId);
+}else if(drop.type==="folder-insert"){
+var f2=folderById(drop.folderId);
+if(f2){
+var cur=f2.apps.indexOf(src.appId);
+if(cur>=0){
+f2.apps.splice(cur,1);
+var idx2=drop.idx;
+if(cur<idx2) idx2--;
+f2.apps.splice(idx2,0,src.appId);
+}
+}
+}
+normalizeHomeLayout();
+save();
+renderHome();
+if(openFolderId) renderFolder();
+}
+function endDrag(cancelled){
+var drag=homeDrag;
+if(!drag) return;
+homeDrag=null;
+if(drag.edgeTimer) clearTimeout(drag.edgeTimer);
+drag.ghost.remove();
+drag.el.classList.remove("drag-source");
+clearDropMarks();
+homeSuppressClickUntil=Date.now()+400;
+homeDragEndedAt=Date.now();
+if(cancelled||!drag.drop){
+if(openFolderId) renderFolder();
+return;
+}
+if(drag.drop.type==="full"){
+toast("這一頁滿了，先把一個 app 拖走，或疊到另一個 app 上建資料夾");
+return;
+}
+applyDrop(drag.src,drag.drop);
+}
+function startHomePress(e,src,el,immediate){
+homePress={src:src,el:el,sx:e.clientX,sy:e.clientY,timer:null,ready:immediate};
+if(!immediate){
+homePress.timer=setTimeout(function(){
+if(!homePress) return;
+enterHomeEdit();
+if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(err){} }
+beginDrag(homePress.sx,homePress.sy);
+},480);
+}
+}
+$("#home").addEventListener("pointerdown",function(e){
+if(e.button!==undefined&&e.button!==0) return;
+homeSuppressClickUntil=0;
+if(homeDrag) return;
+var folderAppEl=e.target.closest?e.target.closest("[data-folder-app]"):null;
+if(folderAppEl&&openFolderId){
+startHomePress(e,{kind:"folder",folderId:openFolderId,
+idx:Number(folderAppEl.getAttribute("data-folder-idx")),
+appId:folderAppEl.getAttribute("data-app-id")},folderAppEl,homeEdit);
+return;
+}
+var itemEl=e.target.closest?e.target.closest("[data-home-item]"):null;
+if(itemEl){
+var page=Number(itemEl.getAttribute("data-page-idx"));
+var idx=Number(itemEl.getAttribute("data-item-idx"));
+var item=S.homeLayout.pages[page]&&S.homeLayout.pages[page][idx];
+if(item) startHomePress(e,{kind:"page",page:page,idx:idx,item:item},itemEl,homeEdit);
+}
+});
+window.addEventListener("pointermove",function(e){
+if(homeDrag){
+homeDrag.x=e.clientX; homeDrag.y=e.clientY;
+positionGhost(e.clientX,e.clientY);
+updateDropTarget(e.clientX,e.clientY);
+return;
+}
+if(homePress){
+var dx=e.clientX-homePress.sx, dy=e.clientY-homePress.sy;
+if(!homePress.ready){
+if(Math.hypot(dx,dy)>11){ clearTimeout(homePress.timer); homePress=null; }
+}else if(Math.hypot(dx,dy)>7){
+beginDrag(e.clientX,e.clientY);
+if(homeDrag){ homeDrag.x=e.clientX; homeDrag.y=e.clientY; positionGhost(e.clientX,e.clientY); updateDropTarget(e.clientX,e.clientY); }
+}
+}
+});
+window.addEventListener("pointerup",function(){
+if(homeDrag){ endDrag(false); return; }
+if(homePress){ clearTimeout(homePress.timer); homePress=null; }
+});
+window.addEventListener("pointercancel",function(){
+if(homeDrag){ endDrag(true); return; }
+if(homePress){ clearTimeout(homePress.timer); homePress=null; }
+});
+$("#home").addEventListener("contextmenu",function(e){
+if(e.target.closest&&e.target.closest("[data-home-item],[data-folder-app]"))
+e.preventDefault();
+});
+$("#home").addEventListener("click",function(e){
+if(Date.now()<homeSuppressClickUntil){
+e.preventDefault(); e.stopPropagation(); homeSuppressClickUntil=0; return;
+}
+if(e.target.closest&&e.target.closest("#folder-overlay")){
+if(e.target.id==="folder-overlay"){ closeFolder(); e.preventDefault(); e.stopPropagation(); return; }
+if(homeEdit&&e.target.closest("[data-folder-app]")){
+e.preventDefault(); e.stopPropagation();
+}
+return;
+}
+var folderEl=e.target.closest?e.target.closest("[data-folder-id]"):null;
+if(folderEl){
+openFolder(folderEl.getAttribute("data-folder-id"));
+e.preventDefault(); e.stopPropagation(); return;
+}
+if(homeEdit){
+if(e.target.closest&&e.target.closest("#home-edit-done,#dots")) return;
+if(e.target.closest&&e.target.closest("[data-home-item],#dock,.widget,.stack-dots")){
+e.preventDefault(); e.stopPropagation(); return;
+}
+if(e.target.closest&&e.target.closest("#pages-wrap")) exitHomeEdit();
+}
+},true);
+$("#home-edit-done").addEventListener("click",function(){ exitHomeEdit(); });
+$("#folder-name").addEventListener("change",function(){
+var f=folderById(openFolderId);
+if(!f) return;
+f.name=this.value.trim().slice(0,24)||"資料夾";
+this.value=f.name;
+save(); renderHome();
+});
+$("#folder-name").addEventListener("keydown",function(e){
+if(e.key==="Enter") this.blur();
+});
+document.addEventListener("keydown",function(e){
+if(e.key!=="Escape") return;
+if(openFolderId) closeFolder();
+else if(homeEdit) exitHomeEdit();
+});
+
 var CHAR_STATUSES = ["在窗邊看月亮，等你開新劇本。","剛把存檔整理好，隨時可以繼續。","哼著歌，在故事寶盒裡擦灰塵。","抱著熱可可，說今天適合推進主線。"];
 function refreshCharWidget(){
 $("#char-name").textContent = assistantName();
@@ -4998,6 +5497,7 @@ function syncBackdrop(){
 }
 function openApp(id){
 if(!APPS[id]) return;
+if(homeEdit||openFolderId) exitHomeEdit();
 if(id!=="devstatus"&&typeof stopDevTimer==="function") stopDevTimer();
 if(currentApp==="themes"&&id!=="themes"&&typeof cancelFontPreview==="function") cancelFontPreview();
 if(currentApp==="themes"&&id!=="themes"&&typeof cancelLatinFontPreview==="function") cancelLatinFontPreview();
@@ -5168,6 +5668,7 @@ pages.classList.remove("snapping");
 });
 wrap.addEventListener("pointermove", function(e){
 if(sx===null) return;
+if(homeDrag||Date.now()-homeDragEndedAt<80) return;
 dx=e.clientX-sx;
 var dy=e.clientY-sy;
 if(Math.abs(dx)<4 && Math.abs(dy)<4) return;
@@ -5183,11 +5684,17 @@ if(Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy)){ try{ wrap.setPointerCapture(e.
 wrap.classList.add("dragging");
 /* rubber-band resistance past the first / last page */
 var shown=dx;
-if((homePage===0 && dx>0) || (homePage===HOME_PAGES.length-1 && dx<0)) shown=dx*0.32;
+if((homePage===0 && dx>0) || (homePage===S.homeLayout.pages.length-1 && dx<0)) shown=dx*0.32;
 pages.style.transform="translateX(calc(-"+(homePage*100)+"% + "+shown+"px))";
 });
 function endSwipe(cancelled){
 if(sx===null) return;
+if(homeDrag||Date.now()-homeDragEndedAt<80){
+sx=null; sy=null; dx=0; vertical=false;
+wrap.classList.remove("dragging");
+goHomePage(homePage);
+return;
+}
 var width=wrap.clientWidth||1;
 var dt=Math.max(1, Date.now()-startT);
 var velocity=dx/dt; /* px per ms */
@@ -5291,7 +5798,7 @@ $$("[data-icon]").forEach(function(el){ el.innerHTML=icon(el.getAttribute("data-
 "use strict";
 /* ---------- script actions -> other apps ---------- */
 var APP_ALIASES = {"通訊":"messages","訊息":"messages","電話":"phone","音樂":"music","聽歌":"music","家園":"homeapp",
-"主線":"mainline","工具箱":"toolbox","世界書":"toolbox","角色卡":"toolbox","設定":"settings","記憶":"memory","故事寶盒":"memory","記憶宮殿":"memory","外出":"outing",
+"主線":"mainline","工具箱":"toolbox","世界書":"worldbook","角色卡":"toolbox","設定":"settings","記憶":"memory","故事寶盒":"memory","記憶宮殿":"memory","外出":"outing",
 "遊戲大廳":"games","查手機":"checkphone","主題工坊":"themes","存檔":"saves","自由文遊":"free",
 "微信":"wechat","朋友圈":"wechat","微博":"weibo","熱搜":"weibo","天氣":"weather","行事曆":"calendar","日曆":"calendar","錢包":"wallet"};
 function runActions(actions, context){
@@ -6575,7 +7082,7 @@ body.innerHTML=
 +esc(formatMoney(ensureWallet(pp.scriptKey,(findScript(pp.scriptKey)||{}).script).balance,
 ensureWallet(pp.scriptKey,(findScript(pp.scriptKey)||{}).script).currency))+'</button>'+dmPendingChip(pp.scriptKey)+thinkChipHTML()+'</div>'
 +'<div class="wb-pick-row"><span class="wb-pick-label">世界書</span>'+worldBookSelectHTML("bind",pp.scriptKey)
-+'<button type="button" class="small-btn" data-open-app="toolbox">管理</button></div>'
++'<button type="button" class="small-btn" data-open-app="worldbook">管理</button></div>'
 +(promptNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(promptNotice)+'</div>':"")
 +(logHTML||'<div class="card"><span class="muted">正在請你的 API 寫開場……</span></div>')
 +(promptBusy&&pp.log.length?'<div class="card"><span class="muted">'+esc(promptBusyText)+'</span></div>':"")
@@ -6725,8 +7232,9 @@ body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：�
 +'<span>五條路都能進來：貼整段玩法、從念頭開始、搬節點劇本、寫場景筆記、一格一格拼</span></span></button>'
 +'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px"><span class="wb-pick-label">全域世界書</span>'
 +worldBookSelectHTML("global")
-+'<button type="button" class="small-btn" data-open-app="toolbox">管理世界書／角色卡</button></div>'
-+'<p class="muted" style="margin:0">有世界書時一定會掛一本（預設全域那本，可以換）；AI 模式（指令劇本、自由文遊）會自動帶入常駐條目與被關鍵字觸發的條目；每個劇本也可以在下面各自綁一本，綁定的優先於全域。聊天社交（通訊／微信／群聊／主動訊息）要不要也吃世界書，在工具箱每本世界書的「套用範圍」選。還沒有世界書也能照常開玩，去工具箱新增／導入一本就會自動掛上。</p></div>'
++'<button type="button" class="small-btn" data-open-app="worldbook">管理世界書</button>'
++'<button type="button" class="small-btn" data-open-app="toolbox">角色卡</button></div>'
++'<p class="muted" style="margin:0">有世界書時一定會掛一本（預設全域那本，可以換）；AI 模式（指令劇本、自由文遊）會自動帶入常駐條目與被關鍵字觸發的條目；每個劇本也可以在下面各自綁一本，綁定的優先於全域。聊天社交（通訊／微信／群聊／主動訊息）要不要也吃世界書，在桌面「世界書」app 每本世界書的「套用範圍」選。還沒有世界書也能照常開玩，去「世界書」app 新增／導入一本就會自動掛上。</p></div>'
 +cards
 +'<button type="button" class="btn soft block" data-open-app="free">自由文遊：自己輸入行動往下寫</button>';
 bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
@@ -7352,7 +7860,7 @@ return '<div class="card" style="margin:9px 0"><div class="story-text" style="fo
 +(apiConfigured("story")?"目前使用你自己的 API 敘事，並會帶上故事寶盒的內容。":"目前使用本機敘事；到「設定」接上自己的 API 後，會改用你的模型往下寫。")+'</p></div>';
 var choices=(f.choices&&f.choices.length?f.choices:FREE_CHOICES);
 body.innerHTML='<div class="wb-pick-row"><span class="wb-pick-label">世界書</span>'+worldBookSelectHTML("global")
-+'<button type="button" class="small-btn" data-open-app="toolbox">管理</button></div>'
++'<button type="button" class="small-btn" data-open-app="worldbook">管理</button></div>'
 +'<div class="chips" style="margin-bottom:12px"><span class="chip">⌖ '+esc(f.place)+'</span>'
 +'<span class="chip">好感 '+f.affinity+'</span><span class="chip">第 '+Math.max(f.turn,1)+' 回合</span>'
 +'<button type="button" class="chip" data-open-app="wallet">錢包 '
@@ -7854,7 +8362,7 @@ var HELP_KB=[
 {keys:["群聊","群組","建群","拉群","發起群聊","邀請成員","退出群組","解散群組","群名","群頭像"],a:"微信群聊在「微信」裡：聊天列表右上角的 ＋（或通訊錄最上面的「發起群聊」）可以自己拉人建群，選至少 2 位好友、取個群名（不填就用成員名字）。同劇本裡互相認識的角色偶爾也會自己組群把你拉進去，會跳通知告訴你。成員名單是固定的：建群時是誰就是誰，不會有人被默默拉進來；要加人或移除，點進群聊右上角「⋯」的群組資訊裡操作，群裡會有系統提示。群名和群頭像也在那裡改，退出或解散群組也在那一頁最下面。在群裡點某人的頭像可以 @ 他，被 @ 的人會優先回你。"},
 {keys:["聊天背景","聊天室背景","微信背景","背景圖","一鍵更新全部","更新全部聊天室","跟隨全部","清除個別背景"],a:"聊天背景在聊天室裡換：打開「微信」任一聊天室（群聊也一樣）或「通訊」的對話，點上方「背景」按鈕（聯絡人詳情、群組資訊裡也有入口）。可以從相簿選圖（會自動壓縮存在本機），或選內建純色／漸層，也可以恢復預設。換的時候先選範圍：「只更新當前聊天室」只換這一個；「一鍵更新全部聊天室」會設為所有聊天室（含群聊）的預設背景。已經單獨設定背景的聊天室會保留自己的，不被全部更新蓋掉；想讓它跟隨全部，在那個聊天室的背景面板按「清除個別背景、跟隨全部」。通訊和微信是同一個聯絡人的話，背景會一起換。"},
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
-{keys:["世界書","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天"],a:"世界書在桌面第二頁「工具箱」裡，往下滑到「世界書」那一區：可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在工具箱世界書列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。"},
+{keys:["世界書","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天"],a:"世界書已經獨立成桌面 app 了，在桌面第二頁「世界書」（也可以長按桌面圖標整理位置、收進資料夾）：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在桌面第二頁「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
 {keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在桌面第二頁「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容和角色主動訊息。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
@@ -7864,9 +8372,10 @@ var HELP_KB=[
 {keys:["熱搜"],a:"熱搜在「微博」裡：打開微博，推薦頁上方就有熱搜榜，點「更多熱搜」或「熱搜」分頁看完整榜單。榜單會跟著正在玩的劇本劇情變。微信「發現」裡的「看一看 · 微博熱搜」也能跳過去。"},
 {keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題在桌面第二頁「主題工坊」→上方「古早電腦」分頁：一鍵套用整支手機，有「老視窗」（米白灰藍）、「終端機」（黑底綠字）和「粉紅古早」（Y2K 粉紅視窗、像素愛心）三種，套用後同一頁可以自己改主色、背景色、面板色和文字色（點色票或選色碼，即時生效），也有「回復預設配色」。主題期間只是先蓋住顯示，你自己換好的鎖屏、桌布、圖標和字體都還保存著，不會被洗掉；想換回原本的樣子，在同一頁最上方按「換回原本主題」，就會原樣回來。如果之前真的不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。"},
 {keys:["圖標","圖示","icon"],a:"換圖標在桌面第二頁「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
+{keys:["資料夾","整理桌面","桌面太亂","長按","拖曳","移動app","排列app","桌面整理"],a:"整理桌面：長按任一桌面圖標進入整理模式（圖標會晃），按住拖曳就能調整順序；把一個 app 疊到另一個 app 上放開，就會建一個資料夾，之後拖到資料夾上放開可以加進去。拖曳時把圖標移到螢幕左／右邊緣停一下會翻頁，可以跨頁移動。點資料夾打開，點上面的名稱可以改名；整理模式下打開資料夾，把 app 拖出資料夾就能移回桌面（只剩一個 app 時資料夾會自動解散）。整理完點上方「完成」，或點桌面空白處。排版和資料夾都存在這台手機裡，也會包含在整機備份裡。底部 Dock 是固定的，不能移動。"},
 {keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"換主題在桌面第二頁「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
 {keys:["字體","字型","font","ttf","woff","數字字體","英文字體","英文與數字"],a:"換字體在桌面第二頁「主題工坊」→上方「字體」分頁，分兩區、各自獨立設定：上面「中文與系統字體」管中文，下面「英文與數字字體」只換英文和數字（時鐘、日期、溫度、金額、英文標籤），中文維持上面的選擇。英文與數字有圓潤、襯線、花體、手寫、像素、等寬等內建風格，預設是「跟隨中文／系統字體」。兩區都可以上傳自己的 ttf / otf / woff / woff2 字體檔，選了會先整支手機即時預覽，按各自的套用按鈕才保存；上傳的英文／數字字體就算裡面有中文，也不會蓋掉中文字體。字體檔存在手機本機的大容量空間（上限 50 MB），重開還在，也會包含在備份裡。"},
-{keys:["備份","匯出備份","導入備份","換手機"],a:"備份在桌面第二頁「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆和各劇本錢包都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
+{keys:["備份","匯出備份","導入備份","換手機"],a:"備份在桌面第二頁「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆、各劇本錢包和桌面排版與資料夾都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在桌面第二頁「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
 {keys:["查手機","好感度","好感","解鎖手機","門檻"],a:"查手機在桌面第二頁「查手機」：裡面只列攻略對象的手機，外加我（答疑助手，無門檻全開）。攻略對象好感度達到你設的門檻（查手機頁面或「設定」裡的「查手機解鎖門檻」可以調，預設 60）就能看他的手機；達到門檻一半時，好感數字會從「？？？」變成可見。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
 {keys:["攻略對象","標記攻略","取消攻略"],a:"攻略對象有兩種：劇本有標記的會自動進「查手機」列表；你也可以自己標——去「通訊」或微信「通訊錄」，點任一聯絡人的「詳情」，按「標記為攻略對象」他就會出現在查手機列表，按「取消攻略對象標記」就移出。"},
@@ -7893,7 +8402,7 @@ var HELP_KB=[
 {keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在桌面第二頁「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、經典鍵盤、柔和、機械鍵盤、打字機六種風格。另外「遊戲音效」管遊戲大廳史萊姆的吱吱噗嘰聲和脆皮捏捏的喀滋脆響，預設開，史萊姆與捏捏頁面上也能直接開關。這些開關互不影響，關掉消息提示音不會讓史萊姆沒聲音；若聽不到，請確認 iPhone 靜音鍵已關閉、音量有調高。"},
 {keys:["改名字","角色名字","換名字"],a:"改我的名字在桌面第二頁「主題工坊」最下面的「角色名字」：輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換。"},
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
-{keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本、世界書、角色卡都在裡面，往下滑就能看到各區。"},
+{keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本和角色卡在裡面，往下滑就能看到各區。世界書已經獨立成桌面「世界書」app 了，工具箱裡有一個捷徑可以點過去。"},
 {keys:["設定在哪","設定app"],a:"設定在桌面第二頁「設定」：最上面是接自己的 API，下面有查手機門檻、角色主動訊息、音樂聲音、消息提示音與打字音效、氛圍音樂開關與曲目、主線桌寵與思考鏈開關、主題、下載與備份、開發者和危險區。"},
 {keys:["即時天氣","現實天氣","真的天氣","改天氣地點","換天氣城市","天氣地點","open-meteo","基隆天氣"],a:"即時天氣在桌面第二頁「天氣」最上面那張卡：是現實世界的天氣（資料來源 Open-Meteo，免金鑰），預設地點是基隆，會顯示溫度、天氣、濕度、風速和觀測時間，按「重新抓取」更新。換地點也在同一張卡：常用城市直接點，或打城市名搜尋（大陸城市可打中文，台灣城市也可以打英文名，如 Taipei），選擇會存在手機裡。抓不到時會先顯示上次抓到的資料。即時天氣跟劇本天氣是分開的，不影響劇情；想讓桌面小組件顯示即時天氣，到「設定」的「天氣」區切換。"},
 {keys:["天氣預報推送","預報推送","推送天氣","劇情天氣預報","天氣通知","關掉天氣推送","關閉天氣推送"],a:"天氣預報推送跟的是劇情時間，不是現實時間：主線劇情日期推進到新的一天（例如劇情進行到 2026 年 4 月 8 日、或跑到隔天早上）時，會依劇本所在地點與那天的日期推一則當日天氣預報通知（有真實城市和日期時會抓 Open-Meteo 的那天天氣資料，不然就依季節生成），同一劇情日期只推一次，不會洗版，點通知進天氣 app。推送的天氣跟劇本天氣是同一份、會餵給敘事，你在天氣 app 手動改過就以你改的為準。想關掉或打開，到桌面第二頁「設定」的「天氣」區切換「劇情天氣預報推送」（預設開）。"},
@@ -7904,7 +8413,7 @@ var HELP_KB=[
 {keys:["重roll","重 roll","重新生成","不滿意","換一段"],a:"重 roll 在「自由文遊」和指令劇本的最新一段敘事下方，按「↻ 重 roll 這一段」就會用同一個行動重新生成一段取代它，只有最新一段可以，不限次數。被換掉那段造成的好感、錢包收支、記憶、熱搜、新聯絡人、行事曆和天氣變化都會先回滾，所以不能刷數值；接了自己的 API 時，每次重 roll 會重新呼叫一次 API（用你自己的額度），本機敘事則不花額度。"},
 {keys:["桌寵","貓咪桌寵","小助手","@dm","dm指示","導演指示","導演","紙條"],a:"小助手是給敘事者的紙條：在「自由文遊」或指令劇本按輸入框旁邊的「小助手」按鈕，或點遊玩畫面角落的貓咪桌寵，都會打開紙條面板，寫下想調整的方向（例如讓誰多出場、節奏放慢），可以選「一直記著」（之後每個回合都遵守，清單可以查看和刪除）或「只用這次」（下一個回合用完就丟掉）；已經寫下的劇情不會被改動。也可以直接在輸入框打以 @dm 開頭的內容當快捷方式，那種視為只用一次。桌寵可以拖動換位置，不想要可以在「設定」的「一般」區關掉「主線桌寵」。固定節點劇本的文字是寫死的，點桌寵會打開面板說明紙條在那裡沒有效果。"},
 {keys:["主動訊息","主動發消息","主動傳訊息","角色主動","後台運行","主動找我","補送"],a:"角色主動訊息在桌面第二頁「設定」的「角色主動訊息」區，可以選關閉、低或一般（預設一般）。正在玩的劇本角色會主動傳訊息給你：劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時都可能收到，進通訊與微信並跳通知，有微信群組時也可能在群裡說話（同一套頻率上限），有頻率上限不會洗版，只限當下劇本的角色。小手機關閉期間不會真的運行，但下次打開時可能會補送一則像是離開期間傳來的訊息。"},
-{keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、故事寶盒、天氣、行事曆、錢包、工具箱、主題工坊、存檔、設定。找不到的直接問我名字也行。"}
+{keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、故事寶盒、天氣、行事曆、錢包、工具箱、世界書、主題工坊、存檔、設定。長按桌面圖標可以整理桌面：拖曳調整順序、疊到另一個 app 上建資料夾、拖到螢幕邊緣翻頁。找不到的直接問我名字也行。"}
 ];
 function helpAnswerFor(text){
   var t=String(text||"").toLowerCase().replace(/\s+/g,"");
@@ -12734,7 +13243,7 @@ RENDERERS.themes=function(){
     +'<button type="button" class="tab'+(themeTab==="retro"?" on":"")+'" data-theme-tab="retro">古早電腦</button></div>';
 
   if(themeTab==="wall"){
-    var miniIcons=HOME_PAGES[0].map(function(id){ return tilePreviewHTML(id,20); }).join("");
+    var miniIcons=S.homeLayout.pages[0].filter(function(it){ return it.t==="app"; }).slice(0,8).map(function(it){ return tilePreviewHTML(it.id,20); }).join("")||["mainline","messages","music","memory"].map(function(id){ return tilePreviewHTML(id,20); }).join("");
     html+=retroActiveBannerHTML("wall")
       +'<div class="wall-previews">'
       +'<button type="button" class="mini-phone'+(wallTarget==="lock"?" on":"")+'" data-wall-target="lock" style="background-image:'+wallBackground(S.wallLock)+'">'
@@ -13502,7 +14011,11 @@ function importScriptText(raw, filename){
 }
 
 /* ---------- 世界書管理 ---------- */
-var wbEditingBookId=null, wbEntryDraft=null, cardViewingId=null;
+var wbEditingBookId=null, wbEntryDraft=null, cardViewingId=null, wbMsg=null;
+function rerenderWorldBook(){
+  if(currentApp==="worldbook") RENDERERS.worldbook();
+  else if(currentApp==="toolbox") RENDERERS.toolbox();
+}
 function addWorldBook(parsed, autoMount){
   var book={ id:uid("wb"), name:parsed.name, description:parsed.description||"",
     scope:parsed.scope==="all"?"all":"story",
@@ -13519,14 +14032,14 @@ function importWorldBookText(raw, filename){
   try{ data=JSON.parse(String(raw||"")); }catch(e){}
   var parsed=data?parseWorldBookData(data, String(filename||"").replace(/\.json$/i,"")):null;
   if(!parsed){
-    toolboxMsg={ok:false, text:"世界書導入失敗：找不到 entries 條目。支援酒館/SillyTavern world info 格式（entries 裡每條有 key、content、constant、disable），條目是物件或陣列都可以。"};
+    wbMsg={ok:false, text:"世界書導入失敗：找不到 entries 條目。支援酒館/SillyTavern world info 格式（entries 裡每條有 key、content、constant、disable），條目是物件或陣列都可以。"};
   }else{
     var r=addWorldBook(parsed, true);
-    toolboxMsg={ok:true, text:"已導入世界書《"+r.book.name+"》（"+r.book.entries.length+" 條）"
+    wbMsg={ok:true, text:"已導入世界書《"+r.book.name+"》（"+r.book.entries.length+" 條）"
       +(r.mounted?"，已自動掛為全域世界書。":"。可在下方設為全域，或在主線幫每個劇本各自綁定。")};
     toast("世界書《"+r.book.name+"》已導入");
   }
-  RENDERERS.toolbox();
+  rerenderWorldBook();
 }
 function collectWbEntryDraft(body){
   if(!wbEntryDraft) return;
@@ -13607,8 +14120,7 @@ function worldBookManagerHTML(){
     }
     return html+'</div>';
   }).join(""):'<p class="muted">還沒有世界書。新建一本自己寫，或導入你存好的世界書 JSON。</p>';
-  return '<div class="sec-title">世界書</div>'
-    +'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px">'
+  return '<div class="card"><div class="wb-pick-row" style="margin-bottom:6px">'
     +'<span class="wb-pick-label">全域掛載</span>'+worldBookSelectHTML("global")+'</div>'
     +'<p class="muted" style="margin:0 0 12px">有世界書時全域一定會掛一本（在上面選要掛哪本）；玩 AI 模式（自由文遊、指令劇本）時，常駐條目永遠帶入，關鍵字條目在劇情提到關鍵字時帶入。每個劇本可在「主線」各自綁一本，綁定的優先於全域。每本書下面有「套用範圍」：預設「只影響主線敘事」；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊與角色主動訊息的 API 也會帶入目前掛載的那本（常駐＋關鍵字觸發，跟主線同一套規則）。</p>'
     +'<div class="row"><input type="text" id="wb-new-name" placeholder="新世界書名稱" aria-label="新世界書名稱" style="flex:1">'
@@ -13621,20 +14133,20 @@ function worldBookManagerHTML(){
     +listHTML;
 }
 function bindWorldBookManager(body){
-  bindWorldBookSelects(body, function(){ RENDERERS.toolbox(); });
+  bindWorldBookSelects(body, function(){ rerenderWorldBook(); });
   var newBtn=$("#wb-new-btn",body);
   if(newBtn) newBtn.addEventListener("click", function(){
     var name=$("#wb-new-name",body).value.trim()||"未命名世界書";
     var r=addWorldBook({name:name, description:"", entries:[]}, true);
     wbEditingBookId=r.book.id;
     wbEntryDraft={bookId:r.book.id, entryId:null, title:"", keys:"", content:"", constant:true};
-    toolboxMsg={ok:true, text:"已新建世界書《"+name+"》"+(r.mounted?"，已掛為全域。":"。")+"在下面寫第一條條目吧。"};
-    RENDERERS.toolbox();
+    wbMsg={ok:true, text:"已新建世界書《"+name+"》"+(r.mounted?"，已掛為全域。":"。")+"在下面寫第一條條目吧。"};
+    rerenderWorldBook();
   });
   var pasteBtn=$("#wb-import-paste",body);
   if(pasteBtn) pasteBtn.addEventListener("click", function(){
     var v=$("#wb-paste",body).value;
-    if(!v.trim()){ toolboxMsg={ok:false,text:"先把世界書 JSON 貼進上面的框框。"}; RENDERERS.toolbox(); return; }
+    if(!v.trim()){ wbMsg={ok:false,text:"先把世界書 JSON 貼進上面的框框。"}; rerenderWorldBook(); return; }
     importWorldBookText(v, "");
   });
   var wbFile=$("#wb-file",body);
@@ -13642,7 +14154,7 @@ function bindWorldBookManager(body){
     var file=e.target.files&&e.target.files[0]; if(!file) return;
     var reader=new FileReader();
     reader.onload=function(){ importWorldBookText(String(reader.result||""), file.name); };
-    reader.onerror=function(){ toolboxMsg={ok:false,text:"讀取檔案失敗，請再試一次。"}; RENDERERS.toolbox(); };
+    reader.onerror=function(){ wbMsg={ok:false,text:"讀取檔案失敗，請再試一次。"}; rerenderWorldBook(); };
     reader.readAsText(file);
   });
   $$("[data-wb-global-set]",body).forEach(function(btn){
@@ -13652,7 +14164,7 @@ function bindWorldBookManager(body){
       save();
       var b=globalWorldBook();
       toast(b?"全域世界書已掛上《"+b.name+"》":"還沒有世界書");
-      RENDERERS.toolbox();
+      rerenderWorldBook();
     });
   });
   $$("[data-wb-scope]",body).forEach(function(btn){
@@ -13663,7 +14175,7 @@ function bindWorldBookManager(body){
       b.scope=(parts[1]==="all")?"all":"story";
       save();
       toast("《"+b.name+"》套用範圍："+worldBookScopeLabel(b));
-      RENDERERS.toolbox();
+      rerenderWorldBook();
     });
   });
   $$("[data-wb-edit-book]",body).forEach(function(btn){
@@ -13671,7 +14183,7 @@ function bindWorldBookManager(body){
       var id=btn.getAttribute("data-wb-edit-book");
       wbEditingBookId=(wbEditingBookId===id)?null:id;
       wbEntryDraft=null;
-      RENDERERS.toolbox();
+      rerenderWorldBook();
     });
   });
   $$("[data-wb-del-book]",body).forEach(function(btn){
@@ -13687,9 +14199,9 @@ function bindWorldBookManager(body){
       if(wbEditingBookId===id){ wbEditingBookId=null; wbEntryDraft=null; }
       save();
       var nowGlobal=globalWorldBook();
-      toolboxMsg={ok:true, text:"已刪除世界書《"+(b?b.name:"")+"》"
+      wbMsg={ok:true, text:"已刪除世界書《"+(b?b.name:"")+"》"
         +(nowGlobal?"，全域改掛《"+nowGlobal.name+"》。":"，現在一本世界書都沒有了。")};
-      RENDERERS.toolbox();
+      rerenderWorldBook();
     });
   });
   $$("[data-wb-rename]",body).forEach(function(btn){
@@ -13697,7 +14209,7 @@ function bindWorldBookManager(body){
       var b=worldBookById(btn.getAttribute("data-wb-rename"));
       var input=$("#wb-rename-"+b.id,body);
       if(b&&input&&input.value.trim()){ b.name=input.value.trim().slice(0,80); save(); toast("已改名為《"+b.name+"》"); }
-      RENDERERS.toolbox();
+      rerenderWorldBook();
     });
   });
   $$("[data-wb-entry-toggle]",body).forEach(function(btn){
@@ -13705,7 +14217,7 @@ function bindWorldBookManager(body){
       var parts=btn.getAttribute("data-wb-entry-toggle").split(":");
       var b=worldBookById(parts[0]);
       if(b) b.entries.forEach(function(e){ if(e.id===parts[1]) e.enabled=(e.enabled===false); });
-      save(); RENDERERS.toolbox();
+      save(); rerenderWorldBook();
     });
   });
   $$("[data-wb-entry-del]",body).forEach(function(btn){
@@ -13714,7 +14226,7 @@ function bindWorldBookManager(body){
       var b=worldBookById(parts[0]);
       if(b) b.entries=b.entries.filter(function(e){ return e.id!==parts[1]; });
       if(wbEntryDraft&&wbEntryDraft.entryId===parts[1]) wbEntryDraft=null;
-      save(); toast("條目已刪除"); RENDERERS.toolbox();
+      save(); toast("條目已刪除"); rerenderWorldBook();
     });
   });
   $$("[data-wb-entry-edit]",body).forEach(function(btn){
@@ -13724,21 +14236,21 @@ function bindWorldBookManager(body){
       if(b) b.entries.forEach(function(e){ if(e.id===parts[1]) entry=e; });
       if(entry) wbEntryDraft={ bookId:b.id, entryId:entry.id, title:entry.title||"",
         keys:(entry.keys||[]).join(", "), content:entry.content, constant:!!entry.constant };
-      RENDERERS.toolbox();
+      rerenderWorldBook();
     });
   });
   $$("[data-wb-add-entry]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
       wbEntryDraft={ bookId:btn.getAttribute("data-wb-add-entry"), entryId:null,
         title:"", keys:"", content:"", constant:false };
-      RENDERERS.toolbox();
+      rerenderWorldBook();
     });
   });
   $$("[data-wb-entry-constant]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
       collectWbEntryDraft(body);
       if(wbEntryDraft) wbEntryDraft.constant=btn.getAttribute("data-wb-entry-constant")==="1";
-      RENDERERS.toolbox();
+      rerenderWorldBook();
     });
   });
   var entrySave=$("#wb-entry-save",body);
@@ -13746,7 +14258,7 @@ function bindWorldBookManager(body){
     collectWbEntryDraft(body);
     if(!wbEntryDraft) return;
     var b=worldBookById(wbEntryDraft.bookId);
-    if(!b){ wbEntryDraft=null; RENDERERS.toolbox(); return; }
+    if(!b){ wbEntryDraft=null; rerenderWorldBook(); return; }
     var content=wbEntryDraft.content.trim();
     var keys=parseKeysField(wbEntryDraft.keys);
     if(!content){ toast("條目內容不能是空的"); return; }
@@ -13768,11 +14280,11 @@ function bindWorldBookManager(body){
         enabled:true, order:b.entries.length });
     }
     wbEntryDraft=null;
-    save(); toast("條目已保存"); RENDERERS.toolbox();
+    save(); toast("條目已保存"); rerenderWorldBook();
   });
   var entryCancel=$("#wb-entry-cancel",body);
   if(entryCancel) entryCancel.addEventListener("click", function(){
-    wbEntryDraft=null; RENDERERS.toolbox();
+    wbEntryDraft=null; rerenderWorldBook();
   });
 }
 
@@ -13805,7 +14317,7 @@ function addCharacterCard(parsed, avatar, source){
     var pb=parseWorldBookData(parsed.embeddedBook, parsed.name+"的世界書");
     if(pb){
       addWorldBook(pb, false);
-      bookNote="卡裡附帶的世界書《"+pb.name+"》也一併導入了，可在上面世界書區選要掛哪本。";
+      bookNote="卡裡附帶的世界書《"+pb.name+"》也一併導入了，可在桌面「世界書」app 選要掛哪本。";
     }
   }
   if(!existing&&parsed.firstMes){
@@ -14025,6 +14537,14 @@ function bindCharacterCardManager(body){
     });
   });
 }
+RENDERERS.worldbook=function(){
+  var body=panelBody("worldbook"); panelFoot("worldbook").innerHTML="";
+  body.innerHTML='<p class="muted" style="margin-top:0">世界書是這支手機的世界觀設定：掛載哪一本、套用範圍到哪、導入與編輯條目都在這裡。'
+    +'每個劇本也可以在「主線」各自綁一本，綁定的優先於全域。</p>'
+    +(wbMsg?'<div class="'+(wbMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(wbMsg.text)+'</div>':"")
+    +worldBookManagerHTML();
+  bindWorldBookManager(body);
+};
 RENDERERS.toolbox=function(){
   var body=panelBody("toolbox"); panelFoot("toolbox").innerHTML="";
   var importedHTML=S.imported.length
@@ -14047,7 +14567,12 @@ RENDERERS.toolbox=function(){
     +'<p class="muted" style="margin-top:0">也可以在這裡直接導入節點式劇本 JSON，之後在「主線」就能跑。劇本存在這台手機本機。</p>'
     +(toolboxMsg?'<div class="'+(toolboxMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(toolboxMsg.text)+'</div>':"")
     +'<div class="sec-title">我的劇本</div>'+importedHTML
-    +worldBookManagerHTML()
+    +'<div class="sec-title">世界書</div>'
+    +'<button type="button" class="card" data-open-app="worldbook" style="width:100%;text-align:left;display:flex;gap:13px;align-items:center;cursor:pointer">'
+    +'<span class="tile-preview" style="'+iconTileStyle("worldbook")+'">'+iconTileInner("worldbook",27)+'</span>'
+    +'<span style="flex:1;min-width:0"><b style="font-size:16px">世界書已獨立成 app</b>'
+    +'<div class="muted">掛載、套用範圍、導入與編輯條目都在桌面「世界書」app 裡，點這裡直接過去。</div></span>'
+    +'<span aria-hidden="true" style="font-size:22px;color:#b388e8">›</span></button>'
     +characterCardManagerHTML()
     +'<div class="sec-title">導入新劇本</div>'
     +'<textarea id="tool-paste" rows="7" placeholder="把劇本 JSON 或匯出的文字檔內容貼在這裡……" aria-label="劇本 JSON"></textarea>'
@@ -14114,7 +14639,6 @@ RENDERERS.toolbox=function(){
       RENDERERS.toolbox();
     });
   });
-  bindWorldBookManager(body);
   bindCharacterCardManager(body);
 };
 
@@ -14743,7 +15267,7 @@ RENDERERS.saves=function(){
     +'</div>'
     +'<div class="sec-title">存檔快照</div>'+slotsHTML
     +'<div class="sec-title">整機備份</div>'
-    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子與熱搜、故事寶盒、導入的劇本、世界書、角色卡、天氣（劇本與即時地點）、劇情時間、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、遊戲大廳小遊戲進度、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子與熱搜、故事寶盒、導入的劇本、世界書、角色卡、天氣（劇本與即時地點）、劇情時間、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、遊戲大廳小遊戲進度、桌面排版與資料夾、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
@@ -14856,6 +15380,7 @@ RENDERERS.saves=function(){
         if(data.latinFontChoice===undefined) S.latinFontChoice="follow";
         if(data.customLatinFont===undefined) S.customLatinFont=null;
         if(data.chatBg===undefined) S.chatBg={global:null,per:{}};
+        if(data.homeLayout===undefined) S.homeLayout=null;
         if(data.assocMemory===undefined) S.assocMemory=true;
         if(typeof cancelFontPreview==="function") cancelFontPreview();
         if(typeof cancelLatinFontPreview==="function") cancelLatinFontPreview();
@@ -14866,7 +15391,7 @@ RENDERERS.saves=function(){
         preferYueqiDefault();
         normalizeApiUse();
         normalizeThemeState(); normalizeExtraState(); migrateAssistantRename(); seedAllAffection();
-        wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; checkSelectedId=null;
+        wbEditingBookId=null; wbEntryDraft=null; wbMsg=null; cardViewingId=null; checkSelectedId=null;
         save(); applyTheme(); renderHome();
         loadCustomFontFromStorage();
         loadCustomLatinFontFromStorage();
@@ -15547,7 +16072,7 @@ RENDERERS.settings=function(){
     openContactId=null; mainlineView="list"; editingIndex=null; createMsg=null;
     wechatView="chats"; wechatChatId=null; momentCommentId=null; wxSearch="";
     weiboView="feed"; weiboQuery=""; weiboCommentId=null; weiboDraft="";
-    wbEditingBookId=null; wbEntryDraft=null; cardViewingId=null; toolboxMsg=null; checkSelectedId=null;
+    wbEditingBookId=null; wbEntryDraft=null; wbMsg=null; cardViewingId=null; toolboxMsg=null; checkSelectedId=null;
     stopMusic();
     if(typeof bgmSyncFromState==="function") bgmSyncFromState();
     closeApp(); toast("已清除全部資料，回到剛開機的樣子");
