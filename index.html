@@ -565,6 +565,15 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .toggle i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:left .25s}
 .toggle.on{background:#b388e8}
 .toggle.on i{left:25px}
+/* 世界書 ON/OFF 開關鍵：字樣直接寫在開關上 */
+.toggle.wb-power{width:76px;height:34px}
+.toggle.wb-power i{width:28px;height:28px}
+.toggle.wb-power.on i{left:45px}
+.wb-power-label{position:absolute;top:50%;right:10px;transform:translateY(-50%);
+  font-size:12px;font-weight:800;letter-spacing:.06em;color:#8a76a3;pointer-events:none}
+.toggle.wb-power.on .wb-power-label{right:auto;left:12px;color:#fff}
+body[data-retro] .wb-power-label{color:var(--r-ink)}
+body[data-retro] .toggle.wb-power.on .wb-power-label{color:var(--r-accent-ink)}
 .dev-rows{display:flex;flex-direction:column}
 .dev-row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #f0e6f9;font-size:13.5px}
 .dev-row:last-child{border-bottom:0}
@@ -2079,6 +2088,8 @@ function normalizeExtraState(){
     var entries=Array.isArray(b.entries)?b.entries:[];
     return { id:b.id, name:cleanStr(b.name,80).trim(), description:cleanStr(b.description,1000),
       scope:b.scope==="all"?"all":"story",
+      /* ON/OFF 開關鍵：舊存檔沒這欄 → ON，行為不變；OFF 只停注入，掛載與設定保留 */
+      enabled:b.enabled!==false,
       entries:entries.filter(function(e){ return e&&typeof e==="object"&&cleanStr(e.content,20000).trim(); })
         .slice(0,500).map(function(e,ei){
           return { id:(typeof e.id==="string"&&/^[A-Za-z0-9_-]+$/.test(e.id))?e.id:("e"+ei),
@@ -2432,7 +2443,10 @@ function save(){
    a 套用範圍 (scope): "story" (default, incl. old saves) feeds only
    主線敘事; "all" additionally feeds 聊天社交 API prompts （通訊/微信
    角色卡聊天、微信群聊、角色主動訊息） with the same constant +
-   keyword rules. Character cards are imported personas that join
+   keyword rules. Each book also has an ON/OFF 開關鍵 (enabled,
+   default ON incl. old saves): OFF keeps the mount and settings
+   but injects nothing anywhere — a book can stay mounted yet off.
+   Character cards are imported personas that join
    通訊/微信 and feed AI narration.
    Each entry also has an 插入位置 (position): where in the prompt
    it lands — before/after the character definitions, before/after
@@ -2594,7 +2608,10 @@ function keyMatches(key, text){
   return text.toLowerCase().indexOf(String(key).toLowerCase())>=0;
 }
 function matchedWorldEntries(book, scanText){
-  if(!book) return [];
+  /* ON/OFF 開關鍵的唯一閘門：OFF 的書不注入任何 prompt
+     （主線 segments、聊天 segments、本機敘事 note 都走這裡），
+     但掛載、套用範圍與條目原樣保留，切回 ON 立刻恢復 */
+  if(!book||book.enabled===false) return [];
   var text=String(scanText||"");
   var hits=book.entries.filter(function(e){
     if(e.enabled===false) return false;
@@ -2805,16 +2822,16 @@ function worldBookSelectHTML(kind, scriptKey){
   var opts="";
   if(kind==="global"){
     books.forEach(function(b){
-      opts+='<option value="'+esc(b.id)+'"'+(globalBook&&globalBook.id===b.id?" selected":"")+'>'+esc(b.name)+'（'+b.entries.length+' 條）</option>';
+      opts+='<option value="'+esc(b.id)+'"'+(globalBook&&globalBook.id===b.id?" selected":"")+'>'+esc(b.name)+'（'+b.entries.length+' 條'+(b.enabled===false?" · OFF":"")+'）</option>';
     });
     return '<select class="wb-select" data-wb-global aria-label="全域掛載的世界書">'+opts+'</select>';
   }
   var bound=(S.scriptWorldBooks&&Object.prototype.hasOwnProperty.call(S.scriptWorldBooks,scriptKey))
     ?S.scriptWorldBooks[scriptKey]:"";
   if(!worldBookById(bound)) bound="";
-  opts+='<option value=""'+(bound===""?" selected":"")+'>跟隨全域（'+esc(globalBook.name)+'）</option>';
+  opts+='<option value=""'+(bound===""?" selected":"")+'>跟隨全域（'+esc(globalBook.name)+(globalBook.enabled===false?" · OFF":"")+'）</option>';
   books.forEach(function(b){
-    opts+='<option value="'+esc(b.id)+'"'+(bound===b.id?" selected":"")+'>'+esc(b.name)+'（'+b.entries.length+' 條）</option>';
+    opts+='<option value="'+esc(b.id)+'"'+(bound===b.id?" selected":"")+'>'+esc(b.name)+'（'+b.entries.length+' 條'+(b.enabled===false?" · OFF":"")+'）</option>';
   });
   return '<select class="wb-select" data-wb-bind="'+esc(scriptKey)+'" aria-label="這個劇本綁定的世界書">'+opts+'</select>';
 }
@@ -8558,7 +8575,7 @@ var HELP_KB=[
 {keys:["群聊","群組","建群","拉群","發起群聊","邀請成員","退出群組","解散群組","群名","群頭像"],a:"微信群聊在「微信」裡：聊天列表右上角的 ＋（或通訊錄最上面的「發起群聊」）可以自己拉人建群，選至少 2 位好友、取個群名（不填就用成員名字）。同劇本裡互相認識的角色偶爾也會自己組群把你拉進去，會跳通知告訴你。成員名單是固定的：建群時是誰就是誰，不會有人被默默拉進來；要加人或移除，點進群聊右上角「⋯」的群組資訊裡操作，群裡會有系統提示。群名和群頭像也在那裡改，退出或解散群組也在那一頁最下面。在群裡點某人的頭像可以 @ 他，被 @ 的人會優先回你。"},
 {keys:["聊天背景","聊天室背景","微信背景","背景圖","一鍵更新全部","更新全部聊天室","跟隨全部","清除個別背景"],a:"聊天背景在聊天室裡換：打開「微信」任一聊天室（群聊也一樣）或「通訊」的對話，點上方「背景」按鈕（聯絡人詳情、群組資訊裡也有入口）。可以從相簿選圖（會自動壓縮存在本機），或選內建純色／漸層，也可以恢復預設。換的時候先選範圍：「只更新當前聊天室」只換這一個；「一鍵更新全部聊天室」會設為所有聊天室（含群聊）的預設背景。已經單獨設定背景的聊天室會保留自己的，不被全部更新蓋掉；想讓它跟隨全部，在那個聊天室的背景面板按「清除個別背景、跟隨全部」。通訊和微信是同一個聯絡人的話，背景會一起換。"},
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
-{keys:["世界書","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成桌面 app 了，在桌面第二頁「世界書」（也可以長按桌面圖標整理位置、收進資料夾）：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
+{keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成桌面 app 了，在桌面第二頁「世界書」（也可以長按桌面圖標整理位置、收進資料夾）：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在桌面第二頁「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
 {keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在桌面第二頁「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容和角色主動訊息。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
@@ -14223,6 +14240,7 @@ function rerenderWorldBook(){
 function addWorldBook(parsed, autoMount){
   var book={ id:uid("wb"), name:parsed.name, description:parsed.description||"",
     scope:parsed.scope==="all"?"all":"story",
+    enabled:parsed.enabled!==false,
     entries:parsed.entries };
   S.worldBooks.push(book);
   var mounted=false;
@@ -14267,12 +14285,18 @@ function worldBookManagerHTML(){
       return S.scriptWorldBooks[k]===b.id;
     }).length;
     var constCount=b.entries.filter(function(e){ return e.constant&&e.enabled!==false; }).length;
+    var powerOn=b.enabled!==false;
     var html='<div class="card"><div class="row" style="align-items:flex-start">'
       +'<span style="flex:1;min-width:0"><b style="font-size:16px">'+esc(b.name)+'</b>'
       +(isGlobal?' <span class="chip">全域掛載中</span>':"")
       +' <span class="chip">'+worldBookScopeLabel(b)+'</span>'
+      +(powerOn?"":' <span class="chip">已關閉</span>')
       +'<div class="muted">'+b.entries.length+' 條（常駐 '+constCount+'）'
-      +(boundCount?' · '+boundCount+' 個劇本綁定':"")+'</div></span></div>'
+      +(boundCount?' · '+boundCount+' 個劇本綁定':"")
+      +(powerOn?"":" · OFF 時不注入主線與聊天")+'</div></span>'
+      +'<button type="button" class="toggle wb-power'+(powerOn?" on":"")+'" data-wb-power="'+b.id
+      +'" aria-label="《'+esc(b.name)+'》開關" aria-pressed="'+powerOn+'">'
+      +'<span class="wb-power-label">'+(powerOn?"ON":"OFF")+'</span><i></i></button></div>'
       +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
       +(isGlobal
         ? ""
@@ -14355,7 +14379,7 @@ function worldBookManagerHTML(){
   }).join(""):'<p class="muted">還沒有世界書。新建一本自己寫，或導入你存好的世界書 JSON。</p>';
   return '<div class="card"><div class="wb-pick-row" style="margin-bottom:6px">'
     +'<span class="wb-pick-label">全域掛載</span>'+worldBookSelectHTML("global")+'</div>'
-    +'<p class="muted" style="margin:0 0 12px">有世界書時全域一定會掛一本（在上面選要掛哪本）；玩 AI 模式（自由文遊、指令劇本）時，常駐條目永遠帶入，關鍵字條目在劇情提到關鍵字時帶入。每個劇本可在「主線」各自綁一本，綁定的優先於全域。每本書下面有「套用範圍」：預設「只影響主線敘事」；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊與角色主動訊息的 API 也會帶入目前掛載的那本（常駐＋關鍵字觸發，跟主線同一套規則）。每條條目還可以選「插入位置」（編輯條目時選：角色設定前／後、示例對話前／後、記憶前／後、聊天深度），同位置用「順序」排先後；從酒館搬書過來，位置、深度、順序會照原設定帶入。</p>'
+    +'<p class="muted" style="margin:0 0 12px">有世界書時全域一定會掛一本（在上面選要掛哪本）；玩 AI 模式（自由文遊、指令劇本）時，常駐條目永遠帶入，關鍵字條目在劇情提到關鍵字時帶入。每個劇本可在「主線」各自綁一本，綁定的優先於全域。每本書下面有「套用範圍」：預設「只影響主線敘事」；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊與角色主動訊息的 API 也會帶入目前掛載的那本（常駐＋關鍵字觸發，跟主線同一套規則）。每本書右上角有 ON/OFF 開關鍵：切到 OFF 時掛載、套用範圍與條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 立刻恢復。每條條目還可以選「插入位置」（編輯條目時選：角色設定前／後、示例對話前／後、記憶前／後、聊天深度），同位置用「順序」排先後；從酒館搬書過來，位置、深度、順序會照原設定帶入。</p>'
     +'<div class="row"><input type="text" id="wb-new-name" placeholder="新世界書名稱" aria-label="新世界書名稱" style="flex:1">'
     +'<button type="button" class="btn soft" id="wb-new-btn">新建世界書</button></div>'
     +'<textarea id="wb-paste" rows="4" placeholder="把世界書 JSON 貼在這裡（酒館 world info 格式）……" aria-label="世界書 JSON" style="margin-top:12px"></textarea>'
@@ -14409,6 +14433,19 @@ function bindWorldBookManager(body){
       b.scope=(parts[1]==="all")?"all":"story";
       save();
       toast("《"+b.name+"》套用範圍："+worldBookScopeLabel(b));
+      rerenderWorldBook();
+    });
+  });
+  $$("[data-wb-power]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var b=worldBookById(btn.getAttribute("data-wb-power"));
+      if(!b) return;
+      collectWbEntryDraft(body);
+      b.enabled=(b.enabled===false);
+      save();
+      toast(b.enabled
+        ?"《"+b.name+"》已 ON，恢復注入"
+        :"《"+b.name+"》已 OFF，掛載保留、暫不注入");
       rerenderWorldBook();
     });
   });
