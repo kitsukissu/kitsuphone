@@ -480,7 +480,7 @@ textarea{resize:vertical;line-height:1.6}
 @keyframes typingDot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.typing-dots i{animation:none}}
 .chat-inputbar{flex:0 0 auto;display:flex;gap:9px;padding:10px 14px calc(12px + var(--sab-eff));background:#faf6ff;border-top:1px solid #eadff5}
-.chat-inputbar input{flex:1;border-radius:999px}
+.chat-inputbar input{flex:1;min-width:0;border-radius:999px;font-size:16px}
 .chat-inputbar .btn{flex:0 0 auto}
 
 /* phone dialer */
@@ -6659,10 +6659,12 @@ throw (err&&err.name==="AbortError")?new Error(msg):err;
 }
 
 /* ----- playing a script ----- */
+var nodeBusy=false, nodeNotice="", nodeDraft="", nodeTurnSeq=0;
 function startScript(key, opts){
 var found=findScript(key); if(!found) return;
 var sc=found.script;
 if(!opts||!opts.walletConfirmed){ beginWalletSetup(key); return; }
+nodeTurnSeq++; nodeBusy=false; nodeNotice=""; nodeDraft="";
 (sc.characters||[]).forEach(function(name){ ensureContact(name, sc.title);});
 var setup=opts.walletSetup||inferStartingWallet(sc);
 setup.hash=setup.hash||walletSetupHash(sc);
@@ -6688,7 +6690,7 @@ if(typeof proactiveStoryAdvance==="function")
   proactiveStoryAdvance({opening:true,ending:!!first.ending,text:first.text||"",speaker:first.speaker||""});
 }
 function chooseOption(idx){
-var p=S.progress; if(!p||p.kind==="prompt") return;
+var p=S.progress; if(!p||p.kind==="prompt"||nodeBusy) return;
 var found=findScript(p.scriptKey); if(!found) return;
 var node=found.script.nodes[p.node]; if(!node) return;
 var visible=visibleChoices(node,p.vars);
@@ -6712,7 +6714,7 @@ var tx=transactWallet(p.scriptKey,moneyDelta,choice.text,"劇情選項","choice"
 if(!tx.ok){ toast("錢包不足，這個選項不能選"); return; }
 }
 syncWalletToProgress(p.scriptKey);
-p.node=choice.goto; p.round+=1;
+p.node=choice.goto; p.round+=1; p.aiActive=false; p.aiChoices=[]; nodeNotice="";
 var next=found.script.nodes[p.node]||{text:"（場景不存在）",ending:true};
 p.place=next.place||p.place; p.ended=!!next.ending;
 p.log.push({text:next.text, choice:choice.text});
@@ -6749,6 +6751,112 @@ if(!moneyOnly) return;
 seen[c.text]=true; out.push(c);
 });
 return out;
+}
+
+/* ----- 節點劇本自由輸入 (AI 續寫) -----
+   Fixed-node scripts keep their written graph: the node choices stay
+   available (labelled 劇本原本的選項) while free input asks the story
+   API (用途指派：主線敘事） to continue from the current node scene,
+   reusing the prompt-script pipeline (world book segments, assoc
+   recall, 故事寶盒， dm notes, think chain, directives). The AI segment
+   becomes the current card with its own choices; picking a node
+   choice resumes the written graph. No API -> friendly notice and
+   the written choices remain playable. */
+function nodeFreeAct(action){
+action=(action||"").trim();
+var p=S.progress;
+if(!action||nodeBusy||!p||p.kind==="prompt") return;
+var found=findScript(p.scriptKey); if(!found) return;
+var sc=found.script;
+var dmNote=dmNoteFromInput(action);
+if(dmNote!==null){
+if(!dmNote){ toast("小助手紙條還沒寫內容，先寫下想調整的方向"); return; }
+addDmNote(p.scriptKey,dmNote); nodeDraft="";
+if(currentApp==="mainline") RENDERERS.mainline();
+toast("小助手指示已記下，下一次自由輸入續寫時生效（可連續輸入疊加）");
+return;
+}
+if(!apiConfigured("story")){
+nodeDraft=action; nodeNotice="noapi";
+if(currentApp==="mainline") RENDERERS.mainline();
+toast("自由打字續寫需要先接主線敘事 API");
+return;
+}
+nodeDraft=""; nodeNotice="";
+var key=p.scriptKey, seq=++nodeTurnSeq;
+var node=sc.nodes[p.node]||{text:""};
+var nodeChoiceTexts=visibleChoices(node,p.vars).map(function(c){ return c.text; });
+var dmNotes=takeDmNotes(key);
+nodeBusy=true; save();
+if(currentApp==="mainline") RENDERERS.mainline();
+var recentRaw=(p.log||[]).slice(-8);
+var recentLines=recentRaw.map(function(l){
+return (l.choice?"玩家："+l.choice+"\n":"")+"敘事："+l.text;
+});
+var recent=recentLines.join("\n");
+var scanText=action+" "+(node.text||"")+" "+recent;
+var digest;
+if(assocEnabled()){
+var mem=S.memory.scripts[key];
+var recentEvents=mem?mem.events.slice(-4):[];
+digest=recentEvents.length?("【已發生的事】"+recentEvents.join(" / ")+"\n\n"):"";
+var assocNode=assocRecall({current:action, recent:recent,
+terms:(sc.characters||[]).concat(p.place?[p.place]:[]),
+scriptKey:key, via:"主線", limit:6, budget:900,
+excludeTexts:recentRaw.map(function(l){ return l.text; }).concat(recentEvents)});
+if(assocNode) digest+=assocNode+"\n\n";
+}else{
+var mem2=S.memory.scripts[key];
+digest=mem2&&mem2.events.length?("【已發生的事】"+mem2.events.slice(-8).join(" / ")+"\n\n"):"";
+}
+var wbSegNode=worldBookSegments(key, scanText);
+var turnMemory=[wbSegNode.before_memory,digest.replace(/\n+$/,""),
+wbSegNode.after_memory].filter(Boolean).join("\n\n");
+var anchor="你是文字遊戲《"+sc.title+"》的敘事者。"
++(sc.description?"\n劇本簡介："+sc.description:"")
++((sc.characters&&sc.characters.length)?"\n主要角色："+sc.characters.join("、"):"")
++"\n這原本是固定節點劇本，玩家剛剛沒有照劇本選項走，而是自由輸入了自己的行動。"
++"請順著目前場景與玩家行動往下續寫，不要推翻已經發生的劇情與人物關係；"
++"可以自然地讓故事慢慢靠回劇本主線，但不要強迫玩家、不要替玩家做決定。"
++"劇本原本給的選項只是參考方向，玩家的新行動優先。";
+var sc2={}; Object.keys(sc).forEach(function(k){ sc2[k]=sc[k]; });
+sc2.prompt=anchor;
+var sceneHead="【目前場景】"+(node.place?"（"+node.place+"）":"")
++(node.speaker?"\n"+node.speaker+"：":"\n")+(node.text||"");
+callChatAPI([
+{role:"system", content:promptSystemPrompt(sc2, key, scanText, wbSegNode)
++(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
+{role:"user", content:(turnMemory?turnMemory+"\n\n":"")
++"【最近劇情】\n"+wbInsertDepthLines(recentLines,wbSegNode).join("\n")
++"\n\n"+sceneHead
++(nodeChoiceTexts.length?"\n\n【劇本原本給的選項（參考）】\n"
++nodeChoiceTexts.map(function(t){ return "▸ "+t; }).join("\n"):"")
++"\n\n【玩家自由行動】"+action+"\n請往下敘事，並給出新的下一步選項。"}
+], {withThink:true, use:"story"}).then(function(content){
+if(seq!==nodeTurnSeq||!S.progress||S.progress.scriptKey!==key) return;
+var parsed=parsePromptReply(content, sc, key);
+var pp=S.progress;
+pp.round+=1; pp.aiActive=true; pp.aiChoices=parsed.choices;
+var entry={text:parsed.text, choice:action, ai:true};
+if(parsed.think) entry.think=parsed.think;
+pp.log.push(entry);
+if(pp.log.length>60) pp.log=pp.log.slice(-60);
+nodeBusy=false; save();
+bumpAffectionByTexts([{text:action, amount:3},{text:parsed.text, amount:1}]);
+rememberEvent(key, pp.title, parsed.text, action, pp.vars);
+devLog("劇情","節點劇本自由續寫 · 《"+pp.title+"》第 "+pp.round+" 回合（API 敘事）");
+refreshProgressWidget();
+if(currentApp==="mainline") RENDERERS.mainline();
+if(typeof proactiveStoryAdvance==="function")
+  proactiveStoryAdvance({choice:action,text:parsed.text});
+}).catch(function(err){
+if(seq!==nodeTurnSeq) return;
+nodeBusy=false; nodeDraft=action;
+(dmNotes.once||[]).forEach(function(n){ addDmNote(key,n); });
+nodeNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")
++"），這一段還沒寫出來。你打的字還留著，可以再送一次，或先點劇本選項繼續玩；也可以到「設定」檢查主線敘事 API。";
+if(currentApp==="mainline") RENDERERS.mainline();
+});
 }
 
 /* ----- 小助手 director notes -----
@@ -6956,7 +7064,7 @@ return null;
 function clampPetPosition(left,top){
 var screen=$("#screen"), w=screen?screen.clientWidth:390, h=screen?screen.clientHeight:800;
 return {left:clamp(left,6,Math.max(6,w-62)),
-  top:clamp(top,104,Math.max(104,h-156))};
+  top:clamp(top,104,Math.max(104,h-196))};
 }
 function setPetPosition(left,top){
 var el=$("#story-pet"), screen=$("#screen");
@@ -6971,7 +7079,7 @@ var screen=$("#screen");
 if(!screen||petDrag) return;
 var w=screen.clientWidth, h=screen.clientHeight;
 if(S.petPos) setPetPosition(S.petPos.x*w,S.petPos.y*h);
-else setPetPosition(w-68,h-176);
+else setPetPosition(w-68,h-208);
 }
 function hidePetBubble(){
 var el=$("#story-pet");
@@ -7037,17 +7145,9 @@ if(ctx.key==="free"){
   return;
 }
 var key=ctx.key;
-if(ctx.node){
-  openDmPanel(key,{
-    notice:"固定節點劇本的文字是寫死的，紙條在這裡不會生效。指令劇本和自由文遊裡，點我就能真的跟敘事者講話。",
-    disabled:true,
-    change:function(){ if(currentApp==="mainline") RENDERERS.mainline(); }
-  });
-  return;
-}
 openDmPanel(key,{
   add:function(note,always){
-    if(S.progress&&S.progress.scriptKey===key){
+    if(S.progress&&S.progress.scriptKey===key&&S.progress.kind==="prompt"){
       S.progress.log.push({who:"dm",text:note,mode:always?"always":"once"});
       save();
     }
@@ -7604,10 +7704,9 @@ return '<span class="chip">'+esc(k)+' '+esc(p.vars[k])+'</span>';
 var choices=visibleChoices(node,p.vars);
 var playWallet=ensureWallet(p.scriptKey,found.script);
 syncWalletToProgress(p.scriptKey);
-var choicesHTML = p.ended
-? '<div style="margin-top:18px" class="row"><button type="button" class="btn" data-ml="restart">再玩一次</button>'
-+'<button type="button" class="btn soft" data-ml="list">換一本劇本</button></div>'
-: choices.map(function(c,i){
+var lastLog=p.log.length?p.log[p.log.length-1]:null;
+var aiActive=!!(p.aiActive&&lastLog&&lastLog.ai);
+var nodeChoicesHTML=choices.map(function(c,i){
 var delta=choiceMoneyDelta(c,playWallet);
 var blocked="";
 if(delta<0&&playWallet.balance+delta<0)
@@ -7615,33 +7714,73 @@ blocked="錢包不足：需要 "+formatMoney(-delta,playWallet.currency)
 +"，目前只有 "+formatMoney(playWallet.balance,playWallet.currency);
 else if(!evalCondition(c.condition,p.vars)) blocked="條件還沒達成";
 return '<button type="button" class="choice-btn" data-ml-choice="'+i+'"'
-+(blocked?" disabled":"")+'>'+esc(c.text)
++((blocked||nodeBusy)?" disabled":"")+'>'+esc(c.text)
 +(blocked?'<span class="choice-blocked">'+esc(blocked)+'</span>':"")+'</button>';
 }).join("");
+var restartHTML='<div style="margin-top:18px" class="row"><button type="button" class="btn" data-ml="restart">再玩一次</button>'
++'<button type="button" class="btn soft" data-ml="list">換一本劇本</button></div>';
+var choicesHTML;
+if(aiActive){
+var aiChoices=(p.aiChoices&&p.aiChoices.length)?p.aiChoices
+:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周"];
+choicesHTML='<div class="muted" style="margin:16px 0 2px;font-size:13px">AI 續寫的下一步</div>'
++aiChoices.map(function(c){
+return '<button type="button" class="choice-btn" data-node-ai-choice="'+esc(c)+'" '
++(nodeBusy?"disabled":"")+'>'+esc(c)+'</button>';
+}).join("")
++(p.ended?restartHTML
+:'<div class="muted" style="margin:16px 0 2px;font-size:13px">劇本原本的選項（回到寫好的劇情線）</div>'
++nodeChoicesHTML);
+}else{
+choicesHTML=p.ended?restartHTML:nodeChoicesHTML;
+}
 var logHTML2=p.log.slice(0,-1).slice(-6).map(function(l){
 return '<div class="log-item">'+(l.choice?'<b>▸ '+esc(l.choice)+'</b><br>':"")+esc(l.text)+'</div>';
 }).join("");
+var noticeHTML="";
+if(nodeNotice==="noapi"){
+noticeHTML='<div class="err-box" style="margin:0 0 12px">自由打字續寫需要你的主線敘事 API。'
++'去「設定」接好 API（用途指派選「主線敘事」），就能自己打字往下寫；'
++'還沒接也沒關係，先點下面的劇本選項照樣能玩。'
++'<div style="margin-top:10px"><button type="button" class="btn soft" data-open-app="settings">去設定接 API</button></div></div>';
+}else if(nodeNotice){
+noticeHTML='<div class="err-box" style="margin:0 0 12px">'+esc(nodeNotice)
++'<div style="margin-top:10px"><button type="button" class="btn soft" data-open-app="settings">去設定檢查 API</button></div></div>';
+}
 body.innerHTML =
 '<div class="row" style="justify-content:space-between;margin-bottom:12px">'
 +'<button type="button" class="small-btn" data-ml="list">‹ 劇本列表</button>'
-+'<span class="muted">第 '+p.round+' 回合</span></div>'
++'<span class="muted">第 '+p.round+' 回合'+(aiActive?" · AI 續寫中":"")+'</span></div>'
 +'<h3 style="margin:0 0 10px;font-size:20px">'+esc(p.title)+'</h3>'
 +'<div class="chips" style="margin-bottom:10px"><button type="button" class="chip" data-open-app="wallet">錢包 '
-+esc(formatMoney(playWallet.balance,playWallet.currency))+'</button>'+varsHTML+'</div>'
++esc(formatMoney(playWallet.balance,playWallet.currency))+'</button>'+varsHTML
++dmPendingChip(p.scriptKey)+thinkChipHTML()+'</div>'
 +'<div class="card">'
-+(p.ended?'<span class="ending-tag">結局</span>':"")
-+(node.place?'<div class="story-place">⌖ '+esc(node.place)+'</div>':"")
-+(node.speaker?'<div class="story-speaker" style="margin-bottom:6px">'+esc(node.speaker)+'</div>':"")
-+'<div class="story-text">'+esc(node.text)+'</div>'
++(aiActive?'<span class="ending-tag">自由續寫</span>'
+:(p.ended?'<span class="ending-tag">結局</span>':""))
++(!aiActive&&node.place?'<div class="story-place">⌖ '+esc(node.place)+'</div>':"")
++(!aiActive&&node.speaker?'<div class="story-speaker" style="margin-bottom:6px">'+esc(node.speaker)+'</div>':"")
++'<div class="story-text">'+esc(aiActive?lastLog.text:node.text)+'</div>'
++(aiActive?thinkBlockHTML(lastLog):"")
 +choicesHTML
 +'</div>'
++(nodeBusy?'<div class="card"><span class="muted">正在請你的 API 順著目前劇情往下寫……</span></div>':"")
++noticeHTML
 +(logHTML2?'<div class="sec-title">先前劇情</div><div class="card" style="padding-top:6px;padding-bottom:6px">'+logHTML2+'</div>':"")
-+'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="small-btn" data-dm-node>小助手</button>'
-+'<span class="muted">固定節點劇本的文字是寫死的，小助手在 AI 模式（指令劇本／自由文遊）才有效。</span></div>'
-+'<p class="muted">進度與記憶會自動存在這台手機裡，關掉再開可以接著玩；關鍵事件也寫進了「故事寶盒」。</p>';
++'<p class="muted">不想照選項走？在最下面自己打字，AI 會順著目前劇情續寫並給新選項'
++(apiConfigured("story")?"。":"（需要先接主線敘事 API）。")
++'劇本原本的選項也會留著，隨時能回到寫好的劇情線。進度與記憶會自動存在這台手機裡，關鍵事件也寫進了「故事寶盒」。</p>';
+foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button>'
++'<input type="text" id="node-input" placeholder="自己打字往下寫…" aria-label="自己打字往下寫" value="'+esc(nodeDraft)+'"'
++(nodeBusy?" disabled":"")+'>'
++'<button type="button" class="btn" id="node-send" '+(nodeBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
+bindThinkToggle(body, function(){ RENDERERS.mainline(); });
 $$("[data-ml-choice]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ chooseOption(Number(btn.getAttribute("data-ml-choice")));});
+});
+$$("[data-node-ai-choice]",body).forEach(function(btn){
+btn.addEventListener("click", function(){ nodeFreeAct(btn.getAttribute("data-node-ai-choice"));});
 });
 $$("[data-ml]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
@@ -7650,9 +7789,19 @@ if(act==="list"){ mainlineView="list"; RENDERERS.mainline();}
 if(act==="restart") startScript(p.scriptKey);
 });
 });
-$$("[data-dm-node]",body).forEach(function(btn){
+var ninput=$("#node-input",foot), nsend=$("#node-send",foot);
+function nsubmit(){ if(ninput) nodeFreeAct(ninput.value); }
+if(nsend) nsend.addEventListener("click", nsubmit);
+if(ninput){
+ninput.addEventListener("keydown", function(e){ if(e.key==="Enter") nsubmit();});
+ninput.addEventListener("input", function(){ nodeDraft=ninput.value; });
+}
+$$("[data-dm-btn]",foot).forEach(function(btn){
 btn.addEventListener("click", function(){
-toast("小助手在 AI 模式（指令劇本／自由文遊）才有效，這個劇本是固定節點，文字改不了");
+openDmPanel(p.scriptKey,{
+add:function(){ RENDERERS.mainline(); },
+change:function(){ RENDERERS.mainline(); }
+});
 });
 });
 syncStoryPet();
@@ -7697,7 +7846,7 @@ body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：�
 +worldBookSelectHTML("global")
 +'<button type="button" class="small-btn" data-open-app="worldbook">管理世界書</button>'
 +'<button type="button" class="small-btn" data-open-app="toolbox">角色卡</button></div>'
-+'<p class="muted" style="margin:0">有世界書時一定會掛一本（預設全域那本，可以換）；AI 模式（指令劇本、自由文遊）會自動帶入常駐條目與被關鍵字觸發的條目；每個劇本也可以在下面各自綁一本，綁定的優先於全域。聊天社交（通訊／微信／群聊／主動訊息）要不要也吃世界書，在桌面「世界書」app 每本世界書的「套用範圍」選。還沒有世界書也能照常開玩，去「世界書」app 新增／導入一本就會自動掛上。</p></div>'
++'<p class="muted" style="margin:0">有世界書時一定會掛一本（預設全域那本，可以換）；AI 敘事（指令劇本、自由文遊、節點劇本的自由打字續寫）會自動帶入常駐條目與被關鍵字觸發的條目；每個劇本也可以在下面各自綁一本，綁定的優先於全域。聊天社交（通訊／微信／群聊／主動訊息）要不要也吃世界書，在桌面「世界書」app 每本世界書的「套用範圍」選。還沒有世界書也能照常開玩，去「世界書」app 新增／導入一本就會自動掛上。</p></div>'
 +cards
 +'<button type="button" class="btn soft block" data-open-app="free">自由文遊：自己輸入行動往下寫</button>';
 bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
@@ -8836,7 +8985,7 @@ var HELP_KB=[
 {keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成桌面 app 了，在桌面第二頁「世界書」（也可以長按桌面圖標整理位置、收進資料夾）：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在桌面第二頁「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
-{keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在桌面第二頁「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容和角色主動訊息。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
+{keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在桌面第二頁「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事、節點劇本的自由打字續寫和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容和角色主動訊息。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
 {keys:["匯出劇本","導出劇本","分享劇本"],a:"匯出劇本在「主線」列表或桌面第二頁「工具箱」的「我的劇本」：每個自己做的劇本都有「匯出 JSON」，指令劇本和文字劇本還能「匯出文字檔」。匯出的檔案之後貼回導入就能再玩。"},
 {keys:["新建劇本","自己寫劇本","創作劇本","寫劇本","開一個新主線","開一本新故事","貼上整段玩法","從一個念頭開始","搬進節點劇本","用筆記寫場景","一格一格慢慢拼"],a:"開新主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」（工具箱最上面也有同一個入口），有五條路：貼上整段玩法、從一個念頭開始（讓 AI 把念頭養大）、搬進節點劇本（JSON）、用筆記寫場景、一格一格慢慢拼。"},
 {keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"帶來自己的主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」：有整段玩法文字就選「貼上整段玩法」整份放進來；節點式 JSON 選「搬進節點劇本」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
@@ -8884,7 +9033,7 @@ var HELP_KB=[
 {keys:["錢包","餘額","收支","起始金額","錢不夠"],a:"錢包在桌面第二頁「錢包」：每個劇本都有自己的錢包，餘額和收支紀錄分開存，不跨劇本共用，自由文遊也有自己的。開始劇本前會先依主角身分推斷起始金額（藝人、總裁給高額，學生、打工族給小額），顯示給你確認或修改；劇情收入和花費會記進收支紀錄，錢不夠的選項會標示不足並擋下。其他劇本的錢包可以在錢包 app 切換唯讀回顧。"},
 {keys:["思考鏈","思考過程","reasoning","思考內容"],a:"思考鏈開關在桌面第二頁「設定」的「一般」區：「顯示思考鏈」決定要不要在主線與自由文遊的敘事旁顯示模型回傳的思考過程，「思考鏈預設展開」決定它一開始是展開還是摺疊（摺疊時點敘事下方的「思考過程」就能展開）。遊玩畫面上方也有「思考鏈 開／關」小標籤可以快速切換。只有接了自己的 API、且模型有回傳思考內容時才會出現，本機敘事和沒回傳思考的模型不會有這一塊。"},
 {keys:["重roll","重 roll","重新生成","不滿意","換一段"],a:"重 roll 在「自由文遊」和指令劇本的最新一段敘事下方，按「↻ 重 roll 這一段」就會用同一個行動重新生成一段取代它，只有最新一段可以，不限次數。被換掉那段造成的好感、錢包收支、記憶、熱搜、新聯絡人、行事曆和天氣變化都會先回滾，所以不能刷數值；接了自己的 API 時，每次重 roll 會重新呼叫一次 API（用你自己的額度），本機敘事則不花額度。"},
-{keys:["桌寵","貓咪桌寵","小助手","@dm","dm指示","導演指示","導演","紙條"],a:"小助手是給敘事者的紙條：在「自由文遊」或指令劇本按輸入框旁邊的「小助手」按鈕，或點遊玩畫面角落的貓咪桌寵，都會打開紙條面板，寫下想調整的方向（例如讓誰多出場、節奏放慢），可以選「一直記著」（之後每個回合都遵守，清單可以查看和刪除）或「只用這次」（下一個回合用完就丟掉）；已經寫下的劇情不會被改動。也可以直接在輸入框打以 @dm 開頭的內容當快捷方式，那種視為只用一次。桌寵可以拖動換位置，不想要可以在「設定」的「一般」區關掉「主線桌寵」。固定節點劇本的文字是寫死的，點桌寵會打開面板說明紙條在那裡沒有效果。"},
+{keys:["桌寵","貓咪桌寵","小助手","@dm","dm指示","導演指示","導演","紙條"],a:"小助手是給敘事者的紙條：在「自由文遊」或指令劇本按輸入框旁邊的「小助手」按鈕，或點遊玩畫面角落的貓咪桌寵，都會打開紙條面板，寫下想調整的方向（例如讓誰多出場、節奏放慢），可以選「一直記著」（之後每個回合都遵守，清單可以查看和刪除）或「只用這次」（下一個回合用完就丟掉）；已經寫下的劇情不會被改動。也可以直接在輸入框打以 @dm 開頭的內容當快捷方式，那種視為只用一次。桌寵可以拖動換位置，不想要可以在「設定」的「一般」區關掉「主線桌寵」。固定節點劇本也可以自己打字：選項下方有輸入框，送出後 AI 會順著目前節點劇情續寫並給新選項（需要接主線敘事 API，沒接會提示去設定，也可以先點劇本選項玩）；劇本原本的選項會留著，隨時能回到寫好的劇情線。紙條在節點劇本會於下一次自由輸入續寫時生效。"},
 {keys:["主動訊息","主動發消息","主動傳訊息","角色主動","後台運行","主動找我","補送"],a:"角色主動訊息在桌面第二頁「設定」的「角色主動訊息」區，可以選關閉、低或一般（預設一般）。正在玩的劇本角色會主動傳訊息給你：劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時都可能收到，進通訊與微信並跳通知，有微信群組時也可能在群裡說話（同一套頻率上限），有頻率上限不會洗版，只限當下劇本的角色。小手機關閉期間不會真的運行，但下次打開時可能會補送一則像是離開期間傳來的訊息。"},
 {keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、故事寶盒、天氣、行事曆、錢包、工具箱、世界書、主題工坊、存檔、設定。長按桌面圖標可以整理桌面：拖曳調整順序、疊到另一個 app 上建資料夾、拖到螢幕邊緣翻頁。找不到的直接問我名字也行。"}
 ];
@@ -17031,7 +17180,7 @@ RENDERERS.saves=function(){
       var sv=S.saves[Number(btn.getAttribute("data-save-load"))];
       if(!sv) return;
       if(!findScript(sv.scriptKey)){ toast("這個存檔的劇本已不存在（可能被刪除了）"); return; }
-      S.progress={scriptKey:sv.scriptKey,title:sv.title,kind:sv.kind,node:sv.node,vars:sv.vars||{},round:sv.round,place:sv.place,ended:sv.ended,log:sv.log||[],choices:sv.choices||[]};
+      S.progress={scriptKey:sv.scriptKey,title:sv.title,kind:sv.kind,node:sv.node,vars:sv.vars||{},round:sv.round,place:sv.place,ended:sv.ended,log:sv.log||[],choices:sv.choices||[],aiActive:!!sv.aiActive,aiChoices:sv.aiChoices||[]};
       if(sv.wallet&&typeof sv.wallet==="object"){
         if(!S.wallets||typeof S.wallets!=="object") S.wallets={};
         S.wallets[sv.scriptKey]=JSON.parse(JSON.stringify(sv.wallet));
