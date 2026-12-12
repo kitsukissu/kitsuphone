@@ -596,6 +596,43 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .dm-list-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #eadff5;border-radius:14px;padding:10px 12px;margin-top:8px}
 .dm-list-item span{flex:1;min-width:0;font-size:14px;line-height:1.55}
 .dm-mode:disabled,.dm-sheet textarea:disabled{opacity:.55}
+
+/* 導演筆記本: paper notebook sheet with sticky notes */
+.nb-sheet{position:relative;background-color:#fffaf1;background-image:linear-gradient(90deg,transparent 0 35px,rgba(232,139,177,.4) 35px 36.5px,transparent 36.5px),repeating-linear-gradient(transparent 0 27px,rgba(168,130,220,.15) 27px 28px);padding:24px 18px calc(20px + var(--sab-eff)) 48px;color:#4a3550}
+.nb-sheet::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:15px;background-image:radial-gradient(circle at 7.5px 12px,#efe3cf 4.5px,#d9c5a3 5.5px,transparent 6.5px);background-size:15px 36px;background-repeat:repeat-y;pointer-events:none}
+.nb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.nb-title{margin:0;font-size:24px;font-weight:900;letter-spacing:.06em;color:#43304e}
+.nb-title .nb-tape{display:inline-block;background:rgba(244,183,208,.75);color:#7c3a5c;font-size:11.5px;font-weight:800;letter-spacing:.14em;padding:3px 10px 3px 12px;margin-bottom:7px;transform:rotate(-2deg);border-left:1.5px dashed rgba(255,255,255,.8);border-right:1.5px dashed rgba(255,255,255,.8)}
+.nb-sub{margin:8px 0 4px;font-size:13.5px;line-height:1.8;color:#8a739e}
+.nb-close{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#fff;border:1.5px solid #ecd9c8;color:#a06a85;font-size:15px;font-weight:800;box-shadow:0 3px 8px rgba(150,100,60,.15)}
+.nb-sec{display:flex;align-items:baseline;gap:8px;margin:18px 0 4px}
+.nb-sec b{font-size:15px;letter-spacing:.08em;color:#5b4270}
+.nb-sec span{font-size:12px;color:#b09cc0}
+.nb-wall{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding:14px 2px 6px}
+.nb-note{position:relative;min-height:104px;padding:18px 12px 34px;border-radius:3px 3px 16px 3px;box-shadow:0 6px 14px rgba(120,85,40,.16);font-size:13.5px;line-height:1.65;color:#4a3a2a;word-break:break-word;white-space:pre-wrap}
+.nb-note::before{content:"";position:absolute;top:-8px;left:50%;width:54px;height:17px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,255,255,.55);border-left:1.5px dashed rgba(160,120,80,.35);border-right:1.5px dashed rgba(160,120,80,.35)}
+.nb-note:nth-child(4n+1){background:#ffe0ec;transform:rotate(-1.3deg)}
+.nb-note:nth-child(4n+2){background:#e7dcfb;transform:rotate(1.1deg)}
+.nb-note:nth-child(4n+3){background:#d9f2e2;transform:rotate(-.8deg)}
+.nb-note:nth-child(4n+4){background:#fff0bf;transform:rotate(1.4deg)}
+.nb-note .nb-tag{position:absolute;left:10px;bottom:9px;font-size:11px;font-weight:800;letter-spacing:.05em;background:rgba(255,255,255,.7);color:#7c5a8f;border-radius:99px;padding:3px 9px}
+.nb-note .nb-tear{position:absolute;right:8px;bottom:7px;font-size:11.5px;font-weight:800;color:#b0526e;background:rgba(255,255,255,.65);border-radius:99px;padding:4px 10px}
+.nb-note .nb-tear:active{transform:scale(.94)}
+.nb-empty{grid-column:1/-1;border:2px dashed #e3cdb4;border-radius:6px;padding:20px 16px;text-align:center;color:#b39a7d;font-size:13.5px;line-height:1.8;transform:rotate(-.5deg);background:rgba(255,255,255,.45)}
+.nb-compose{margin-top:8px}
+.nb-compose textarea{background:#fff6c9;border:0;border-radius:3px 3px 16px 3px;box-shadow:0 7px 16px rgba(150,115,40,.2);transform:rotate(-.4deg);padding:16px 15px;font-size:14.5px;line-height:1.7;color:#4a3a2a}
+.nb-compose textarea:focus{box-shadow:0 7px 16px rgba(150,115,40,.25),0 0 0 2px rgba(232,139,177,.55)}
+.nb-compose textarea::placeholder{color:#bfae7e}
+.nb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-seg{display:inline-flex;background:#f6ead9;border:1.5px solid #ecd9c8;border-radius:999px;padding:3px;gap:2px}
+.nb-seg button{font-size:13px;font-weight:800;color:#a08bb5;border-radius:999px;padding:7px 13px;letter-spacing:.03em}
+.nb-seg button.on{background:#5b4270;color:#fff;box-shadow:0 3px 8px rgba(91,66,112,.35)}
+.nb-seg button:disabled{opacity:.5}
+.nb-stick{flex:0 0 auto;background:linear-gradient(135deg,#f2a7c3,#e58bb1);color:#fff;font-size:14.5px;font-weight:900;letter-spacing:.1em;border-radius:999px;padding:11px 26px;box-shadow:0 6px 16px rgba(229,139,177,.45)}
+.nb-stick:active{transform:scale(.96) rotate(-1deg)}
+.nb-stick:disabled{opacity:.45;box-shadow:none}
+.nb-hint{margin:10px 2px 0;font-size:12px;line-height:1.75;color:#b09cc0}
+@media(max-width:360px){.nb-wall{grid-template-columns:1fr}.nb-sheet{padding-left:42px}}
 /* story pet: the cream cat floats over the play screens;
    tapping her opens the 小助手 panel, dragging moves her */
 #story-pet{position:absolute;z-index:64;width:56px;height:80px;padding:0;display:none;
@@ -6770,10 +6807,10 @@ var found=findScript(p.scriptKey); if(!found) return;
 var sc=found.script;
 var dmNote=dmNoteFromInput(action);
 if(dmNote!==null){
-if(!dmNote){ toast("小助手紙條還沒寫內容，先寫下想調整的方向"); return; }
+if(!dmNote){ toast("筆記還沒寫內容，先寫下想交代的事"); return; }
 addDmNote(p.scriptKey,dmNote); nodeDraft="";
 if(currentApp==="mainline") RENDERERS.mainline();
-toast("小助手指示已記下，下一次自由輸入續寫時生效（可連續輸入疊加）");
+toast("筆記貼好了，下一次自由輸入續寫時照著演（可連續貼好幾張）");
 return;
 }
 if(!apiConfigured("story")){
@@ -6905,9 +6942,9 @@ return {once:once, always:b.always.slice()};
 function dmHas(dm){ return !!(dm&&((dm.once&&dm.once.length)||(dm.always&&dm.always.length))); }
 function dmPendingChip(key){
 var b=dmBox(key), parts=[];
-if(b.always.length) parts.push("持續 "+b.always.length+" 條");
-if(b.once.length) parts.push("待用 "+b.once.length+" 條");
-return parts.length?'<span class="chip">小助手紙條：'+parts.join("・")+'</span>':"";
+if(b.always.length) parts.push("貼著不撕 "+b.always.length+" 張");
+if(b.once.length) parts.push("下一幕 "+b.once.length+" 張");
+return parts.length?'<span class="chip">導演筆記本・'+parts.join("・")+'</span>':"";
 }
 function dmPromptLine(dm){
 if(!dmHas(dm)) return "";
@@ -6977,34 +7014,34 @@ function renderDmPanel(){
 var o=$("#dm-overlay");
 if(!o||!dmPanelKey) return;
 var box=dmBox(dmPanelKey);
-var listHTML="";
-if(dmPanelShowList){
-listHTML=box.always.length
-? box.always.map(function(n,i){
-return '<div class="dm-list-item"><span>'+esc(n)+'</span>'
-+'<button type="button" class="small-btn danger" data-dm-del="'+i+'">刪除</button></div>';
-}).join("")
-: '<p class="muted">目前沒有持續生效的紙條。</p>';
-}
 var dmDisabled=!!(dmPanelHooks&&dmPanelHooks.disabled);
-o.innerHTML='<div class="dm-sheet" role="dialog" aria-label="小助手紙條">'
-+'<div class="row" style="justify-content:space-between;align-items:center">'
-+'<h3 style="margin:0;font-size:19px">小助手 · 給敘事者的紙條</h3>'
-+'<button type="button" class="small-btn" data-dm-close aria-label="關閉">✕</button></div>'
- +(dmPanelHooks&&dmPanelHooks.notice
-  ? '<div class="err-box" style="margin:0 0 12px">'+esc(dmPanelHooks.notice)+'</div>'
-  : '<p class="muted" style="line-height:1.75">想調整後面的走向就寫在這裡，例如讓誰多出場、節奏慢下來、少寫某種台詞。已經寫下的劇情不會被改動，紙條只影響接下來的回合。也可以直接在輸入框打 @dm 開頭的內容當快捷方式，那種視為只用這次。</p>')
-+'<div class="row" style="flex-wrap:wrap"><span class="chip">持續生效中 '+box.always.length+' 條</span>'
-+(box.once.length?'<span class="chip">只用一次待用 '+box.once.length+' 條</span>':"")
-+'<button type="button" class="small-btn" data-dm-list>'+(dmPanelShowList?"收起清單":"查看清單")+'</button></div>'
-+listHTML
-+'<textarea id="dm-text" rows="4" placeholder="寫下你想調整的方向……" aria-label="小助手指示內容" style="margin-top:12px"'+(dmDisabled?" disabled":"")+'>'+esc(dmPanelDraft)+'</textarea>'
-+'<div class="dm-mode-row">'
-+'<button type="button" class="dm-mode'+(dmPanelMode==="always"?" on":"")+'" data-dm-mode="always"'+(dmDisabled?" disabled":"")+'><b>一直記著</b><span>之後每個回合都會遵守</span></button>'
-+'<button type="button" class="dm-mode'+(dmPanelMode==="once"?" on":"")+'" data-dm-mode="once"'+(dmDisabled?" disabled":"")+'><b>只用這次</b><span>下一個回合用完就丟掉</span></button>'
+var notes=box.always.map(function(n,i){ return {text:n,kind:"always",idx:i}; })
+.concat(box.once.map(function(n,i){ return {text:n,kind:"once",idx:i}; }));
+var wallHTML=notes.length
+? notes.map(function(n){
+return '<div class="nb-note">'+esc(n.text)
++'<span class="nb-tag">'+(n.kind==="always"?"貼著不撕":"下一幕撕掉")+'</span>'
++'<button type="button" class="nb-tear" data-dm-del="'+n.kind+":"+n.idx+'" aria-label="撕掉這張筆記">撕掉</button></div>';
+}).join("")
+: '<div class="nb-empty">這一頁還空著。<br>第一張想交代什麼，寫在下面貼上來吧。</div>';
+o.innerHTML='<div class="dm-sheet nb-sheet" role="dialog" aria-label="導演筆記本">'
++'<div class="nb-head"><div><span class="nb-tape">小助手的手帳</span>'
++'<h3 class="nb-title">導演筆記本</h3></div>'
++'<button type="button" class="nb-close" data-dm-close aria-label="闔上筆記本">✕</button></div>'
++'<p class="nb-sub">想交代敘事者的事，寫成一張張貼在這裡——誰該多露面、哪一幕慢慢演、什麼話少說一點。演過的戲不重演，筆記只管接下來的場次。</p>'
++(dmPanelHooks&&dmPanelHooks.notice
+  ? '<div class="err-box" style="margin:10px 0 0">'+esc(dmPanelHooks.notice)+'</div>' : "")
++'<div class="nb-sec"><b>已經貼好的</b><span>'+(notes.length?notes.length+" 張":"還沒有")+'</span></div>'
++'<div class="nb-wall">'+wallHTML+'</div>'
++'<div class="nb-compose"><div class="nb-sec"><b>再寫一張</b></div>'
++'<textarea id="dm-text" rows="3" placeholder="例如：讓他在雨停之前趕到車站、對話多留一點停頓……" aria-label="筆記內容"'+(dmDisabled?" disabled":"")+'>'+esc(dmPanelDraft)+'</textarea>'
++'<div class="nb-row"><div class="nb-seg" role="group" aria-label="這張筆記貼多久">'
++'<button type="button" class="'+(dmPanelMode==="always"?"on":"")+'" data-dm-mode="always"'+(dmDisabled?" disabled":"")+'>貼著不撕</button>'
++'<button type="button" class="'+(dmPanelMode==="once"?"on":"")+'" data-dm-mode="once"'+(dmDisabled?" disabled":"")+'>下一幕撕掉</button>'
 +'</div>'
-+'<button type="button" class="btn block" data-dm-submit'+(dmDisabled?" disabled":"")+'>'+(dmDisabled?"固定節點劇本不能用紙條":"把紙條交給敘事者")+'</button>'
-+'</div>';
++'<button type="button" class="nb-stick" data-dm-submit'+(dmDisabled?" disabled":"")+'>'+(dmDisabled?"先收起來":"貼上去")+'</button></div>'
++'<p class="nb-hint">貼著不撕的，每一幕都照著演；下一幕撕掉的，演完就回收。不想留的，隨手撕掉就好。</p>'
++'</div></div>';
 o.classList.add("show");
 o.onclick=function(e){ if(e.target===o) closeDmPanel(); };
 var ta=$("#dm-text",o);
@@ -7012,30 +7049,29 @@ if(ta) ta.addEventListener("input", function(){ dmPanelDraft=ta.value; });
 $$("[data-dm-close]",o).forEach(function(b){
 b.addEventListener("click", closeDmPanel);
 });
-$$("[data-dm-list]",o).forEach(function(b){
-b.addEventListener("click", function(){ dmPanelShowList=!dmPanelShowList; renderDmPanel(); });
-});
 $$("[data-dm-mode]",o).forEach(function(b){
 b.addEventListener("click", function(){ dmPanelMode=b.getAttribute("data-dm-mode"); renderDmPanel(); });
 });
 $$("[data-dm-del]",o).forEach(function(b){
 b.addEventListener("click", function(){
-dmBox(dmPanelKey).always.splice(Number(b.getAttribute("data-dm-del")),1);
+var parts=b.getAttribute("data-dm-del").split(":");
+dmBox(dmPanelKey)[parts[0]].splice(Number(parts[1]),1);
 save(); renderDmPanel();
 if(dmPanelHooks&&dmPanelHooks.change) dmPanelHooks.change();
-toast("已刪除這條持續紙條");
+toast("撕掉了，這張不算數");
 });
 });
 $$("[data-dm-submit]",o).forEach(function(b){
 b.addEventListener("click", function(){
 if(dmPanelHooks&&dmPanelHooks.disabled) return;
 var note=(ta?ta.value:"").trim();
-if(!note){ toast("先在紙條上寫下想調整的方向"); return; }
+if(!note){ toast("先在便利貼上寫一句話"); return; }
 var always=dmPanelMode==="always";
 addDmNote(dmPanelKey,note,always);
+dmPanelDraft="";
 if(dmPanelHooks&&dmPanelHooks.add) dmPanelHooks.add(note,always);
-closeDmPanel();
-toast(always?"紙條已加入持續清單，之後每個回合都會遵守":"紙條記下了，下一個回合生效");
+renderDmPanel();
+toast(always?"貼好了，會一直貼在這頁上":"貼好了，下一幕演完就撕掉");
 });
 });
 }
@@ -7052,8 +7088,8 @@ toast(always?"紙條已加入持續清單，之後每個回合都會遵守":"紙
    live in localStorage with the rest of S. */
 var petBubbleTimer=null, petIdleTimer=null, petFirstTimer=null,
 petBubbleIdx=0, petDrag=null, petSuppressClickUntil=0, petOpening=false;
-var PET_LINES=["想改走向？點我跟敘事者講話","我陪你看劇情，慢慢來",
-"節奏想慢一點，也可以跟我說","拖我可以換位置喔"];
+var PET_LINES=["想交代什麼？點我翻筆記本","我陪你看劇情，慢慢來",
+"節奏想慢一點，寫張筆記給我","拖我可以換位置喔"];
 function storyPetContext(){
 if(currentApp==="free"&&typeof freeNeedsWalletSetup==="function"&&!freeNeedsWalletSetup())
   return {key:"free",node:false};
@@ -7538,11 +7574,11 @@ if(!action||promptBusy||!p||p.kind!=="prompt") return;
 var found=findScript(p.scriptKey); if(!found) return;
 var dmNote=dmNoteFromInput(action);
 if(dmNote!==null){
-if(!dmNote){ toast("小助手紙條還沒寫內容，先寫下想調整的方向"); return; }
+if(!dmNote){ toast("筆記還沒寫內容，先寫下想交代的事"); return; }
 addDmNote(p.scriptKey,dmNote);
 p.log.push({who:"dm", text:dmNote, mode:"once"});
 save(); RENDERERS.mainline();
-toast("小助手指示已記下，下一個回合生效（可連續輸入疊加）");
+toast("筆記貼好了，下一幕照著演（可連續貼好幾張）");
 return;
 }
 p.log.push({who:"me", text:action});
@@ -7628,7 +7664,7 @@ if(mainlineView==="walletSetup"){ foot.innerHTML=""; renderWalletSetup(body); sy
 if(mainlineView==="play" && S.progress && S.progress.kind==="prompt"){
 var pp=S.progress;
 var logHTML=pp.log.map(function(l,idx){
-if(l.who==="dm") return '<div><span class="dm-tag">小助手指示'+(l.mode==="always"?"（持續）":l.mode==="once"?"（只用一次）":"")+'：'+esc(l.text)+'</span></div>';
+if(l.who==="dm") return '<div><span class="dm-tag">導演筆記'+(l.mode==="always"?"（貼著不撕）":l.mode==="once"?"（下一幕撕掉）":"")+'：'+esc(l.text)+'</span></div>';
 if(l.who==="me") return '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>';
 var canReroll=idx===pp.log.length-1&&promptReroll&&promptReroll.scriptKey===pp.scriptKey;
 return '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
@@ -8378,11 +8414,11 @@ if(!action || freeBusy) return;
 if(freeNeedsWalletSetup()){ toast("先確認自由文遊的起始金額再開始"); return; }
 var dmNote=dmNoteFromInput(action);
 if(dmNote!==null){
-if(!dmNote){ toast("小助手紙條還沒寫內容，先寫下想調整的方向"); return; }
+if(!dmNote){ toast("筆記還沒寫內容，先寫下想交代的事"); return; }
 addDmNote("free",dmNote);
 S.free.log.push({who:"dm", text:dmNote, mode:"once"});
 save(); RENDERERS.free();
-toast("小助手指示已記下，下一個回合生效（可連續輸入疊加）");
+toast("筆記貼好了，下一幕照著演（可連續貼好幾張）");
 return;
 }
 ensureWallet("free",null);
@@ -8468,7 +8504,7 @@ return;
 var freeWallet=ensureWallet("free",null);
 var logHTML=f.log.length
 ? f.log.map(function(l,idx){
-if(l.who==="dm") return '<div><span class="dm-tag">小助手指示'+(l.mode==="always"?"（持續）":l.mode==="once"?"（只用一次）":"")+'：'+esc(l.text)+'</span></div>';
+if(l.who==="dm") return '<div><span class="dm-tag">導演筆記'+(l.mode==="always"?"（貼著不撕）":l.mode==="once"?"（下一幕撕掉）":"")+'：'+esc(l.text)+'</span></div>';
 if(l.who==="me") return '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>';
 var canReroll=idx===f.log.length-1&&freeReroll&&freeReroll.turn===f.turn;
 return '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
@@ -9033,7 +9069,7 @@ var HELP_KB=[
 {keys:["錢包","餘額","收支","起始金額","錢不夠"],a:"錢包在桌面第二頁「錢包」：每個劇本都有自己的錢包，餘額和收支紀錄分開存，不跨劇本共用，自由文遊也有自己的。開始劇本前會先依主角身分推斷起始金額（藝人、總裁給高額，學生、打工族給小額），顯示給你確認或修改；劇情收入和花費會記進收支紀錄，錢不夠的選項會標示不足並擋下。其他劇本的錢包可以在錢包 app 切換唯讀回顧。"},
 {keys:["思考鏈","思考過程","reasoning","思考內容"],a:"思考鏈開關在桌面第二頁「設定」的「一般」區：「顯示思考鏈」決定要不要在主線與自由文遊的敘事旁顯示模型回傳的思考過程，「思考鏈預設展開」決定它一開始是展開還是摺疊（摺疊時點敘事下方的「思考過程」就能展開）。遊玩畫面上方也有「思考鏈 開／關」小標籤可以快速切換。只有接了自己的 API、且模型有回傳思考內容時才會出現，本機敘事和沒回傳思考的模型不會有這一塊。"},
 {keys:["重roll","重 roll","重新生成","不滿意","換一段"],a:"重 roll 在「自由文遊」和指令劇本的最新一段敘事下方，按「↻ 重 roll 這一段」就會用同一個行動重新生成一段取代它，只有最新一段可以，不限次數。被換掉那段造成的好感、錢包收支、記憶、熱搜、新聯絡人、行事曆和天氣變化都會先回滾，所以不能刷數值；接了自己的 API 時，每次重 roll 會重新呼叫一次 API（用你自己的額度），本機敘事則不花額度。"},
-{keys:["桌寵","貓咪桌寵","小助手","@dm","dm指示","導演指示","導演","紙條"],a:"小助手是給敘事者的紙條：在「自由文遊」或指令劇本按輸入框旁邊的「小助手」按鈕，或點遊玩畫面角落的貓咪桌寵，都會打開紙條面板，寫下想調整的方向（例如讓誰多出場、節奏放慢），可以選「一直記著」（之後每個回合都遵守，清單可以查看和刪除）或「只用這次」（下一個回合用完就丟掉）；已經寫下的劇情不會被改動。也可以直接在輸入框打以 @dm 開頭的內容當快捷方式，那種視為只用一次。桌寵可以拖動換位置，不想要可以在「設定」的「一般」區關掉「主線桌寵」。固定節點劇本也可以自己打字：選項下方有輸入框，送出後 AI 會順著目前節點劇情續寫並給新選項（需要接主線敘事 API，沒接會提示去設定，也可以先點劇本選項玩）；劇本原本的選項會留著，隨時能回到寫好的劇情線。紙條在節點劇本會於下一次自由輸入續寫時生效。"},
+{keys:["桌寵","貓咪桌寵","小助手","@dm","dm指示","導演指示","導演","紙條"],a:"點輸入框旁邊的「小助手」，或遊玩畫面角落的貓咪桌寵，會翻開「導演筆記本」：想交代敘事者的事寫成便利貼貼上去，例如誰該多露面、哪一幕慢慢演。選「貼著不撕」的每一幕都照著演，選「下一幕撕掉」的演完就回收；貼好的都在筆記本裡看得到，不想留的隨手撕掉。演過的戲不重演，筆記只管接下來的場次。桌寵可以拖動換位置，不想要可以在「設定」的「一般」區關掉「主線桌寵」。固定節點劇本也可以自己打字：選項下方有輸入框，送出後 AI 會順著目前節點劇情續寫並給新選項（需要接主線敘事 API，沒接會提示去設定，也可以先點劇本選項玩）；劇本原本的選項會留著，隨時能回到寫好的劇情線。筆記在節點劇本會於下一次自由輸入續寫時生效。"},
 {keys:["主動訊息","主動發消息","主動傳訊息","角色主動","後台運行","主動找我","補送"],a:"角色主動訊息在桌面第二頁「設定」的「角色主動訊息」區，可以選關閉、低或一般（預設一般）。正在玩的劇本角色會主動傳訊息給你：劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時都可能收到，進通訊與微信並跳通知，有微信群組時也可能在群裡說話（同一套頻率上限），有頻率上限不會洗版，只限當下劇本的角色。小手機關閉期間不會真的運行，但下次打開時可能會補送一則像是離開期間傳來的訊息。"},
 {keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、故事寶盒、天氣、行事曆、錢包、工具箱、世界書、主題工坊、存檔、設定。長按桌面圖標可以整理桌面：拖曳調整順序、疊到另一個 app 上建資料夾、拖到螢幕邊緣翻頁。找不到的直接問我名字也行。"}
 ];
