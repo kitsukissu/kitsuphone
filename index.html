@@ -1013,7 +1013,7 @@ body.has-device-status #banner{top:calc(var(--sat) + 8px)}
 .chat-inputbar{margin-bottom:0}
 
 /* ===== 微信 ===== */
-.wx-head{display:flex;align-items:center;justify-content:space-between;background:#ededed;margin:-16px -18px 0;padding:14px 18px 10px;border-bottom:1px solid #ddd}
+.wx-head{display:flex;align-items:center;justify-content:space-between;background:#ededed;margin:-16px -18px 0;padding:14px 18px 10px;border-bottom:1px solid #ddd;position:sticky;top:-16px;z-index:6}
 .wx-head b{font-size:17px;color:#111}
 .wx-head .wx-head-act{color:#111;font-size:13px;font-weight:700;min-height:36px;padding:0 6px}
 .wx-search{margin:12px 0;background:#fff;border-radius:10px;padding:9px 12px;color:#999;font-size:14px;text-align:center}
@@ -1050,6 +1050,55 @@ body.has-device-status #banner{top:calc(var(--sat) + 8px)}
 .moment-social .ms-like{color:#576b95}
 .moment-social .ms-comment b{color:#576b95}
 .wx-bubble-me{background:#95ec69!important;color:#111!important;border:0!important}
+/* 微信聊天美化: soft grey room, white/green bubbles with tails,
+   square avatars, time chips, bottom composer with + / 表情 panels.
+   Atmosphere only — all artwork is our own CSS/SVG. */
+.wx-chat-room{background:#ededed;margin:0 -18px;padding:4px 14px 18px;min-height:100%}
+.app-body.chat-bg-on .wx-chat-room{background:transparent}
+.wx-time-chip{display:flex;justify-content:center;margin:14px 0 4px}
+.wx-time-chip span{background:rgba(0,0,0,.14);color:#fff;font-size:11.5px;border-radius:5px;padding:3px 9px}
+.wx-msg-row{display:flex;align-items:flex-start;gap:9px;margin:14px 0}
+.wx-msg-row.me{flex-direction:row-reverse}
+.wx-msg-row .avatar{width:40px;height:40px;border-radius:7px;font-size:16px;flex:0 0 auto}
+.wx-bubble{position:relative;max-width:68%;padding:10px 13px;border-radius:7px;background:#fff;color:#111;font-size:15.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.wx-bubble::before{content:"";position:absolute;top:13px;left:-5px;border:5px solid transparent;border-right-color:#fff;border-left:0}
+.wx-msg-row.me .wx-bubble{background:#95ec69}
+.wx-msg-row.me .wx-bubble::before{left:auto;right:-5px;border:5px solid transparent;border-left-color:#95ec69;border-right:0}
+.app-body.chat-bg-on .wx-bubble{background:rgba(255,255,255,.96)}
+.app-body.chat-bg-on .wx-msg-row.me .wx-bubble{background:rgba(149,236,105,.97)}
+.wx-transfer{width:236px;max-width:72vw;border-radius:8px;overflow:hidden;background:#fa9d3b;color:#fff;box-shadow:0 2px 8px rgba(250,157,59,.35);text-align:left;padding:0}
+.wx-transfer.returned{background:#f7b267}
+.wx-transfer-main{display:flex;gap:11px;align-items:center;padding:14px 14px 12px}
+.wx-transfer-ic{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800}
+.wx-transfer-amt{font-size:19px;font-weight:800;line-height:1.25}
+.wx-transfer-note{font-size:13px;opacity:.92;margin-top:1px;word-break:break-word}
+.wx-transfer-foot{background:rgba(255,255,255,.92);color:#999;font-size:12px;padding:6px 14px;display:flex;justify-content:space-between;gap:8px}
+.wx-img-msg{display:block;max-width:210px;max-height:280px;width:auto;height:auto;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.wx-img-loading{width:150px;height:110px;border-radius:8px;background:#e2e2e2;color:#999;display:flex;align-items:center;justify-content:center;font-size:13px}
+.wx-sticker-msg{font-size:58px;line-height:1.15;padding:2px 4px}
+.wx-sticker-msg.kao{font-size:30px;font-weight:700;color:#333}
+.wx-sticker-img{width:118px;height:118px;object-fit:contain;border-radius:10px}
+.wx-composer{background:#f7f7f7;border-top:1px solid #ddd;padding:8px 10px calc(8px + var(--sab-eff))}
+.wx-composer-bar{display:flex;align-items:center;gap:8px}
+.wx-composer-bar input{flex:1;min-width:0;background:#fff;border:0;border-radius:7px;padding:11px 13px;font-size:16px;outline:none}
+.wx-composer-btn{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1.6px solid #555;color:#333;display:flex;align-items:center;justify-content:center;background:transparent}
+.wx-composer-btn:active{background:#e8e8e8}
+.wx-send-btn{flex:0 0 auto;background:#07c160;color:#fff;border-radius:7px;min-height:40px;padding:0 18px;font-size:15px;font-weight:700}
+.wx-panel{padding:14px 4px 6px}
+.wx-plus-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
+.wx-plus-item{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;color:#555;cursor:pointer}
+.wx-plus-ic{width:56px;height:56px;border-radius:14px;background:#fff;border:1px solid #e6e6e6;display:flex;align-items:center;justify-content:center;color:#333}
+.wx-plus-item:active .wx-plus-ic{background:#f0f0f0}
+.wx-sticker-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:248px;overflow-y:auto;padding:2px}
+.wx-sticker-cell{position:relative;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:36px;background:transparent}
+.wx-sticker-cell:active{background:#ececec}
+.wx-sticker-cell.kao{font-size:17px;font-weight:700;color:#333}
+.wx-sticker-cell img{width:56px;height:56px;object-fit:contain;border-radius:8px}
+.wx-sticker-del{position:absolute;top:1px;right:1px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center}
+.wx-sticker-add{border:1.6px dashed #bbb;color:#888;font-size:26px}
+.wx-transfer-sheet-amt{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:6px 16px;border:1.5px solid #eee}
+.wx-transfer-sheet-amt span{font-size:26px;font-weight:800;color:#111}
+.wx-transfer-sheet-amt input{flex:1;min-width:0;border:0;outline:none;font-size:30px;font-weight:800;padding:10px 0;background:transparent}
 /* ===== 聊天背景 (微信/通訊/群聊共用) =====
    The background lives on the scrollable app-body (cover, centred,
    stays put while messages scroll over it); bubbles turn near-opaque
@@ -1140,6 +1189,36 @@ body[data-retro] .app-body.chat-bg-on .wx-head,body[data-retro] .app-body.chat-b
 .wb-plus{width:44px;height:32px;border-radius:10px;background:linear-gradient(135deg,#ffb03d,#ff8200);color:#fff;display:flex;align-items:center;justify-content:center}
 .wb-orange-btn{background:linear-gradient(135deg,#ffb03d,#ff8200);color:#fff;border-radius:999px;min-height:46px;padding:0 22px;font-size:15.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 5px 14px rgba(255,130,0,.32)}
 .wb-orange-btn:active{transform:scale(.97)}
+.wb-author{display:flex;gap:11px;align-items:center;flex:1;min-width:0;text-align:left;padding:0}
+.wb-msg-head{display:flex;align-items:baseline;gap:9px;margin:2px 0 12px}
+.wb-msg-head b{font-size:19px;color:#111}
+.wb-msg-head span{font-size:12.5px;color:#aaa}
+.wb-msg-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:linear-gradient(160deg,#fff7ee,#fff);border:1px solid #ffe3c2;border-radius:18px;padding:14px 10px}
+.wb-msg-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14px;font-weight:700;color:#333;min-height:74px;justify-content:center;border-radius:14px}
+.wb-msg-tile:active{background:#fff1de}
+.wb-msg-tile .wb-tile-ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.wb-tile-at .wb-tile-ic{background:#e3f0fc;color:#2f7fc4}
+.wb-tile-comment .wb-tile-ic{background:#e2f6e9;color:#1d9e5f}
+.wb-tile-like .wb-tile-ic{background:#ffedd6;color:#e8760a}
+.wb-msg-tile .tab-badge{top:2px;right:calc(50% - 30px)}
+.wb-sec{font-size:15px;font-weight:800;color:#111;margin:20px 0 4px}
+.wb-dm-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 2px;border-bottom:1px solid #f5f5f5;min-height:66px}
+.wb-dm-row .avatar{width:48px;height:48px;border-radius:50%;font-size:18px;flex:0 0 auto}
+.wb-dm-main{flex:1;min-width:0}
+.wb-dm-name{font-weight:700;font-size:15.5px;color:#111;display:flex;gap:7px;align-items:center}
+.wb-dm-last{font-size:13px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.wb-dm-side{flex:0 0 auto;text-align:right;font-size:12px;color:#bbb;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.wb-dm-chip{flex:0 0 auto;font-size:13px;font-weight:800;color:#e8760a;background:#fff1de;border-radius:999px;padding:6px 14px}
+.wb-bubble-me{background:linear-gradient(135deg,#ffb03d,#ff8200)!important;color:#fff!important;border:0!important}
+.wb-notif-row{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:13px 2px;border-bottom:1px solid #f5f5f5;min-height:64px}
+.wb-notif-row .avatar{width:44px;height:44px;border-radius:50%;font-size:17px;flex:0 0 auto}
+.wb-notif-act{font-size:13px;color:#999;margin-left:6px;font-weight:600}
+.wb-notif-text{font-size:14px;color:#444;line-height:1.6;margin-top:2px;word-break:break-word}
+.wb-profile-head{text-align:center;padding:18px 0 6px}
+.wb-profile-head .avatar{width:78px;height:78px;border-radius:50%;font-size:30px;margin:0 auto}
+.wb-profile-name{font-size:20px;font-weight:800;color:#111;margin-top:10px}
+.wb-profile-sub{font-size:13px;color:#999;margin-top:3px}
+.wb-profile-acts{display:flex;gap:10px;justify-content:center;margin:16px 0 6px}
 
 /* ===== 開一個新主線: cat hero, paw-trail path picker, notebook sheet ===== */
 .creator-back{margin-bottom:12px}
@@ -1903,7 +1982,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.11-spotify";
+var APP_BUILD = "2026.12.12-weibo-dm";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -1975,6 +2054,9 @@ var ICONS = {
   edit:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
   wechat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',
   weibo:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
+  mail:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14.5a4.6 4.6 0 0 0 8 0"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+  at:'<circle cx="12" cy="12" r="3.4"/><path d="M15.4 12v1.8a2.6 2.6 0 0 0 5.2 0V12a8.6 8.6 0 1 0-3.4 6.9"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   flame:'<path d="M12 3c1 3.5-3.5 5-3.5 8.5a3.5 3.5 0 0 0 7 0c0-1.5-.8-2.6-1.6-3.8C15.6 9.4 17 11 17 13.5A5.5 5.5 0 0 1 6.5 13C6.5 8.5 11 6.5 12 3z"/>',
   find:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',
@@ -2057,9 +2139,9 @@ function defaultState(){
     worldBooks:[], globalWorldBookId:"", scriptWorldBooks:{},
     characterCards:[],
     wechat:{ profile:{ name:"kitsu", gender:"未設定", region:"未設定", signature:"", wxid:"kitsu_phone", avatar:null },
-             momentsBg:null, moments:[], seeded:false, groups:[] },
+             momentsBg:null, moments:[], seeded:false, groups:[], stickers:[] },
     chatBg:{ global:null, per:{} },
-    weibo:{ posts:[], pushed:[], seeded:false },
+    weibo:{ posts:[], pushed:[], seeded:false, dms:{}, notifs:null, notifSeen:{} },
     musicTrack:null, charStatusIdx:0,
     spotify:{clientId:"",accessToken:"",refreshToken:"",expiresAt:0,userName:"",product:""}
   };
@@ -2254,6 +2336,27 @@ function normalizeHomeLayout(){
 }
 function normalizeExtraState(){
   normalizeHomeLayout();
+  /* rich chat messages （轉帳/圖片/表情包） share S.messages and the
+     group logs; keep only the known extra fields, validated */
+  function cleanRichMsg(m){
+    var out={from:m.from,text:cleanStr(m.text,1000),
+      ts:typeof m.ts==="number"?m.ts:Date.now()};
+    if(["transfer","image","sticker"].indexOf(m.kind)>=0) out.kind=m.kind;
+    if(out.kind==="transfer"){
+      out.amount=(typeof m.amount==="number"&&isFinite(m.amount))
+        ?Math.max(0,Math.min(100000000,Math.round(m.amount))):0;
+      out.currency=cleanStr(m.currency,12)||"元";
+      out.note=cleanStr(m.note,60);
+      out.status=["pending","accepted","returned"].indexOf(m.status)>=0
+        ?m.status:"accepted";
+      out.walletKey=cleanStr(m.walletKey,80);
+    }
+    if(typeof m.imgId==="string"&&/^[A-Za-z0-9_-]+$/.test(m.imgId)) out.imgId=m.imgId;
+    if(isSafeImgData(m.img)) out.img=m.img;
+    if(typeof m.emoji==="string"&&m.emoji.length<=24) out.emoji=m.emoji;
+    if(m.kao) out.kao=true;
+    return out;
+  }
   if(!Array.isArray(S.extraContacts)) S.extraContacts=[];
   S.extraContacts=S.extraContacts.filter(function(c){
     return c && typeof c==="object" && cleanStr(c.name,40).trim() && typeof c.id==="string" && /^[A-Za-z0-9_-]+$/.test(c.id);
@@ -2278,6 +2381,18 @@ function normalizeExtraState(){
         .map(function(c){ return {name:cleanStr(c.name,40)||"朋友", text:cleanStr(c.text,300), ts:typeof c.ts==="number"?c.ts:Date.now()}; }).slice(0,30):[] };
   }).slice(0,80);
   S.wechat.seeded=!!S.wechat.seeded;
+  if(!Array.isArray(S.wechat.stickers)) S.wechat.stickers=[];
+  S.wechat.stickers=S.wechat.stickers.filter(function(st){
+    return st&&typeof st==="object"&&typeof st.id==="string"
+      &&/^[A-Za-z0-9_-]+$/.test(st.id)
+      &&((typeof st.imgId==="string"&&/^[A-Za-z0-9_-]+$/.test(st.imgId))
+        ||isSafeImgData(st.img));
+  }).slice(0,60).map(function(st){
+    var out={id:st.id,name:cleanStr(st.name,30)||"表情包"};
+    if(st.imgId) out.imgId=st.imgId;
+    if(isSafeImgData(st.img)) out.img=st.img;
+    return out;
+  });
   /* 微信群聊: a fixed member list + its own message log. Membership
      only ever changes through explicit player/story actions, never
      on its own, so here we only sanitize the shape (ids may point
@@ -2303,10 +2418,7 @@ function normalizeExtraState(){
       messages:msgs.filter(function(m){
         return m&&typeof m==="object"&&cleanStr(m.text,1000)
           &&(m.from==="me"||m.from==="sys"||/^[A-Za-z0-9_-]+$/.test(m.from||""));
-      }).slice(-300).map(function(m){
-        return { from:m.from, text:cleanStr(m.text,1000),
-          ts:typeof m.ts==="number"?m.ts:Date.now() };
-      }) };
+      }).slice(-300).map(cleanRichMsg) };
   }).filter(function(g){ return g.memberIds.length; });
   if(!S.weibo || typeof S.weibo!=="object") S.weibo=defaultState().weibo;
   if(!Array.isArray(S.weibo.posts)) S.weibo.posts=[];
@@ -2324,7 +2436,49 @@ function normalizeExtraState(){
       scriptKey:cleanStr(t.scriptKey,80), ts:typeof t.ts==="number"?t.ts:Date.now() };
   }).slice(0,40);
   S.weibo.seeded=!!S.weibo.seeded;
-  if(!S.messages||typeof S.messages!=="object") S.messages={};
+  /* 微博私信 threads, keyed by contact id */
+  if(!S.weibo.dms||typeof S.weibo.dms!=="object"||Array.isArray(S.weibo.dms)) S.weibo.dms={};
+  var cleanDms={};
+  Object.keys(S.weibo.dms).slice(0,120).forEach(function(id){
+    var t=S.weibo.dms[id];
+    if(!/^[A-Za-z0-9_-]+$/.test(id)||!t||typeof t!=="object") return;
+    var msgs=(Array.isArray(t.messages)?t.messages:[]).filter(function(m){
+      return m&&typeof m==="object"&&cleanStr(m.text,1000)&&(m.from==="me"||m.from==="them");
+    }).slice(-300).map(function(m){
+      return {from:m.from,text:cleanStr(m.text,1000),ts:typeof m.ts==="number"?m.ts:Date.now()};
+    });
+    if(!msgs.length) return;
+    cleanDms[id]={ name:cleanStr(t.name,40),
+      unread:(typeof t.unread==="number"&&isFinite(t.unread))?Math.max(0,Math.min(999,Math.floor(t.unread))):0,
+      lastAt:typeof t.lastAt==="number"?t.lastAt:msgs[msgs.length-1].ts,
+      messages:msgs };
+  });
+  S.weibo.dms=cleanDms;
+  /* notifs null = a save from before 訊息 existed; ensureWbNotifs
+     backfills it once from existing likes/comments, already-seen */
+  if(Array.isArray(S.weibo.notifs)){
+    S.weibo.notifs=S.weibo.notifs.filter(function(n){
+      return n&&typeof n==="object"&&["at","comment","like"].indexOf(n.kind)>=0&&cleanStr(n.name,40);
+    }).slice(0,80).map(function(n){
+      return {id:cleanStr(n.id,40)||("n"+Math.random()),kind:n.kind,name:cleanStr(n.name,40),
+        text:cleanStr(n.text,300),ts:typeof n.ts==="number"?n.ts:Date.now(),postId:cleanStr(n.postId,40)};
+    });
+  }else S.weibo.notifs=null;
+  if(!S.weibo.notifSeen||typeof S.weibo.notifSeen!=="object"||Array.isArray(S.weibo.notifSeen)) S.weibo.notifSeen={};
+  ["at","comment","like"].forEach(function(k){
+    var v=S.weibo.notifSeen[k];
+    S.weibo.notifSeen[k]=(typeof v==="number"&&isFinite(v)&&v>0)?v:0;
+  });
+  if(!S.messages||typeof S.messages!=="object"||Array.isArray(S.messages)) S.messages={};
+  Object.keys(S.messages).slice(0,200).forEach(function(cid){
+    if(!/^[A-Za-z0-9_-]+$/.test(cid)||!Array.isArray(S.messages[cid])){
+      delete S.messages[cid]; return;
+    }
+    S.messages[cid]=S.messages[cid].filter(function(m){
+      return m&&typeof m==="object"&&cleanStr(m.text,1000)
+        &&(m.from==="me"||m.from==="them");
+    }).slice(-400).map(cleanRichMsg);
+  });
   if(!S.unread||typeof S.unread!=="object") S.unread={};
   S.notifySound=S.notifySound!==false;
   S.typingSound=!!S.typingSound;
@@ -3659,6 +3813,7 @@ name:typeof a.name==="string"?a.name:typeof a.title==="string"?a.title:"",
 members:gMembers.slice(0,12), body:body});
 }
     else if(a.type==="weibo"||a.type==="post") actions.push({type:"weibo", sender:sender, body:body});
+    else if(a.type==="weiboDm"||a.type==="weibodm"||a.type==="dm") actions.push({type:"weiboDm", sender:sender, body:body});
     else if(a.type==="hot"||a.type==="hotsearch"||a.type==="trending")
       actions.push({type:"hot", topic:typeof a.topic==="string"?a.topic:typeof a.title==="string"?a.title:body,
         tag:typeof a.tag==="string"?a.tag:"熱", heat:typeof a.heat==="string"?a.heat:""});
@@ -4065,7 +4220,7 @@ function playNotifySound(opts){
 var TYPING_INPUT_IDS={ "msg-input":1, "wx-input":1, "wx-group-input":1,
   "prompt-input":1, "free-input":1, "dm-text":1,
   "moment-comment-input":1, "moment-new":1,
-  "wb-comment-input":1, "wb-compose":1 };
+  "wb-comment-input":1, "wb-compose":1, "wb-dm-input":1 };
 var typingNoiseBuffer=null, lastTypingSoundAt=0;
 function typingSoundEnabled(){ return !!S.typingSound; }
 function typingVolume(){
@@ -4289,13 +4444,14 @@ function showChatTyping(key, label){
   chatTypingCount[key]=(chatTypingCount[key]||0)+1;
   if(chatTypingEls[key]) return;
   try{
-    if(currentApp!=="messages"&&currentApp!=="wechat") return;
+    if(currentApp!=="messages"&&currentApp!=="wechat"&&currentApp!=="weibo") return;
     var body=panelBody(currentApp); if(!body) return;
     var row=document.createElement("div");
     row.className="bubble-row chat-typing";
     row.innerHTML='<div class="bubble typing">'+esc(label||"對方輸入中")
       +'<span class="typing-dots"><i></i><i></i><i></i></span></div>';
-    body.appendChild(row);
+    var host=body.querySelector(".wx-chat-room")||body;
+    host.appendChild(row);
     chatTypingEls[key]=row;
     body.scrollTop=body.scrollHeight;
   }catch(e){}
@@ -4310,10 +4466,13 @@ function hideChatTyping(key){
 function chatApiErrorText(){
   return "我這邊連不上 API，剛剛那句沒能好好回你……去「設定」檢查一下 API 連接，再傳一次給我好嗎？";
 }
-function pushMessage(contactId, from, text, ts){
+function pushMessage(contactId, from, text, ts, extra){
 if(!S.messages[contactId]) S.messages[contactId]=[];
-S.messages[contactId].push({from:from, text:text,
-  ts:(typeof ts==="number"&&isFinite(ts)&&ts>0)?ts:Date.now()});
+var msg={from:from, text:text,
+  ts:(typeof ts==="number"&&isFinite(ts)&&ts>0)?ts:Date.now()};
+if(extra&&typeof extra==="object")
+Object.keys(extra).forEach(function(k){ msg[k]=extra[k]; });
+S.messages[contactId].push(msg);
 if(from==="me"&&typeof proactiveNoteActivity==="function") proactiveNoteActivity();
 var reading = (currentApp==="messages" && typeof openContactId!=="undefined" && openContactId===contactId)
   || (currentApp==="wechat" && typeof wechatChatId!=="undefined" && wechatChatId===contactId);
@@ -4326,6 +4485,7 @@ devLog("訊息",(from==="me"?"送出訊息 → ":"收到訊息 ← ")
   +((contactById(contactId)||{}).name||contactId)
   +"（"+String(text||"").length+" 字）");
 save(); refreshBadges(); refreshCharWidget();
+return msg;
 }
 
 
@@ -4377,11 +4537,14 @@ function groupReading(g){
 return currentApp==="wechat"&&typeof wechatView!=="undefined"
 &&wechatView==="groupChat"&&typeof wechatGroupId!=="undefined"&&wechatGroupId===g.id;
 }
-function pushGroupMessage(g, from, text, ts){
-if(!g||!text) return;
+function pushGroupMessage(g, from, text, ts, extra){
+if(!g||!text) return null;
 if(!Array.isArray(g.messages)) g.messages=[];
-g.messages.push({from:from, text:String(text).slice(0,1000),
-ts:(typeof ts==="number"&&isFinite(ts)&&ts>0)?ts:Date.now()});
+var gmsg={from:from, text:String(text).slice(0,1000),
+ts:(typeof ts==="number"&&isFinite(ts)&&ts>0)?ts:Date.now()};
+if(extra&&typeof extra==="object")
+Object.keys(extra).forEach(function(k){ gmsg[k]=extra[k]; });
+g.messages.push(gmsg);
 if(g.messages.length>300) g.messages=g.messages.slice(-300);
 g.lastAt=g.messages[g.messages.length-1].ts;
 if(from==="me"&&typeof proactiveNoteActivity==="function") proactiveNoteActivity();
@@ -4397,6 +4560,7 @@ if(currentApp==="wechat"&&typeof RENDERERS!=="undefined"&&RENDERERS.wechat
 &&typeof wechatView!=="undefined"
 &&(wechatView==="groupChat"||wechatView==="chats"))
 RENDERERS.wechat();
+return gmsg;
 }
 /* opts: {name, memberIds, createdBy ("me" or a contact id),
 scriptTitle, dedupe} — dedupe returns the existing group with the
@@ -5015,7 +5179,111 @@ var m={id:"w"+Date.now().toString(36)+Math.floor(Math.random()*999),name:name,te
 S.weibo.posts.unshift(m);
 if(S.weibo.posts.length>100) S.weibo.posts=S.weibo.posts.slice(0,100);
 save();
+if(!mine) wbCheckAt(name,text,m.id);
 return m;
+}
+
+/* ---------- 微博私信 + 互動通知 ----------
+   DMs live in S.weibo.dms keyed by contact id — their own threads,
+   apart from 通訊/微信 S.messages — and interaction notices
+   (@我的/評論/讚) in S.weibo.notifs, recorded as they happen.
+   Both ride along in localStorage and the whole-state backup.
+   Replies reuse the chat core (replyToContact with a DM history
+   and a deliver hook), so the 聊天社交 API, local fallback, typing
+   bubble and timeout behaviour match 通訊 exactly. */
+function wbDms(){
+if(!S.weibo||typeof S.weibo!=="object") S.weibo=defaultState().weibo;
+if(!S.weibo.dms||typeof S.weibo.dms!=="object"||Array.isArray(S.weibo.dms)) S.weibo.dms={};
+return S.weibo.dms;
+}
+function wbDmThread(contactId){
+var dms=wbDms();
+if(!dms[contactId]||typeof dms[contactId]!=="object")
+dms[contactId]={name:"",unread:0,lastAt:0,messages:[]};
+var t=dms[contactId];
+if(!Array.isArray(t.messages)) t.messages=[];
+return t;
+}
+function wbDmReading(contactId){
+return currentApp==="weibo"&&typeof weiboView!=="undefined"
+&&weiboView==="dm"&&typeof wbDmId!=="undefined"&&wbDmId===contactId;
+}
+function pushWbDm(contactId, from, text, ts){
+if(!contactId||!text) return null;
+var t=wbDmThread(contactId);
+var c=(typeof contactById==="function")?contactById(contactId):null;
+if(c) t.name=c.name;
+t.messages.push({from:from,text:String(text).slice(0,1000),
+ts:(typeof ts==="number"&&isFinite(ts)&&ts>0)?ts:Date.now()});
+if(t.messages.length>300) t.messages=t.messages.slice(-300);
+t.lastAt=t.messages[t.messages.length-1].ts;
+if(from==="me"&&typeof proactiveNoteActivity==="function") proactiveNoteActivity();
+var reading=wbDmReading(contactId);
+if(from==="them"&&!reading) t.unread=(t.unread||0)+1;
+if(from==="them") playNotifySound({quiet:reading});
+devLog("微博私信",(from==="me"?"送出私信 → ":"收到私信 ← ")
++((c&&c.name)||t.name||contactId)+"（"+String(text||"").length+" 字）");
+save(); refreshBadges();
+if(currentApp==="weibo"&&typeof RENDERERS!=="undefined"&&RENDERERS.weibo
+&&typeof weiboView!=="undefined"&&(weiboView==="msg"||weiboView==="dm"))
+RENDERERS.weibo();
+return t;
+}
+function wbDmUnread(){
+var n=0, dms=wbDms();
+Object.keys(dms).forEach(function(k){ n+=(dms[k]&&dms[k].unread)||0; });
+return n;
+}
+function wbMyName(){
+return (S.wechat&&S.wechat.profile&&S.wechat.profile.name)||"kitsu";
+}
+function ensureWbNotifs(){
+if(!S.weibo||typeof S.weibo!=="object") S.weibo=defaultState().weibo;
+if(Array.isArray(S.weibo.notifs)){
+if(!S.weibo.notifSeen||typeof S.weibo.notifSeen!=="object") S.weibo.notifSeen={};
+return S.weibo.notifs;
+}
+var list=[], me=wbMyName();
+(S.weibo.posts||[]).forEach(function(m){
+if(!m.mine) return;
+(m.likes||[]).forEach(function(n){
+if(n!==me) list.push({id:"n"+list.length+"-"+m.id,kind:"like",name:n,
+text:m.text,ts:m.ts,postId:m.id});
+});
+(m.comments||[]).forEach(function(cm){
+if(cm.name!==me) list.push({id:"n"+list.length+"-"+m.id,kind:"comment",
+name:cm.name,text:cm.text,ts:cm.ts||m.ts,postId:m.id});
+});
+});
+list.sort(function(a,b){ return b.ts-a.ts; });
+S.weibo.notifs=list.slice(0,80);
+var now=Date.now();
+S.weibo.notifSeen={at:now,comment:now,like:now};
+return S.weibo.notifs;
+}
+function wbNotify(kind,name,text,postId){
+if(!name||name===wbMyName()) return;
+var list=ensureWbNotifs();
+/* strictly after the seen mark, even within the same millisecond */
+var ts=Math.max(Date.now(),((S.weibo.notifSeen||{})[kind]||0)+1);
+list.unshift({id:"n"+ts.toString(36)+Math.floor(Math.random()*999),
+kind:kind,name:String(name).slice(0,40),text:String(text||"").slice(0,300),
+ts:ts,postId:postId||""});
+if(list.length>80) S.weibo.notifs=list.slice(0,80);
+save(); refreshBadges();
+}
+function wbCheckAt(name,text,postId){
+if(name&&name!==wbMyName()&&String(text||"").indexOf("@"+wbMyName())>=0)
+wbNotify("at",name,text,postId);
+}
+function wbNotifUnread(kind){
+var list=ensureWbNotifs(), seen=(S.weibo.notifSeen||{})[kind]||0, n=0;
+list.forEach(function(x){ if(x.kind===kind&&x.ts>seen) n++; });
+return n;
+}
+function wbUnreadTotal(){
+return wbDmUnread()+wbNotifUnread("at")
++wbNotifUnread("comment")+wbNotifUnread("like");
 }
 function pushHotTopic(topic,tag,heat){
 topic=String(topic||"").trim().replace(/^#|#$/g,"").slice(0,80);
@@ -5431,7 +5699,9 @@ return '<span class="tile-preview" style="'+iconTileStyle(id)+'">'+iconTileInner
 
 function appIconHTML(id, attrs){
 var a=APPS[id];
-var badge = (id==="messages"||id==="wechat") && totalUnread()>0? '<span class="badge">'+totalUnread()+'</span>': "";
+var badgeN = (id==="messages"||id==="wechat") ? totalUnread()
+  : id==="weibo" ? wbUnreadTotal() : 0;
+var badge = badgeN>0? '<span class="badge">'+badgeN+'</span>': "";
 var uk=uiIconKey(id);
 return '<button type="button" class="app-icon" data-open-app="'+id+'"'+(attrs||"")+' aria-label="打開'+a.name+'">'
 +'<span class="tile" style="'+(uk?uiTileStyle():iconTileStyle(id))+'">'+(uk?uiTileInner(id):iconTileInner(id,29))+badge+'</span><span class="app-label">'+a.name+'</span></button>';
@@ -5444,8 +5714,10 @@ return uiIconKey(id)
 ? '<span class="folder-mini" style="'+uiTileStyle()+'">'+uiTileInner(id)+'</span>'
 : '<span class="folder-mini" style="'+iconTileStyle(id)+'">'+iconTileInner(id,11)+'</span>';
 }).join("");
-var badge=(item.apps.indexOf("messages")>=0||item.apps.indexOf("wechat")>=0)
-  && totalUnread()>0? '<span class="badge">'+totalUnread()+'</span>': "";
+var folderBadgeN=((item.apps.indexOf("messages")>=0||item.apps.indexOf("wechat")>=0)
+  ? totalUnread() : 0)
+  + (item.apps.indexOf("weibo")>=0 ? wbUnreadTotal() : 0);
+var badge=folderBadgeN>0? '<span class="badge">'+folderBadgeN+'</span>': "";
 return '<button type="button" class="app-icon"'+attrs+' data-folder-id="'+item.id+'"'
 +' aria-label="打開資料夾 '+esc(item.name)+'，'+item.apps.length+' 個 app">'
 +'<span class="tile folder-tile">'+minis+badge+'</span>'
@@ -6319,6 +6591,11 @@ if(mc&&a.body){ postMoment(mc.name,a.body); bumpAffection(mc,1); banner(mc.name+
 }else if(a.type==="weibo"){
 var wc=ensureContact(a.sender, S.progress?S.progress.title:"");
 if(wc&&a.body){ postWeibo(wc.name,a.body); bumpAffection(wc,1); banner(wc.name+" 發了微博", a.body, "weibo"); }
+}else if(a.type==="weiboDm"){
+var dc=ensureContact(a.sender, S.progress?S.progress.title:"");
+if(dc&&a.body){ pushWbDm(dc.id,"them",a.body); bumpAffection(dc,1);
+if(currentApp!=="weibo"){ weiboView="dm"; wbDmId=dc.id;}
+banner(dc.name+" 私信你", a.body, "weibo");}
 }else if(a.type==="hot"){
 var topic=pushHotTopic(a.topic,a.tag,a.heat);
 if(topic) banner("微博熱搜", "#"+topic+"# 衝上熱搜了", "weibo");
@@ -7295,6 +7572,9 @@ moments:(S.wechat&&S.wechat.moments)||[],
 groups:(S.wechat&&S.wechat.groups)||[],
 weiboPosts:(S.weibo&&S.weibo.posts)||[],
 weiboPushed:(S.weibo&&S.weibo.pushed)||[],
+weiboDms:(S.weibo&&S.weibo.dms)||{},
+weiboNotifs:(S.weibo&&S.weibo.notifs)||null,
+weiboNotifSeen:(S.weibo&&S.weibo.notifSeen)||{},
 calendarEvents:S.calendarEvents, weather:S.weather, storyClock:S.storyClock,
 wallets:S.wallets, activeWalletKey:S.activeWalletKey, dmNotes:S.dmNotes
 });
@@ -7309,8 +7589,10 @@ S.memory=s.memory||{scripts:{},notes:[]};
 if(!S.wechat) S.wechat={profile:{},moments:[],seeded:false};
 S.wechat.moments=s.moments||[];
 S.wechat.groups=s.groups||[];
-if(!S.weibo) S.weibo={posts:[],pushed:[],seeded:false};
+if(!S.weibo) S.weibo={posts:[],pushed:[],seeded:false,dms:{},notifs:null,notifSeen:{}};
 S.weibo.posts=s.weiboPosts||[]; S.weibo.pushed=s.weiboPushed||[];
+S.weibo.dms=s.weiboDms||{}; S.weibo.notifs=s.weiboNotifs||null;
+S.weibo.notifSeen=s.weiboNotifSeen||{};
 S.calendarEvents=s.calendarEvents||[]; S.weather=s.weather||null;
 S.storyClock=s.storyClock||{scriptKey:"",date:"",part:"",place:"",placeGeo:null};
 S.wallets=s.wallets||{}; S.activeWalletKey=s.activeWalletKey||"";
@@ -7445,6 +7727,12 @@ grab(/【朋友圈[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
 var c=ensureContact(name, sc.title);
 if(c){ postMoment(c.name, body); bumpAffection(c,1); }
 });
+grab(/【微博私信[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
+var c=ensureContact(name, sc.title);
+if(c){ pushWbDm(c.id,"them",body); bumpAffection(c,1);
+if(currentApp!=="weibo"){ weiboView="dm"; wbDmId=c.id; }
+banner(c.name+" 私信你", body, "weibo"); }
+});
 grab(/【微博[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
 var c=ensureContact(name, sc.title);
 if(c){ postWeibo(c.name, body); bumpAffection(c,1); }
@@ -7498,7 +7786,7 @@ if(calCtx) parts.push(calCtx);
 parts.push(walletContextLine(scriptKey,sc));
 parts.push("用繁體中文敘事，每回合 250-450 字，有描寫、有對話、有氛圍，不要替玩家做決定。");
 parts.push("敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
-parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。");
+parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；角色在微博私信玩家（比較私下、不公開的話）寫【微博私信：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。");
 return parts.join("\n\n");
 }
 function parsePromptReply(reply, sc, scriptKey){
@@ -7992,7 +8280,7 @@ html+='<p class="creator-sheet-note">把排好的場景和分支，原樣搬進�
 +'<div class="card" style="margin-top:14px"><p class="muted" style="margin:0;line-height:1.85">'
 +'搬進來之前先看一眼：<b>title</b> 是這條主線的名字、<b>variables</b> 初始數值、<b>start</b> 第一幕、<b>nodes</b> 場景表、<b>characters</b> 角色名單（自動加入通訊錄）、<b>hotsearch</b> 這條主線的微博熱搜。可選 <b>weather</b>（開局天氣）、<b>startMoney</b>（錢包起始金額）、<b>currency</b>（貨幣單位）；沒寫起始金額會依主角身分推斷，開局前可改。<br>'
 +'每個場景有 <b>text</b>，可選 <b>speaker</b>（說話者，會自動加入通訊錄）、<b>place</b>、<b>weather</b>、<b>calendar</b>、<b>money</b>、<b>choices</b>、<b>actions</b> 或 <b>ending:true</b>。<br>'
-+'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>hot</b>（推上熱搜）、<b>weather</b>（改天氣）、<b>calendar</b>（加行程）、<b>money</b>（錢包收支）、<b>notice</b>、<b>music</b>、<b>openApp</b>。</p></div>'
++'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>weiboDm</b>（微博私信）、<b>hot</b>（推上熱搜）、<b>weather</b>（改天氣）、<b>calendar</b>（加行程）、<b>money</b>（錢包收支）、<b>notice</b>、<b>music</b>、<b>openApp</b>。</p></div>'
 +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">搬進來，翻開第一頁</button>'
 +'<button type="button" class="btn soft" data-create-save="only">只搬進來收好</button></div>';
 }else if(createMode==="text"){
@@ -8936,16 +9224,31 @@ function bindChatBgButton(body, key, title, rerender){
 }
 /* backup: photo bodies live in IndexedDB, so embed them as data
    URLs in the export file (import migrates them back) */
-function embedChatBgImages(copy, cb){
-  var bgs=[];
-  if(copy.chatBg){
-    if(copy.chatBg.global) bgs.push(copy.chatBg.global);
-    Object.keys(copy.chatBg.per||{}).forEach(function(k){
-      bgs.push(copy.chatBg.per[k]);
+function collectImgHolders(state){
+  /* every object that may carry an IndexedDB image body: chat
+     backgrounds, rich chat messages (1:1 + groups), custom stickers */
+  var holders=[];
+  if(state.chatBg){
+    if(state.chatBg.global) holders.push(state.chatBg.global);
+    Object.keys(state.chatBg.per||{}).forEach(function(k){
+      holders.push(state.chatBg.per[k]);
     });
   }
-  var todo=bgs.filter(function(bg){
-    return bg&&bg.type==="photo"&&bg.imgId&&!bg.img;
+  Object.keys(state.messages||{}).forEach(function(cid){
+    (state.messages[cid]||[]).forEach(function(m){ holders.push(m); });
+  });
+  ((state.wechat&&state.wechat.groups)||[]).forEach(function(g){
+    (g.messages||[]).forEach(function(m){ holders.push(m); });
+  });
+  ((state.wechat&&state.wechat.stickers)||[]).forEach(function(st){
+    holders.push(st);
+  });
+  return holders;
+}
+function embedChatBgImages(copy, cb){
+  var todo=collectImgHolders(copy).filter(function(bg){
+    return bg&&bg.imgId&&!bg.img
+      &&(bg.type==="photo"||bg.kind==="image"||bg.kind==="sticker"||bg.name);
   });
   if(!todo.length){ cb(""); return; }
   var left=todo.length, missing=0;
@@ -8953,7 +9256,7 @@ function embedChatBgImages(copy, cb){
     idbGetChatBgImage(bg.imgId, function(record){
       function step(){
         if(--left===0)
-          cb(missing?"，有 "+missing+" 張聊天背景圖不在這台裝置上，備份只帶背景設定":"");
+          cb(missing?"，有 "+missing+" 張聊天圖片不在這台裝置上，備份只帶文字紀錄":"");
       }
       if(!record||!record.blob){ missing++; step(); return; }
       var reader=new FileReader();
@@ -8967,11 +9270,9 @@ function embedChatBgImages(copy, cb){
   });
 }
 function migrateChatBgImagesFromBackup(){
-  var st=chatBgState(), bgs=[];
-  if(st.global) bgs.push(st.global);
-  Object.keys(st.per).forEach(function(k){ bgs.push(st.per[k]); });
-  bgs.forEach(function(bg){
-    if(!bg||bg.type!=="photo"||!bg.img) return;
+  collectImgHolders(S).forEach(function(bg){
+    if(!bg||!bg.img||!isSafeImgData(bg.img)) return;
+    if(bg.type&&bg.type!=="photo") return;
     var blob=chatBgDataUrlToBlob(bg.img);
     if(!blob) return;
     if(!bg.imgId) bg.imgId=uid("cbg");
@@ -9046,16 +9347,17 @@ var HELP_KB=[
 {keys:["備份","匯出備份","導入備份","換手機"],a:"備份在底部 Dock「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆、各劇本錢包和桌面排版與資料夾都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在底部 Dock「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
 {keys:["查手機","好感度","好感","解鎖手機","門檻"],a:"查手機在桌面第二頁「查手機」：裡面只列攻略對象的手機，外加我（答疑助手，無門檻全開）。攻略對象好感度達到你設的門檻（查手機頁面或「設定」裡的「查手機解鎖門檻」可以調，預設 60）就能看他的手機；達到門檻一半時，好感數字會從「？？？」變成可見。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
-{keys:["攻略對象","標記攻略","取消攻略"],a:"攻略對象有兩種：劇本有標記的會自動進「查手機」列表；你也可以自己標——去「通訊」或微信「通訊錄」，點任一聯絡人的「詳情」，按「標記為攻略對象」他就會出現在查手機列表，按「取消攻略對象標記」就移出。"},
-{keys:["npc頭像","角色頭像","換頭像","恢復預設頭像"],a:"換 NPC 頭像有兩個地方：在「查手機」列表直接點那個角色的頭像，或去「通訊」／微信通訊錄點他的「詳情」再點頭像（或「換頭像」），從相簿選圖就行。換完通訊、微信、查手機會一起換；想換回來按「恢復預設頭像」。"},
+{keys:["攻略對象","標記攻略","取消攻略"],a:"攻略對象有兩種：劇本有標記的會自動進「查手機」列表；你也可以自己標——去「通訊」或「微信」點開和他的聊天，點聊天上方「詳情」，按「標記為攻略對象」他就會出現在查手機列表，按「取消攻略對象標記」就移出。"},
+{keys:["npc頭像","角色頭像","換頭像","恢復預設頭像"],a:"換 NPC 頭像有兩個地方：在「查手機」列表直接點那個角色的頭像，或去「通訊」／「微信」點開和他的聊天，點聊天上方「詳情」再點頭像（或「換頭像」），從相簿選圖就行。換完通訊、微信、查手機會一起換；想換回來按「恢復預設頭像」。"},
 {keys:["朋友圈"],a:"朋友圈在「微信」→底部「發現」→「朋友圈」：上面可以發新動態，下面的動態可以按讚和評論。換封面背景也在那一頁最上方。"},
 {keys:["微信頭像","微信大頭貼","微信名字","個人資訊","微信號","個性簽名"],a:"微信個人資料在「微信」→底部「我」→點最上面的個人資料列（或「個人資訊」）：大頭貼、名字、微信號、性別、地區、個性簽名都在那裡改，改完按「保存」。"},
-{keys:["發微博","微博"],a:"微博在桌面第一頁「微博」：底部中間的 ＋ 是發微博，推薦頁看大家的帖子，「熱搜」分頁看榜單，底部「我」看自己發過的。"},
+{keys:["發微博","微博"],a:"微博在桌面第一頁「微博」：底部中間的 ＋ 是發微博，推薦頁看大家的帖子，「熱搜」分頁看榜單，底部「訊息」看 @我的／評論／讚和私信，底部「我」看自己發過的。點帖子上的頭像或名字可以進他的主頁。"},
+{keys:["微博私信","私信","@我的","微博訊息","微博消息","私信在哪"],a:"微博私信在「微博」底部「訊息」分頁：上面三格是 @我的、評論、讚（誰 @ 你、評論你、讚你的微博，點進去看清單，看過紅點就消），下面是私信列表。劇本角色會自己來私信你，你也可以在「找人私信」點人、或在微博帖子點他的頭像進主頁按「私信」先開口。私信聊天和通訊一樣走聊天社交 API，沒接 API 就用本機回覆；有未讀時「訊息」分頁和桌面微博圖標都會有紅點。"},
 {keys:["聯想記憶","長期記憶","被想起","記憶浮上來","聊過的事","舊記憶","想起以前"],a:"聯想記憶是故事寶盒的長期記憶：主線敘事和聊天社交（通訊／微信的角色卡聊天、微信群聊、角色主動訊息）組 prompt 前，會依你當前輸入和最近對話裡的人名、地點、事件關鍵字，從故事寶盒挑出相關的舊記憶帶進上下文，聊過的事會自己浮上來；比對在手機本機做，不另外呼叫 API。哪條記憶被想起過、想起幾次、最近一次是什麼時候，在桌面第二頁「故事寶盒」最上面的「最近被想起」和每條記憶下面都看得到。開關在「設定」的「一般」區「聯想記憶」，預設開；關掉後主線改回整包帶入最近記憶，聊天就不帶舊記憶。"},
 {keys:["故事寶盒","記憶宮殿","記憶區","劇情記憶"],a:"故事寶盒在桌面第二頁「故事寶盒」：最上面「最近被想起」顯示聯想記憶最近撈起的舊條目，下面是每個劇本自動記錄的劇情記憶（被想起過的條目會標次數），再下面「我的記憶筆記」可以自己新增筆記。接上 API 後，主線敘事和聊天會依話題把相關舊記憶帶進上下文，開關在「設定」的「一般」區「聯想記憶」。"},
 {keys:["自由文遊"],a:"自由文遊在桌面第二頁「自由文遊」：輸入你想做的事或點選項，故事就往下寫；接了自己的 API 會用你的模型敘事，沒接就用本機敘事。最上面可以選要掛哪本世界書。"},
 {keys:["主線","模擬器","劇本列表"],a:"劇本都在桌面第一頁「主線」：內建劇本和你導入的劇本都在列表裡，點「開始」就能玩，進行中的會顯示回合數。新建或導入劇本點列表最上面的入口。"},
-{keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。每個聯絡人旁邊有「詳情」，裡面可以標記攻略對象、換他的頭像。"},
+{keys:["通訊錄","新角色","聯絡人"],a:"聯絡人在「通訊」和「微信」的通訊錄，兩邊連動：劇情中認識的新角色會自動加入，導入的角色卡也會直接出現在裡面，點名字就能聊天。想標記攻略對象或換他的頭像，進到聊天裡點上方「詳情」。"},
 {keys:["氛圍音樂","背景音樂","bgm","白噪音","粉紅噪音","雨聲","雷雨聲","海浪","火柴聲","下雪聲","營火","噪音"],a:"氛圍音樂在底部 Dock「設定」往下滑的「氛圍音樂」區：開關預設關，自己打開才播；下面有五首氛圍曲（日常鋼琴、雨夜安靜、夢幻、空靈、治癒）和七種白噪音（白噪音、粉紅噪音、雨聲、雷雨聲、海浪、火柴聲、下雪聲），點任一首就播那首並循環，也可以選「隨機輪播」，音量在同一區調。聽歌 app 下面也有同一區，可以看目前曲目、暫停和切換。開著的時候解鎖進桌面就會開始播，切到背景或鎖屏可能被系統暫停，回到前景會自動續播。音樂是線上串流，離線單檔版沒有音樂檔時會提示並自動關閉，其他功能照常。"},
 {keys:["打字音效","打字聲音","鍵盤聲","按鍵音","打字機聲","Apple鍵盤","蘋果鍵盤","iPhone鍵盤","經典鍵盤","機械鍵盤聲"],a:"打字音效在底部 Dock「設定」的「一般」區，預設關閉；打開後聊天（通訊、微信、群聊）、主線自由輸入、答疑助手打字時會有輕柔按鍵聲，刪除鍵比較低沉。開關下面可以選風格：踩雪（預設，就是那種踩雪 ASMR 鍵盤聲）、Apple 鍵盤（iPhone 那種短促清脆的咔嗒聲）、經典鍵盤（清脆的經典機械鍵盤聲）、柔和、機械鍵盤、打字機，點了會先試聽，風格下面還有音量滑桿可以自己調大小（跟氛圍音樂音量分開）。它跟氛圍音樂、消息提示音是分開的開關，互不影響。"},
 {keys:["spotify","client id","clientid","連接spotify","登入spotify","串流","premium","redirect uri"],a:"Spotify 在底部 Dock「設定」往下滑的「Spotify」區連接，聽歌在桌面第一頁「聽歌」最上面。第一次要自己建一個 app：去 Spotify 開發者後台（developer.spotify.com/dashboard）登入、Create app，Redirect URI 填設定裡顯示的那一串（一字不差，就是 https://kitsukissu.github.io/kitsuphone/ ），API 勾選 Web Playback SDK 與 Web API；再把那個 app 的 Client ID 貼回設定，按「儲存 Client ID」再按「連接 Spotify」登入授權，跳回來就連好了。連好後在「聽歌」搜尋歌名或歌手、點歌就能在手機裡播，還能暫停、上一首、下一首；手機內播放需要 Spotify Premium，免費帳號可以搜尋、點「Spotify 開啟」用 App 聽。播 Spotify 時氛圍音樂會自動暫停，不會疊聲。登入過期會自動續期；想斷開在設定「Spotify」區按「中斷連接」。Client ID 每個人填自己的，只存在自己手機本機，備份不含登入狀態，換手機重新連一次就好。若登入被擋，回後台那個 app 的 User Management 把自己的 Spotify email 加進去。"},
@@ -9070,18 +9372,20 @@ var HELP_KB=[
 {keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
 {keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在底部 Dock「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、經典鍵盤、柔和、機械鍵盤、打字機六種風格。另外「遊戲音效」管遊戲大廳史萊姆的吱吱噗嘰聲和脆皮捏捏的喀滋脆響，預設開，史萊姆與捏捏頁面上也能直接開關。這些開關互不影響，關掉消息提示音不會讓史萊姆沒聲音；若聽不到，請確認 iPhone 靜音鍵已關閉、音量有調高。"},
 {keys:["改名字","角色名字","換名字"],a:"改我的名字在底部 Dock「主題工坊」最下面的「答疑助手的名字與頭像」：可以自由取名，輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換；那裡點我的頭像也能換圖，桌面組件、通訊、微信會一起換。"},
-{keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。"},
+{keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。聊天裡點 ＋ 可以發圖片和轉帳，點笑臉发表情包。"},
+{keys:["微信轉帳","轉帳","轉錢","收款","退回"],a:"微信轉帳在「微信」聊天裡：點輸入框旁邊的 ＋，選「轉帳」，輸入金額（備註可不填）按確認。錢會從目前劇本的錢包扣（餘額不足會擋下、轉不出去），對方會收款或退回並在聊天裡回你，退回的錢會回到錢包，收支紀錄在「錢包」app 看得到。"},
+{keys:["表情包","微信圖片","發圖片","傳圖片","收藏表情"],a:"微信聊天裡點笑臉发表情包：有內建一組，點 ＋ 可以把自己相簿的圖收藏成表情包（存在這台手機，備份會一起帶走），收藏的表情包右上角 ✕ 可以刪除。發圖片點輸入框旁邊的 ＋ 選「相簿」，照片會自動壓縮存在本機，角色會回應你。群聊也可以發圖片和表情包。"},
 {keys:["工具箱"],a:"工具箱在桌面第二頁：我的劇本和角色卡在裡面，往下滑就能看到各區。世界書已經獨立成底部 Dock「世界書」app 了，工具箱裡有一個捷徑可以點過去。"},
 {keys:["設定在哪","設定app"],a:"設定在底部 Dock「設定」：最上面是接自己的 API，下面有查手機門檻、角色主動訊息、音樂聲音、消息提示音與打字音效、氛圍音樂開關與曲目、Spotify 連接（填自己的 Client ID）、主線桌寵與思考鏈開關、主題、天氣、下載與備份、開發者和危險區。"},
 {keys:["即時天氣","現實天氣","真的天氣","改天氣地點","換天氣城市","天氣地點","open-meteo","基隆天氣"],a:"即時天氣在桌面第二頁「天氣」最上面那張卡：是現實世界的天氣（資料來源 Open-Meteo，免金鑰），預設地點是基隆，會顯示溫度、天氣、濕度、風速和觀測時間，按「重新抓取」更新。換地點也在同一張卡：常用城市直接點，或打城市名搜尋（大陸城市可打中文，台灣城市也可以打英文名，如 Taipei），選擇會存在手機裡。抓不到時會先顯示上次抓到的資料。即時天氣跟劇本天氣是分開的，不影響劇情；想讓桌面小組件顯示即時天氣，到「設定」的「天氣」區切換。"},
 {keys:["天氣預報推送","預報推送","推送天氣","劇情天氣預報","天氣通知","關掉天氣推送","關閉天氣推送"],a:"天氣預報推送跟的是劇情時間，不是現實時間：主線劇情日期推進到新的一天（例如劇情進行到 2026 年 4 月 8 日、或跑到隔天早上）時，會依劇本所在地點與那天的日期推一則當日天氣預報通知（有真實城市和日期時會抓 Open-Meteo 的那天天氣資料，不然就依季節生成），同一劇情日期只推一次，不會洗版，點通知進天氣 app。推送的天氣跟劇本天氣是同一份、會餵給敘事，你在天氣 app 手動改過就以你改的為準。想關掉或打開，到底部 Dock「設定」的「天氣」區切換「劇情天氣預報推送」（預設開）。"},
 {keys:["天氣","天氣預報","下雨","晴天"],a:"天氣在桌面第二頁「天氣」，主畫面最上面的小組件堆疊上下滑一下，就能翻到天氣那張。裡面有兩種天氣：最上面是現實世界的「即時天氣」（預設基隆，可改地點），下面是劇本世界的天氣，每天自動生成、劇情可以指定或改變，你也可以手動切換，AI 敘事會帶入劇本天氣。桌面小組件顯示哪一種，在「設定」的「天氣」區選，預設劇本天氣。"},
 {keys:["行事曆","日曆","行程","新增行程"],a:"行事曆在桌面第二頁「行事曆」：月曆上點某一天，就能看當天行程、新增或編輯刪除自己的行程；劇情約好的事會自動塞進行事曆並通知，今天的行程會顯示在主畫面小組件堆疊的天氣那張右邊（上下滑小組件就能翻過去）。"},
-{keys:["錢包","餘額","收支","起始金額","錢不夠"],a:"錢包在桌面第二頁「錢包」：每個劇本都有自己的錢包，餘額和收支紀錄分開存，不跨劇本共用，自由文遊也有自己的。開始劇本前會先依主角身分推斷起始金額（藝人、總裁給高額，學生、打工族給小額），顯示給你確認或修改；劇情收入和花費會記進收支紀錄，錢不夠的選項會標示不足並擋下。其他劇本的錢包可以在錢包 app 切換唯讀回顧。"},
+{keys:["錢包","餘額","收支","起始金額","錢不夠"],a:"錢包在桌面第二頁「錢包」：每個劇本都有自己的錢包，餘額和收支紀錄分開存，不跨劇本共用，自由文遊也有自己的。開始劇本前會先依主角身分推斷起始金額（藝人、總裁給高額，學生、打工族給小額），顯示給你確認或修改；劇情收入和花費會記進收支紀錄，錢不夠的選項會標示不足並擋下；在微信轉帳給角色也是扣這個錢包。其他劇本的錢包可以在錢包 app 切換唯讀回顧。"},
 {keys:["思考鏈","思考過程","reasoning","思考內容"],a:"思考鏈開關在底部 Dock「設定」的「一般」區：「顯示思考鏈」決定要不要在主線與自由文遊的敘事旁顯示模型回傳的思考過程，「思考鏈預設展開」決定它一開始是展開還是摺疊（摺疊時點敘事下方的「思考過程」就能展開）。遊玩畫面上方也有「思考鏈 開／關」小標籤可以快速切換。只有接了自己的 API、且模型有回傳思考內容時才會出現，本機敘事和沒回傳思考的模型不會有這一塊。"},
 {keys:["重roll","重 roll","重新生成","不滿意","換一段"],a:"重 roll 在「自由文遊」和指令劇本的最新一段敘事下方，按「↻ 重 roll 這一段」就會用同一個行動重新生成一段取代它，只有最新一段可以，不限次數。被換掉那段造成的好感、錢包收支、記憶、熱搜、新聯絡人、行事曆和天氣變化都會先回滾，所以不能刷數值；接了自己的 API 時，每次重 roll 會重新呼叫一次 API（用你自己的額度），本機敘事則不花額度。"},
 {keys:["桌寵","貓咪桌寵","小助手","@dm","dm指示","導演指示","導演","紙條"],a:"點輸入框旁邊的「小助手」，或遊玩畫面角落的貓咪桌寵，會翻開「導演筆記本」：想交代敘事者的事寫成便利貼貼上去，例如誰該多露面、哪一幕慢慢演。選「貼著不撕」的每一幕都照著演，選「下一幕撕掉」的演完就回收；貼好的都在筆記本裡看得到，不想留的隨手撕掉。演過的戲不重演，筆記只管接下來的場次。桌寵可以拖動換位置，不想要可以在「設定」的「一般」區關掉「主線桌寵」。固定節點劇本也可以自己打字：選項下方有輸入框，送出後 AI 會順著目前節點劇情續寫並給新選項（需要接主線敘事 API，沒接會提示去設定，也可以先點劇本選項玩）；劇本原本的選項會留著，隨時能回到寫好的劇情線。筆記在節點劇本會於下一次自由輸入續寫時生效。"},
-{keys:["主動訊息","主動發消息","主動傳訊息","角色主動","後台運行","主動找我","補送"],a:"角色主動訊息在底部 Dock「設定」的「角色主動訊息」區，可以選關閉、低或一般（預設一般）。正在玩的劇本角色會主動傳訊息給你：劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時都可能收到，進通訊與微信並跳通知，有微信群組時也可能在群裡說話（同一套頻率上限），有頻率上限不會洗版，只限當下劇本的角色。小手機關閉期間不會真的運行，但下次打開時可能會補送一則像是離開期間傳來的訊息。"},
+{keys:["主動訊息","主動發消息","主動傳訊息","角色主動","後台運行","主動找我","補送"],a:"角色主動訊息在底部 Dock「設定」的「角色主動訊息」區，可以選關閉、低或一般（預設一般）。正在玩的劇本角色會主動傳訊息給你：劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時都可能收到，進通訊與微信並跳通知，有微信群組時也可能在群裡說話，偶爾也會改用微博私信找你（同一套頻率上限），有頻率上限不會洗版，只限當下劇本的角色。小手機關閉期間不會真的運行，但下次打開時可能會補送一則像是離開期間傳來的訊息。"},
 {keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、故事寶盒、天氣、行事曆、錢包、工具箱。手機底部 Dock 固定是世界書、主題工坊、存檔、設定，這四個不會重複出現在桌面。長按桌面圖標可以整理桌面：拖曳調整順序、疊到另一個 app 上建資料夾、拖到螢幕邊緣翻頁。找不到的直接問我名字也行。"}
 ];
 function helpAnswerFor(text){
@@ -9144,17 +9448,27 @@ function assistantLocalReply(userText){
   return pick(reps);
 }
 
-function replyToContact(c, userText, after){
+function replyToContact(c, userText, after, opts){
+  /* opts lets another surface （微博私信） reuse this exact core —
+     聊天社交 API, local fallback, typing bubble, watchdog — with
+     its own history and delivery: {history, deliver, typingKey,
+     contextLine}. No opts = 通訊/微信 behaviour, unchanged. */
+  opts=opts||{};
+  var histSrc=Array.isArray(opts.history)?opts.history:(S.messages[c.id]||[]);
+  var typingKey=opts.typingKey||c.id;
   var card=null;
   try{ card=c.cardId?characterCardById(c.cardId):null; }catch(e){ card=null; }
   var delivered=false;
-  showChatTyping(c.id, c.name+" 輸入中");
+  showChatTyping(typingKey, c.name+" 輸入中");
   function deliver(text){
     if(delivered) return;
     delivered=true;
     clearTimeout(watchdog);
-    hideChatTyping(c.id);
-    try{ pushMessage(c.id,"them",text); }catch(e){}
+    hideChatTyping(typingKey);
+    try{
+      if(opts.deliver) opts.deliver(text);
+      else pushMessage(c.id,"them",text);
+    }catch(e){}
     if(after){ try{ after(); }catch(e){} }
   }
   function cannedReply(){
@@ -9187,14 +9501,15 @@ function replyToContact(c, userText, after){
       var help=helpAnswerFor(userText);
       if(help){ setTimeout(function(){ deliver(help); }, 700); return; }
       if(apiConfigured("chat")){
-        var ahist=(S.messages[c.id]||[]).slice(-10).map(function(m){
+        var ahist=histSrc.slice(-10).map(function(m){
           return {role:m.from==="me"?"user":"assistant", content:m.text};
         });
         /* Only function questions carry the whole location list;
            ordinary chat stays light so the reply comes back fast
            instead of waiting on a huge prompt. */
         var asksFunction=/在哪|哪裡|哪邊|怎麼|如何|怎樣|為什麼|找不到|找不著|沒看到|沒看見|去哪|教我|功能|設定|導入|匯入|匯出|掛載/.test(userText);
-        var asystem="你是「"+assistantName()+"」，住在這支小手機裡的答疑助手，用繁體中文在聊天軟體裡回覆，1-3 句、簡短、講人話、口吻親切，不要旁白。";
+        var asystem="你是「"+assistantName()+"」，住在這支小手機裡的答疑助手，用繁體中文在聊天軟體裡回覆，1-3 句、簡短、講人話、口吻親切，不要旁白。"
+          +(opts.contextLine?"\n"+opts.contextLine:"");
         if(asksFunction){
           var kbText=HELP_KB.map(function(e){ return "- "+e.a; }).join("\n");
           asystem+="使用者問功能在哪、怎麼操作時，只能依照下面這份功能位置清單回答，指出在哪個 app 的哪裡，不可以自己編位置；清單裡沒有的就老實說不確定，並建議換個說法問。不是功能問題時就正常聊天，不要硬塞教學。"
@@ -9213,7 +9528,7 @@ function replyToContact(c, userText, after){
       return;
     }
     if(card&&apiConfigured("chat")){
-      var hist=(S.messages[c.id]||[]).slice(-10).map(function(m){
+      var hist=histSrc.slice(-10).map(function(m){
         return {role:m.from==="me"?"user":"assistant", content:m.text};
       });
       var scan=userText+" "+hist.map(function(h){ return h.content; }).join(" ");
@@ -9232,7 +9547,8 @@ function replyToContact(c, userText, after){
         +(wbSeg.after_example?"\n\n"+wbSeg.after_example:"")
         +(wbSeg.before_memory?"\n\n"+wbSeg.before_memory:"")
         +(assocChat?"\n\n"+assocChat:"")
-        +(wbSeg.after_memory?"\n\n"+wbSeg.after_memory:"");
+        +(wbSeg.after_memory?"\n\n"+wbSeg.after_memory:"")
+        +(opts.contextLine?"\n\n"+opts.contextLine:"");
       callChatAPI([{role:"system",content:system}]
         .concat(wbInsertDepthMessages(hist,wbSeg)),
         {use:"chat", timeoutMs:45000}).then(function(content){
@@ -9259,11 +9575,13 @@ RENDERERS.messages=function(){
     if(!dc){ detailContactId=null; RENDERERS.messages(); return; }
     foot.innerHTML="";
     body.innerHTML='<div class="row" style="margin-bottom:12px">'
-      +'<button type="button" class="small-btn" data-detail-back>‹ 通訊錄</button>'
+      +'<button type="button" class="small-btn" data-detail-back>‹ 聊天</button>'
       +'<b style="font-size:16px">聯絡人詳情</b></div>'
       +contactDetailHTML(dc);
     $("[data-detail-back]",body).addEventListener("click", function(){
-      detailContactId=null; RENDERERS.messages();
+      var backId=detailContactId; detailContactId=null;
+      if(backId&&contactById(backId)) openContactId=backId;
+      RENDERERS.messages();
     });
     bindContactDetail(body, dc, {
       rerender:function(){ RENDERERS.messages(); },
@@ -9283,7 +9601,9 @@ RENDERERS.messages=function(){
       +'<button type="button" class="small-btn" data-chat-bg style="margin-left:auto">背景</button>'
       +'<button type="button" class="small-btn" data-msg-detail="'+c.id+'">詳情</button></div>'
       +(msgs.length?msgs.map(function(m){
-          return '<div class="bubble-row'+(m.from==="me"?" me":"")+'"><div class="bubble">'+esc(m.text)+'</div></div>';
+          var rich=wxRichHTML(m);
+          return '<div class="bubble-row'+(m.from==="me"?" me":"")+'">'
+            +(rich||'<div class="bubble">'+esc(m.text)+'</div>')+'</div>';
         }).join(""):'<p class="muted chat-empty-note">還沒有訊息，傳一句打招呼吧。</p>');
     applyChatBgToBody(body,c.id);
     bindChatBgButton(body,c.id,c.name,function(){ RENDERERS.messages(); });
@@ -9307,7 +9627,7 @@ RENDERERS.messages=function(){
     return;
   }
   foot.innerHTML="";
-  body.innerHTML='<p class="muted" style="margin-top:0">劇本裡發生的事會傳訊息到這裡；劇情中認識的新角色會自動加入通訊錄。點名字聊天，點「詳情」可以把他標記為攻略對象、換他的頭像。</p>'
+  body.innerHTML='<p class="muted" style="margin-top:0">劇本裡發生的事會傳訊息到這裡；劇情中認識的新角色會自動加入通訊錄。點名字聊天，進到聊天裡點「詳情」可以把他標記為攻略對象、換他的頭像。</p>'
     +allContacts().map(function(c){
       var msgs=S.messages[c.id]||[];
       var last=msgs[msgs.length-1];
@@ -9316,19 +9636,12 @@ RENDERERS.messages=function(){
         +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
         +'<button type="button" class="cr-main row-main-btn" data-contact="'+c.id+'">'
         +'<span class="cr-name">'+esc(c.name)+(unread?' <span class="unread-dot">'+unread+'</span>':"")+affectionChipHTML(c)+romanceChipHTML(c)+'</span>'
-        +'<span class="cr-last">'+esc(last?(last.from==="me"?"你：":"")+last.text:"點開開始聊天")+'</span></button>'
-        +'<button type="button" class="small-btn" data-contact-detail="'+c.id+'">詳情</button></div>';
+        +'<span class="cr-last">'+esc(last?(last.from==="me"?"你：":"")+last.text:"點開開始聊天")+'</span></button></div>';
     }).join("");
   $$("[data-contact]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
       openContactId=btn.getAttribute("data-contact");
       S.unread[openContactId]=0; save(); refreshBadges();
-      RENDERERS.messages();
-    });
-  });
-  $$("[data-contact-detail]",body).forEach(function(btn){
-    btn.addEventListener("click", function(){
-      detailContactId=btn.getAttribute("data-contact-detail");
       RENDERERS.messages();
     });
   });
@@ -9370,20 +9683,20 @@ function bindWxNav(foot){
   $$("[data-wx-view]",foot).forEach(function(btn){
     btn.addEventListener("click", function(){
       wechatView=btn.getAttribute("data-wx-view");
-      wechatChatId=null; wechatGroupId=null;
+      wechatChatId=null; wechatGroupId=null; wxPanel=null;
       RENDERERS.wechat();
     });
   });
 }
 function openWxChat(id){
-  wechatChatId=id; wechatView="chat";
+  wechatChatId=id; wechatView="chat"; wxPanel=null; wxDraft="";
   S.unread[id]=0; save(); refreshBadges();
   RENDERERS.wechat();
 }
 var wechatGroupId=null, wxGroupDraft="", groupPickMode="create",
     groupPickSel={}, groupPickName="", groupConfirm="";
 function openWxGroup(id){
-  wechatGroupId=id; wechatView="groupChat"; groupConfirm=""; wxGroupDraft="";
+  wechatGroupId=id; wechatView="groupChat"; groupConfirm=""; wxGroupDraft=""; wxPanel=null;
   var g=groupById(id);
   if(g){ g.unread=0; save(); refreshBadges(); }
   RENDERERS.wechat();
@@ -9418,6 +9731,407 @@ function groupRowHTML(g){
     +(last?'<span class="muted" style="flex:0 0 auto">'+timeAgo(last.ts)+'</span>':"")
     +'</button>';
 }
+/* ---------- 微信富訊息：轉帳 / 圖片 / 表情包 ----------
+   Rich messages ride in the same S.messages / group logs as text
+   (kind + fields, text stays as the preview/history summary), so
+   通訊 shows the same conversation. Image and custom-sticker
+   bodies live in IndexedDB next to the chat backgrounds (same
+   store, same object-URL cache); backups embed them. Transfer
+   money comes out of the current script wallet via transactWallet
+   and is refunded if the character sends it back. */
+var wxPanel=null; /* null | "plus" | "sticker" */
+var wxDraft="";
+var WX_STICKERS=[
+{e:"🐱",n:"貓貓"},{e:"🐻",n:"小熊"},{e:"🐰",n:"兔兔"},{e:"🐼",n:"熊貓"},
+{e:"🥺",n:"拜託"},{e:"😭",n:"大哭"},{e:"🤣",n:"笑死"},{e:"🥰",n:"喜歡"},
+{e:"😴",n:"想睡"},{e:"🍮",n:"布丁"},{e:"🧋",n:"珍奶"},{e:"🌙",n:"晚安"},
+{e:"⭐",n:"星星"},{e:"💗",n:"心心"},{e:"🫶",n:"比心"},{e:"👍",n:"讚"},
+{e:"🙏",n:"感謝"},{e:"🎉",n:"慶祝"},{e:"🍰",n:"蛋糕"},{e:"☕",n:"咖啡"},
+{e:"(≧▽≦)",n:"開心",kao:1},{e:"(´；ω；`)",n:"哭哭",kao:1},
+{e:"(｡･ω･｡)",n:"乖巧",kao:1},{e:"(╯°□°)╯",n:"翻桌",kao:1},
+{e:"_(:3」∠)_",n:"躺平",kao:1},{e:"(๑•̀ㅂ•́)و",n:"加油",kao:1}
+];
+function wxStickers(){
+  if(!S.wechat||typeof S.wechat!=="object") S.wechat=defaultState().wechat;
+  if(!Array.isArray(S.wechat.stickers)) S.wechat.stickers=[];
+  return S.wechat.stickers;
+}
+function wxImgSrc(m){
+  if(m.img&&isSafeImgData(m.img)) return m.img;
+  if(m.imgId){
+    if(chatBgUrls[m.imgId]!==undefined) return chatBgUrls[m.imgId]||"";
+    loadChatBgImage(m.imgId, function(u){
+      if(!u) return;
+      if(currentApp==="wechat"&&RENDERERS.wechat) RENDERERS.wechat();
+      else if(currentApp==="messages"&&RENDERERS.messages) RENDERERS.messages();
+    });
+    return "";
+  }
+  return "";
+}
+function wxRichHTML(m){
+  if(m.kind==="transfer"){
+    var status=m.status==="pending"?"待對方收款"
+      :m.status==="returned"?"已被退回":"已收款";
+    var title=m.from==="me"?"轉帳":"收到轉帳";
+    return '<div class="wx-transfer'+(m.status==="returned"?" returned":"")+'" role="img" aria-label="'
+      +esc(title+" "+formatMoney(m.amount,m.currency)+"，"+status)+'">'
+      +'<div class="wx-transfer-main"><span class="wx-transfer-ic">¥</span>'
+      +'<span><span class="wx-transfer-amt" style="display:block">'
+      +esc(formatMoney(m.amount,m.currency))+'</span>'
+      +'<span class="wx-transfer-note" style="display:block">'
+      +esc(m.note||title)+'</span></span></div>'
+      +'<div class="wx-transfer-foot"><span>微信轉帳</span><span>'
+      +esc(status)+'</span></div></div>';
+  }
+  if(m.kind==="image"){
+    var src=wxImgSrc(m);
+    return src?'<img class="wx-img-msg" src="'+esc(src)+'" alt="圖片訊息">'
+      :'<div class="wx-img-loading">圖片載入中…</div>';
+  }
+  if(m.kind==="sticker"){
+    if(m.imgId||m.img){
+      var ssrc=wxImgSrc(m);
+      return ssrc?'<img class="wx-sticker-img" src="'+esc(ssrc)+'" alt="表情包">'
+        :'<div class="wx-img-loading" style="width:118px;height:118px">表情包…</div>';
+    }
+    return '<div class="wx-sticker-msg'+(m.kao?" kao":"")+'">'
+      +esc(m.emoji||"🐱")+'</div>';
+  }
+  return null;
+}
+function wxTimeChipHTML(ts, prevTs){
+  if(prevTs&&ts-prevTs<5*60e3) return "";
+  var d=new Date(ts), now=new Date();
+  function p2(n){ return (n<10?"0":"")+n; }
+  var hm=p2(d.getHours())+":"+p2(d.getMinutes());
+  var label;
+  if(d.toDateString()===now.toDateString()) label=hm;
+  else if(new Date(now.getTime()-86400e3).toDateString()===d.toDateString())
+    label="昨天 "+hm;
+  else label=(d.getMonth()+1)+"/"+d.getDate()+" "+hm;
+  return '<div class="wx-time-chip"><span>'+label+'</span></div>';
+}
+/* one 1:1 row in the beautified 微信 room */
+function wxChatRowHTML(m, c){
+  var me=m.from==="me";
+  var rich=wxRichHTML(m);
+  var avatar=me
+    ? '<span class="avatar" style="background:linear-gradient(150deg,#fff3e2,#ffd9b8)">'+wxAvatarHTML()+'</span>'
+    : '<span class="avatar" style="'+authorAvatarStyle(c.name)+'">'+authorAvatarHTML(c.name)+'</span>';
+  return '<div class="wx-msg-row'+(me?" me":"")+'">'+avatar
+    +(rich||'<div class="wx-bubble">'+esc(m.text)+'</div>')
+    +'</div>';
+}
+function wxChatListHTML(msgs, c){
+  var prev=0, out="";
+  msgs.forEach(function(m){
+    out+=wxTimeChipHTML(m.ts, prev);
+    prev=m.ts;
+    out+=wxChatRowHTML(m, c);
+  });
+  return out;
+}
+function wxComposerHTML(inputId, placeholder, draft, allowTransfer){
+  var panel="";
+  if(wxPanel==="plus"){
+    panel='<div class="wx-panel"><div class="wx-plus-grid">'
+      +'<label class="wx-plus-item"><span class="wx-plus-ic">'+icon("camera",26)+'</span>相簿'
+      +'<input type="file" accept="image/*" data-wx-img-file style="display:none" aria-label="從相簿選圖片"></label>'
+      +(allowTransfer
+        ? '<button type="button" class="wx-plus-item" data-wx-transfer><span class="wx-plus-ic" style="color:#fa9d3b;font-weight:800;font-size:24px">¥</span>轉帳</button>'
+        : "")
+      +'<button type="button" class="wx-plus-item" data-wx-panel="sticker"><span class="wx-plus-ic">'+icon("smile",26)+'</span>表情包</button>'
+      +'</div></div>';
+  }else if(wxPanel==="sticker"){
+    panel='<div class="wx-panel"><div class="wx-sticker-grid">'
+      +WX_STICKERS.map(function(st,i){
+        return '<button type="button" class="wx-sticker-cell'+(st.kao?" kao":"")
+          +'" data-wx-sticker="'+i+'" aria-label="表情包 '+esc(st.n)+'">'
+          +esc(st.e)+'</button>';
+      }).join("")
+      +wxStickers().map(function(st){
+        var src=wxImgSrc(st);
+        return '<span class="wx-sticker-cell">'
+          +'<button type="button" data-wx-custom-sticker="'+st.id+'" aria-label="自訂表情包 '+esc(st.name)+'" style="display:flex">'
+          +(src?'<img src="'+esc(src)+'" alt="">':'<span style="font-size:14px;color:#999">載入中</span>')
+          +'</button>'
+          +'<button type="button" class="wx-sticker-del" data-wx-sticker-del="'+st.id+'" aria-label="刪除這個表情包">✕</button></span>';
+      }).join("")
+      +'<label class="wx-sticker-cell wx-sticker-add" aria-label="收藏自己的表情包">＋'
+      +'<input type="file" accept="image/*" data-wx-sticker-file style="display:none" aria-label="上傳表情包圖片"></label>'
+      +'</div><p class="muted" style="margin:8px 2px 0">點 ＋ 可以把自己的圖收藏成表情包，存在這台手機裡。</p></div>';
+  }
+  return '<div class="wx-composer"><div class="wx-composer-bar">'
+    +'<button type="button" class="wx-composer-btn" data-wx-panel="sticker" aria-label="表情包">'+icon("smile",22)+'</button>'
+    +'<input type="text" id="'+inputId+'" placeholder="'+esc(placeholder)
+    +'" aria-label="訊息內容" value="'+esc(draft||"")+'">'
+    +'<button type="button" class="wx-composer-btn" data-wx-panel="plus" aria-label="更多功能"'
+    +(draft?' style="display:none"':"")+'>'+icon("plus",22)+'</button>'
+    +'<button type="button" class="wx-send-btn" data-wx-send'
+    +(draft?"":' style="display:none"')+'>傳送</button>'
+    +'</div>'+panel+'</div>';
+}
+/* wire a composer: opts {inputId, draft(), setDraft(v), send(),
+   onImage(file), onSticker(stickerOrCustom), onTransfer} */
+function bindWxComposer(foot, opts){
+  var input=$("#"+opts.inputId, foot);
+  var plusBtn=$('[data-wx-panel="plus"]', foot);
+  var sendBtn=$("[data-wx-send]", foot);
+  function syncButtons(){
+    var has=!!input.value.trim();
+    if(plusBtn) plusBtn.style.display=has?"none":"";
+    if(sendBtn) sendBtn.style.display=has?"":"none";
+  }
+  if(input){
+    input.addEventListener("input", function(){
+      opts.setDraft(input.value);
+      syncButtons();
+    });
+    input.addEventListener("keydown", function(e){
+      if(e.key==="Enter") opts.send();
+    });
+  }
+  if(sendBtn) sendBtn.addEventListener("click", opts.send);
+  $$("[data-wx-panel]", foot).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var kind=btn.getAttribute("data-wx-panel");
+      wxPanel=(wxPanel===kind)?null:kind;
+      RENDERERS.wechat();
+    });
+  });
+  var imgFile=$("[data-wx-img-file]", foot);
+  if(imgFile) imgFile.addEventListener("change", function(e){
+    var file=e.target.files&&e.target.files[0];
+    imgFile.value="";
+    if(file) opts.onImage(file);
+  });
+  var transferBtn=$("[data-wx-transfer]", foot);
+  if(transferBtn&&opts.onTransfer)
+    transferBtn.addEventListener("click", opts.onTransfer);
+  $$("[data-wx-sticker]", foot).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      opts.onSticker(WX_STICKERS[Number(btn.getAttribute("data-wx-sticker"))]);
+    });
+  });
+  $$("[data-wx-custom-sticker]", foot).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-wx-custom-sticker"), found=null;
+      wxStickers().forEach(function(st){ if(st.id===id) found=st; });
+      if(found) opts.onSticker(found);
+    });
+  });
+  $$("[data-wx-sticker-del]", foot).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-wx-sticker-del");
+      var gone=null;
+      S.wechat.stickers=wxStickers().filter(function(st){
+        if(st.id===id){ gone=st; return false; }
+        return true;
+      });
+      if(gone&&gone.imgId){
+        if(chatBgUrls[gone.imgId]) URL.revokeObjectURL(chatBgUrls[gone.imgId]);
+        delete chatBgUrls[gone.imgId];
+        idbDeleteChatBgImage(gone.imgId);
+      }
+      save(); toast("已移除這個表情包");
+      RENDERERS.wechat();
+    });
+  });
+  var stickerFile=$("[data-wx-sticker-file]", foot);
+  if(stickerFile) stickerFile.addEventListener("change", function(e){
+    var file=e.target.files&&e.target.files[0];
+    stickerFile.value="";
+    if(!file) return;
+    if(wxStickers().length>=60){ toast("表情包收藏滿了，先刪掉幾個吧"); return; }
+    toast("圖片處理中……");
+    storeWxImage(file, function(extra){
+      if(!extra){ toast("這張圖片讀不進來，換一張試試"); return; }
+      var st={id:uid("stk"), name:"我的表情包"};
+      if(extra.imgId) st.imgId=extra.imgId;
+      if(extra.img) st.img=extra.img;
+      wxStickers().push(st);
+      if(!save()){
+        S.wechat.stickers=wxStickers().filter(function(x){ return x.id!==st.id; });
+        toast("手機儲存空間不足，這張圖存不進去");
+        return;
+      }
+      toast("已收藏成表情包，點它就能傳");
+      RENDERERS.wechat();
+    });
+  });
+}
+/* compress + store an album image in IndexedDB (data-URL fallback
+   when IDB is unavailable, same rule as chat backgrounds) */
+function storeWxImage(file, cb){
+  processChatBgPhoto(file, function(result){
+    if(!result){ cb(null); return; }
+    function fallback(dataUrl){
+      if(dataUrl&&dataUrl.length<900000) cb({img:dataUrl});
+      else cb(null);
+    }
+    if(result.blob){
+      var id=uid("wximg");
+      idbPutChatBgImage(id, result.blob, function(ok){
+        if(ok){
+          try{ chatBgUrls[id]=URL.createObjectURL(result.blob); }catch(e){}
+          cb({imgId:id});
+        }else{
+          var reader=new FileReader();
+          reader.onload=function(){ fallback(String(reader.result||"")); };
+          reader.onerror=function(){ fallback(null); };
+          reader.readAsDataURL(result.blob);
+        }
+      });
+    }else fallback(result.dataUrl);
+  });
+}
+function wxRerenderChat(){
+  if(currentApp==="wechat"&&RENDERERS.wechat) RENDERERS.wechat();
+  else if(currentApp==="messages"&&RENDERERS.messages) RENDERERS.messages();
+}
+/* character reaction to a rich message: 聊天社交 API when connected
+   (persona + world book + memory, same core), local lines otherwise */
+function wxReact(c, kind, amount, currency, note){
+  var prompt="", ctx="", pool=[];
+  if(kind==="image"){
+    prompt="（我傳了一張圖片給你）";
+    ctx="玩家剛用微信傳了一張圖片給你。你看不到圖片的實際內容，自然地回應就好，可以好奇地問他拍的是什麼、在哪拍的，不要假裝看得很清楚。";
+    pool=["哇，這張拍得好好！在哪拍的？","收到！這張我存下來了。",
+      "哈哈這張也太可愛了吧，你什麼時候拍的？","好看。傳給我，是想讓我誇你嗎？"];
+  }else if(kind==="sticker"){
+    prompt="（我傳了一個表情包給你）";
+    ctx="玩家剛用微信傳了一個表情包給你，輕鬆地回應一句就好。";
+    pool=["哈哈哈這個表情包太傳神了","你哪來這麼多表情包",
+      "被你逗笑了","好啦好啦，我懂你的意思了"];
+  }else if(kind==="transferAccept"){
+    prompt="（我剛剛用微信轉帳給你 "+formatMoney(amount,currency)
+      +(note?"，備註「"+note+"」":"")+"，你收下了）";
+    ctx="玩家剛用微信轉了一筆錢給你，你已經收下。自然地道謝或回應，不要提系統或好感度。";
+    pool=["收到了，謝謝你！這筆我會好好用的。",
+      "哇，突然轉帳給我……謝謝，我收下啦。",
+      "收到了收到了，下次換我請你。","你對我也太好了吧，謝謝你。"];
+  }else if(kind==="transferReturn"){
+    prompt="（我剛剛用微信轉帳給你 "+formatMoney(amount,currency)
+      +(note?"，備註「"+note+"」":"")+"，你退回了）";
+    ctx="玩家剛用微信轉了一筆錢給你，你已經退回。溫和地說明你為什麼不收，不要提系統或好感度。";
+    pool=["這個我不能收啦，你的心意我收到了，錢退回給你。",
+      "不用給我錢啦，陪我聊天就夠了。已經退回去了喔。",
+      "太多了，我收下會有壓力……退回給你，下次請我喝飲料就好。"];
+  }
+  if(typeof apiConfigured==="function"&&apiConfigured("chat")){
+    replyToContact(c, prompt, wxRerenderChat, {contextLine:ctx});
+    return;
+  }
+  showChatTyping(c.id, c.name+" 輸入中");
+  setTimeout(function(){
+    hideChatTyping(c.id);
+    pushMessage(c.id,"them",pick(pool));
+    wxRerenderChat();
+  }, 1000+Math.random()*700);
+}
+function wxSendImage(c, file){
+  toast("圖片處理中……");
+  storeWxImage(file, function(extra){
+    if(!extra){ toast("這張圖片讀不進來，換一張小一點的試試"); return; }
+    wxPanel=null;
+    var rich={kind:"image"};
+    if(extra.imgId) rich.imgId=extra.imgId;
+    if(extra.img) rich.img=extra.img;
+    pushMessage(c.id,"me","[圖片]",null,rich);
+    bumpAffection(c,1);
+    wxRerenderChat();
+    wxReact(c,"image");
+  });
+}
+function wxSendSticker(c, st){
+  wxPanel=null;
+  var rich={kind:"sticker"};
+  if(st.imgId||st.img){
+    if(st.imgId) rich.imgId=st.imgId;
+    if(st.img) rich.img=st.img;
+  }else{
+    rich.emoji=st.e;
+    if(st.kao) rich.kao=true;
+  }
+  pushMessage(c.id,"me","[表情包]",null,rich);
+  bumpAffection(c,1);
+  wxRerenderChat();
+  if(Math.random()<0.45){
+    showChatTyping(c.id, c.name+" 輸入中");
+    setTimeout(function(){
+      hideChatTyping(c.id);
+      var back=pick(WX_STICKERS);
+      var brich={kind:"sticker",emoji:back.e};
+      if(back.kao) brich.kao=true;
+      pushMessage(c.id,"them","[表情包]",null,brich);
+      wxRerenderChat();
+    }, 1000+Math.random()*700);
+  }else wxReact(c,"sticker");
+}
+function openWxTransfer(c){
+  var o=$("#dm-overlay");
+  if(!o) return;
+  var key=currentWalletKey();
+  var wallet=ensureWallet(key);
+  function close(){ o.classList.remove("show"); o.innerHTML=""; o.onclick=null; }
+  o.innerHTML='<div class="dm-sheet" role="dialog" aria-label="微信轉帳">'
+    +'<div class="row" style="justify-content:space-between;align-items:center">'
+    +'<h3 style="margin:0;font-size:19px">轉帳給 '+esc(c.name)+'</h3>'
+    +'<button type="button" class="small-btn" data-wxt-close aria-label="關閉">✕</button></div>'
+    +'<p class="muted" style="margin:8px 0 14px">從「'+esc(wallet.title)
+    +'」的劇本錢包扣款，餘額 '+esc(formatMoney(wallet.balance,wallet.currency))
+    +'。對方收款或退回都會在聊天裡回你。</p>'
+    +'<div class="wx-transfer-sheet-amt"><span>¥</span>'
+    +'<input type="number" id="wxt-amount" inputmode="decimal" min="0" placeholder="0" aria-label="轉帳金額"></div>'
+    +'<div style="margin-top:12px"><input type="text" id="wxt-note" maxlength="30" placeholder="備註（可不填）" aria-label="轉帳備註" style="width:100%;border-radius:12px;padding:12px 14px"></div>'
+    +'<p class="muted" id="wxt-warn" style="margin:10px 0 0;color:#c93a5e;display:none"></p>'
+    +'<button type="button" class="wx-green-btn" id="wxt-confirm" style="width:100%;margin-top:16px">確認轉帳</button>'
+    +'</div>';
+  o.classList.add("show");
+  o.onclick=function(e){ if(e.target===o) close(); };
+  $("[data-wxt-close]",o).addEventListener("click", close);
+  var amtInput=$("#wxt-amount",o);
+  setTimeout(function(){ amtInput.focus(); }, 60);
+  $("#wxt-confirm",o).addEventListener("click", function(){
+    var amount=Math.round(Number(amtInput.value)||0);
+    var note=$("#wxt-note",o).value.trim();
+    var warn=$("#wxt-warn",o);
+    function fail(msg){ warn.textContent=msg; warn.style.display="block"; }
+    if(amount<=0){ fail("先輸入金額吧。"); return; }
+    var fresh=ensureWallet(key);
+    if(amount>fresh.balance){
+      fail("餘額不足：錢包只剩 "+formatMoney(fresh.balance,fresh.currency)
+        +"，轉不了 "+formatMoney(amount,fresh.currency)+"。");
+      return;
+    }
+    var res=transactWallet(key,-amount,"微信轉帳給"+c.name,
+      note||"微信轉帳","wechat");
+    if(!res.ok){
+      fail("餘額不足，轉帳沒有送出。");
+      return;
+    }
+    wxPanel=null;
+    var msg=pushMessage(c.id,"me","轉帳 "+formatMoney(amount,fresh.currency),
+      null,{kind:"transfer",amount:amount,currency:fresh.currency,
+        note:note,status:"pending",walletKey:key});
+    close();
+    wxRerenderChat();
+    setTimeout(function(){
+      var accept=isAssistantContact(c)
+        ||Math.random()<(affectionOf(c)>=40?0.92:0.78);
+      msg.status=accept?"accepted":"returned";
+      if(accept) bumpAffection(c,2);
+      else transactWallet(key,amount,"轉帳退回",
+        c.name+" 退回了你的轉帳","wechat");
+      save();
+      wxRerenderChat();
+      wxReact(c, accept?"transferAccept":"transferReturn",
+        amount, fresh.currency, note);
+    }, 1600+Math.random()*1200);
+  });
+}
+
 RENDERERS.wechat=function(){
   seedSocial(); seedMessages();
   var body=panelBody("wechat"), foot=panelFoot("wechat");
@@ -9432,34 +10146,37 @@ RENDERERS.wechat=function(){
       +'<b>'+esc(c.name)+'</b>'+affectionChipHTML(c)
       +'<span class="row" style="gap:2px"><button type="button" class="wx-head-act" data-chat-bg>背景</button>'
       +'<button type="button" class="wx-head-act" data-wx-detail="'+c.id+'">詳情</button></span></div>'
-      +'<div style="padding-top:12px">'
-      +(msgs.length?msgs.map(function(m){
-          return '<div class="bubble-row'+(m.from==="me"?" me":"")+'">'
-            +(m.from==="me"?"":'<span class="avatar" style="width:38px;height:38px;border-radius:7px;margin-right:8px;'+authorAvatarStyle(c.name)+'">'+authorAvatarHTML(c.name)+'</span>')
-            +'<div class="bubble'+(m.from==="me"?" wx-bubble-me":"")+'">'+esc(m.text)+'</div></div>';
-        }).join(""):'<p class="muted chat-empty-note">還沒有訊息，傳一句打招呼吧。</p>')
+      +'<div class="wx-chat-room">'
+      +(msgs.length?wxChatListHTML(msgs,c)
+        :'<p class="muted chat-empty-note" style="padding-top:14px">還沒有訊息，傳一句打招呼吧。點 ＋ 還可以發圖片、轉帳，點笑臉发表情包。</p>')
       +'</div>';
     applyChatBgToBody(body,c.id);
     bindChatBgButton(body,c.id,c.name,function(){ RENDERERS.wechat(); });
-    foot.innerHTML='<div class="chat-inputbar"><input type="text" id="wx-input" placeholder="傳訊息給 '+esc(c.name)+'" aria-label="訊息內容">'
-      +'<button type="button" class="wx-green-btn" id="wx-send">傳送</button></div>';
+    foot.innerHTML=wxComposerHTML("wx-input","傳訊息給 "+c.name,wxDraft,true);
     body.scrollTop=body.scrollHeight;
     $("[data-wx-back]",body).addEventListener("click", function(){
-      wechatView="chats"; wechatChatId=null; RENDERERS.wechat();
+      wechatView="chats"; wechatChatId=null; wxPanel=null; wxDraft="";
+      RENDERERS.wechat();
     });
     $("[data-wx-detail]",body).addEventListener("click", function(){
-      wechatDetailId=c.id; wechatView="contactDetail"; RENDERERS.wechat();
+      wechatDetailId=c.id; wechatView="contactDetail"; wxPanel=null;
+      RENDERERS.wechat();
     });
-    var input=$("#wx-input",foot);
-    function send(){
-      var v=input.value.trim(); if(!v) return; input.value="";
-      pushMessage(c.id,"me",v); bumpAffection(c,1); RENDERERS.wechat();
-      replyToContact(c, v, function(){
-        if(currentApp==="wechat") RENDERERS.wechat();
-      });
-    }
-    $("#wx-send",foot).addEventListener("click", send);
-    input.addEventListener("keydown", function(e){ if(e.key==="Enter") send(); });
+    bindWxComposer(foot,{
+      inputId:"wx-input",
+      setDraft:function(v){ wxDraft=v; },
+      send:function(){
+        var v=wxDraft.trim(); if(!v) return;
+        wxDraft=""; wxPanel=null;
+        pushMessage(c.id,"me",v); bumpAffection(c,1); RENDERERS.wechat();
+        replyToContact(c, v, function(){
+          if(currentApp==="wechat") RENDERERS.wechat();
+        });
+      },
+      onImage:function(file){ wxSendImage(c,file); },
+      onSticker:function(st){ wxSendSticker(c,st); },
+      onTransfer:function(){ openWxTransfer(c); }
+    });
     return;
   }
 
@@ -9548,57 +10265,96 @@ RENDERERS.wechat=function(){
     var gg=groupById(wechatGroupId);
     if(!gg){ wechatView="chats"; wechatGroupId=null; RENDERERS.wechat(); return; }
     if(gg.unread){ gg.unread=0; save(); refreshBadges(); }
+    var gPrev=0, gList="";
+    gg.messages.forEach(function(m){
+      gList+=wxTimeChipHTML(m.ts, gPrev);
+      gPrev=m.ts;
+      if(m.from==="sys"){
+        gList+='<div class="wx-sys-msg"><span>'+esc(m.text)+'</span></div>';
+        return;
+      }
+      var rich=wxRichHTML(m);
+      if(m.from==="me"){
+        gList+='<div class="wx-msg-row me">'
+          +'<span class="avatar" style="background:linear-gradient(150deg,#fff3e2,#ffd9b8)">'+wxAvatarHTML()+'</span>'
+          +(rich||'<div class="wx-bubble">'+wxMentionHTML(m.text,gg)+'</div>')
+          +'</div>';
+        return;
+      }
+      var mc=contactById(m.from);
+      if(!mc) return;
+      gList+='<div class="wx-msg-row">'
+        +'<button type="button" class="avatar" data-group-at="'+esc(mc.name)+'" aria-label="@'+esc(mc.name)+'" '
+        +'style="background:'+mc.color+'">'+contactAvatarHTML(mc,40)+'</button>'
+        +'<div style="min-width:0"><div class="wx-group-sender">'+esc(mc.name)+'</div>'
+        +(rich||'<div class="wx-bubble">'+wxMentionHTML(m.text,gg)+'</div>')
+        +'</div></div>';
+    });
     body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-back>‹ 微信</button>'
       +'<b>'+esc(groupDisplayName(gg))+'（'+(groupMembers(gg).length+1)+'）</b>'
       +'<span class="row" style="gap:2px"><button type="button" class="wx-head-act" data-chat-bg>背景</button>'
       +'<button type="button" class="wx-head-act" data-group-info>⋯</button></span></div>'
-      +'<div style="padding-top:12px">'
-      +(gg.messages.length?gg.messages.map(function(m){
-          if(m.from==="sys")
-            return '<div class="wx-sys-msg"><span>'+esc(m.text)+'</span></div>';
-          if(m.from==="me")
-            return '<div class="bubble-row me"><div class="bubble wx-bubble-me">'
-              +wxMentionHTML(m.text,gg)+'</div></div>';
-          var mc=contactById(m.from);
-          if(!mc) return "";
-          return '<div class="bubble-row">'
-            +'<button type="button" class="avatar" data-group-at="'+esc(mc.name)+'" aria-label="@'+esc(mc.name)+'" '
-            +'style="width:38px;height:38px;border-radius:7px;margin-right:8px;flex:0 0 auto;background:'
-            +mc.color+'">'+contactAvatarHTML(mc,38)+'</button>'
-            +'<div style="min-width:0"><div class="wx-group-sender">'+esc(mc.name)+'</div>'
-            +'<div class="bubble">'+wxMentionHTML(m.text,gg)+'</div></div></div>';
-        }).join(""):'<p class="muted chat-empty-note">還沒有訊息，傳一句打招呼吧。</p>')
+      +'<div class="wx-chat-room">'
+      +(gg.messages.length?gList:'<p class="muted chat-empty-note" style="padding-top:14px">還沒有訊息，傳一句打招呼吧。</p>')
       +'</div>';
     applyChatBgToBody(body,"group:"+gg.id);
     bindChatBgButton(body,"group:"+gg.id,groupDisplayName(gg),function(){ RENDERERS.wechat(); });
-    foot.innerHTML='<div class="chat-inputbar"><input type="text" id="wx-group-input" placeholder="傳訊息到群組（點頭像可以 @ 人）" aria-label="群組訊息內容" value="'+esc(wxGroupDraft)+'">'
-      +'<button type="button" class="wx-green-btn" id="wx-group-send">傳送</button></div>';
+    foot.innerHTML=wxComposerHTML("wx-group-input","傳訊息到群組（點頭像可以 @ 人）",wxGroupDraft,false);
     body.scrollTop=body.scrollHeight;
     $("[data-wx-back]",body).addEventListener("click", function(){
-      wechatView="chats"; wechatGroupId=null; wxGroupDraft=""; RENDERERS.wechat();
+      wechatView="chats"; wechatGroupId=null; wxGroupDraft=""; wxPanel=null;
+      RENDERERS.wechat();
     });
     $("[data-group-info]",body).addEventListener("click", function(){
-      groupConfirm=""; wechatView="groupInfo"; RENDERERS.wechat();
+      groupConfirm=""; wxPanel=null; wechatView="groupInfo"; RENDERERS.wechat();
     });
     var ginput=$("#wx-group-input",foot);
-    ginput.addEventListener("input", function(){ wxGroupDraft=ginput.value; });
     $$("[data-group-at]",body).forEach(function(btn){
       btn.addEventListener("click", function(){
         var at="@"+btn.getAttribute("data-group-at")+" ";
         wxGroupDraft=(wxGroupDraft?wxGroupDraft.replace(/\s+$/,"")+" ":"")+at;
-        ginput.value=wxGroupDraft;
-        ginput.focus();
+        if(ginput){ ginput.value=wxGroupDraft; ginput.focus();
+          ginput.dispatchEvent(new Event("input")); }
       });
     });
-    function gsend(){
-      var v=ginput.value.trim(); if(!v) return;
-      ginput.value=""; wxGroupDraft="";
-      pushGroupMessage(gg,"me",v);
-      RENDERERS.wechat();
-      groupReply(gg, v);
-    }
-    $("#wx-group-send",foot).addEventListener("click", gsend);
-    ginput.addEventListener("keydown", function(e){ if(e.key==="Enter") gsend(); });
+    bindWxComposer(foot,{
+      inputId:"wx-group-input",
+      setDraft:function(v){ wxGroupDraft=v; },
+      send:function(){
+        var v=wxGroupDraft.trim(); if(!v) return;
+        wxGroupDraft=""; wxPanel=null;
+        pushGroupMessage(gg,"me",v);
+        RENDERERS.wechat();
+        groupReply(gg, v);
+      },
+      onImage:function(file){
+        toast("圖片處理中……");
+        storeWxImage(file, function(extra){
+          if(!extra){ toast("這張圖片讀不進來，換一張小一點的試試"); return; }
+          wxPanel=null;
+          var rich={kind:"image"};
+          if(extra.imgId) rich.imgId=extra.imgId;
+          if(extra.img) rich.img=extra.img;
+          pushGroupMessage(gg,"me","[圖片]",null,rich);
+          RENDERERS.wechat();
+          groupReply(gg, "[圖片]");
+        });
+      },
+      onSticker:function(st){
+        wxPanel=null;
+        var rich={kind:"sticker"};
+        if(st.imgId||st.img){
+          if(st.imgId) rich.imgId=st.imgId;
+          if(st.img) rich.img=st.img;
+        }else{
+          rich.emoji=st.e;
+          if(st.kao) rich.kao=true;
+        }
+        pushGroupMessage(gg,"me","[表情包]",null,rich);
+        RENDERERS.wechat();
+        groupReply(gg, "[表情包]");
+      }
+    });
     return;
   }
 
@@ -9727,13 +10483,15 @@ RENDERERS.wechat=function(){
   if(wechatView==="contactDetail"&&wechatDetailId){
     var dc2=contactById(wechatDetailId);
     if(!dc2){ wechatView="contacts"; wechatDetailId=null; RENDERERS.wechat(); return; }
-    body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-detail-back>‹ 通訊錄</button>'
+    body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-detail-back>‹ 聊天</button>'
       +'<b>聯絡人詳情</b><span style="width:52px"></span></div>'
       +'<div style="padding-top:14px">'+contactDetailHTML(dc2)+'</div>';
     foot.innerHTML=wxNavHTML();
     bindWxNav(foot);
     $("[data-wx-detail-back]",body).addEventListener("click", function(){
-      wechatView="contacts"; wechatDetailId=null; RENDERERS.wechat();
+      var backId=wechatDetailId; wechatDetailId=null;
+      if(backId&&contactById(backId)) openWxChat(backId);
+      else{ wechatView="chats"; RENDERERS.wechat(); }
     });
     bindContactDetail(body, dc2, {
       rerender:function(){ RENDERERS.wechat(); },
@@ -9930,14 +10688,13 @@ RENDERERS.wechat=function(){
       +'<span class="wx-cell-val"><span class="wx-arrow">›</span></span></button>'
       +wxGroups().map(groupRowHTML).join("")
       +'</div>'
-      +'<p class="muted" style="margin:12px 0 4px">微信好友與通訊錄連動：劇情中認識的新角色會自動加好友。點名字聊天，點「詳情」可以標記攻略對象、換頭像。群聊成員固定，不會有人被默默拉進來。</p>'
+      +'<p class="muted" style="margin:12px 0 4px">微信好友與通訊錄連動：劇情中認識的新角色會自動加好友。點名字聊天，進到聊天裡點「詳情」可以標記攻略對象、換頭像。群聊成員固定，不會有人被默默拉進來。</p>'
       +'<div class="wx-list">'+allContacts().map(function(c){
           return '<div class="wx-row">'
             +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
             +'<button type="button" class="cr-main row-main-btn" data-wx-contact="'+c.id+'">'
             +'<span class="cr-name">'+esc(c.name)+affectionChipHTML(c)+romanceChipHTML(c)+'</span>'
-            +'<span class="cr-last">'+esc(c.cardId?"角色卡好友":c.fromScript?("來自《"+c.fromScript+"》"):"微信好友")+'</span></button>'
-            +'<button type="button" class="small-btn" data-wx-contact-detail="'+c.id+'">詳情</button></div>';
+            +'<span class="cr-last">'+esc(c.cardId?"角色卡好友":c.fromScript?("來自《"+c.fromScript+"》"):"微信好友")+'</span></button></div>';
         }).join("")+'</div>';
   }else if(wechatView==="discover"){
     var latest=S.wechat.moments[0];
@@ -10030,13 +10787,6 @@ RENDERERS.wechat=function(){
       groupPickSel={}; groupPickName=""; wechatView="groupCreate"; RENDERERS.wechat();
     });
   });
-  $$("[data-wx-contact-detail]",body).forEach(function(btn){
-    btn.addEventListener("click", function(){
-      wechatDetailId=btn.getAttribute("data-wx-contact-detail");
-      wechatView="contactDetail";
-      RENDERERS.wechat();
-    });
-  });
   $$("[data-wx-go]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
       wechatView=btn.getAttribute("data-wx-go");
@@ -10046,8 +10796,9 @@ RENDERERS.wechat=function(){
 };
 
 /* ---------- 微博 ---------- */
-var weiboView="feed"; /* feed | hot | compose | me */
+var weiboView="feed"; /* feed | hot | compose | me | msg | notif | dm | profile */
 var weiboQuery="", weiboCommentId=null, weiboDraft="";
+var wbNotifKind="comment", wbDmId=null, wbProfileName="", wbProfileBack="feed";
 function wbTopicHTML(text){
   return esc(text).replace(/#([^#\s]+)#/g, '<span class="wb-topic">#$1#</span>');
 }
@@ -10072,9 +10823,10 @@ function wbPostHTML(m){
   var liked=m.likes.indexOf(pr.name)>=0;
   var likeCount=(m.likeBase||0)+m.likes.length;
   return '<article class="wb-post"><div class="wb-post-head">'
+    +'<button type="button" class="wb-author" data-wb-profile="'+esc(m.name)+'" aria-label="看 '+esc(m.name)+' 的主頁">'
     +'<span class="avatar" style="'+authorAvatarStyle(m.name)+'">'+authorAvatarHTML(m.name)+'</span>'
     +'<span style="flex:1;min-width:0"><span class="wb-post-name">'+esc(m.name)+'</span>'
-    +'<span class="wb-post-sub" style="display:block">'+timeAgo(m.ts)+' · 小手機微博</span></span>'
+    +'<span class="wb-post-sub" style="display:block">'+timeAgo(m.ts)+' · 小手機微博</span></span></button>'
     +(m.mine?'<button type="button" class="small-btn danger" data-wb-del="'+m.id+'">刪除</button>':"")
     +'</div>'
     +'<div class="wb-post-text">'+wbTopicHTML(m.text)+'</div>'
@@ -10094,15 +10846,121 @@ function wbPostHTML(m){
     +'</article>';
 }
 function wbNavHTML(){
-  var tabs=[["feed","首頁","home"],["hot","熱搜","flame"],["compose","","plus"],["me","我","user"]];
-  return '<nav class="app-tabbar wb" style="grid-template-columns:repeat(4,1fr)" aria-label="微博底部導覽">'
+  var tabs=[["feed","首頁","home"],["hot","熱搜","flame"],["compose","","plus"],["msg","訊息","mail"],["me","我","user"]];
+  var unread=wbUnreadTotal();
+  return '<nav class="app-tabbar wb" style="grid-template-columns:repeat(5,1fr)" aria-label="微博底部導覽">'
     +tabs.map(function(t){
       if(t[0]==="compose"){
         return '<button type="button" data-wb-view="compose" aria-label="發微博"><span class="wb-plus">'+icon("plus",22)+'</span></button>';
       }
-      return '<button type="button" class="'+(weiboView===t[0]?"on":"")+'" data-wb-view="'+t[0]+'">'
-        +icon(t[2],24)+'<span>'+t[1]+'</span></button>';
+      var on=weiboView===t[0]
+        ||(t[0]==="msg"&&(weiboView==="notif"||weiboView==="dm"))
+        ||(t[0]==="feed"&&weiboView==="profile");
+      return '<button type="button" class="'+(on?"on":"")+'" data-wb-view="'+t[0]+'">'
+        +icon(t[2],24)+'<span>'+t[1]+'</span>'
+        +(t[0]==="msg"&&unread>0?'<span class="tab-badge">'+unread+'</span>':"")
+        +'</button>';
     }).join("")+'</nav>';
+}
+/* 訊息 page: the three interaction entrances up top, then the
+   private-message threads, then everyone you can start one with */
+function wbMsgHTML(){
+  var tiles=[["at","@我的","at"],["comment","評論","message"],["like","讚","heart"]];
+  var dms=wbDms();
+  var threadIds=Object.keys(dms).filter(function(id){
+    return dms[id]&&dms[id].messages&&dms[id].messages.length;
+  }).sort(function(a,b){ return (dms[b].lastAt||0)-(dms[a].lastAt||0); });
+  var html='<div class="wb-msg-head"><b>訊息</b><span>誰 @ 你、評論你、讚你，還有私信，都在這裡</span></div>'
+    +'<div class="wb-msg-tiles">'+tiles.map(function(t){
+      var n=wbNotifUnread(t[0]);
+      return '<button type="button" class="wb-msg-tile wb-tile-'+t[0]+'" data-wb-notif="'+t[0]+'">'
+        +'<span class="wb-tile-ic">'+icon(t[2],24)+'</span><span>'+t[1]+'</span>'
+        +(n>0?'<span class="tab-badge">'+n+'</span>':"")
+        +'</button>';
+    }).join("")+'</div>'
+    +'<div class="wb-sec">私信</div>';
+  if(threadIds.length){
+    html+=threadIds.map(function(id){
+      var t=dms[id], c=contactById(id);
+      var name=c?c.name:(t.name||"朋友");
+      var last=t.messages[t.messages.length-1];
+      return '<button type="button" class="wb-dm-row" data-wb-dm="'+id+'">'
+        +'<span class="avatar" style="'+authorAvatarStyle(name)+'">'+authorAvatarHTML(name)+'</span>'
+        +'<span class="wb-dm-main"><span class="wb-dm-name">'+esc(name)
+        +(t.unread?'<span class="unread-dot">'+t.unread+'</span>':"")+'</span>'
+        +'<span class="wb-dm-last" style="display:block">'
+        +esc((last.from==="me"?"你：":"")+last.text)+'</span></span>'
+        +'<span class="wb-dm-side">'+timeAgo(last.ts)+'</span></button>';
+    }).join("");
+  }else{
+    html+='<p class="muted">還沒有私信。劇本裡的角色偶爾會自己來私信你，你也可以從下面找人先開口。</p>';
+  }
+  var starters=allContacts().filter(function(c){ return threadIds.indexOf(c.id)<0; });
+  if(starters.length){
+    html+='<div class="wb-sec">找人私信</div>'
+      +starters.map(function(c){
+        return '<button type="button" class="wb-dm-row" data-wb-dm="'+c.id+'">'
+          +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,44)+'</span>'
+          +'<span class="wb-dm-main"><span class="wb-dm-name">'+esc(c.name)+'</span>'
+          +'<span class="wb-dm-last" style="display:block">'
+          +esc(c.fromScript?("來自《"+c.fromScript+"》"):"好友")+'</span></span>'
+          +'<span class="wb-dm-chip">私信</span></button>';
+      }).join("");
+  }
+  return html;
+}
+function wbNotifHTML(){
+  var meta={at:["@我的","@ 了你","還沒有人 @ 你。角色發微博提到 @"+wxProfile().name+" 時，會出現在這裡。"],
+    comment:["評論","評論了你","還沒有評論。你發微博後，角色們會來留言。"],
+    like:["讚","讚了你的微博","還沒有讚。你發微博後，角色們會來按讚。"]}[wbNotifKind];
+  var list=ensureWbNotifs().filter(function(n){ return n.kind===wbNotifKind; });
+  return '<div class="row" style="margin-bottom:8px">'
+    +'<button type="button" class="small-btn" data-wb-back-msg>‹ 訊息</button>'
+    +'<b style="font-size:17px">'+meta[0]+'</b></div>'
+    +(list.length?list.map(function(n){
+      return '<button type="button" class="wb-notif-row" data-wb-profile="'+esc(n.name)+'">'
+        +'<span class="avatar" style="'+authorAvatarStyle(n.name)+'">'+authorAvatarHTML(n.name)+'</span>'
+        +'<span class="wb-dm-main"><span class="wb-dm-name">'+esc(n.name)
+        +'<span class="wb-notif-act">'+meta[1]+' · '+timeAgo(n.ts)+'</span></span>'
+        +'<span class="wb-notif-text" style="display:block">'+esc(n.text)+'</span></span></button>';
+    }).join("")
+    :'<p class="muted">'+esc(meta[2])+'</p>');
+}
+function wbDmHTML(){
+  var c=wbDmId?contactById(wbDmId):null;
+  var t=wbDmId?wbDms()[wbDmId]:null;
+  var name=c?c.name:((t&&t.name)||"朋友");
+  var msgs=(t&&t.messages)||[];
+  return '<div class="row msg-head" style="margin-bottom:8px">'
+    +'<button type="button" class="small-btn" data-wb-back-msg>‹ 訊息</button>'
+    +'<button type="button" class="wb-author" data-wb-profile="'+esc(name)+'" style="flex:0 1 auto">'
+    +'<span class="avatar" style="width:38px;height:38px;border-radius:50%;font-size:15px;'+authorAvatarStyle(name)+'">'+authorAvatarHTML(name)+'</span>'
+    +'<span><span class="wb-post-name">'+esc(name)+'</span>'
+    +'<span class="wb-post-sub" style="display:block">微博私信</span></span></button></div>'
+    +(msgs.length?msgs.map(function(m){
+        return '<div class="bubble-row'+(m.from==="me"?" me":"")+'"><div class="bubble'
+          +(m.from==="me"?" wb-bubble-me":"")+'">'+esc(m.text)+'</div></div>';
+      }).join("")
+      :'<p class="muted chat-empty-note">和 '+esc(name)+' 的私信，說點什麼吧。這裡聊的只有你們兩個看得到。</p>');
+}
+function wbProfileHTML(){
+  var name=wbProfileName, pr=wxProfile();
+  var c=contactByName(name);
+  var posts=S.weibo.posts.filter(function(m){ return m.name===name&&!m.mine; });
+  var sub=c?(c.fromScript?("來自《"+c.fromScript+"》"):"好友"):"微博用戶";
+  return '<div class="row" style="margin-bottom:4px">'
+    +'<button type="button" class="small-btn" data-wb-profile-back>‹ 返回</button></div>'
+    +'<div class="wb-profile-head">'
+    +'<span class="avatar" style="'+authorAvatarStyle(name)+'">'+authorAvatarHTML(name)+'</span>'
+    +'<div class="wb-profile-name">'+esc(name)+'</div>'
+    +'<div class="wb-profile-sub">'+esc(sub)+' · '+posts.length+' 微博</div>'
+    +'<div class="wb-profile-acts">'
+    +'<button type="button" class="wb-orange-btn" data-wb-dm-name="'+esc(name)+'">'+icon("mail",17)+'私信</button>'
+    +(c?'<button type="button" class="btn soft" data-wb-msg-contact="'+c.id+'">去通訊聊天</button>':"")
+    +'</div></div>'
+    +'<div class="wb-tabs"><button type="button" class="on">他的微博</button></div>'
+    +(posts.length?posts.map(wbPostHTML).join("")
+      :'<p class="muted">'+esc(name)+' 還沒有發過微博。</p>');
 }
 RENDERERS.weibo=function(){
   seedSocial();
@@ -10123,12 +10981,22 @@ RENDERERS.weibo=function(){
       +'<textarea id="wb-compose" rows="6" placeholder="分享新鮮事……帶上 #話題# 更容易被看見" aria-label="微博內容">'+esc(weiboDraft)+'</textarea>'
       +'<div class="row" style="margin-top:13px;justify-content:flex-end">'
       +'<button type="button" class="wb-orange-btn" id="wb-publish">發布</button></div>'
-      +'<p class="muted">發布後，角色們會來按讚留言。</p>'
+      +'<p class="muted">發布後，角色們會來按讚留言，互動會收進底部「訊息」。</p>'
       +hotListHTML(5);
   }else if(weiboView==="hot"){
     body.innerHTML=searchBar
       +'<p class="muted" style="margin:0">熱搜跟著劇情走：不同劇本、不同進度，榜單都不一樣；劇情大事會把話題推上熱搜。點話題可以看相關微博。</p>'
       +hotListHTML(0);
+  }else if(weiboView==="msg"){
+    body.innerHTML=wbMsgHTML();
+  }else if(weiboView==="notif"){
+    body.innerHTML=wbNotifHTML();
+  }else if(weiboView==="dm"){
+    var dmThread=wbDmId?wbDms()[wbDmId]:null;
+    if(dmThread&&dmThread.unread){ dmThread.unread=0; save(); refreshBadges(); }
+    body.innerHTML=wbDmHTML();
+  }else if(weiboView==="profile"){
+    body.innerHTML=wbProfileHTML();
   }else if(weiboView==="me"){
     var mine=S.weibo.posts.filter(function(m){ return m.mine; });
     body.innerHTML='<div class="wx-profile-head" style="margin:-16px -18px 0;background:linear-gradient(160deg,#fff4ec,#fff)">'
@@ -10156,7 +11024,14 @@ RENDERERS.weibo=function(){
         :'<p class="muted">還沒有關於「'+esc(weiboQuery)+'」的微博。'
           +'<button type="button" class="small-btn" id="wb-compose-topic" style="margin-left:8px">帶著這個話題發一條</button></p>');
   }
-  foot.innerHTML=wbNavHTML();
+  if(weiboView==="dm"&&wbDmId&&contactById(wbDmId)){
+    var dmName=contactById(wbDmId).name;
+    foot.innerHTML='<div class="chat-inputbar"><input type="text" id="wb-dm-input" placeholder="私信給 '+esc(dmName)+'" aria-label="私信內容">'
+      +'<button type="button" class="wb-orange-btn" id="wb-dm-send" style="min-height:44px">'+icon("send",17)+'傳送</button></div>';
+    body.scrollTop=body.scrollHeight;
+  }else{
+    foot.innerHTML=wbNavHTML();
+  }
 
   $$("[data-wb-view]",body).concat($$("[data-wb-view]",foot)).forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -10166,6 +11041,79 @@ RENDERERS.weibo=function(){
   });
   var back=$("[data-wb-back]",body);
   if(back) back.addEventListener("click", function(){ weiboView="feed"; RENDERERS.weibo(); });
+  $$("[data-wb-back-msg]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ weiboView="msg"; RENDERERS.weibo(); });
+  });
+  $$("[data-wb-notif]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      wbNotifKind=btn.getAttribute("data-wb-notif");
+      var seenTs=Date.now();
+      ensureWbNotifs().forEach(function(n){
+        if(n.kind===wbNotifKind&&n.ts>seenTs) seenTs=n.ts;
+      });
+      S.weibo.notifSeen[wbNotifKind]=seenTs;
+      save(); refreshBadges();
+      weiboView="notif";
+      RENDERERS.weibo();
+    });
+  });
+  $$("[data-wb-dm]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      wbDmId=btn.getAttribute("data-wb-dm");
+      weiboView="dm";
+      RENDERERS.weibo();
+    });
+  });
+  $$("[data-wb-profile]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var name=btn.getAttribute("data-wb-profile");
+      if(name===pr.name){ weiboView="me"; RENDERERS.weibo(); return; }
+      if(weiboView!=="profile") wbProfileBack=weiboView;
+      wbProfileName=name;
+      weiboView="profile";
+      RENDERERS.weibo();
+    });
+  });
+  var profileBack=$("[data-wb-profile-back]",body);
+  if(profileBack) profileBack.addEventListener("click", function(){
+    weiboView=wbProfileBack||"feed";
+    RENDERERS.weibo();
+  });
+  $$("[data-wb-dm-name]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var c=ensureContact(btn.getAttribute("data-wb-dm-name"), "");
+      if(!c) return;
+      wbDmId=c.id;
+      weiboView="dm";
+      RENDERERS.weibo();
+    });
+  });
+  $$("[data-wb-msg-contact]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id=btn.getAttribute("data-wb-msg-contact");
+      openContactId=id;
+      S.unread[id]=0; save(); refreshBadges();
+      openApp("messages");
+    });
+  });
+  var dmInput=$("#wb-dm-input",foot), dmSend=$("#wb-dm-send",foot);
+  if(dmInput&&dmSend){
+    var sendDm=function(){
+      var v=dmInput.value.trim(); if(!v) return;
+      var c=contactById(wbDmId); if(!c) return;
+      dmInput.value="";
+      pushWbDm(c.id,"me",v);
+      bumpAffection(c,1);
+      replyToContact(c,v,null,{
+        history:wbDmThread(c.id).messages,
+        typingKey:"wb-dm:"+c.id,
+        contextLine:"這是在微博私信裡聊天，語氣可以比公開留言更私下、更隨意一點。",
+        deliver:function(text){ pushWbDm(c.id,"them",text); }
+      });
+    };
+    dmSend.addEventListener("click", sendDm);
+    dmInput.addEventListener("keydown", function(e){ if(e.key==="Enter") sendDm(); });
+  }
   var searchBtn=$("#wb-search-btn",body), searchInput=$("#wb-search",body);
   function doSearch(){
     weiboQuery=searchInput?searchInput.value.trim().replace(/^#|#$/g,""):"";
@@ -10201,13 +11149,21 @@ RENDERERS.weibo=function(){
       var friends=allContacts().filter(function(x){ return x.name!==pr.name; });
       if(!friends.length) return;
       var f1=pick(friends);
-      if(post.likes.indexOf(f1.name)<0) post.likes.push(f1.name);
-      post.comments.push({name:f1.name, text:pick(["沙發！","寫得真好","這條我轉了","哈哈哈同感","前排圍觀"]), ts:Date.now()});
+      if(post.likes.indexOf(f1.name)<0){
+        post.likes.push(f1.name);
+        wbNotify("like",f1.name,post.text,post.id);
+      }
+      var commentText=pick(["沙發！","寫得真好","這條我轉了","哈哈哈同感","前排圍觀"]);
+      post.comments.push({name:f1.name, text:commentText, ts:Date.now()});
+      wbNotify("comment",f1.name,commentText,post.id);
       save();
       if(currentApp==="weibo") RENDERERS.weibo();
       setTimeout(function(){
         var f2=pick(friends);
-        if(f2.name!==f1.name&&post.likes.indexOf(f2.name)<0) post.likes.push(f2.name);
+        if(f2.name!==f1.name&&post.likes.indexOf(f2.name)<0){
+          post.likes.push(f2.name);
+          wbNotify("like",f2.name,post.text,post.id);
+        }
         save();
         if(currentApp==="weibo") RENDERERS.weibo();
       },1800);
@@ -10246,7 +11202,9 @@ RENDERERS.weibo=function(){
       weiboCommentId=null; save(); RENDERERS.weibo();
       if(target&&!target.mine){
         setTimeout(function(){
-          target.comments.push({name:target.name, text:pick(["謝謝支持！","哈哈被你發現了","下次一起","說得對"]), ts:Date.now()});
+          var replyText=pick(["謝謝支持！","哈哈被你發現了","下次一起","說得對"]);
+          target.comments.push({name:target.name, text:replyText, ts:Date.now()});
+          wbNotify("comment",target.name,replyText,target.id);
           save();
           if(currentApp==="weibo") RENDERERS.weibo();
         },1400);
@@ -11321,10 +12279,10 @@ function checkPickerHTML(){
   return '<p class="muted" style="margin-top:0">這裡只列攻略對象的手機，外加'+esc(assistantName())
     +'（教學助手，無門檻全開）。攻略對象好感度不到 '+affectionShowAt()
     +' 顯示「？？？」，達到你設的門檻 '+phoneThreshold()+' 才能看他的手機。'
-    +'想查其他人，先去「通訊」或微信通訊錄點他的「詳情」，把他標記為攻略對象。'
+    +'想查其他人，先去「通訊」或「微信」點開和他的聊天，點聊天上方「詳情」，把他標記為攻略對象。'
     +'點列表裡的頭像，可以換成你自己的圖片。</p>'
     +thresholdControlHTML()
-    +(hasTarget?"":'<p class="muted">目前還沒有攻略對象。劇本標記的攻略對象會自動出現在這裡，你也可以去通訊錄的聯絡人詳情手動標記。</p>')
+    +(hasTarget?"":'<p class="muted">目前還沒有攻略對象。劇本標記的攻略對象會自動出現在這裡，你也可以進到和他的聊天裡，點上方「詳情」手動標記。</p>')
     +list.map(function(c){
       var open=phoneUnlocked(c);
       return '<div class="check-row">'
@@ -13205,7 +14163,7 @@ function bindBgmPanel(body){
    needs Spotify Premium; search works on any connected account.
    While Spotify is actually playing, 氛圍音樂 BGM and the local
    synth tracks pause so the two never overlap. */
-var SP_SCOPES="streaming user-read-email user-read-private"
+var SP_SCOPES="streaming user-read-private"
   +" user-read-playback-state user-modify-playback-state"
   +" user-read-currently-playing";
 var SP_PKCE_KEY="kitsu-spotify-pkce";
@@ -16523,7 +17481,7 @@ RENDERERS.toolbox=function(){
     +'選項有 <b>text</b>、<b>goto</b>（跳去哪個場景），可選 <b>effects</b>（數值變化，如 {"人氣":5}）、'
     +'<b>condition</b>（顯示條件，如 "人氣&gt;=10"）、<b>actions</b>（連結其他 App）。<br>'
     +'<b>characters</b> 角色名單與場景 <b>speaker</b> 會自動加入通訊錄與微信；<b>hotsearch</b> 是這個劇本專屬的微博熱搜；<b>weather</b> 是開局天氣，<b>startMoney</b>／<b>currency</b> 是這個劇本錢包的起始金額與單位（沒寫會依主角身分推斷）。<br>'
-    +'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>hot</b>（推上熱搜）、<b>weather</b>（改天氣）、<b>calendar</b>（加行程）、<b>money</b>（錢包收支）、<b>notice</b>（發通知）、<b>music</b>（放音樂）、<b>openApp</b>（打開 App）。</p></div>'
+    +'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>weiboDm</b>（微博私信）、<b>hot</b>（推上熱搜）、<b>weather</b>（改天氣）、<b>calendar</b>（加行程）、<b>money</b>（錢包收支）、<b>notice</b>（發通知）、<b>music</b>（放音樂）、<b>openApp</b>（打開 App）。</p></div>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="tool-copy-template">'+icon("copy",17)+'複製範本</button>'
     +'<button type="button" class="btn soft" id="tool-dl-template">'+icon("download",17)+'下載範本 JSON</button></div>'
     +'<pre class="code">'+esc(SCRIPT_TEMPLATE)+'</pre>';
@@ -16839,11 +17797,15 @@ return g.memberIds.indexOf(contact.id)>=0&&groupMembers(g).length>=2;
 });
 if(cands.length) group=pick(cands);
 }
+/* and sometimes as a 微博私信 instead — same schedule and
+cooldowns, just a more private room */
+var viaDm=!group&&Math.random()<0.3&&typeof pushWbDm==="function";
 devLog("主動訊息",contact.name+" 主動傳訊息（觸發："
   +({story:"劇情",ending:"結局",affection:"好感里程碑",calendar:"行事曆",
      weather:"天氣變化",idle:"久未回覆",catchup:"離線補送"}[ctx.type]||ctx.type||"一般")
-  +"）"+(group?"→ 群組「"+groupDisplayName(group)+"」":""));
+  +"）"+(group?"→ 群組「"+groupDisplayName(group)+"」":viaDm?"→ 微博私信":""));
 if(group) pushGroupMessage(group,contact.id,text,ctx.ts||undefined);
+else if(viaDm) pushWbDm(contact.id,"them",text,ctx.ts||undefined);
 else pushMessage(contact.id,"them",text,ctx.ts||undefined);
 st.lastAt=Date.now();
 st.lastByContact[contact.id]=Date.now();
@@ -16857,14 +17819,23 @@ save();
 var reading=group
 ?(currentApp==="wechat"&&typeof wechatView!=="undefined"&&wechatView==="groupChat"
   &&typeof wechatGroupId!=="undefined"&&wechatGroupId===group.id)
+:viaDm
+?(currentApp==="weibo"&&typeof weiboView!=="undefined"&&weiboView==="dm"
+  &&typeof wbDmId!=="undefined"&&wbDmId===contact.id)
 :(currentApp==="messages"&&typeof openContactId!=="undefined"&&openContactId===contact.id)
 ||(currentApp==="wechat"&&typeof wechatChatId!=="undefined"&&wechatChatId===contact.id);
 if(!ctx.catchup&&!reading){
 if(group) banner(groupDisplayName(group),contact.name+"："+text,"wechat");
+else if(viaDm){
+if(currentApp!=="weibo"){ weiboView="dm"; wbDmId=contact.id;}
+banner(contact.name+" 私信你",text,"weibo");
+}
 else banner(contact.name,text,"messages");
 }
 if(currentApp==="messages"&&RENDERERS.messages) RENDERERS.messages();
 if(currentApp==="wechat"&&RENDERERS.wechat) RENDERERS.wechat();
+if(viaDm&&currentApp==="weibo"&&RENDERERS.weibo
+&&typeof weiboView!=="undefined"&&weiboView!=="compose") RENDERERS.weibo();
 }
 if(apiConfigured("chat")){
 apiProactiveText(ctx,contact,script).then(send).catch(function(){
@@ -17172,7 +18143,7 @@ var desc=mode==="off"?"已關閉：角色不會主動傳訊息給你。"
 :"一般：劇情有進展、隔一陣子沒理他等時機，角色會主動找你。";
 return '<div class="sec-title">角色主動訊息</div>'
 +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">'
-+'正在玩的劇本角色會主動傳訊息給你——劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時，都可能收到，進通訊與微信並跳通知；有群組時也可能在群裡說話，同一套頻率上限，不會因為群組變吵。同劇本角色偶爾也會自己組一個微信群把你拉進去（成員固定，不會亂加人）。有頻率上限，不會洗版；只限當下劇本的角色。</p>'
++'正在玩的劇本角色會主動傳訊息給你——劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時，都可能收到，進通訊與微信並跳通知；有群組時也可能在群裡說話，偶爾也會改用微博私信找你，同一套頻率上限，不會因為管道變多而變吵。同劇本角色偶爾也會自己組一個微信群把你拉進去（成員固定，不會亂加人）。有頻率上限，不會洗版；只限當下劇本的角色。</p>'
 +'<div class="tabs" style="margin-bottom:8px">'
 +[["off","關閉"],["low","低"],["normal","一般"]].map(function(o){
 return '<button type="button" class="tab'+(mode===o[0]?" on":"")+'" data-proactive-mode="'+o[0]+'">'+o[1]+'</button>';
@@ -17211,7 +18182,7 @@ RENDERERS.saves=function(){
     +'</div>'
     +'<div class="sec-title">存檔快照</div>'+slotsHTML
     +'<div class="sec-title">整機備份</div>'
-    +'<p class="muted">把進度、訊息、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子與熱搜、故事寶盒、導入的劇本、世界書、角色卡、天氣（劇本與即時地點）、劇情時間、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、遊戲大廳小遊戲進度、桌面排版與資料夾、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
+    +'<p class="muted">把進度、訊息（含聊天圖片、轉帳紀錄與表情包收藏）、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子、熱搜與私信、故事寶盒、導入的劇本、世界書、角色卡、天氣（劇本與即時地點）、劇情時間、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、遊戲大廳小遊戲進度、桌面排版與資料夾、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
@@ -17508,6 +18479,7 @@ function devCountRows(){
     ["行事曆事件",(S.calendarEvents||[]).length],
     ["朋友圈動態",((S.wechat&&S.wechat.moments)||[]).length],
     ["微博帖子",((S.weibo&&S.weibo.posts)||[]).length],
+["微博私信",Object.keys((S.weibo&&S.weibo.dms)||{}).length],
     ["錢包",Object.keys(S.wallets||{}).length],
     ["存檔快照",(S.saves||[]).length]];
 }
