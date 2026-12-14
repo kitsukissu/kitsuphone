@@ -428,6 +428,11 @@ body.has-device-status .app-head{padding-top:calc(var(--sat) + 10px)}
 .app-head .back{min-width:44px;min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#8b6bb8;font-size:15px;font-weight:700;gap:1px}
 .app-head h2{font-size:19px;margin:0;flex:1}
 .app-head .head-act{min-height:40px;padding:0 13px;border-radius:99px;background:#efe4fb;color:#7a55ad;font-size:13px;font-weight:700}
+.tile-emoji{line-height:1}
+.capp-frame{width:100%;height:100%;border:0;display:block;background:#fff}
+.devlab-label{display:block;font-size:13px;font-weight:700;color:#7a55ad;margin-bottom:6px}
+.devlab-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;white-space:pre}
+.devlab-doc{white-space:pre-wrap;word-break:break-word;font-size:12.5px;line-height:1.65;background:#faf6ff;border:1px solid #eee2f8;border-radius:14px;padding:12px;margin:0;color:#5a3a6e}
 .app-body{flex:1;overflow-y:auto;padding:16px 18px calc(26px + var(--sab-eff));-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .card{background:#fff;border:1px solid #eee2f8;border-radius:20px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px rgba(120,85,170,.06)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;background:linear-gradient(135deg,#ff9ec7,#b388e8);color:#fff;font-size:14.5px;font-weight:700;box-shadow:0 5px 14px rgba(179,136,232,.35)}
@@ -2002,7 +2007,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.14-sync-state";
+var APP_BUILD = "2026.12.14-devlab";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -2090,6 +2095,7 @@ var ICONS = {
   fog:'<path d="M7 13h10.5a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.6 6 3.8 3.8 0 0 0 7 13z"/><path d="M5 17h14M7 20.5h10"/>',
   calendar:'<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 17.5h.01M12 17.5h.01"/>',
   wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 8h13a3 3 0 0 1 3 3v2h-4.5a2.5 2.5 0 0 1 0-5H20"/><path d="M16.8 13.5h.01"/>',
+  code:'<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>',
   worldbook:'<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h14"/><circle cx="12.5" cy="9" r="3.4"/><path d="M9.1 9h6.8M12.5 5.6c1.6 2.2 1.6 4.6 0 6.8-1.6-2.2-1.6-4.6 0-6.8z"/>'
 };
 function brainIconSVG(size){
@@ -2159,7 +2165,7 @@ function defaultState(){
       lastActivityAt:0, advancesSince:0, lastSenderId:"", idleSentFor:0,
       reminded:[], lastWeatherCond:"", lastGroupAt:0 },
     worldBooks:[], globalWorldBookId:"", scriptWorldBooks:{},
-    characterCards:[],
+    characterCards:[], customApps:[],
     wechat:{ profile:{ name:"kitsu", gender:"未設定", region:"未設定", signature:"", wxid:"kitsu_phone", avatar:null },
              momentsBg:null, moments:[], seeded:false, groups:[], stickers:[] },
     chatBg:{ global:null, per:{} },
@@ -2305,16 +2311,17 @@ function cleanChatBg(v){
    get re-appended if an old layout somehow lost them. */
 var DOCK_APP_IDS=["worldbook","themes","saves","settings"];
 var DESKTOP_APP_IDS=["mainline","messages","wechat","weibo","phone","games","music","homeapp",
-"free","outing","checkphone","memory","weather","calendar","wallet","toolbox"];
+"free","outing","checkphone","memory","weather","calendar","wallet","toolbox","devlab"];
 var HOME_PAGE_CAPS=[8,16];
 function defaultHomeLayout(){
   function items(ids){ return ids.map(function(id){ return {t:"app",id:id}; }); }
   return {pages:[
     items(["mainline","messages","wechat","weibo","phone","games","music","homeapp"]),
-    items(["free","outing","checkphone","memory","weather","calendar","wallet","toolbox"])
+    items(["free","outing","checkphone","memory","weather","calendar","wallet","toolbox","devlab"])
   ]};
 }
 function normalizeHomeLayout(){
+  var desktopIds=DESKTOP_APP_IDS.concat((S.customApps||[]).map(function(a){ return a.id; }));
   var raw=S.homeLayout, seen={}, folderIds={}, pages=[[],[]];
   if(!raw||!Array.isArray(raw.pages)
       ||!raw.pages.some(function(pg){ return Array.isArray(pg)&&pg.length; })){
@@ -2327,14 +2334,14 @@ function normalizeHomeLayout(){
     list.forEach(function(item){
       if(!item||typeof item!=="object") return;
       if(item.t==="app"){
-        if(DESKTOP_APP_IDS.indexOf(item.id)>=0&&!seen[item.id]){
+        if(desktopIds.indexOf(item.id)>=0&&!seen[item.id]){
           seen[item.id]=1; pages[p].push({t:"app",id:item.id});
         }
       }else if(item.t==="folder"&&typeof item.id==="string"
           &&/^[A-Za-z0-9_-]+$/.test(item.id)&&!folderIds[item.id]&&Array.isArray(item.apps)){
         var apps=[];
         item.apps.forEach(function(id){
-          if(apps.length<24&&DESKTOP_APP_IDS.indexOf(id)>=0&&!seen[id]){
+          if(apps.length<24&&desktopIds.indexOf(id)>=0&&!seen[id]){
             seen[id]=1; apps.push(id);
           }
         });
@@ -2352,7 +2359,7 @@ function normalizeHomeLayout(){
     S.homeLayout=defaultHomeLayout();
     return;
   }
-  DESKTOP_APP_IDS.forEach(function(id){
+  desktopIds.forEach(function(id){
     if(seen[id]) return;
     seen[id]=1;
     var target=pages[1].length<HOME_PAGE_CAPS[1]?1
@@ -2361,7 +2368,30 @@ function normalizeHomeLayout(){
   });
   S.homeLayout={pages:pages};
 }
+/* 自由開發 custom apps: normalize early (before home layout) so
+   restored apps keep their desktop/folder spots; the full module
+   (manager UI, sandbox runner, bridge) lives near the end. */
+function normalizeCustomApps(){
+  if(!Array.isArray(S.customApps)) S.customApps=[];
+  var seen={};
+  S.customApps=S.customApps.filter(function(a){
+    return a&&typeof a==="object"&&typeof a.id==="string"
+      &&/^capp-[A-Za-z0-9_-]+$/.test(a.id)&&!seen[a.id]&&(seen[a.id]=1)
+      &&typeof a.code==="string"&&a.code.length<=262144;
+  }).slice(0,30).map(function(a){
+    var storage=(a.storage&&typeof a.storage==="object"&&!Array.isArray(a.storage))?a.storage:{};
+    try{ if(JSON.stringify(storage).length>65536) storage={}; }catch(e){ storage={}; }
+    return { id:a.id, name:cleanStr(a.name,20).trim()||"我的 app",
+      emoji:cleanStr(a.emoji,8)||"🧩",
+      color:isHexColor(a.color)?a.color:"#b388e8",
+      iconImg:isSafeImgData(a.iconImg)&&a.iconImg.length<=160000?a.iconImg:null,
+      code:a.code, storage:storage, allowAI:a.allowAI===true,
+      created:typeof a.created==="number"?a.created:Date.now(),
+      updated:typeof a.updated==="number"?a.updated:Date.now() };
+  });
+}
 function normalizeExtraState(){
+  normalizeCustomApps();
   normalizeHomeLayout();
   /* rich chat messages （轉帳/圖片/表情包） share S.messages and the
      group logs; keep only the known extra fields, validated */
@@ -5925,6 +5955,7 @@ settings:{name:"設定", icon:"gear", grad:"linear-gradient(145deg,#c9c9d9,#7a7a
 weather:{name:"天氣", icon:"cloud", grad:"linear-gradient(145deg,#8fd0f5,#4a90d9)"},
 calendar:{name:"行事曆", icon:"calendar", grad:"linear-gradient(145deg,#ff9ec7,#c86dd7)"},
 wallet:{name:"錢包", icon:"wallet", grad:"linear-gradient(145deg,#f6c453,#e08a4a)"},
+devlab:{name:"自由開發", icon:"code", grad:"linear-gradient(145deg,#8b6bb8,#4a3a6e)"},
 devstatus:{name:"開發者狀態", icon:"activity", grad:"linear-gradient(145deg,#4a3a5e,#241a2e)"}
 };
 var DOCK = DOCK_APP_IDS.slice();
@@ -5958,6 +5989,8 @@ function iconPack(){ var f=null; ICON_PACKS.forEach(function(p){ if(p.id===S.ico
 function iconTileStyle(id){
 var cfg=iconConfig(id);
 if(cfg.img) return "background:#efe4fb";
+var capp=(APPS[id]&&APPS[id].customAppId&&typeof customAppById==="function")?customAppById(id):null;
+if(capp&&!cfg.grad&&!cfg.glyph) return capp.iconImg?"background:#efe4fb":"background:"+capp.color;
 if(cfg.grad){ var g=null; ICON_GRADS.forEach(function(x){ if(x.id===cfg.grad) g=x; }); if(g) return "background:"+g.css+(g.fg?";color:"+g.fg:""); }
 var pack=iconPack();
 if(pack.id==="glass") return "background:rgba(160,130,210,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.55)";
@@ -5967,6 +6000,11 @@ return "background:"+APPS[id].grad;
 function iconTileInner(id,size){
 var cfg=iconConfig(id);
 if(cfg.img&&isSafeImgData(cfg.img)) return '<img class="tile-img" src="'+esc(cfg.img)+'" alt="">';
+var capp=(APPS[id]&&APPS[id].customAppId&&typeof customAppById==="function")?customAppById(id):null;
+if(capp&&!cfg.glyph){
+if(capp.iconImg) return '<img class="tile-img" src="'+esc(capp.iconImg)+'" alt="">';
+return '<span class="tile-emoji" style="font-size:'+Math.round((size||29)*0.92)+'px">'+esc(capp.emoji)+'</span>';
+}
 return icon(cfg.glyph||APPS[id].icon, size||29);
 }
 function tilePreviewHTML(id,size){
@@ -6011,6 +6049,7 @@ homePage = clamp(i, 0, S.homeLayout.pages.length-1);
 applyHomePage(true);
 }
 function renderHome(){
+if(typeof syncCustomAppRegistry==="function") syncCustomAppRegistry();
 /* page shells (clock/widgets) are static; only the icon grids refill,
    so a re-render never tears down the page you are looking at */
 S.homeLayout.pages.forEach(function(page,i){
@@ -6455,6 +6494,7 @@ if(dots){ dots.className="pw-dots empty"; dots.innerHTML="<i></i><i></i><i></i><
 /* ---------- panels framework ---------- */
 var RENDERERS = {};
 function buildPanels(){
+if(typeof syncCustomAppRegistry==="function") syncCustomAppRegistry();
 var wrap=$("#panels");
 wrap.innerHTML = Object.keys(APPS).map(function(id){
 return '<section class="app-panel" id="panel-'+id+'" aria-label="'+APPS[id].name+'" inert aria-hidden="true">'
@@ -6530,6 +6570,8 @@ function syncBackdrop(){
 }
 function openApp(id){
 if(!APPS[id]) return;
+if(currentApp&&currentApp!==id&&currentApp.indexOf("capp-")===0
+   &&typeof stopCustomAppRuntime==="function") stopCustomAppRuntime();
 if(homeEdit||openFolderId) exitHomeEdit();
 if(id!=="devstatus"&&typeof stopDevTimer==="function") stopDevTimer();
 if(currentApp==="themes"&&id!=="themes"&&typeof cancelFontPreview==="function") cancelFontPreview();
@@ -6550,6 +6592,7 @@ syncBackdrop();
 if(typeof syncStoryPet==="function") syncStoryPet();
 }
 function closeApp(){
+if(typeof stopCustomAppRuntime==="function") stopCustomAppRuntime();
 if(typeof stopDevTimer==="function") stopDevTimer();
 if(currentApp==="themes"&&typeof cancelFontPreview==="function") cancelFontPreview();
 if(currentApp==="themes"&&typeof cancelLatinFontPreview==="function") cancelLatinFontPreview();
@@ -9832,6 +9875,7 @@ var HELP_KB=[
 {keys:["微博私信","私信","@我的","微博訊息","微博消息","私信在哪"],a:"微博私信在「微博」底部「訊息」分頁：上面三格是 @我的、評論、讚（誰 @ 你、評論你、讚你的微博，點進去看清單，看過紅點就消），下面是私信列表。劇本角色會自己來私信你，你也可以在「找人私信」點人、或在微博帖子點他的頭像進主頁按「私信」先開口。回覆私信和通訊一樣走聊天社交 API（會花聊天社交的額度），沒接 API 就用本機回覆、不花額度；粉絲主動來私信本身是本機生成的，不花額度；有未讀時「訊息」分頁和桌面微博圖標都會有紅點。玩明星／偶像／歌手／演員這類公眾人物身分時，粉絲帳號還會自己來私信應援告白（列表會標「粉絲」），可以回覆，也可以忽略（之後在訊息頁「已忽略」區點「找回」就回來）或封鎖，封鎖後就不再來；非明星劇本只有少量路人私信，不會洗版。"},
 {keys:["轉發","轉發微博","粉絲私信","粉絲","封鎖","忽略私信","路人私信"],a:"轉發：每條微博下面第一欄就是轉發和轉發數，點下去可以加一句轉發語（不填也行）再按「轉發」，就會轉到你自己的主頁（底部「我」看得到，原文會嵌在下面），原帖的轉發數也會加一；同一條只能轉一次，再點「已轉發」可以取消轉發。粉絲私信：玩明星／偶像／歌手／演員這類身分時，粉絲會主動私信你應援、告白，私信列表標「粉絲」，粉絲主動私信是本機生成的、不花 API 額度；點進去回覆走聊天社交 API（會花聊天額度，沒接就本機回覆、不花），上方有「忽略」（隱藏不再提醒，之後在訊息頁「已忽略」區點「找回」就回來）和「封鎖」（之後不再來，可解除）。非明星劇本只有少量路人私信，有冷卻和未讀上限，不會洗版。"},
 {keys:["聯想記憶","長期記憶","被想起","記憶浮上來","聊過的事","舊記憶","想起以前"],a:"聯想記憶是故事寶盒的長期記憶：主線敘事和聊天社交（通訊／微信的角色卡聊天、微信群聊、角色主動訊息）組 prompt 前，會依你當前輸入和最近對話裡的人名、地點、事件關鍵字，從故事寶盒挑出相關的舊記憶帶進上下文，聊過的事會自己浮上來；比對在手機本機做，不另外呼叫 API。哪條記憶被想起過、想起幾次、最近一次是什麼時候，在桌面第二頁「故事寶盒」最上面的「最近被想起」和每條記憶下面都看得到。開關在「設定」的「一般」區「聯想記憶」，預設開；關掉後主線改回整包帶入最近記憶，聊天就不帶舊記憶。"},
+{keys:["自由開發","導入app","自訂app","自己做的app","寫app","html app","開發app","匯入html","計數器範例"],a:"自由開發在桌面第二頁：可以把你自己寫的（或 AI 幫你寫的）單檔 HTML app 放進小手機，出現在桌面、可拖進資料夾。做法：點「＋ 建立新 app」貼上 HTML 程式碼，或「匯入 .html 檔」，或先按「範例：計數器」試玩。自訂 app 在沙盒裡執行，讀不到你的 API Key、存檔和 localStorage，只能透過 KitsuApp 讀目前劇情狀態（場景／時間／在場人物／關係／錢包，唯讀）、用它自己的儲存空間、跳小提示；想讓它呼叫 AI 生成文字，要在該 app 的編輯頁手動開 AI 權限（會花你的聊天 API 額度）。頁面下方有「給 AI 的開發說明」可以一鍵複製，丟給任何 AI 就能照規格寫 app。程式碼上限 256KB、最多 30 個 app，程式碼和 app 資料會跟著整機備份走；每個 app 都能編輯、匯出成 .html 或刪除。"},
 {keys:["同步狀態表","狀態表","防ooc","ooc","跳戲","人物瞬移","忘記劇情","狀態同步"],a:"同步狀態表是防 OOC 的：每個劇本一張表（當前場景、劇情時間、在場人物、關係與好感、玩家身分狀態、持有物品、未解事件、最近關鍵變化），主線每回合送出前會重新讀一遍並以最高優先注入，敘事不得與它矛盾，人物比較不會瞬移或換性格。回合後會依劇情自動更新，不另外呼叫 API。在桌面第二頁「故事寶盒」最上面可以查看與手動編輯目前劇本的狀態表，手動改過的欄位會鎖定、不被自動覆寫，也可以清空重建。開關在「設定」的「一般」區「同步狀態表（防 OOC）」，預設開；狀態表會跟著存檔與整機備份走。"},
 {keys:["故事寶盒","記憶宮殿","記憶區","劇情記憶"],a:"故事寶盒在桌面第二頁「故事寶盒」：最上面「最近被想起」顯示聯想記憶最近撈起的舊條目，下面是每個劇本自動記錄的劇情記憶（被想起過的條目會標次數），再下面「我的記憶筆記」可以自己新增筆記。接上 API 後，主線敘事和聊天會依話題把相關舊記憶帶進上下文，開關在「設定」的「一般」區「聯想記憶」。"},
 {keys:["自由文遊"],a:"自由文遊在桌面第二頁「自由文遊」：輸入你想做的事或點選項，故事就往下寫；接了自己的 API 會用你的模型敘事，沒接就用本機敘事。最上面可以選要掛哪本世界書。"},
@@ -19264,6 +19308,7 @@ RENDERERS.saves=function(){
         if(data.assocMemory===undefined) S.assocMemory=true;
 if(data.syncState===undefined) S.syncState=true;
 if(data.storyStates===undefined) S.storyStates={};
+        if(data.customApps===undefined) S.customApps=[];
         if(keepSpotify&&S.spotify
             &&S.spotify.clientId===keepSpotify.clientId
             &&!S.spotify.accessToken&&!S.spotify.refreshToken){
@@ -20017,6 +20062,502 @@ $("#set-download",body).addEventListener("click", downloadPhoneFile);
     if(typeof bgmSyncFromState==="function") bgmSyncFromState();
     closeApp(); toast("已清除全部資料，回到剛開機的樣子");
   });
+};
+
+
+/* ---------- 自由開發 (custom apps) ----------
+The user can import her own single-file HTML apps onto the
+desktop. Each custom app runs in an iframe with
+sandbox="allow-scripts allow-forms" and NO allow-same-origin:
+opaque origin, so it cannot read the phone's localStorage
+(API keys / saves), cannot reach the parent DOM, and an
+injected CSP (connect-src 'none', form-action 'none', only
+data:/blob: images) stops it phoning home with anything the
+bridge shows it. The only way in or out is the postMessage
+bridge below: read-only story state, the app's own storage
+slot, toast, and — only if the user flips that app's AI
+permission on — chat-API text generation on her quota.
+App code + storage live in S.customApps, so the whole-phone
+backup carries them like everything else. */
+var CAPP_MAX_APPS=30, CAPP_MAX_CODE=262144, CAPP_MAX_STORAGE=65536;
+var cappRunning=null; /* {id, frame} of the app currently open */
+var cappAiLast={}, cappAiBusy={};
+function customAppById(id){
+var found=null;
+(S.customApps||[]).forEach(function(a){ if(a.id===id) found=a;});
+return found;
+}
+function normalizeCustomApps(){
+if(!Array.isArray(S.customApps)) S.customApps=[];
+var seen={};
+S.customApps=S.customApps.filter(function(a){
+return a&&typeof a==="object"&&typeof a.id==="string"
+&&/^capp-[A-Za-z0-9_-]+$/.test(a.id)&&!seen[a.id]&&(seen[a.id]=1)
+&&typeof a.code==="string"&&a.code.length<=CAPP_MAX_CODE;
+}).slice(0,CAPP_MAX_APPS).map(function(a){
+var storage=(a.storage&&typeof a.storage==="object"&&!Array.isArray(a.storage))?a.storage:{};
+try{ if(JSON.stringify(storage).length>CAPP_MAX_STORAGE) storage={};}catch(e){ storage={};}
+return { id:a.id, name:cleanStr(a.name,20).trim()||"我的 app",
+emoji:cleanStr(a.emoji,8)||"🧩",
+color:isHexColor(a.color)?a.color:"#b388e8",
+iconImg:isSafeImgData(a.iconImg)&&a.iconImg.length<=160000?a.iconImg:null,
+code:a.code, storage:storage, allowAI:a.allowAI===true,
+created:typeof a.created==="number"?a.created:Date.now(),
+updated:typeof a.updated==="number"?a.updated:Date.now()};
+});
+}
+function cappGrad(color){
+return "linear-gradient(145deg,"+color+","+color+")";
+}
+/* keep APPS / RENDERERS / panel shells in step with S.customApps.
+Safe to call any time; before APPS exists (early normalize) it
+quietly does nothing and buildPanels calls it again. */
+function syncCustomAppRegistry(){
+if(typeof APPS==="undefined"||typeof RENDERERS==="undefined") return;
+var live={};
+(S.customApps||[]).forEach(function(a){
+live[a.id]=1;
+APPS[a.id]={name:a.name, icon:"code", grad:cappGrad(a.color), customAppId:a.id};
+RENDERERS[a.id]=(function(appId){ return function(){ renderCustomApp(appId);};})(a.id);
+var panel=document.getElementById("panel-"+a.id);
+var wrap=document.getElementById("panels");
+if(!panel&&wrap){
+var sec=document.createElement("section");
+sec.className="app-panel"; sec.id="panel-"+a.id;
+sec.setAttribute("aria-label",a.name);
+sec.setAttribute("inert",""); sec.setAttribute("aria-hidden","true");
+sec.innerHTML='<div class="app-head"><button type="button" class="back" data-close-app aria-label="返回桌面">'
++'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>桌面</button>'
++'<h2></h2><span data-head-slot></span></div>'
++'<div class="app-body" data-body></div><div data-foot-slot></div>';
+wrap.appendChild(sec);
+panel=sec;
+}
+if(panel){
+panel.setAttribute("aria-label",a.name);
+var h=panel.querySelector(".app-head h2");
+if(h) h.textContent=a.name;
+}
+});
+Object.keys(APPS).forEach(function(id){
+if(id.indexOf("capp-")!==0||live[id]) return;
+delete APPS[id]; delete RENDERERS[id];
+var panel=document.getElementById("panel-"+id);
+if(panel&&currentApp!==id) panel.remove();
+});
+}
+function stopCustomAppRuntime(){
+if(cappRunning){
+var body=panelBody(cappRunning.id);
+if(body) body.innerHTML="";
+cappRunning=null;
+}
+}
+/* the shim injected into every custom app: window.KitsuApp */
+function cappShim(){
+return "<script>(function(){"
++"var seq=0,pending={};"
++"window.addEventListener('message',function(e){var d=e.data;"
++"if(!d||d.__kitsu!==1||d.method||!pending[d.id])return;var p=pending[d.id];delete pending[d.id];"
++"if(d.ok)p.res(d.result);else p.rej(new Error(d.error||'bridge error'));});"
++"function call(method,args){return new Promise(function(res,rej){"
++"var id=++seq;pending[id]={res:res,rej:rej};"
++"parent.postMessage({__kitsu:1,id:id,method:method,args:args||{}},'*');"
++"setTimeout(function(){if(pending[id]){delete pending[id];rej(new Error('KitsuApp 回應逾時'));}},90000);});}"
++"window.KitsuApp={"
++"getState:function(){return call('state');},"
++"get:function(k){return call('storage.get',{key:String(k)});},"
++"set:function(k,v){return call('storage.set',{key:String(k),value:v});},"
++"remove:function(k){return call('storage.remove',{key:String(k)});},"
++"toast:function(m){return call('toast',{msg:String(m)});},"
++"ai:function(prompt,system){return call('ai',{prompt:String(prompt||''),system:String(system||'')});}"
++"};})();<\/script>";
+}
+function cappSrcdoc(code){
+var inject='<meta http-equiv="Content-Security-Policy" content="'
++"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
++"img-src data: blob:; media-src data: blob:; font-src data:; "
++"connect-src 'none'; form-action 'none'; base-uri 'none'\">"
++cappShim();
+var head=code.match(/<head[^>]*>/i);
+if(head) return code.replace(head[0], head[0]+inject);
+var body=code.match(/<body[^>]*>/i);
+if(body) return code.replace(body[0], body[0]+inject);
+return inject+code;
+}
+function bridgeStateSnapshot(){
+var key=(S.progress&&S.progress.scriptKey)||S.activeWalletKey||"free";
+var st=(S.storyStates&&S.storyStates[key])||{};
+var w=(S.wallets&&S.wallets[key])||null;
+return {
+scriptTitle:st.title||(S.progress&&S.progress.scriptKey===key?S.progress.title:"")||"",
+scene:st.scene||"", time:st.time||"",
+present:(st.present||[]).slice(0,12),
+relations:JSON.parse(JSON.stringify(st.relations||{})),
+player:st.player||"", items:(st.items||[]).slice(0,30),
+open:(st.open||[]).slice(0,12),
+wallet:w?{balance:w.balance,currency:w.currency||"元"}:null
+};
+}
+function cappBridgeReply(frame,id,ok,result,error){
+try{ frame.contentWindow.postMessage(
+{__kitsu:1,id:id,ok:ok,result:result,error:error},"*");}catch(e){}
+}
+window.addEventListener("message",function(e){
+if(!cappRunning||!cappRunning.frame) return;
+if(e.source!==cappRunning.frame.contentWindow) return;
+var d=e.data;
+if(!d||d.__kitsu!==1||typeof d.id!=="number") return;
+var app=customAppById(cappRunning.id);
+var frame=cappRunning.frame;
+if(!app){ cappBridgeReply(frame,d.id,false,null,"app 已不存在"); return;}
+var args=(d.args&&typeof d.args==="object")?d.args:{};
+try{
+if(d.method==="state"){
+cappBridgeReply(frame,d.id,true,bridgeStateSnapshot());
+}else if(d.method==="storage.get"){
+var k=String(args.key||"").slice(0,64);
+cappBridgeReply(frame,d.id,true,
+Object.prototype.hasOwnProperty.call(app.storage,k)?app.storage[k]:null);
+}else if(d.method==="storage.set"){
+var k2=String(args.key||"").slice(0,64);
+if(!k2) throw new Error("key 不能是空的");
+var next=JSON.parse(JSON.stringify(app.storage));
+next[k2]=args.value===undefined?null:args.value;
+if(JSON.stringify(next).length>CAPP_MAX_STORAGE)
+throw new Error("這個 app 的儲存空間已滿（上限 64KB）");
+app.storage=next; app.updated=Date.now(); save();
+cappBridgeReply(frame,d.id,true,true);
+}else if(d.method==="storage.remove"){
+delete app.storage[String(args.key||"").slice(0,64)];
+app.updated=Date.now(); save();
+cappBridgeReply(frame,d.id,true,true);
+}else if(d.method==="toast"){
+toast(String(args.msg||"").slice(0,120)||app.name);
+cappBridgeReply(frame,d.id,true,true);
+}else if(d.method==="ai"){
+if(!app.allowAI)
+throw new Error("這個 app 尚未開啟 AI 權限（在「自由開發」編輯頁開啟，會花你的聊天 API 額度）");
+var prompt=String(args.prompt||"").slice(0,4000);
+if(!prompt.trim()) throw new Error("prompt 是空的");
+var now=Date.now();
+if(cappAiBusy[app.id]) throw new Error("上一個 AI 請求還在生成中");
+if(now-(cappAiLast[app.id]||0)<5000) throw new Error("AI 請求太頻繁，等幾秒再試");
+cappAiBusy[app.id]=true; cappAiLast[app.id]=now;
+var msgs=[];
+var sys=String(args.system||"").slice(0,1000);
+if(sys) msgs.push({role:"system",content:sys});
+msgs.push({role:"user",content:prompt});
+callChatAPI(msgs,{use:"chat",timeoutMs:60000}).then(function(text){
+cappAiBusy[app.id]=false;
+cappBridgeReply(frame,d.id,true,String(text||"").slice(0,8000));
+},function(err){
+cappAiBusy[app.id]=false;
+cappBridgeReply(frame,d.id,false,null,
+"AI 生成失敗："+((err&&err.message)||"網路錯誤"));
+});
+}else{
+cappBridgeReply(frame,d.id,false,null,"不支援的方法："+String(d.method||""));
+}
+}catch(err){
+cappBridgeReply(frame,d.id,false,null,(err&&err.message)||"bridge 錯誤");
+}
+});
+function renderCustomApp(id){
+var app=customAppById(id);
+var body=panelBody(id); panelFoot(id).innerHTML="";
+if(!app){ body.innerHTML='<p class="muted">這個 app 已不存在。</p>'; return;}
+body.style.padding="0";
+body.innerHTML="";
+var frame=document.createElement("iframe");
+frame.className="capp-frame";
+frame.setAttribute("sandbox","allow-scripts allow-forms");
+frame.setAttribute("title",app.name);
+frame.srcdoc=cappSrcdoc(app.code);
+body.appendChild(frame);
+cappRunning={id:id,frame:frame};
+}
+/* ----- manager UI ----- */
+var devlabEditId=null, devlabIconImg=undefined, devlabMsg="";
+var CAPP_COUNTER_CODE=[
+'<!DOCTYPE html>','<html lang="zh-Hant"><head><meta charset="utf-8">',
+'<meta name="viewport" content="width=device-width,initial-scale=1">',
+'<title>計數器</title>',
+'<style>body{font-family:sans-serif;text-align:center;padding:32px 16px;background:#fff7fb;color:#5a3a6e}',
+'#n{font-size:72px;font-weight:800;margin:18px 0}',
+'button{font-size:20px;padding:14px 30px;border:0;border-radius:999px;background:#ff9ec7;color:#fff;font-weight:700}',
+'#state{color:#93839f;font-size:13px;margin-top:22px;line-height:1.7}</style></head><body>',
+'<h2>🍓 計數器</h2><div id="n">0</div>',
+'<button id="plus">+1</button> <button id="reset" style="background:#c9aef0">歸零</button>',
+'<div id="state">讀取劇情狀態中…</div>',
+'<script>',
+'var n=0;',
+'KitsuApp.get("count").then(function(v){ n=v||0; draw();});',
+'function draw(){ document.getElementById("n").textContent=n;}',
+'document.getElementById("plus").onclick=function(){ n++; draw();',
+' KitsuApp.set("count",n); if(n%10===0) KitsuApp.toast("已經 "+n+" 了！");};',
+'document.getElementById("reset").onclick=function(){ n=0; draw(); KitsuApp.set("count",0);};',
+'KitsuApp.getState().then(function(s){',
+' document.getElementById("state").textContent=',
+' "目前劇情："+(s.scriptTitle||"尚未開始")+"｜場景："+(s.scene||"—")',
+' +"｜錢包："+(s.wallet?s.wallet.balance+" "+s.wallet.currency:"—");',
+'}).catch(function(e){ document.getElementById("state").textContent="狀態讀取失敗："+e.message;});',
+'<\/script></body></html>'].join("\n");
+var CAPP_STARTER_CODE=[
+'<!DOCTYPE html>','<html lang="zh-Hant"><head><meta charset="utf-8">',
+'<meta name="viewport" content="width=device-width,initial-scale=1">',
+'<title>我的 app</title>',
+'<style>body{font-family:sans-serif;padding:24px 16px;background:#fff7fb;color:#5a3a6e}</style>',
+'</head><body>','<h2>我的 app</h2>','<p>在這裡寫你的 app。</p>',
+'<script>','// KitsuApp.getState() / get / set / toast / ai 見「自由開發」說明',
+'<\/script></body></html>'].join("\n");
+var CAPP_BRIDGE_DOC=[
+'',
+'寫一個單檔 HTML app（所有 CSS/JS 內嵌，不可引用外部 CDN、圖片或 API，',
+'網路連線會被擋）。手機寬度約 390px，觸控優先。',
+'',
+'小手機會注入 window.KitsuApp（全部回傳 Promise）：',
+'・KitsuApp.getState() → {scriptTitle, scene, time, present[],',
+' relations{}, player, items[], open[], wallet:{balance,currency}|null}',
+' 目前劇情狀態（唯讀）。',
+'・KitsuApp.get(key) / set(key, value) / remove(key)',
+' 這個 app 自己的儲存空間（上限 64KB，value 需可 JSON 化）。',
+'・KitsuApp.toast(msg) → 在小手機上跳小提示。',
+'・KitsuApp.ai(prompt, system?) → 用使用者的聊天 API 生成文字。',
+' 需使用者先在「自由開發」幫這個 app 開 AI 權限；會花她的額度，',
+' 不要自動連續呼叫。',
+'',
+'注意：app 在沙盒裡執行，讀不到小手機存檔、API Key 或 localStorage，',
+'只能透過上面四個方法互動。程式碼上限 256KB。'].join("\n");
+function cappTotalBytes(){
+try{ return JSON.stringify(S).length;}catch(e){ return 0;}
+}
+function cappCreate(name,code,emoji,color){
+if((S.customApps||[]).length>=CAPP_MAX_APPS){
+toast("自訂 app 已達上限 "+CAPP_MAX_APPS+" 個，先刪掉用不到的"); return null;
+}
+if(code.length>CAPP_MAX_CODE){
+toast("程式碼太大了（上限 256KB），精簡一下再導入"); return null;
+}
+if(cappTotalBytes()+code.length>4200000){
+toast("手機儲存空間快滿了，先匯出備份、刪掉用不到的世界書或快照再導入"); return null;
+}
+var app={ id:"capp-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+name:(name||"我的 app").slice(0,20), emoji:emoji||"🧩",
+color:isHexColor(color)?color:"#b388e8", iconImg:null,
+code:code, storage:{}, allowAI:false,
+created:Date.now(), updated:Date.now()};
+S.customApps.push(app);
+syncCustomAppRegistry();
+normalizeHomeLayout();
+save(); renderHome();
+return app;
+}
+function cappDelete(id){
+S.customApps=(S.customApps||[]).filter(function(a){ return a.id!==id;});
+if(S.customIcons) delete S.customIcons[id];
+syncCustomAppRegistry();
+normalizeHomeLayout();
+save(); renderHome();
+}
+function cappCopyText(text,okMsg){
+function fallback(){
+var ta=document.createElement("textarea");
+ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+document.body.appendChild(ta); ta.select();
+try{ document.execCommand("copy"); toast(okMsg);}
+catch(e){ toast("複製失敗，長按選取文字手動複製");}
+ta.remove();
+}
+if(navigator.clipboard&&navigator.clipboard.writeText)
+navigator.clipboard.writeText(text).then(function(){ toast(okMsg);},fallback);
+else fallback();
+}
+RENDERERS.devlab=function(){
+var body=panelBody("devlab"); panelFoot("devlab").innerHTML="";
+var editing=devlabEditId!==null;
+var app=editing&&devlabEditId?customAppById(devlabEditId):null;
+if(editing&&devlabEditId&&!app){ devlabEditId=null; editing=false;}
+if(editing){
+var d=app||{name:"",emoji:"🧩",color:"#b388e8",iconImg:null,
+code:CAPP_STARTER_CODE,allowAI:false};
+var iconImg=devlabIconImg!==undefined?devlabIconImg:d.iconImg;
+body.innerHTML='<div class="card"><h3 style="margin-top:0">'
++(app?"編輯 app":"建立新 app")+'</h3>'
++'<label class="devlab-label">名稱</label>'
++'<input type="text" id="devlab-name" maxlength="20" value="'+esc(d.name)+'" placeholder="例如：抽籤小幫手">'
++'<div class="row" style="gap:12px;align-items:flex-end;margin-top:12px">'
++'<span style="flex:1"><label class="devlab-label">圖標 emoji</label>'
++'<input type="text" id="devlab-emoji" maxlength="8" value="'+esc(d.emoji)+'"></span>'
++'<span><label class="devlab-label">顏色</label>'
++'<input type="color" id="devlab-color" value="'+esc(d.color)+'"></span>'
++'<span><label class="devlab-label">或選圖片</label>'
++(iconImg?'<img src="'+esc(iconImg)+'" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover;display:block">'
+:'<span class="muted">未選</span>')
++'<label class="small-btn" style="cursor:pointer;margin-top:6px;display:inline-flex;align-items:center">選圖'
++'<input type="file" id="devlab-icon-file" accept="image/*" style="display:none"></label>'
++(iconImg?' <button type="button" class="small-btn" id="devlab-icon-clear">移除圖片</button>':"")
++'</span></div>'
++'<label class="devlab-label" style="margin-top:14px">HTML 程式碼（上限 256KB，單檔、不可引用外部資源）</label>'
++'<textarea id="devlab-code" class="devlab-code" rows="14" spellcheck="false">'+esc(d.code)+'</textarea>'
++'<label style="display:flex;gap:9px;align-items:flex-start;margin-top:14px;line-height:1.6">'
++'<input type="checkbox" id="devlab-ai" '+(d.allowAI?"checked":"")+' style="margin-top:4px">'
++'<span>允許這個 app 呼叫 AI 生成文字（KitsuApp.ai）<br>'
++'<span class="muted">會花你的聊天 API 額度，只給你信任的 app 開。</span></span></label>'
++(devlabMsg?'<p style="color:#c0392b;line-height:1.6">'+esc(devlabMsg)+'</p>':"")
++'<div class="row" style="margin-top:16px;flex-wrap:wrap">'
++'<button type="button" class="btn" id="devlab-save">儲存</button>'
++'<button type="button" class="btn soft" id="devlab-cancel">取消</button>'
++(app?'<button type="button" class="btn soft" id="devlab-open">打開試玩</button>':"")
++'</div></div>';
+$("#devlab-cancel",body).addEventListener("click",function(){
+devlabEditId=null; devlabIconImg=undefined; devlabMsg=""; RENDERERS.devlab();
+});
+var openBtn=$("#devlab-open",body);
+if(openBtn) openBtn.addEventListener("click",function(){ openApp(app.id);});
+var clearBtn=$("#devlab-icon-clear",body);
+if(clearBtn) clearBtn.addEventListener("click",function(){
+devlabIconImg=null; RENDERERS.devlab();
+});
+$("#devlab-icon-file",body).addEventListener("change",function(e){
+var file=e.target.files&&e.target.files[0]; if(!file) return;
+var reader=new FileReader();
+reader.onload=function(){
+var img=new Image();
+img.onload=function(){
+try{
+var cv=document.createElement("canvas"); cv.width=128; cv.height=128;
+var ctx=cv.getContext("2d");
+var side=Math.min(img.width,img.height);
+ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,128,128);
+var url=cv.toDataURL("image/png");
+if(url.length>160000){ toast("這張圖太大了，換一張簡單一點的"); return;}
+devlabIconImg=url; RENDERERS.devlab();
+}catch(err){ toast("圖片讀取失敗，換一張試試");}
+};
+img.onerror=function(){ toast("圖片讀取失敗，換一張試試");};
+img.src=String(reader.result||"");
+};
+reader.readAsDataURL(file);
+});
+$("#devlab-save",body).addEventListener("click",function(){
+var name=$("#devlab-name",body).value.trim().slice(0,20);
+var emoji=$("#devlab-emoji",body).value.trim().slice(0,8)||"🧩";
+var color=$("#devlab-color",body).value;
+var code=$("#devlab-code",body).value;
+var allowAI=$("#devlab-ai",body).checked;
+if(!name){ devlabMsg="先幫 app 取個名字。"; RENDERERS.devlab(); return;}
+if(!code.trim()){ devlabMsg="程式碼是空的，貼上 HTML 再儲存。"; RENDERERS.devlab(); return;}
+if(code.length>CAPP_MAX_CODE){
+devlabMsg="程式碼太大了（上限 256KB），目前約 "+Math.round(code.length/1024)+"KB。";
+RENDERERS.devlab(); return;
+}
+if(app){
+if(cappTotalBytes()-app.code.length+code.length>4200000){
+devlabMsg="手機儲存空間快滿了，先匯出備份、刪掉用不到的東西再存。";
+RENDERERS.devlab(); return;
+}
+app.name=name; app.emoji=emoji; app.color=color; app.code=code;
+app.allowAI=allowAI; app.updated=Date.now();
+if(devlabIconImg!==undefined) app.iconImg=devlabIconImg;
+syncCustomAppRegistry(); save(); renderHome();
+toast("已儲存「"+name+"」");
+}else{
+var created=cappCreate(name,code,emoji,color);
+if(!created) return;
+created.allowAI=allowAI;
+if(devlabIconImg) created.iconImg=devlabIconImg;
+save(); renderHome();
+toast("「"+name+"」已放到桌面（第二頁，可拖進資料夾）");
+}
+devlabEditId=null; devlabIconImg=undefined; devlabMsg="";
+RENDERERS.devlab();
+});
+return;
+}
+var list=(S.customApps||[]).length?(S.customApps||[]).map(function(a){
+return '<div class="list-row">'
++'<span class="tile-preview" style="background:'+esc(a.color)+'">'
++(a.iconImg?'<img class="tile-img" src="'+esc(a.iconImg)+'" alt="">'
+:'<span class="tile-emoji">'+esc(a.emoji)+'</span>')+'</span>'
++'<span class="lr-main"><span class="lr-title">'+esc(a.name)+'</span>'
++'<div class="lr-sub">'+Math.max(1,Math.round(a.code.length/1024))+'KB'
++(a.allowAI?" · AI 權限開":"")+'</div></span>'
++'<button type="button" class="small-btn" data-capp-open="'+a.id+'">打開</button>'
++'<button type="button" class="small-btn" data-capp-edit="'+a.id+'">編輯</button>'
++'<button type="button" class="small-btn" data-capp-export="'+a.id+'">匯出</button>'
++'<button type="button" class="small-btn danger" data-capp-del="'+a.id+'">刪除</button></div>';
+}).join(""):'<p class="muted">還沒有自訂 app。貼上你寫的（或 AI 幫你寫的）HTML，或先用範例試試。</p>';
+body.innerHTML='<div class="card"><h3 style="margin-top:0">把自己做的 app 放進小手機</h3>'
++'<p class="muted" style="margin:0 0 12px">自訂 app 會出現在桌面（可拖進資料夾），在沙盒裡執行：讀不到你的 API Key 和存檔，只能透過 KitsuApp 讀劇情狀態、用自己的儲存空間。程式碼和它的資料會跟著整機備份走。</p>'
++'<div class="row" style="flex-wrap:wrap">'
++'<button type="button" class="btn" id="devlab-new">＋ 建立新 app</button>'
++'<button type="button" class="btn soft" id="devlab-template">範例：計數器</button>'
++'<label class="btn soft" style="cursor:pointer">匯入.html 檔'
++'<input type="file" id="devlab-import" accept=".html,.htm,text/html" style="display:none"></label>'
++'</div></div>'
++'<div class="sec-title">我的 app（'+(S.customApps||[]).length+' / '+CAPP_MAX_APPS+'）</div>'
++list
++'<div class="sec-title">給 AI 的開發說明</div>'
++'<div class="card"><p class="muted" style="margin:0 0 12px">把這段規格丟給任何 AI，請它照著寫一個單檔 HTML app，再把成品貼回來或匯入.html 就能上桌面。</p>'
++'<pre class="devlab-doc">'+esc(CAPP_BRIDGE_DOC)+'</pre>'
++'<div class="row" style="flex-wrap:wrap;margin-top:12px">'
++'<button type="button" class="btn soft" id="devlab-copy-doc">複製開發說明</button>'
++'<button type="button" class="btn soft" id="devlab-copy-example">複製計數器範例程式碼</button>'
++'</div></div>';
+$("#devlab-new",body).addEventListener("click",function(){
+devlabEditId=""; devlabIconImg=undefined; devlabMsg=""; RENDERERS.devlab();
+});
+$("#devlab-template",body).addEventListener("click",function(){
+var a=cappCreate("計數器",CAPP_COUNTER_CODE,"🍓","#ff9ec7");
+if(a){ toast("計數器已放到桌面第二頁，點「打開」試玩"); RENDERERS.devlab();}
+});
+$("#devlab-import",body).addEventListener("change",function(e){
+var file=e.target.files&&e.target.files[0]; if(!file) return;
+if(file.size>CAPP_MAX_CODE*2){ toast("檔案太大了（程式碼上限 256KB）"); return;}
+var reader=new FileReader();
+reader.onload=function(){
+var code=String(reader.result||"");
+var titleMatch=code.match(/<title[^>]*>([^<]{1,40})<\/title>/i);
+var name=(titleMatch?titleMatch[1].trim():"")
+||file.name.replace(/\.html?$/i,"").slice(0,20)||"我的 app";
+var a=cappCreate(name.slice(0,20),code,"🧩","#b388e8");
+if(a){ toast("「"+a.name+"」已導入並放到桌面第二頁"); RENDERERS.devlab();}
+};
+reader.onerror=function(){ toast("檔案讀取失敗");};
+reader.readAsText(file);
+});
+$("#devlab-copy-doc",body).addEventListener("click",function(){
+cappCopyText(CAPP_BRIDGE_DOC,"開發說明已複製，丟給 AI 就能寫 app");
+});
+$("#devlab-copy-example",body).addEventListener("click",function(){
+cappCopyText(CAPP_COUNTER_CODE,"範例程式碼已複製");
+});
+$$("[data-capp-open]",body).forEach(function(btn){
+btn.addEventListener("click",function(){ openApp(btn.getAttribute("data-capp-open"));});
+});
+$$("[data-capp-edit]",body).forEach(function(btn){
+btn.addEventListener("click",function(){
+devlabEditId=btn.getAttribute("data-capp-edit");
+devlabIconImg=undefined; devlabMsg=""; RENDERERS.devlab();
+});
+});
+$$("[data-capp-export]",body).forEach(function(btn){
+btn.addEventListener("click",function(){
+var a=customAppById(btn.getAttribute("data-capp-export"));
+if(a){ downloadTextFile(safeFilename(a.name)+".html",a.code,"text/html;charset=utf-8");
+toast("已匯出「"+a.name+"」");}
+});
+});
+$$("[data-capp-del]",body).forEach(function(btn){
+btn.addEventListener("click",function(){
+var a=customAppById(btn.getAttribute("data-capp-del"));
+if(!a) return;
+askConfirm("刪除 app","「"+a.name+"」和它存的資料會一起刪掉，確定嗎？","刪除",function(){
+cappDelete(a.id); toast("已刪除「"+a.name+"」"); RENDERERS.devlab();
+});
+});
+});
 };
 
 /* ---------- download the whole phone as one file ---------- */
