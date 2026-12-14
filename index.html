@@ -2002,7 +2002,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.12-weibo-fans-repost";
+var APP_BUILD = "2026.12.14-bugfix-pack";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -3942,6 +3942,22 @@ function parseMoneyAmount(v){
   if(m[2]==="k"||m[2]==="K") n*=1000;
   return Math.round(n);
 }
+/* 開局起始金額的嚴格驗證：只收非負整數，拒小數／科學記號／
+   負數／空白／非數字，不四捨五入、不偷偷截斷（1e20 不會變 1）。
+   parseMoneyAmount 的寬鬆解析只留給劇本宣告與劇情收支。 */
+var STARTING_AMOUNT_MAX=100000000;
+function validateStartingAmount(raw){
+  var t=String(raw===null||raw===undefined?"":raw).trim();
+  if(!t) return {ok:false,msg:"起始金額還沒填：請填 0 到 100,000,000 之間的整數。"};
+  if(t.charAt(0)==="-") return {ok:false,msg:"起始金額不能是負數：請填 0 到 100,000,000 之間的整數。"};
+  if(/[eE]/.test(t)) return {ok:false,msg:"起始金額請直接填數字，不要用科學記號（例如 1e20），上限 100,000,000。"};
+  if(t.indexOf(".")>=0) return {ok:false,msg:"起始金額要填整數，不要小數（不會自動四捨五入），例如 5000。"};
+  if(!/^\d+$/.test(t)) return {ok:false,msg:"起始金額只能填數字（不要逗號或文字），0 到 100,000,000 之間的整數。"};
+  var n=Number(t);
+  if(!isFinite(n)||n>STARTING_AMOUNT_MAX)
+    return {ok:false,msg:"起始金額太大了：上限是 100,000,000，請改小一點再開始。"};
+  return {ok:true,amount:n};
+}
 function declaredStartMoney(data){
   if(!isRecord(data)) return undefined;
   var fields=["startMoney","startingMoney","initialMoney","startBalance","startingBalance",
@@ -4527,8 +4543,13 @@ function askConfirm(title,msg,okLabel,onOk){
   o.classList.add("show");
   function close(){ o.classList.remove("show"); o.innerHTML=""; o.onclick=null; }
   o.onclick=function(e){ if(e.target===o) close(); };
-  o.querySelector("[data-confirm-no]").addEventListener("click",close);
-  o.querySelector("[data-confirm-yes]").addEventListener("click",function(){ close(); if(onOk) onOk(); });
+  var confirmDone=false;
+  o.querySelector("[data-confirm-no]").addEventListener("click",function(){
+    if(confirmDone) return; confirmDone=true; close();
+  });
+  o.querySelector("[data-confirm-yes]").addEventListener("click",function(){
+    if(confirmDone) return; confirmDone=true; close(); if(onOk) onOk();
+  });
 }
 function pushMessage(contactId, from, text, ts, extra){
 if(!S.messages[contactId]) S.messages[contactId]=[];
@@ -9025,16 +9046,15 @@ body.innerHTML='<div class="card wallet-hero"><div class="wallet-ic">'+icon("wal
 +'<h3 style="margin:0 0 6px;font-size:20px">自由文遊的錢包</h3>'
 +'<p class="muted" style="margin:0;line-height:1.7">自由文遊有自己專屬的錢包，不會和主線劇本共用。先確認起始金額，開始前可以改；重新開局會重置這個錢包。</p></div>'
 +'<div class="card"><label class="muted" for="free-wallet-amount">起始金額（元）</label>'
-+'<input type="number" id="free-wallet-amount" class="wallet-setup-amount" min="0" max="100000000" step="1" inputmode="numeric" value="'
++'<input type="text" id="free-wallet-amount" class="wallet-setup-amount" inputmode="numeric" autocomplete="off" aria-label="起始金額" value="'
 +freeAmount+'" style="margin:6px 0 14px">'
 +'<button type="button" class="btn block" id="free-wallet-start">用這個金額開始自由文遊</button>'
-+'<p class="muted" style="margin-bottom:0">劇情裡的收入與花費會記進自由文遊的收支紀錄。</p></div>';
++'<p class="muted" style="margin-bottom:0">只能填整數，上限 100,000,000。劇情裡的收入與花費會記進自由文遊的收支紀錄。</p></div>';
 foot.innerHTML="";
 $("#free-wallet-start",body).addEventListener("click", function(){
-var amount=parseMoneyAmount($("#free-wallet-amount",body).value);
-if(amount===undefined||amount<0||amount>100000000){
-toast("起始金額要填 0 到 100,000,000 之間的數字"); return;
-}
+var checked=validateStartingAmount($("#free-wallet-amount",body).value);
+if(!checked.ok){ toast(checked.msg); return; }
+var amount=checked.amount;
 createWallet("free","自由文遊",{amount:amount,currency:"元",
 reason:"自由文遊開局確認的起始金額。"},"起始金額");
 walletViewKey="free";
@@ -9577,7 +9597,7 @@ var HELP_KB=[
 {keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成 app 了，在手機底部 Dock「世界書」：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在底部 Dock「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
-{keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在底部 Dock「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事、節點劇本的自由打字續寫和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容和角色主動訊息。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
+{keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在底部 Dock「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事、節點劇本的自由打字續寫和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、微博私信回覆、查手機內容和角色主動訊息（朋友圈與微博貼文互動是本機生成，不花 API）。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
 {keys:["匯出劇本","導出劇本","分享劇本"],a:"匯出劇本在「主線」列表或桌面第二頁「工具箱」的「我的劇本」：每個自己做的劇本都有「匯出 JSON」，指令劇本和文字劇本還能「匯出文字檔」。匯出的檔案之後貼回導入就能再玩。"},
 {keys:["新建劇本","自己寫劇本","創作劇本","寫劇本","開一個新主線","開一本新故事","貼上整段玩法","從一個念頭開始","搬進節點劇本","用筆記寫場景","一格一格慢慢拼"],a:"開新主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」（工具箱最上面也有同一個入口），有五條路：貼上整段玩法、從一個念頭開始（讓 AI 把念頭養大）、搬進節點劇本（JSON）、用筆記寫場景、一格一格慢慢拼。"},
 {keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"帶來自己的主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」：有整段玩法文字就選「貼上整段玩法」整份放進來；節點式 JSON 選「搬進節點劇本」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
@@ -9614,7 +9634,7 @@ var HELP_KB=[
 {keys:["脆皮捏捏","捏捏","捏捏樂"],a:"脆皮捏捏在桌面第一頁「遊戲大廳」最上面右邊：按住捏捏玩具會壓扁變形，放開彈回來，還有喀滋喀滋的脆響和掉下來的脆皮屑。一直捏會讓脆皮完整度下降，降到零會「爆脆」然後長出新的脆皮；累積捏的次數會解鎖抹茶、巧克力、芋泥、蜂蜜、藍莓等不同款式，在下面「捏捏圖鑑」切換。脆響是獨立的「遊戲聲音」開關（預設開，捏捏頁面和設定 → 一般「遊戲音效」都能開關），不受「消息提示音」影響；聽不到先確認 iPhone 靜音鍵已關閉、音量有調高。"},
 {keys:["電話","打電話","撥號"],a:"電話在桌面第一頁「電話」：上面「快速撥號」點角色名字就能打給他，或用下面的撥號盤輸入號碼。"},
 {keys:["下載","單檔","離線"],a:"下載單檔版在「設定」的「下載與備份」區，點「下載單檔版到手機」會存一個 HTML 檔，之後用瀏覽器打開就能離線玩（不要停在檔案預覽畫面）。"},
-{keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
+{keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息（含聊天圖片與自訂表情包）、聊天背景、自訂字體、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
 {keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在底部 Dock「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、經典鍵盤、柔和、機械鍵盤、打字機六種風格。另外「遊戲音效」管遊戲大廳史萊姆的吱吱噗嘰聲和脆皮捏捏的喀滋脆響，預設開，史萊姆與捏捏頁面上也能直接開關。這些開關互不影響，關掉消息提示音不會讓史萊姆沒聲音；若聽不到，請確認 iPhone 靜音鍵已關閉、音量有調高。"},
 {keys:["改名字","角色名字","換名字"],a:"改我的名字在底部 Dock「主題工坊」最下面的「答疑助手的名字與頭像」：可以自由取名，輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換；那裡點我的頭像也能換圖，桌面組件、通訊、微信會一起換。"},
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。聊天裡點 ＋ 可以發圖片和轉帳，點笑臉發表情包。"},
@@ -9852,7 +9872,7 @@ RENDERERS.messages=function(){
         }).join(""):'<p class="muted chat-empty-note">還沒有訊息，傳一句打招呼吧。</p>');
     applyChatBgToBody(body,c.id);
     bindChatBgButton(body,c.id,c.name,function(){ RENDERERS.messages(); });
-    foot.innerHTML='<div class="chat-inputbar"><input type="text" id="msg-input" placeholder="傳訊息給 '+esc(c.name)+'" aria-label="訊息內容" value="'+esc(msgDrafts[c.id]||"")+'">'
+    foot.innerHTML='<div class="chat-inputbar"><input type="text" id="msg-input" maxlength="2000" placeholder="傳訊息給 '+esc(c.name)+'" aria-label="訊息內容" value="'+esc(msgDrafts[c.id]||"")+'">'
       +'<button type="button" class="btn" id="msg-send">'+icon("send",18)+'傳送</button></div>';
     body.scrollTop=body.scrollHeight;
     $("[data-msg-back]",body).addEventListener("click", function(){ openContactId=null; RENDERERS.messages(); });
@@ -9862,7 +9882,10 @@ RENDERERS.messages=function(){
     var input=$("#msg-input",foot);
     input.addEventListener("input", function(){ msgDrafts[c.id]=input.value; });
     function send(){
-      var v=input.value.trim(); if(!v) return; input.value=""; delete msgDrafts[c.id];
+      var v=input.value.trim();
+      if(!v){ toast("先寫一點內容吧"); return; }
+      if(v.length>2000){ toast("訊息太長了，上限 2000 字，先刪減一下"); return; }
+      input.value=""; delete msgDrafts[c.id];
       pushMessage(c.id,"me",v); bumpAffection(c,1); RENDERERS.messages();
       replyToContact(c, v, function(){
         if(currentApp==="messages") RENDERERS.messages();
@@ -10199,7 +10222,7 @@ function wxComposerHTML(inputId, placeholder, draft, allowTransfer){
   }
   return '<div class="wx-composer"><div class="wx-composer-bar">'
     +'<button type="button" class="wx-composer-btn" data-wx-panel="sticker" aria-label="表情包">'+icon("smile",22)+'</button>'
-    +'<input type="text" id="'+inputId+'" placeholder="'+esc(placeholder)
+    +'<input type="text" id="'+inputId+'" maxlength="2000" placeholder="'+esc(placeholder)
     +'" aria-label="訊息內容" value="'+esc(draft||"")+'">'
     +'<button type="button" class="wx-composer-btn" data-wx-panel="plus" aria-label="更多功能"'
     +(draft?' style="display:none"':"")+'>'+icon("plus",22)+'</button>'
@@ -10218,16 +10241,22 @@ function bindWxComposer(foot, opts){
     if(plusBtn) plusBtn.style.display=has?"none":"";
     if(sendBtn) sendBtn.style.display=has?"":"none";
   }
+  function guardedSend(){
+    var v=input?input.value.trim():"";
+    if(!v){ toast("先寫一點內容吧"); return; }
+    if(v.length>2000){ toast("訊息太長了，上限 2000 字，先刪減一下"); return; }
+    opts.send();
+  }
   if(input){
     input.addEventListener("input", function(){
       opts.setDraft(input.value);
       syncButtons();
     });
     input.addEventListener("keydown", function(e){
-      if(e.key==="Enter") opts.send();
+      if(e.key==="Enter") guardedSend();
     });
   }
-  if(sendBtn) sendBtn.addEventListener("click", opts.send);
+  if(sendBtn) sendBtn.addEventListener("click", guardedSend);
   $$("[data-wx-panel]", foot).forEach(function(btn){
     btn.addEventListener("click", function(){
       var kind=btn.getAttribute("data-wx-panel");
@@ -10439,8 +10468,10 @@ function openWxTransfer(c){
   o.onclick=function(e){ if(e.target===o) close(); };
   $("[data-wxt-close]",o).addEventListener("click", close);
   var amtInput=$("#wxt-amount",o);
+  var transferDone=false;
   setTimeout(function(){ amtInput.focus(); }, 60);
   $("#wxt-confirm",o).addEventListener("click", function(){
+    if(transferDone) return;
     var rawAmt=String(amtInput.value||"").trim();
     var amount=Number(rawAmt)||0;
     var note=$("#wxt-note",o).value.trim();
@@ -10457,9 +10488,14 @@ function openWxTransfer(c){
         +"，轉不了 "+formatMoney(amount,fresh.currency)+"。");
       return;
     }
+    transferDone=true;
+    var confirmBtn=$("#wxt-confirm",o);
+    if(confirmBtn) confirmBtn.disabled=true;
     var res=transactWallet(key,-amount,"微信轉帳給"+c.name,
       note||"微信轉帳","wechat");
     if(!res.ok){
+      transferDone=false;
+      if(confirmBtn) confirmBtn.disabled=false;
       fail("餘額不足，轉帳沒有送出。");
       return;
     }
@@ -10879,7 +10915,7 @@ RENDERERS.wechat=function(){
         +(m.mine?'<button type="button" class="moment-act" data-moment-del="'+m.id+'" style="color:#c93a5e">刪除</button>':"")
         +'</div>'
         +(momentCommentId===m.id
-          ? '<div class="row" style="margin-top:6px"><input type="text" id="moment-comment-input" placeholder="寫評論……" aria-label="寫評論" style="flex:1;border-radius:8px;padding:9px 12px">'
+          ? '<div class="row" style="margin-top:6px"><input type="text" id="moment-comment-input" maxlength="1000" placeholder="寫評論……" aria-label="寫評論" style="flex:1;border-radius:8px;padding:9px 12px">'
             +'<button type="button" class="wx-green-btn" data-moment-comment-send="'+m.id+'" style="min-height:40px">發送</button></div>'
           : "")
         +'</div></div>';
@@ -10892,7 +10928,7 @@ RENDERERS.wechat=function(){
       +'<span class="avatar">'+wxAvatarHTML()+'</span></div></div>'
       +'<div style="padding-top:38px">'
       +(S.wechat.momentsBg?'<div class="row" style="justify-content:flex-end"><button type="button" class="small-btn danger" id="wx-bg-remove">移除朋友圈背景</button></div>':"")
-      +'<div class="card" style="margin-top:10px"><textarea id="moment-new" rows="2" placeholder="分享新鮮事……" aria-label="發朋友圈"></textarea>'
+      +'<div class="card" style="margin-top:10px"><textarea id="moment-new" rows="2" maxlength="1000" placeholder="分享新鮮事……" aria-label="發朋友圈"></textarea>'
       +'<div class="row" style="margin-top:10px;justify-content:flex-end"><button type="button" class="wx-green-btn" id="moment-post">發表</button></div></div>'
       +(momentsHTML||'<p class="muted">還沒有朋友圈動態，發第一條吧。</p>')
       +'</div>';
@@ -10917,9 +10953,14 @@ RENDERERS.wechat=function(){
     if(bgRemove) bgRemove.addEventListener("click", function(){
       S.wechat.momentsBg=null; save(); toast("已移除朋友圈背景"); RENDERERS.wechat();
     });
+    var momentPosting=false;
     $("#moment-post",body).addEventListener("click", function(){
-      var v=$("#moment-new",body).value.trim();
+      if(momentPosting) return;
+      var momentInput=$("#moment-new",body);
+      var v=momentInput?momentInput.value.trim():"";
       if(!v){ toast("先寫一點內容吧"); return; }
+      if(v.length>1000){ toast("朋友圈太長了，上限 1000 字，先刪減一下"); return; }
+      momentPosting=true;
       var m=postMoment(pr.name, v, true);
       toast("已發表到朋友圈");
       RENDERERS.wechat();
@@ -10956,9 +10997,12 @@ RENDERERS.wechat=function(){
     $$("[data-moment-comment-send]",body).forEach(function(btn){
       btn.addEventListener("click", function(){
         var id=btn.getAttribute("data-moment-comment-send");
+        if(btn.disabled) return;
         var inp=$("#moment-comment-input",body);
         var v=inp?inp.value.trim():"";
-        if(!v) return;
+        if(!v){ toast("先寫一點評論吧"); return; }
+        if(v.length>1000){ toast("評論太長了，上限 1000 字"); return; }
+        btn.disabled=true;
         var target=null;
         S.wechat.moments.forEach(function(m){
           if(m.id===id){ target=m; m.comments.push({name:pr.name, text:v, ts:Date.now()}); }
@@ -11215,11 +11259,11 @@ function wbPostHTML(m){
     +'<button type="button" class="'+(liked?"liked":"")+'" data-wb-like="'+m.id+'">'+icon("heart",18)+'讚 '+(likeCount||"")+'</button>'
     +'</div>'
     +(weiboRepostId===m.id
-      ? '<div class="row" style="margin-top:4px"><input type="text" id="wb-repost-input" placeholder="加一句轉發語（可不填）" aria-label="轉發語" style="flex:1;border-radius:999px">'
+      ? '<div class="row" style="margin-top:4px"><input type="text" id="wb-repost-input" maxlength="1000" placeholder="加一句轉發語（可不填）" aria-label="轉發語" style="flex:1;border-radius:999px">'
         +'<button type="button" class="wb-orange-btn" data-wb-repost-send="'+m.id+'" style="min-height:42px">轉發</button></div>'
       : "")
     +(weiboCommentId===m.id
-      ? '<div class="row" style="margin-top:4px"><input type="text" id="wb-comment-input" placeholder="寫評論……" aria-label="寫評論" style="flex:1;border-radius:999px">'
+      ? '<div class="row" style="margin-top:4px"><input type="text" id="wb-comment-input" maxlength="1000" placeholder="寫評論……" aria-label="寫評論" style="flex:1;border-radius:999px">'
         +'<button type="button" class="wb-orange-btn" data-wb-comment-send="'+m.id+'" style="min-height:42px">發送</button></div>'
       : "")
     +'</article>';
@@ -11436,7 +11480,7 @@ RENDERERS.weibo=function(){
       +'<span class="avatar" style="'+authorAvatarStyle(pr.name)+'">'+wxAvatarHTML()+'</span>'
       +'<span><span class="wb-post-name">'+esc(pr.name)+'</span>'
       +'<span class="wb-post-sub" style="display:block">公開 · 所有人可見</span></span></div>'
-      +'<textarea id="wb-compose" rows="6" placeholder="分享新鮮事……帶上 #話題# 更容易被看見" aria-label="微博內容">'+esc(weiboDraft)+'</textarea>'
+      +'<textarea id="wb-compose" rows="6" maxlength="1000" placeholder="分享新鮮事……帶上 #話題# 更容易被看見" aria-label="微博內容">'+esc(weiboDraft)+'</textarea>'
       +'<div class="row" style="margin-top:13px;justify-content:flex-end">'
       +'<button type="button" class="wb-orange-btn" id="wb-publish">發布</button></div>'
       +'<p class="muted">發布後，角色們會來按讚留言，互動會收進底部「訊息」。</p>';
@@ -11489,7 +11533,7 @@ RENDERERS.weibo=function(){
   var dmFootThread=(weiboView==="dm"&&wbDmId)?wbDms()[wbDmId]:null;
   if(weiboView==="dm"&&wbDmId&&(contactById(wbDmId)||(dmFootThread&&dmFootThread.fan&&!dmFootThread.blocked))){
     var dmName=contactById(wbDmId)?contactById(wbDmId).name:dmFootThread.name;
-    foot.innerHTML='<div class="chat-inputbar"><input type="text" id="wb-dm-input" placeholder="私信給 '+esc(dmName)+'" aria-label="私信內容">'
+    foot.innerHTML='<div class="chat-inputbar"><input type="text" id="wb-dm-input" maxlength="2000" placeholder="私信給 '+esc(dmName)+'" aria-label="私信內容">'
       +'<button type="button" class="wb-orange-btn" id="wb-dm-send" style="min-height:44px">'+icon("send",17)+'傳送</button></div>';
     body.scrollTop=body.scrollHeight;
   }else{
@@ -11572,7 +11616,9 @@ RENDERERS.weibo=function(){
   var dmInput=$("#wb-dm-input",foot), dmSend=$("#wb-dm-send",foot);
   if(dmInput&&dmSend){
     var sendDm=function(){
-      var v=dmInput.value.trim(); if(!v) return;
+      var v=dmInput.value.trim();
+      if(!v){ toast("先寫一點內容吧"); return; }
+      if(v.length>2000){ toast("私信太長了，上限 2000 字，先刪減一下"); return; }
       var c=contactById(wbDmId);
       if(!c){
         var ft=wbDms()[wbDmId];
@@ -11623,9 +11669,15 @@ RENDERERS.weibo=function(){
     RENDERERS.weibo();
   });
   var publish=$("#wb-publish",body);
+  var wbPublishing=false;
   if(publish) publish.addEventListener("click", function(){
-    var v=$("#wb-compose",body).value.trim();
+    if(wbPublishing) return;
+    var composeInput=$("#wb-compose",body);
+    var v=composeInput?composeInput.value.trim():"";
     if(!v){ toast("先寫一點內容吧"); return; }
+    if(v.length>1000){ toast("微博太長了，上限 1000 字，先刪減一下"); return; }
+    wbPublishing=true;
+    publish.disabled=true;
     var post=postWeibo(pr.name, v, true);
     if(typeof wbFanMaybe==="function") wbFanMaybe({posted:true});
     weiboDraft=""; weiboQuery=""; weiboView="feed";
@@ -11678,9 +11730,12 @@ RENDERERS.weibo=function(){
   $$("[data-wb-comment-send]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
       var id=btn.getAttribute("data-wb-comment-send");
+      if(btn.disabled) return;
       var inp=$("#wb-comment-input",body);
       var v=inp?inp.value.trim():"";
-      if(!v) return;
+      if(!v){ toast("先寫一點評論吧"); return; }
+      if(v.length>1000){ toast("評論太長了，上限 1000 字"); return; }
+      btn.disabled=true;
       var target=null;
       S.weibo.posts.forEach(function(m){
         if(m.id===id){ target=m; m.comments.push({name:pr.name, text:v, ts:Date.now()}); }
@@ -11735,8 +11790,11 @@ RENDERERS.weibo=function(){
   $$("[data-wb-repost-send]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
       var id=btn.getAttribute("data-wb-repost-send");
+      if(btn.disabled) return;
       var inp=$("#wb-repost-input",body);
       var v=inp?inp.value.trim():"";
+      if(v.length>1000){ toast("轉發語太長了，上限 1000 字"); return; }
+      btn.disabled=true;
       var orig=null;
       S.weibo.posts.forEach(function(m){ if(m.id===id) orig=m; });
       if(!orig) return;
@@ -13289,10 +13347,10 @@ function renderWalletSetup(body){
     +(setup.busy?'<p class="muted">正在請你的 API 依主角身分推斷合理金額……下面先放關鍵字推斷值。</p>':"")
     +(setup.error?'<div class="err-box" style="margin:0 0 12px">'+esc(setup.error)+'</div>':"")
     +'<label class="muted" for="wallet-setup-amount">金額（'+esc(setup.currency)+'，開始前可以改）</label>'
-    +'<input type="number" id="wallet-setup-amount" class="wallet-setup-amount" min="0" max="100000000" step="1" inputmode="numeric" value="'
+    +'<input type="text" id="wallet-setup-amount" class="wallet-setup-amount" inputmode="numeric" autocomplete="off" aria-label="起始金額" value="'
     +setup.amount+'" style="margin:6px 0 14px">'
     +'<button type="button" class="btn block" id="wallet-setup-start">用這個金額開始</button>'
-    +'<p class="muted" style="margin-bottom:0">劇情裡的收入與花費會記進這個錢包的收支紀錄；錢不夠的選項會被擋下。</p></div>';
+    +'<p class="muted" style="margin-bottom:0">只能填整數，上限 100,000,000。劇情裡的收入與花費會記進這個錢包的收支紀錄；錢不夠的選項會被擋下。</p></div>';
   var input=$("#wallet-setup-amount",body);
   input.addEventListener("input", function(){ setup.dirty=true; });
   $("#wallet-setup-cancel",body).addEventListener("click", function(){
@@ -13301,10 +13359,9 @@ function renderWalletSetup(body){
     RENDERERS.mainline();
   });
   $("#wallet-setup-start",body).addEventListener("click", function(){
-    var amount=parseMoneyAmount(input.value);
-    if(amount===undefined||amount<0||amount>100000000){
-      toast("起始金額要填 0 到 100,000,000 之間的數字"); return;
-    }
+    var checked=validateStartingAmount(input.value);
+    if(!checked.ok){ toast(checked.msg); input.focus(); return; }
+    var amount=checked.amount;
     var confirmed={amount:amount,currency:setup.currency,moneyVar:setup.moneyVar,
       reason:setup.reason,hash:setup.hash};
     var key=setup.key;
@@ -17426,8 +17483,26 @@ function addWorldBook(parsed, autoMount){
   var mounted=false;
   if(!worldBookById(S.globalWorldBookId)){ S.globalWorldBookId=book.id; mounted=true; }
   else if(autoMount&&S.worldBooks.length===1){ S.globalWorldBookId=book.id; mounted=true; }
-  save();
-  return { book:book, mounted:mounted };
+  var saved=save();
+  return { book:book, mounted:mounted, saved:saved };
+}
+function worldBookImportStats(parsed, raw){
+  var chars=0;
+  (parsed.entries||[]).forEach(function(e){
+    chars+=(e.content||"").length+(e.title||"").length+((e.keys||[]).join("")).length;
+  });
+  var usedBytes=0;
+  try{
+    for(var i=0;i<window.localStorage.length;i++){
+      var k=window.localStorage.key(i);
+      usedBytes+=(k.length+(window.localStorage.getItem(k)||"").length)*2;
+    }
+  }catch(e){}
+  var rawBytes=String(raw||"").length*2;
+  return { entries:(parsed.entries||[]).length, chars:chars,
+    rawKB:Math.max(1,Math.round(rawBytes/1024)),
+    usedKB:Math.round(usedBytes/1024),
+    projectedKB:Math.round((usedBytes+rawBytes)/1024) };
 }
 function importWorldBookText(raw, filename){
   var data=null;
@@ -17435,13 +17510,34 @@ function importWorldBookText(raw, filename){
   var parsed=data?parseWorldBookData(data, String(filename||"").replace(/\.json$/i,"")):null;
   if(!parsed){
     wbMsg={ok:false, text:"世界書導入失敗：找不到 entries 條目。支援酒館/SillyTavern world info 格式（entries 裡每條有 key、content、constant、disable、position、depth、order），條目是物件或陣列都可以。"};
-  }else{
+    rerenderWorldBook();
+    return;
+  }
+  function doImport(){
+    var prevGlobalId=S.globalWorldBookId;
     var r=addWorldBook(parsed, true);
+    if(r.saved===false){
+      S.worldBooks=S.worldBooks.filter(function(b){ return b.id!==r.book.id; });
+      S.globalWorldBookId=prevGlobalId;
+      wbMsg={ok:false, text:"世界書導入失敗：手機本機儲存空間不足，這本書存不進去。先刪掉用不到的世界書或存檔快照，再導入一次。"};
+      rerenderWorldBook();
+      return;
+    }
     wbMsg={ok:true, text:"已導入世界書《"+r.book.name+"》（"+r.book.entries.length+" 條，插入位置／深度／順序照原設定帶入）"
       +(r.mounted?"，已自動掛為全域世界書。":"。可在下方設為全域，或在主線幫每個劇本各自綁定。")};
     toast("世界書《"+r.book.name+"》已導入");
+    rerenderWorldBook();
   }
-  rerenderWorldBook();
+  var st=worldBookImportStats(parsed, raw);
+  if(st.entries>200||st.chars>100000||st.rawKB>512){
+    askConfirm("這本世界書有點大",
+      "《"+parsed.name+"》共 "+st.entries+" 條、約 "+st.chars.toLocaleString()
+      +" 字，檔案約 "+st.rawKB+" KB。導入後本機儲存約從 "+st.usedKB+" KB 變成 "
+      +st.projectedKB+" KB；常駐條目越多，每回合送給 API 的內容也越多、越耗額度。確定要導入嗎？",
+      "仍要導入", doImport);
+    return;
+  }
+  doImport();
 }
 function collectWbEntryDraft(body){
   if(!wbEntryDraft) return;
@@ -18765,13 +18861,19 @@ RENDERERS.saves=function(){
         +'<button type="button" class="btn" id="save-snapshot">存成快照</button>'
       :'<p class="muted" style="margin:0">尚未開始任何劇本。</p>')
     +'</div>'
-    +'<div class="sec-title">存檔快照</div>'+slotsHTML
+    +'<div class="sec-title">存檔快照（'+S.saves.length+' / 20）</div>'
+    +(S.saves.length>=20?'<p class="muted">快照已達上限 20 個，要存新的先刪掉舊的。</p>':"")
+    +slotsHTML
     +'<div class="sec-title">整機備份</div>'
     +'<p class="muted">把進度、訊息（含聊天圖片、轉帳紀錄與表情包收藏）、通訊錄新角色、每個角色的好感度與查手機內容、攻略對象標記、你換的 NPC 頭像、聊天背景與查手機門檻、微信朋友圈、群聊與個人資訊、微博帖子（含轉發）、熱搜與私信（含粉絲私信與封鎖名單）、故事寶盒、導入的劇本、世界書、角色卡、天氣（劇本與即時地點）、劇情時間、行事曆、各劇本錢包、小助手紙條、角色主動訊息設定、遊戲大廳小遊戲進度、桌面排版與資料夾、字體和設定匯出成一個 JSON，換手機或清瀏覽器前先備份。API Key 不會包含在備份裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="backup-export">'+icon("download",17)+'匯出備份</button>'
     +'<label class="btn soft" style="cursor:pointer">導入備份<input type="file" id="backup-file" accept=".json,application/json" style="display:none"></label></div>';
   var snap=$("#save-snapshot",body);
   if(snap) snap.addEventListener("click", function(){
+    if(S.saves.length>=20){
+      toast("存檔快照已達上限 20 個，先刪掉舊的快照再存新的");
+      return;
+    }
     var snapCopy=JSON.parse(JSON.stringify(p)); snapCopy.ts=Date.now();
     if(S.wallets&&S.wallets[p.scriptKey])
       snapCopy.wallet=JSON.parse(JSON.stringify(S.wallets[p.scriptKey]));
@@ -18938,7 +19040,7 @@ RENDERERS.saves=function(){
 };
 
 /* ---------- 設定 (incl. own API) ---------- */
-var apiTestMsg=null, apiModelsBusy=false;
+var apiTestMsg=null, apiModelsBusy=false, apiTestBusy=false;
 /* ---------- 開發者狀態面板 ----------
    The in-phone "server dashboard": a read-only observer over the
    existing state. It never writes game data (clearing the in-memory
@@ -19267,7 +19369,7 @@ RENDERERS.settings=function(){
     +'<p class="muted" style="margin:0 0 10px">自由文遊、整段玩法劇本的敘事、「讓 AI 把念頭養大」等故事生成。</p>'
     +'<label class="muted" for="api-use-chat">聊天社交使用</label>'
     +'<select class="wb-select" id="api-use-chat" aria-label="聊天社交使用的 API 配置" style="margin:6px 0 4px">'+apiUseOptions("chat")+'</select>'
-    +'<p class="muted" style="margin:0 0 14px">通訊與微信聊天、群聊、朋友圈與微博互動、查手機內容、角色主動訊息。</p>'
+    +'<p class="muted" style="margin:0 0 14px">通訊與微信聊天、群聊、微博私信回覆、查手機內容、角色主動訊息。（朋友圈與微博貼文的按讚留言是本機生成，不花 API。）</p>'
     +'<b>編輯配置</b>'
     +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">點下面分頁切換要編輯的那組；實際用哪組由上面的用途指派決定。</p>'
     +'<div class="tabs" style="margin-bottom:6px">'+profileTabs
@@ -19281,7 +19383,7 @@ RENDERERS.settings=function(){
     +'<label class="muted" for="api-model">模型名稱</label>'
     +'<div class="row" style="align-items:stretch;margin:6px 0 8px">'
     +'<input type="text" id="api-model" placeholder="填中轉站提供的模型名，或拉清單選" value="'+esc(cur.model||"")+'" autocomplete="off" style="flex:1;min-width:0">'
-    +'<button type="button" class="btn soft" id="api-models-fetch" style="flex:0 0 auto"'+(apiModelsBusy?" disabled":"")+'>'
+    +'<button type="button" class="btn soft" id="api-models-fetch" style="flex:0 0 auto"'+((apiModelsBusy||apiTestBusy)?" disabled":"")+'>'
     +(apiModelsBusy?"拉取中……":(cur.models&&cur.models.length?"重新取得模型清單":"取得模型清單"))+'</button></div>'
     +(cur.models&&cur.models.length
       ? '<select class="wb-select" id="api-model-select" aria-label="從清單選擇模型" style="margin-bottom:8px">'
@@ -19298,7 +19400,7 @@ RENDERERS.settings=function(){
         +'，下次打開不用重拉；也可以隨時按上面重新取得。上面欄位仍可手動打字。</p>'
       : '<p class="muted" style="margin:0 0 12px">填好位址和 Key 後按「取得模型清單」，就能從下拉選單選模型，不用手打；拉不到也可以直接在上面打字。</p>')
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="api-save">儲存這組設定</button>'
-    +'<button type="button" class="btn soft" id="api-test">測試連接</button>'
+    +'<button type="button" class="btn soft" id="api-test"'+((apiModelsBusy||apiTestBusy)?" disabled":"")+'>'+(apiTestBusy?"測試中……":"測試連接")+'</button>'
     +'<button type="button" class="btn danger" id="api-delete">刪除這組</button></div>'
     +(apiTestMsg?'<div class="'+(apiTestMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap">'+esc(apiTestMsg.text)+'</div>':"")
     +'<p class="muted" style="margin-bottom:0">目前指派：主線敘事用「'+esc(storyApi.name||"未命名")+'」'
@@ -19366,7 +19468,7 @@ RENDERERS.settings=function(){
     +'<button type="button" class="btn soft" data-open-app="devstatus">'+icon("activity",17)+'開啟開發者狀態</button></div>'
 
     +'<div class="sec-title">危險區</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0">清除這台手機上的所有進度、訊息、故事寶盒、導入劇本、世界書、角色卡與 API 設定，回到剛開機的樣子。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0">清除這台手機上的所有進度、訊息（含聊天圖片與自訂表情包）、聊天背景、自訂字體、故事寶盒、導入劇本、世界書、角色卡與 API 設定，回到剛開機的樣子。</p>'
     +'<button type="button" class="btn danger" id="set-reset">清除全部資料</button></div>'
     +'<p class="muted" style="text-align:center;margin-top:18px">Kitsukiss · 單檔離線版</p>';
 
@@ -19464,13 +19566,18 @@ RENDERERS.settings=function(){
     return [];
   }
   function fetchModelList(cfg, profileId){
+    var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ ctrl.abort(); },25000):null;
+    function clearTimer(){ if(timer){ clearTimeout(timer); timer=null; } }
     return fetch(cfg.base.replace(/\/+$/,"")+"/models",
-      {headers:{"Authorization":"Bearer "+cfg.key}})
+      {headers:{"Authorization":"Bearer "+cfg.key},
+       signal:ctrl?ctrl.signal:undefined})
       .then(function(res){
         if(!res.ok) throw new Error("HTTP "+res.status);
         return res.json().catch(function(){ return {}; });
       })
       .then(function(data){
+        clearTimer();
         var models=parseModelList(data);
         if(!models.length) throw new Error("回傳裡沒有模型清單");
         S.apiProfiles.forEach(function(pr){
@@ -19481,6 +19588,9 @@ RENDERERS.settings=function(){
         devLog("API","取得模型清單成功 · "+models.length+" 個模型");
         return models;
       }).catch(function(err){
+        clearTimer();
+        if(err&&err.name==="AbortError")
+          err=new Error("逾時：25 秒內沒有回應，伺服器可能太慢或連不上，請稍後再試");
         devApiResult(false,"模型清單拉取失敗："+((err&&err.message)||"網路錯誤"));
         devLog("錯誤","模型清單拉取失敗："+((err&&err.message)||"網路錯誤"));
         throw err;
@@ -19495,6 +19605,7 @@ RENDERERS.settings=function(){
     RENDERERS.settings();
   });
   $("#api-models-fetch",body).addEventListener("click", function(){
+    if(apiModelsBusy||apiTestBusy) return;
     var cfg=saveCurrentProfile();
     if(!cfg.base||!cfg.key){
       apiTestMsg={ok:false, text:"先填好這組的 API 位址和 Key，再按「取得模型清單」。模型名稱可以先空著，拉到清單再選。"}; RENDERERS.settings(); return;
@@ -19515,13 +19626,16 @@ RENDERERS.settings=function(){
     });
   });
   $("#api-test",body).addEventListener("click", function(){
+    if(apiModelsBusy||apiTestBusy) return;
     var cfg=saveCurrentProfile();
     if(!cfg.base||!cfg.key||!cfg.model){
       apiTestMsg={ok:false, text:"請先把這組的 API 位址、Key、模型名稱都填好再測試。"}; RENDERERS.settings(); return;
     }
-    apiTestMsg={ok:true, text:"測試連接中……"}; RENDERERS.settings();
+    apiTestBusy=true;
+    apiTestMsg={ok:true, text:"測試連接中……（最多等 25 秒）"}; RENDERERS.settings();
     fetchModelList(cfg, S.activeApiId)
       .then(function(models){
+        apiTestBusy=false;
         if(models.indexOf(cfg.model)<0){
           apiTestMsg={ok:false, text:"連接通了，但模型「"+cfg.model+"」不在這組 API 的模型清單裡（清單共 "+models.length+" 個，已保存），這樣是不能用的。請從上面下拉選單選一個清單裡的模型，或檢查模型名稱有沒有打錯，再重新測試。"};
           if(currentApp==="settings") RENDERERS.settings();
@@ -19531,6 +19645,7 @@ RENDERERS.settings=function(){
         if(currentApp==="settings") RENDERERS.settings();
       })
       .catch(function(err){
+        apiTestBusy=false;
         apiTestMsg={ok:false, text:"連接失敗（"+(err&&err.message?err.message:"網路錯誤")+"）。常見原因：位址或 Key 填錯、服務不支援瀏覽器跨域（CORS）、或該服務沒有 /models 端點。可以確認一下中轉站的 API 域名是否正確並修改上面的位址。設定已儲存；若實際呼叫也失敗，被指派到的那邊會自動退回本機敘事／本機回覆，不會壞掉。"};
         if(currentApp==="settings") RENDERERS.settings();
       });
@@ -19611,9 +19726,19 @@ RENDERERS.settings=function(){
   $("#set-reset",body).addEventListener("click", function(e){
     if(!resetArmed){ resetArmed=true; e.target.textContent="確定要清除全部資料？再點一次"; return; }
     try{ window.localStorage.removeItem(LS_KEY); }catch(err){}
+    try{ window.localStorage.removeItem(LS_KEY+"-corrupt-backup"); }catch(err){}
     cancelFontPreview(); clearCustomFontRuntime(); idbDeleteCustomFont();
     cancelLatinFontPreview(); clearCustomLatinFontRuntime(); idbDeleteCustomFont(null, FONT_LATIN_KEY);
     idbClearChatBgImages();
+    /* 聊天圖片／自訂表情包／聊天背景共用 chatbg 庫、自訂字體在
+       fonts 庫：清 store 之外再整庫刪除，確保不留殘檔（連線還
+       開著時刪除會排隊等連線關閉後完成）。 */
+    try{
+      if(window.indexedDB){
+        window.indexedDB.deleteDatabase(CHATBG_DB_NAME);
+        window.indexedDB.deleteDatabase(FONT_DB_NAME);
+      }
+    }catch(err){}
     S=defaultState(); S.apiProfiles=defaultApiProfiles(); S.activeApiId=S.apiProfiles[0].id; normalizeApiUse(); normalizeThemeState(); normalizeExtraState(); save(); applyTheme();
     openContactId=null; mainlineView="list"; editingIndex=null; createMsg=null;
     wechatView="chats"; wechatChatId=null; momentCommentId=null; wxSearch="";
