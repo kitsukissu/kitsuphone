@@ -2002,7 +2002,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.14-bugfix-pack";
+var APP_BUILD = "2026.12.14-sync-state";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -2127,6 +2127,7 @@ function defaultState(){
     bgm:{enabled:false, volume:0.5, mode:"daily-piano"},
     showThink:true, thinkOpen:false,
     assocMemory:true,
+ syncState:true, storyStates:{},
     wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
     homeLayout:null,
     retroTheme:"", retroColors:{window:{},terminal:{},pink:{}}, uiTheme:"",
@@ -2541,6 +2542,23 @@ function normalizeExtraState(){
   S.thinkOpen=!!S.thinkOpen;
   /* 聯想記憶 default on; old saves/backups without the flag stay on */
   S.assocMemory=S.assocMemory!==false;
+S.syncState=S.syncState!==false;
+if(!S.storyStates||typeof S.storyStates!=="object"||Array.isArray(S.storyStates)) S.storyStates={};
+Object.keys(S.storyStates).slice(100).forEach(function(k){ delete S.storyStates[k];});
+Object.keys(S.storyStates).forEach(function(k){
+var v=S.storyStates[k];
+if(!/^(free|builtin:[A-Za-z0-9_-]+|imported:\d+)$/.test(k)||!v||typeof v!=="object"||Array.isArray(v)){ delete S.storyStates[k]; return;}
+function ssList(a,max,len){ return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x.trim();}).map(function(x){return x.trim().slice(0,len);}).slice(0,max):[];}
+var rel={}, rawRel=(v.relations&&typeof v.relations==="object"&&!Array.isArray(v.relations))?v.relations:{};
+Object.keys(rawRel).slice(0,30).forEach(function(n){ if(cleanStr(rawRel[n],120).trim()) rel[n.slice(0,40)]=cleanStr(rawRel[n],120).trim();});
+var man={}, rawMan=(v.manual&&typeof v.manual==="object"&&!Array.isArray(v.manual))?v.manual:{};
+["scene","time","present","relations","player","items","open"].forEach(function(f){ if(rawMan[f]) man[f]=true;});
+S.storyStates[k]={ title:cleanStr(v.title,80), scene:cleanStr(v.scene,160), time:cleanStr(v.time,80),
+present:ssList(v.present,12,40), relations:rel, player:cleanStr(v.player,240),
+items:ssList(v.items,30,60), open:ssList(v.open,12,160), recent:ssList(v.recent,6,180),
+manual:man, round:(typeof v.round==="number"&&isFinite(v.round))?Math.max(0,Math.round(v.round)):0,
+updated:(typeof v.updated==="number"&&isFinite(v.updated))?v.updated:0};
+});
   if(!S.memory||typeof S.memory!=="object"||Array.isArray(S.memory))
     S.memory={scripts:{},notes:[]};
   if(!S.memory.scripts||typeof S.memory.scripts!=="object"||Array.isArray(S.memory.scripts))
@@ -7259,6 +7277,7 @@ if(sc.kind==="prompt"){ startPromptScript(key, sc); return;}
 var vars={}; Object.keys(sc.variables||{}).forEach(function(k){ vars[k]=sc.variables[k];});
 if(setup.moneyVar) vars[setup.moneyVar]=S.wallets[key].balance;
 var first=sc.nodes[sc.start]||{};
+resetStoryState(key,sc.title);
 S.progress={scriptKey:key, title:sc.title, node:sc.start, vars:vars, round:1,
 place:first.place||"", ended:!!first.ending,
 log:[{text:first.text||"", choice:""}]};
@@ -7315,6 +7334,7 @@ if(speakerContact&&choice.text.indexOf(speakerContact.name)<0&&
    (next.text||"").indexOf(speakerContact.name)<0) bumpAffection(speakerContact,2);
 if(typeof scanStoryClockText==="function")
   scanStoryClockText(next.text||"",p.scriptKey,p.scriptKey+":"+p.node);
+syncStateAfterTurn(p.scriptKey,choice.text,next.text,found.script);
 rememberEvent(p.scriptKey, p.title, next.text, choice.text, p.vars);
 RENDERERS.mainline(); refreshProgressWidget();
 runActions((choice.actions||[]).concat(next.actions||[]),
@@ -7419,7 +7439,7 @@ callChatAPI([
 +"\n\n"+sceneHead
 +(nodeChoiceTexts.length?"\n\n【劇本原本給的選項（參考）】\n"
 +nodeChoiceTexts.map(function(t){ return "▸ "+t; }).join("\n"):"")
-+"\n\n【玩家自由行動】"+action+"\n請往下敘事，並給出新的下一步選項。"}
++(syncStatePrompt(key,sc)?"\n\n"+syncStatePrompt(key,sc):"")+"\n\n【玩家自由行動】"+action+"\n請往下敘事，並給出新的下一步選項。"}
 ], {withThink:true, use:"story"}).then(function(content){
 if(seq!==nodeTurnSeq||!S.progress||S.progress.scriptKey!==key) return;
 var parsed=parsePromptReply(content, sc, key);
@@ -7429,6 +7449,7 @@ var entry={text:parsed.text, choice:action, ai:true};
 if(parsed.think) entry.think=parsed.think;
 pp.log.push(entry);
 if(pp.log.length>60) pp.log=pp.log.slice(-60);
+syncStateAfterTurn(key,action,parsed.text,sc);
 nodeBusy=false; save();
 bumpAffectionByTexts([{text:action, amount:3},{text:parsed.text, amount:1}]);
 rememberEvent(key, pp.title, parsed.text, action, pp.vars);
@@ -7840,7 +7861,7 @@ weiboPushed:(S.weibo&&S.weibo.pushed)||[],
 weiboDms:(S.weibo&&S.weibo.dms)||{},
 weiboNotifs:(S.weibo&&S.weibo.notifs)||null,
 weiboNotifSeen:(S.weibo&&S.weibo.notifSeen)||{},
-calendarEvents:S.calendarEvents, weather:S.weather, storyClock:S.storyClock,
+calendarEvents:S.calendarEvents, weather:S.weather, storyClock:S.storyClock, storyStates:S.storyStates,
 wallets:S.wallets, activeWalletKey:S.activeWalletKey, dmNotes:S.dmNotes
 });
 }
@@ -7860,6 +7881,7 @@ S.weibo.dms=s.weiboDms||{}; S.weibo.notifs=s.weiboNotifs||null;
 S.weibo.notifSeen=s.weiboNotifSeen||{};
 S.calendarEvents=s.calendarEvents||[]; S.weather=s.weather||null;
 S.storyClock=s.storyClock||{scriptKey:"",date:"",part:"",place:"",placeGeo:null};
+S.storyStates=s.storyStates||{};
 S.wallets=s.wallets||{}; S.activeWalletKey=s.activeWalletKey||"";
 var curDmAlways={free:dmAlways("free").slice(),scripts:{}};
 Object.keys((S.dmNotes&&S.dmNotes.scripts)||{}).forEach(function(k){
@@ -7913,6 +7935,187 @@ restoreRerollSnapshot(info.snapshot);
 freeNotice="";
 refreshAfterReroll();
 generateFreeTurn(info.action,{reroll:true, discardedText:discardedText, discardedState:discardedState});
+}
+
+
+/* ----- 同步狀態表 (anti-OOC state sheet) -----
+One structured sheet per script (plus 自由文遊): scene / story
+time / who is present / relations+affection / player status /
+items / unresolved threads / recent key changes. Re-injected
+near the end of every mainline turn (highest priority, must not
+contradict), updated locally after each turn and from the
+model's hidden marker — no extra API call. Manual
+edits in 故事寶盒 lock that field against auto-overwrite. */
+function syncStateEnabled(){ return S.syncState!==false;}
+function storyStateBox(){
+if(!S.storyStates||typeof S.storyStates!=="object"||Array.isArray(S.storyStates)) S.storyStates={};
+return S.storyStates;
+}
+function blankStoryState(title){
+return {title:title||"",scene:"",time:"",present:[],relations:{},player:"",
+items:[],open:[],recent:[],manual:{},round:0,updated:0};
+}
+function ensureStoryState(key,title){
+var box=storyStateBox();
+if(!box[key]||typeof box[key]!=="object") box[key]=blankStoryState(title);
+var st=box[key];
+if(title) st.title=title;
+if(!Array.isArray(st.present)) st.present=[];
+if(!st.relations||typeof st.relations!=="object") st.relations={};
+if(!Array.isArray(st.items)) st.items=[];
+if(!Array.isArray(st.open)) st.open=[];
+if(!Array.isArray(st.recent)) st.recent=[];
+if(!st.manual||typeof st.manual!=="object") st.manual={};
+return st;
+}
+function resetStoryState(key,title){
+storyStateBox()[key]=blankStoryState(title);
+return storyStateBox()[key];
+}
+function ssPush(list,val,max){
+val=String(val||"").trim(); if(!val) return;
+if(list.indexOf(val)>=0) return;
+list.push(val);
+while(list.length>max) list.shift();
+}
+function ssSet(st,field,val,force){
+val=String(val||"").trim(); if(!val) return;
+if(st.manual[field]&&!force) return;
+st[field]=val;
+}
+function ssClockText(key){
+if(typeof storyClock!=="function") return "";
+var c=storyClock();
+if(!c||c.scriptKey!==key||(!c.date&&!c.part&&!c.place)) return "";
+var parts=[];
+if(c.date) parts.push(typeof storyDateLabel==="function"?storyDateLabel(c.date):c.date);
+if(c.part&&typeof STORY_PARTS!=="undefined") parts.push(STORY_PARTS[c.part]||"");
+if(c.place) parts.push(c.place);
+return parts.filter(Boolean).join(" ");
+}
+function ssRelevantNames(key,sc,st){
+var names=[];
+function add(n){ n=String(n||"").trim(); if(n&&names.indexOf(n)<0&&names.length<10) names.push(n);}
+(st.present||[]).forEach(add);
+((sc&&sc.characters)||[]).forEach(add);
+Object.keys(st.relations||{}).forEach(add);
+return names;
+}
+function syncStatePrompt(key,sc){
+if(!syncStateEnabled()||!key) return "";
+var st=ensureStoryState(key,sc?sc.title:(key==="free"?"自由文遊":""));
+/* refresh derived fields before every injection (re-read) */
+var clock=ssClockText(key);
+if(clock) ssSet(st,"time",clock);
+if(key==="free"&&S.free&&S.free.place) ssSet(st,"scene",S.free.place);
+if(S.progress&&S.progress.scriptKey===key&&S.progress.place)
+ssSet(st,"scene",S.progress.place);
+var lines=[];
+if(st.scene) lines.push("當前場景："+st.scene);
+if(st.time) lines.push("劇情時間："+st.time);
+if(st.present.length) lines.push("在場人物："+st.present.join("、"));
+var rels=ssRelevantNames(key,sc,st).map(function(n){
+var c=typeof contactByName==="function"?contactByName(n):null;
+var bits=[];
+if(st.relations[n]) bits.push(st.relations[n]);
+if(c&&typeof affectionOf==="function"&&!(typeof isAssistantContact==="function"&&isAssistantContact(c)))
+bits.push("好感 "+affectionOf(c)+"/100"+((S.romanceMarks&&c&&S.romanceMarks[c.id])?"，攻略對象":""));
+return bits.length?n+"（"+bits.join("，")+"）":"";
+}).filter(Boolean);
+if(rels.length) lines.push("關係狀態："+rels.join("；"));
+var playerBits=[];
+if(st.player) playerBits.push(st.player);
+if(key==="free"&&S.free) playerBits.push("自由文遊好感 "+S.free.affinity);
+try{
+var w=typeof ensureWallet==="function"?ensureWallet(key,sc):null;
+if(w) playerBits.push("錢包 "+formatMoney(w.balance,w.currency));
+}catch(e){}
+if(S.progress&&S.progress.scriptKey===key&&S.progress.vars){
+var vk=Object.keys(S.progress.vars).slice(0,8);
+if(vk.length) playerBits.push(vk.map(function(k){return k+"="+S.progress.vars[k];}).join("、"));
+}
+if(playerBits.length) lines.push("玩家身分/狀態："+playerBits.join("；"));
+if(st.items.length) lines.push("持有物品："+st.items.join("、"));
+if(st.open.length) lines.push("未解事件："+st.open.join("；"));
+if(st.recent.length) lines.push("最近關鍵變化："+st.recent.slice(-4).join("；"));
+if(!lines.length) return "";
+return "【同步狀態表（最高優先，防 OOC）】以下是目前劇情的確定狀態，本回合敘事不得與它矛盾：人物不能無故瞬移或換性格，時間地點不能無過渡跳躍，已取得的物品與關係不能當作不存在；若劇情自然推進改變了狀態，在敘事中寫出變化即可。\n"
++lines.join("\n");
+}
+function syncStateMarkerHelp(){
+return "若本回合狀態有變化（換場景/時間、在場人物增減、關係變化、玩家狀態、取得或失去物品、新未解事件或事件解決），在敘事最後另起一行寫隱藏標記【狀態：場景=…|時間=…|在場=甲、乙|關係=甲:描述|玩家=…|物品=…|未解=…】，只寫有變化的欄位，沒有變化就不用寫；標記不要出現在敘事正文裡。";
+}
+function applySyncStateMarker(key,body){
+if(!key||!body) return;
+var st=ensureStoryState(key);
+String(body).split("|").forEach(function(part){
+var m=part.match(/^\s*([^=：:]+)\s*[=：:]\s*([\s\S]+)$/);
+if(!m) return;
+var f=m[1].trim(), v=m[2].trim();
+if(!v) return;
+if(f==="場景"||f==="地點") ssSet(st,"scene",v.slice(0,160),true);
+else if(f==="時間"||f==="劇情時間") ssSet(st,"time",v.slice(0,80),true);
+else if(f==="在場"||f==="在場人物"){
+if(!st.manual.present)
+st.present=v.split(/[、,，\/]/).map(function(x){return x.trim().slice(0,40);}).filter(Boolean).slice(0,12);
+}
+else if(f==="關係"){
+v.split(/[；;]/).forEach(function(r){
+var rm=r.match(/^\s*([^:：]+)[:：]\s*(.+)$/);
+if(rm&&!st.manual.relations) st.relations[rm[1].trim().slice(0,40)]=rm[2].trim().slice(0,120);
+});
+}
+else if(f==="玩家"||f==="玩家狀態"||f==="身分") ssSet(st,"player",v.slice(0,240),true);
+else if(f==="物品"||f==="持有物品"){
+if(!st.manual.items)
+v.split(/[、,，]/).forEach(function(x){
+x=x.trim();
+if(/^-/.test(x)){ var nm=x.slice(1).trim();
+st.items=st.items.filter(function(i){return i!==nm;});}
+else ssPush(st.items,x.slice(0,60),30);
+});
+}
+else if(f==="未解"||f==="未解事件"){
+if(!st.manual.open)
+v.split(/[；;]/).forEach(function(x){
+x=x.trim();
+if(/^-/.test(x)){ var nm=x.slice(1).trim();
+st.open=st.open.filter(function(i){return i.indexOf(nm)<0;});}
+else ssPush(st.open,x.slice(0,160),12);
+});
+}
+});
+st.updated=Date.now();
+}
+function syncStateAfterTurn(key,action,text,sc){
+if(!key) return;
+var st=ensureStoryState(key,sc?sc.title:(key==="free"?"自由文遊":""));
+var clock=ssClockText(key);
+if(clock) ssSet(st,"time",clock);
+if(key==="free"&&S.free&&S.free.place) ssSet(st,"scene",S.free.place);
+if(S.progress&&S.progress.scriptKey===key){
+if(S.progress.place) ssSet(st,"scene",S.progress.place);
+st.round=S.progress.round||st.round;
+}
+if(key==="free"&&S.free) st.round=S.free.turn||st.round;
+var scan=String(action||"")+" "+String(text||"");
+if(!st.manual.present&&typeof allContacts==="function"){
+var mentioned=allContacts().filter(function(c){
+return c.name&&c.name.length>=2&&scan.indexOf(c.name)>=0
+&&!(typeof isAssistantContact==="function"&&isAssistantContact(c));
+}).map(function(c){return c.name;});
+if(mentioned.length) st.present=mentioned.slice(0,12);
+}
+if(!st.manual.items){
+var im=String(text||"").match(/(?:獲得|拿到|收下|撿到|得到)了?\s*[「『]?([^，。、！？\n」』]{2,20})/g);
+if(im) im.slice(0,3).forEach(function(x){
+var nm=x.replace(/^(?:獲得|拿到|收下|撿到|得到)了?\s*[「『]?/,"").trim();
+if(nm&&!/^(了|一個|一張|一封)/.test(nm)) ssPush(st.items,nm,30);
+});
+}
+var snippet=String(text||"").replace(/\s+/g," ").trim();
+if(snippet) ssPush(st.recent,snippet.slice(0,110)+(snippet.length>110?"…":""),6);
+st.updated=Date.now();
 }
 
 /* ----- prompt （文遊指令） scripts ----- */
@@ -7977,6 +8180,9 @@ var dm=when.match(/(\d{4})\s*[-年]\s*(\d{1,2})\s*[-月]\s*(\d{1,2})/);
 var date=dm?dm[1]+"-"+pad2(Number(dm[2]))+"-"+pad2(Number(dm[3])):"";
 if(typeof updateStoryClock==="function")
   updateStoryClock({date:date,part:parseStoryPart(when),place:(place||"").trim()},key,true);
+});
+grab(/【狀態[:：]\s*([^】]+)】/g, function(body){
+if(typeof applySyncStateMarker==="function") applySyncStateMarker(key,body);
 });
 grab(/【新角色[:：]\s*([^】]+)】/g, function(name){ ensureContact(name, sc.title); });
 grab(/【熱搜[:：]\s*([^】]+)】/g, function(topic){ pushHotTopic(topic,"熱",""); });
@@ -8051,6 +8257,7 @@ if(calCtx) parts.push(calCtx);
 parts.push(walletContextLine(scriptKey,sc));
 parts.push("用繁體中文敘事，每回合 250-450 字，有描寫、有對話、有氛圍，不要替玩家做決定。");
 parts.push("敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
+parts.push(syncStateEnabled()?syncStateMarkerHelp():"");
 parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；角色在微博私信玩家（比較私下、不公開的話）寫【微博私信：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。");
 return parts.join("\n\n");
 }
@@ -8074,6 +8281,7 @@ if(r.think) entry.think=r.think;
 return entry;
 }
 function startPromptScript(key, sc){
+resetStoryState(key,sc.title);
 S.progress={scriptKey:key, title:sc.title, kind:"prompt", node:"", vars:{}, round:1,
 place:"", ended:false, log:[], choices:[]};
 promptNotice=""; promptReroll=null; takeDmNotes(key);
@@ -8090,6 +8298,7 @@ function applyOpening(r){
 if(r.local&&typeof scanStoryClockText==="function") scanStoryClockText(r.text,key);
 S.progress.log.push(storyLogEntry(r));
 S.progress.choices=r.choices;
+syncStateAfterTurn(key,"",r.text,sc);
 promptReroll={scriptKey:key, action:null, opening:true, snapshot:snapshot};
 promptBusy=false; save();
 rememberEvent(key, sc.title, r.text, "", {});
@@ -8110,7 +8319,7 @@ var openMemory=[wbSegOpen.before_memory,assocOpen,wbSegOpen.after_memory,
 wbDepthText(wbSegOpen)].filter(Boolean).join("\n\n");
 callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""), wbSegOpen)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
-{role:"user", content:(openMemory?openMemory+"\n\n":"")+"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
+{role:"user", content:(openMemory?openMemory+"\n\n":"")+(syncStatePrompt(key,sc)?syncStatePrompt(key,sc)+"\n\n":"")+"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
 ], {withThink:true, use:"story"}).then(function(content){
 applyOpening(parsePromptReply(content, sc, key));
 }).catch(function(err){
@@ -8163,6 +8372,7 @@ p.log.push(storyLogEntry(r));
 p.choices=r.choices;
 bumpAffectionByTexts([{text:action, amount:3},{text:r.text, amount:1}]);
 if(p.log.length>80) p.log=p.log.slice(-80);
+syncStateAfterTurn(p.scriptKey,action,r.text,sc);
 promptReroll={scriptKey:p.scriptKey, action:action, opening:false, snapshot:snapshot};
 promptBusy=false; save();
 rememberEvent(p.scriptKey, p.title, r.text, action, {"回合":p.round});
@@ -8200,7 +8410,7 @@ callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, p.scriptKey, action+" "+recent, wbSegTurn)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
 {role:"user", content:(turnMemory?turnMemory+"\n\n":"")+"【最近劇情】\n"
 +wbInsertDepthLines(recentLines,wbSegTurn).join("\n")
-+"\n\n【玩家行動】"+action+"\n請往下敘事。"}
++(syncStatePrompt(p.scriptKey,sc)?"\n\n"+syncStatePrompt(p.scriptKey,sc):"")+"\n\n【玩家行動】"+action+"\n請往下敘事。"}
 ], {withThink:true, use:"story"}).then(function(content){
 applyResult(parsePromptReply(content, sc, p.scriptKey));
 }).catch(function(err){
@@ -8933,6 +9143,7 @@ var calCtxFree=calendarContextLine();
 if(calCtxFree) system+="\n\n"+calCtxFree;
 system+="\n\n"+walletContextLine("free",null);
 if(dmHas(dmNotes)) system+="\n\n"+dmPromptLine(dmNotes);
+if(syncStateEnabled()) system+="\n"+syncStateMarkerHelp();
 system+="\n劇情讓天氣改變時，在敘事最後另起一行寫【天氣：雨】；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；劇情明確讓幾個互相認識的角色組微信群把玩家拉進去時寫【群聊：群名|成員1、成員2、成員3|開場白】，成員就寫那幾個人，不要多加。";
 var freeMemory=[wbSegFree.before_memory,digest,wbSegFree.after_memory]
 .filter(Boolean).join("\n\n");
@@ -8940,7 +9151,7 @@ var user=(freeMemory?"\n"+freeMemory+"\n\n":"")
 +"【地點】"+S.free.place+"【好感】"+S.free.affinity+"\n"
 +(recent?"\n【最近劇情】\n"+wbInsertDepthLines(recentLines,wbSegFree).join("\n")+"\n"
 :(wbDepthText(wbSegFree)?"\n"+wbDepthText(wbSegFree)+"\n":""))
-+"【玩家行動】"+action+"\n請往下敘事。";
++(syncStatePrompt("free",null)?syncStatePrompt("free",null)+"\n\n":"")+"【玩家行動】"+action+"\n請往下敘事。";
 var storyApi=apiForUse("story"), t0=Date.now();
 return fetch(apiUrl("/chat/completions","story"), {
 method:"POST",
@@ -9007,6 +9218,7 @@ S.free.log.push(storyLogEntry(result));
 S.free.choices=result.choices;
 bumpAffectionByTexts([{text:action, amount:2},{text:result.text, amount:1}]);
 if(S.free.log.length>80) S.free.log=S.free.log.slice(-80);
+syncStateAfterTurn("free",action,result.text,null);
 freeReroll={action:action, turn:S.free.turn, snapshot:snapshot};
 save();
 devLog("劇情","自由文遊推進 · 第 "+S.free.turn+" 回合"+(viaApi?"（API 敘事）":"（本機敘事）"));
@@ -9107,6 +9319,7 @@ btn.addEventListener("click", function(){ rerollFree();});
 var reset=$("[data-free-reset]",body);
 if(reset) reset.addEventListener("click", function(){
 S.free={turn:0, place:FREE_SCENES[0].place, affinity:10, log:[], choices:[]};
+resetStoryState("free","自由文遊");
 freeNotice=""; freeReroll=null; takeDmNotes("free"); freeWalletSetupPending=true; save(); RENDERERS.free();
 toast("自由文遊已重新開局，先確認錢包起始金額");
 });
@@ -9619,6 +9832,7 @@ var HELP_KB=[
 {keys:["微博私信","私信","@我的","微博訊息","微博消息","私信在哪"],a:"微博私信在「微博」底部「訊息」分頁：上面三格是 @我的、評論、讚（誰 @ 你、評論你、讚你的微博，點進去看清單，看過紅點就消），下面是私信列表。劇本角色會自己來私信你，你也可以在「找人私信」點人、或在微博帖子點他的頭像進主頁按「私信」先開口。回覆私信和通訊一樣走聊天社交 API（會花聊天社交的額度），沒接 API 就用本機回覆、不花額度；粉絲主動來私信本身是本機生成的，不花額度；有未讀時「訊息」分頁和桌面微博圖標都會有紅點。玩明星／偶像／歌手／演員這類公眾人物身分時，粉絲帳號還會自己來私信應援告白（列表會標「粉絲」），可以回覆，也可以忽略（之後在訊息頁「已忽略」區點「找回」就回來）或封鎖，封鎖後就不再來；非明星劇本只有少量路人私信，不會洗版。"},
 {keys:["轉發","轉發微博","粉絲私信","粉絲","封鎖","忽略私信","路人私信"],a:"轉發：每條微博下面第一欄就是轉發和轉發數，點下去可以加一句轉發語（不填也行）再按「轉發」，就會轉到你自己的主頁（底部「我」看得到，原文會嵌在下面），原帖的轉發數也會加一；同一條只能轉一次，再點「已轉發」可以取消轉發。粉絲私信：玩明星／偶像／歌手／演員這類身分時，粉絲會主動私信你應援、告白，私信列表標「粉絲」，粉絲主動私信是本機生成的、不花 API 額度；點進去回覆走聊天社交 API（會花聊天額度，沒接就本機回覆、不花），上方有「忽略」（隱藏不再提醒，之後在訊息頁「已忽略」區點「找回」就回來）和「封鎖」（之後不再來，可解除）。非明星劇本只有少量路人私信，有冷卻和未讀上限，不會洗版。"},
 {keys:["聯想記憶","長期記憶","被想起","記憶浮上來","聊過的事","舊記憶","想起以前"],a:"聯想記憶是故事寶盒的長期記憶：主線敘事和聊天社交（通訊／微信的角色卡聊天、微信群聊、角色主動訊息）組 prompt 前，會依你當前輸入和最近對話裡的人名、地點、事件關鍵字，從故事寶盒挑出相關的舊記憶帶進上下文，聊過的事會自己浮上來；比對在手機本機做，不另外呼叫 API。哪條記憶被想起過、想起幾次、最近一次是什麼時候，在桌面第二頁「故事寶盒」最上面的「最近被想起」和每條記憶下面都看得到。開關在「設定」的「一般」區「聯想記憶」，預設開；關掉後主線改回整包帶入最近記憶，聊天就不帶舊記憶。"},
+{keys:["同步狀態表","狀態表","防ooc","ooc","跳戲","人物瞬移","忘記劇情","狀態同步"],a:"同步狀態表是防 OOC 的：每個劇本一張表（當前場景、劇情時間、在場人物、關係與好感、玩家身分狀態、持有物品、未解事件、最近關鍵變化），主線每回合送出前會重新讀一遍並以最高優先注入，敘事不得與它矛盾，人物比較不會瞬移或換性格。回合後會依劇情自動更新，不另外呼叫 API。在桌面第二頁「故事寶盒」最上面可以查看與手動編輯目前劇本的狀態表，手動改過的欄位會鎖定、不被自動覆寫，也可以清空重建。開關在「設定」的「一般」區「同步狀態表（防 OOC）」，預設開；狀態表會跟著存檔與整機備份走。"},
 {keys:["故事寶盒","記憶宮殿","記憶區","劇情記憶"],a:"故事寶盒在桌面第二頁「故事寶盒」：最上面「最近被想起」顯示聯想記憶最近撈起的舊條目，下面是每個劇本自動記錄的劇情記憶（被想起過的條目會標次數），再下面「我的記憶筆記」可以自己新增筆記。接上 API 後，主線敘事和聊天會依話題把相關舊記憶帶進上下文，開關在「設定」的「一般」區「聯想記憶」。"},
 {keys:["自由文遊"],a:"自由文遊在桌面第二頁「自由文遊」：輸入你想做的事或點選項，故事就往下寫；接了自己的 API 會用你的模型敘事，沒接就用本機敘事。最上面可以選要掛哪本世界書。"},
 {keys:["主線","模擬器","劇本列表"],a:"劇本都在桌面第一頁「主線」：內建劇本和你導入的劇本都在列表裡，點「開始」就能玩，進行中的會顯示回合數。新建或導入劇本點列表最上面的入口。"},
@@ -18271,8 +18485,28 @@ RENDERERS.memory=function(){
       +(hitMeta("n|"+n.id)?'<div class="muted" style="font-size:12px;margin-top:5px">'+esc(hitMeta("n|"+n.id))+'</div>':"")
       +'</div>';
   }).join(""):'<p class="muted">還沒有自己的筆記。把角色設定、世界觀或想記住的約定寫在下面。</p>';
-  body.innerHTML='<p class="muted" style="margin-top:0">劇本進行時，關鍵事件、選擇和重要數值會自動寫進這裡。接上自己的 API 後，聯想記憶會在主線敘事與聊天（通訊／微信／群聊／主動訊息）組 prompt 前，依當前話題的人名、地點與關鍵字，從這裡挑出相關的舊記憶帶進上下文——聊過的事會自己浮上來。比對在手機本機做，不另外呼叫 API；開關在「設定」的「一般」區。</p>'
-    +recallHTML
+  var ssKey=(S.progress&&S.progress.scriptKey)||((S.free&&(S.free.turn>0||S.free.log.length))?"free":(Object.keys(storyStateBox())[0]||"free"));
+var ssFound=ssKey!=="free"&&typeof findScript==="function"?findScript(ssKey):null;
+var ss=ensureStoryState(ssKey,ssKey==="free"?"自由文遊":(ssFound?ssFound.script.title:""));
+function ssField(label,id,val,ph,rows){
+return '<label class="muted" for="'+id+'">'+label+'</label>'
++(rows?'<textarea id="'+id+'" rows="'+rows+'" placeholder="'+ph+'" aria-label="'+label+'" style="margin:5px 0 10px">'+esc(val)+'</textarea>'
+:'<input type="text" id="'+id+'" value="'+esc(val)+'" placeholder="'+ph+'" aria-label="'+label+'" style="margin:5px 0 10px">');
+}
+var ssHTML='<div class="sec-title">同步狀態表（防 OOC）</div><div class="card">'
++'<p class="muted" style="margin-top:0;line-height:1.75">《'+esc(ss.title||ssKey)+'》的狀態表：主線每回合送出前會重新讀這張表，敘事不得與它矛盾。回合後會自動更新（不另外呼叫 API）；你手動改過的欄位會鎖定，不被自動覆寫。開關在「設定」的「一般」區，預設開。</p>'
++ssField("當前場景","ss-scene",ss.scene,"例如：雨夜書店二樓")
++ssField("劇情時間","ss-time",ss.time,"例如：2026年4月8日 早上 長沙")
++ssField("在場人物（、分隔）","ss-present",ss.present.join("、"),"例如：小葵、諾諾")
++ssField("關係狀態（每行 名字:描述）","ss-relations",Object.keys(ss.relations).map(function(n){return n+":"+ss.relations[n];}).join("\n"),"例如：小葵:剛吵完架，還在冷戰",2)
++ssField("玩家身分/狀態","ss-player",ss.player,"例如：轉學生，左手受傷，答應今晚赴約",2)
++ssField("持有物品（、分隔）","ss-items",ss.items.join("、"),"例如：舊鑰匙、丁香拿鐵兌換券")
++ssField("未解事件（每行一件）","ss-open",ss.open.join("\n"),"例如：星塵祭排練還沒定主唱",2)
++(ss.recent.length?'<div class="muted" style="line-height:1.75;margin-bottom:10px">最近關鍵變化：'+esc(ss.recent.slice(-4).join("；"))+'</div>':"")
++'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="ss-save">儲存狀態表</button>'
++'<button type="button" class="btn ghost" id="ss-reset">清空重建</button></div></div>';
+body.innerHTML='<p class="muted" style="margin-top:0">劇本進行時，關鍵事件、選擇和重要數值會自動寫進這裡。接上自己的 API 後，聯想記憶會在主線敘事與聊天（通訊／微信／群聊／主動訊息）組 prompt 前，依當前話題的人名、地點與關鍵字，從這裡挑出相關的舊記憶帶進上下文——聊過的事會自己浮上來。比對在手機本機做，不另外呼叫 API；開關在「設定」的「一般」區。</p>'
+    +recallHTML+ssHTML
     +'<div class="sec-title">劇情記憶</div>'+scriptsHTML
     +'<div class="sec-title">我的記憶筆記</div>'+notesHTML
     +'<div class="card"><h3 style="margin-top:0;font-size:15.5px">新增筆記</h3>'
@@ -18296,7 +18530,31 @@ RENDERERS.memory=function(){
         });
     });
   });
-  $("#note-add",body).addEventListener("click", function(){
+  var ssSave=$("#ss-save",body);
+if(ssSave) ssSave.addEventListener("click", function(){
+function v(id){ var el=$(id,body); return el?el.value.trim():"";}
+ss.scene=v("#ss-scene").slice(0,160);
+ss.time=v("#ss-time").slice(0,80);
+ss.present=v("#ss-present").split(/[、,，\/]/).map(function(x){return x.trim().slice(0,40);}).filter(Boolean).slice(0,12);
+ss.relations={};
+v("#ss-relations").split("\n").forEach(function(line){
+var m=line.match(/^\s*([^:：]+)[:：]\s*(.+)$/);
+if(m) ss.relations[m[1].trim().slice(0,40)]=m[2].trim().slice(0,120);
+});
+ss.player=v("#ss-player").slice(0,240);
+ss.items=v("#ss-items").split(/[、,，]/).map(function(x){return x.trim().slice(0,60);}).filter(Boolean).slice(0,30);
+ss.open=v("#ss-open").split("\n").map(function(x){return x.trim().slice(0,160);}).filter(Boolean).slice(0,12);
+ss.manual={scene:true,time:true,present:true,relations:true,player:true,items:true,open:true};
+ss.updated=Date.now();
+save(); RENDERERS.memory(); toast("狀態表已儲存，下一回合就照這張演");
+});
+var ssReset=$("#ss-reset",body);
+if(ssReset) ssReset.addEventListener("click", function(){
+askConfirm("清空狀態表？","《"+(ss.title||ssKey)+"》的同步狀態表會清空，之後玩主線時會依劇情重新建立。確定嗎？","確定清空",function(){
+resetStoryState(ssKey,ss.title); save(); RENDERERS.memory(); toast("狀態表已清空");
+});
+});
+$("#note-add",body).addEventListener("click", function(){
     var title=$("#note-new-title",body).value.trim();
     var text=$("#note-new-body",body).value.trim();
     if(!title&&!text){ toast("先寫一點內容吧"); return; }
@@ -19004,6 +19262,8 @@ RENDERERS.saves=function(){
         if(data.chatBg===undefined) S.chatBg={global:null,per:{}};
         if(data.homeLayout===undefined) S.homeLayout=null;
         if(data.assocMemory===undefined) S.assocMemory=true;
+if(data.syncState===undefined) S.syncState=true;
+if(data.storyStates===undefined) S.storyStates={};
         if(keepSpotify&&S.spotify
             &&S.spotify.clientId===keepSpotify.clientId
             &&!S.spotify.accessToken&&!S.spotify.refreshToken){
@@ -19442,6 +19702,8 @@ RENDERERS.settings=function(){
     +'<button type="button" class="toggle'+(S.thinkOpen?" on":"")+'" id="set-think-open" aria-label="思考鏈預設展開開關" aria-pressed="'+(!!S.thinkOpen)+'"><i></i></button></div>'
     +'<div class="switch-row"><span class="sr-main"><b>聯想記憶</b><div class="muted">開（預設）：主線敘事與聊天社交（通訊／微信／群聊／主動訊息）組 prompt 前，依當前輸入與最近對話的人名、地點、事件關鍵字，從故事寶盒挑相關舊記憶帶進上下文，聊過的事會自己浮上來；比對在手機本機做，不另外呼叫 API，被想起的條目會在故事寶盒顯示次數。關：主線改回整包帶入最近記憶，聊天不帶舊記憶</div></span>'
     +'<button type="button" class="toggle'+(S.assocMemory!==false?" on":"")+'" id="set-assoc-memory" aria-label="聯想記憶開關" aria-pressed="'+(S.assocMemory!==false)+'"><i></i></button></div>'
+ +'<div class="switch-row"><span class="sr-main"><b>同步狀態表（防 OOC）</b><div class="muted">開（預設）：每個劇本一張狀態表（場景／劇情時間／在場人物／關係好感／玩家狀態／物品／未解事件），主線每回合送出前重新注入、優先級最高，敘事不得與它矛盾；回合後自動更新，不另外呼叫 API。在「故事寶盒」可以查看與手動編輯，手動改過的欄位不會被自動覆寫。關：不注入、也不自動更新</div></span>'
++'<button type="button" class="toggle'+(S.syncState!==false?" on":"")+'" id="set-sync-state" aria-label="同步狀態表開關" aria-pressed="'+(S.syncState!==false)+'"><i></i></button></div>'
     +'<div class="switch-row" style="border-bottom:0"><span class="sr-main"><b>主題（鎖屏／桌布／圖標／字體）</b><div class="muted">'
     +(S.uiTheme&&UI_THEMES[S.uiTheme]?'UI專欄「'+esc(UI_THEMES[S.uiTheme].name)+'」使用中，原設定保存中 · '
       :(S.retroTheme&&RETRO_PRESETS[S.retroTheme]?'古早電腦「'+esc(RETRO_PRESETS[S.retroTheme].name)+'」使用中，原設定保存中 · ':""))
@@ -19721,7 +19983,13 @@ RENDERERS.settings=function(){
     RENDERERS.settings();
     toast(S.assocMemory?"聯想記憶已開啟，舊事會依話題浮上來":"聯想記憶已關閉");
   });
-  $("#set-download",body).addEventListener("click", downloadPhoneFile);
+  var syncToggle=$("#set-sync-state",body);
+if(syncToggle) syncToggle.addEventListener("click", function(){
+S.syncState=S.syncState===false; save();
+RENDERERS.settings();
+toast(S.syncState?"同步狀態表已開啟，每回合重讀防 OOC":"同步狀態表已關閉");
+});
+$("#set-download",body).addEventListener("click", downloadPhoneFile);
   var resetArmed=false;
   $("#set-reset",body).addEventListener("click", function(e){
     if(!resetArmed){ resetArmed=true; e.target.textContent="確定要清除全部資料？再點一次"; return; }
