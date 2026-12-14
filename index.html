@@ -2181,7 +2181,12 @@ try{
       if(!S.memory.notes) S.memory.notes = [];
     }
   }
-}catch(e){ /* storage unavailable: run in-memory */ }
+}catch(e){ /* corrupt save: quarantine the raw blob before any
+     save() overwrites it, so it stays recoverable */
+  try{ var rawBad=window.localStorage.getItem(LS_KEY);
+    if(rawBad) window.localStorage.setItem(LS_KEY+"-corrupt-backup",rawBad);
+  }catch(e2){}
+}
 /* theme state: lock screen and home wallpapers are separate;
    older saves only had one shared preset (S.theme), seed both from it */
 /* theme data can arrive via an imported backup file, so only accept
@@ -2360,7 +2365,7 @@ function normalizeExtraState(){
   /* rich chat messages （轉帳/圖片/表情包） share S.messages and the
      group logs; keep only the known extra fields, validated */
   function cleanRichMsg(m){
-    var out={from:m.from,text:cleanStr(m.text,1000),
+    var out={from:m.from,text:cleanStr(m.text,8000),
       ts:typeof m.ts==="number"?m.ts:Date.now()};
     if(["transfer","image","sticker"].indexOf(m.kind)>=0) out.kind=m.kind;
     if(out.kind==="transfer"){
@@ -2909,7 +2914,9 @@ normalizeExtraState();
 function save(){
   try{ window.localStorage.setItem(LS_KEY, JSON.stringify(S)); return true; }catch(e){
     if(Date.now()-devSaveFailAt>60000){ devSaveFailAt=Date.now();
-      devLog("錯誤","存檔寫入失敗，儲存空間可能不足"); }
+      devLog("錯誤","存檔寫入失敗，儲存空間可能不足");
+      if(typeof toast==="function")
+        toast("存檔寫入失敗：儲存空間可能不足，先去「存檔」匯出備份，再刪掉用不到的世界書或快照"); }
     return false;
   }
 }
@@ -4603,7 +4610,7 @@ return currentApp==="wechat"&&typeof wechatView!=="undefined"
 function pushGroupMessage(g, from, text, ts, extra){
 if(!g||!text) return null;
 if(!Array.isArray(g.messages)) g.messages=[];
-var gmsg={from:from, text:String(text).slice(0,1000),
+var gmsg={from:from, text:String(text).slice(0,8000),
 ts:(typeof ts==="number"&&isFinite(ts)&&ts>0)?ts:Date.now()};
 if(extra&&typeof extra==="object")
 Object.keys(extra).forEach(function(k){ gmsg[k]=extra[k]; });
@@ -5278,7 +5285,7 @@ if(!contactId||!text) return null;
 var t=wbDmThread(contactId);
 var c=(typeof contactById==="function")?contactById(contactId):null;
 if(c) t.name=c.name;
-t.messages.push({from:from,text:String(text).slice(0,1000),
+t.messages.push({from:from,text:String(text).slice(0,8000),
 ts:(typeof ts==="number"&&isFinite(ts)&&ts>0)?ts:Date.now()});
 if(t.messages.length>300) t.messages=t.messages.slice(-300);
 t.lastAt=t.messages[t.messages.length-1].ts;
@@ -7245,7 +7252,11 @@ runActions(first.actions,{scriptKey:key,title:sc.title,script:sc});
 if(typeof proactiveStoryAdvance==="function")
   proactiveStoryAdvance({opening:true,ending:!!first.ending,text:first.text||"",speaker:first.speaker||""});
 }
+var lastChoiceAt=0;
 function chooseOption(idx){
+var nowMs=Date.now();
+if(nowMs-lastChoiceAt<700) return;
+lastChoiceAt=nowMs;
 var p=S.progress; if(!p||p.kind==="prompt"||nodeBusy) return;
 var found=findScript(p.scriptKey); if(!found) return;
 var node=found.script.nodes[p.node]; if(!node) return;
@@ -18772,6 +18783,7 @@ RENDERERS.saves=function(){
       var sv=S.saves[Number(btn.getAttribute("data-save-load"))];
       if(!sv) return;
       if(!findScript(sv.scriptKey)){ toast("這個存檔的劇本已不存在（可能被刪除了）"); return; }
+      askConfirm("讀取存檔快照","目前進度會被這個快照取代（第 "+sv.round+" 回合），確定要讀取嗎？","讀取",function(){
       S.progress={scriptKey:sv.scriptKey,title:sv.title,kind:sv.kind,node:sv.node,vars:sv.vars||{},round:sv.round,place:sv.place,ended:sv.ended,log:sv.log||[],choices:sv.choices||[],aiActive:!!sv.aiActive,aiChoices:sv.aiChoices||[]};
       if(sv.wallet&&typeof sv.wallet==="object"){
         if(!S.wallets||typeof S.wallets!=="object") S.wallets={};
@@ -18782,12 +18794,17 @@ RENDERERS.saves=function(){
       }
       save(); refreshProgressWidget(); toast("已讀取存檔");
       openApp("mainline"); mainlineView="play"; RENDERERS.mainline();
+      });
     });
   });
   $$("[data-save-del]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
-      S.saves.splice(Number(btn.getAttribute("data-save-del")),1);
-      save(); RENDERERS.saves();
+      var delIdx=Number(btn.getAttribute("data-save-del"));
+      var delSv=S.saves[delIdx]; if(!delSv) return;
+      askConfirm("刪除存檔快照","《"+delSv.title+"》第 "+delSv.round+" 回合的快照會被刪掉，確定嗎？","刪除",function(){
+        S.saves.splice(delIdx,1);
+        save(); RENDERERS.saves();
+      });
     });
   });
   $("#backup-export",body).addEventListener("click", function(){
@@ -18846,6 +18863,8 @@ RENDERERS.saves=function(){
       try{
         var data=JSON.parse(String(reader.result||""));
         if(!isRecord(data)) throw new Error("bad");
+        askConfirm("導入備份","導入會覆蓋目前手機裡的進度、訊息、世界書與設定（API Key 會保留），確定要用這份備份取代嗎？","導入備份",function(){
+        try{
         var keepKeys={};
         (S.apiProfiles||[]).forEach(function(pr){ if(pr.key) keepKeys[pr.id]=pr.key; });
         var keepSpotify=(S.spotify&&S.spotify.clientId)
@@ -18910,6 +18929,8 @@ RENDERERS.saves=function(){
         migrateChatBgImagesFromBackup();
         if(typeof bgmSyncFromState==="function") bgmSyncFromState();
         toast("備份已導入"); RENDERERS.saves();
+        }catch(err){ toast("備份檔案格式不對，導入失敗"); }
+        });
       }catch(err){ toast("備份檔案格式不對，導入失敗"); }
     };
     reader.readAsText(file);
