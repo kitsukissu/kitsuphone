@@ -2007,7 +2007,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.14-devlab";
+var APP_BUILD = "2026.12.15-fallback-journal";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -2141,6 +2141,7 @@ function defaultState(){
     latinFontChoice:"follow", customLatinFont:null,
     apiProfiles:null, activeApiId:null, apiYueqiDefaulted:false,
     apiUse:{story:null, chat:null},
+    apiFallback:{enabled:true, order:[]},
     progress:null, imported:[],
     messages:{}, unread:{}, unreadWx:{},
     homeStats:{ affection:30, energy:70, night:false },
@@ -3476,6 +3477,41 @@ function normalizeApiUse(){
 function apiForUse(use){
   if(use!=="story"&&use!=="chat") return activeApi();
   return apiProfileById(S.apiUse&&S.apiUse[use])||activeApi();
+}
+/* 多路備援：主線/聊天各自先用用途指派的那組，失敗時依
+   S.apiFallback.order 的順序切到其他已填完整的配置。
+   order 只存配置 id（不含 Key），備份匯出原則不變。 */
+function normalizeApiFallback(){
+  if(!S.apiFallback||typeof S.apiFallback!=="object")
+    S.apiFallback={enabled:true, order:[]};
+  if(!Array.isArray(S.apiFallback.order)) S.apiFallback.order=[];
+  var seen={}, order=[];
+  S.apiFallback.order.forEach(function(id){
+    if(apiProfileById(id)&&!seen[id]){ seen[id]=1; order.push(id); }
+  });
+  (S.apiProfiles||[]).forEach(function(pr){
+    if(!seen[pr.id]){ seen[pr.id]=1; order.push(pr.id); }
+  });
+  S.apiFallback.order=order;
+  return S.apiFallback;
+}
+function apiFallbackEnabled(){
+  return !S.apiFallback||S.apiFallback.enabled!==false;
+}
+function apiProfileReady(pr){ return !!(pr&&pr.base&&pr.key&&pr.model); }
+function apiChainForUse(use){
+  var primary=apiForUse(use);
+  if(!apiFallbackEnabled()) return [primary];
+  normalizeApiFallback();
+  var chain=[primary];
+  S.apiFallback.order.forEach(function(id){
+    if(id!==primary.id){
+      var pr=apiProfileById(id);
+      if(pr) chain.push(pr);
+    }
+  });
+  var ready=chain.filter(apiProfileReady);
+  return ready.length?ready:[primary];
 }
 
 /* ---------- builtin scripts + template (injected) ---------- */
@@ -7261,12 +7297,23 @@ body.scrollTop=st;
 }
 function callChatAPI(messages, opts){
 var use=(opts&&(opts.use==="story"||opts.use==="chat"))?opts.use:"chat";
-var api=apiForUse(use);
 var useLabel=use==="story"?"主線":"聊天";
+var primary=apiForUse(use);
+var chain=apiChainForUse(use);
+var tried=[];
+function shortReason(err){
+if(err&&err.status===429) return "HTTP 429 限流";
+if(err&&err.status) return "HTTP "+err.status;
+if(err&&err.name==="AbortError") return "回應逾時";
+if(err&&err.empty) return "回應沒有內容";
+return (err&&err.message)||"網路錯誤";
+}
+function attempt(api){
 var t0=Date.now(), model=api.model||"";
 /* Chat callers pass timeoutMs: a hung relay must fail into the
    friendly in-chat notice instead of leaving the conversation
-   silent forever. Story-length calls pass none and keep waiting. */
+   silent forever. Story-length calls pass none and keep waiting.
+   The timeout applies per attempt, so a backup gets its own. */
 var ctrl=null, timer=null;
 if(opts&&opts.timeoutMs&&typeof AbortController!=="undefined"){
 ctrl=new AbortController();
@@ -7283,24 +7330,63 @@ signal:ctrl?ctrl.signal:undefined
 });
 }catch(e){ done(); return Promise.reject(e); }
 return req.then(function(res){
-if(!res.ok) throw new Error("API 回應錯誤（HTTP "+res.status+"）");
+if(!res.ok){
+var httpErr=new Error("API 回應錯誤（HTTP "+res.status
++(res.status===429?"，請求太頻繁／限流":"")+"）");
+httpErr.status=res.status;
+throw httpErr;
+}
 return res.json();
 }).then(function(data){
 var msg=data && data.choices && data.choices[0] && data.choices[0].message;
 var split=extractThink(msg&&msg.content, msg&&(msg.reasoning_content||msg.reasoning));
-if(!split.text) throw new Error("API 回應裡沒有內容");
+if(!split.text){
+var emptyErr=new Error("API 回應裡沒有內容");
+emptyErr.empty=true;
+throw emptyErr;
+}
 devApiResult(true,"模型 "+model+" · "+(Date.now()-t0)+"ms",use);
-devLog("API","呼叫成功（"+useLabel+"）· "+model+" · "+(Date.now()-t0)+"ms");
+devLog("API","呼叫成功（"+useLabel+"）· "+(api.name||"未命名")+" · "+model+" · "+(Date.now()-t0)+"ms");
 return (opts&&opts.withThink)?{content:split.text, think:split.think}:split.text;
 }).catch(function(err){
-var msg=(err&&err.name==="AbortError")
-?"API 回應逾時（超過 "+Math.round((opts.timeoutMs||0)/1000)+" 秒）"
-:((err&&err.message)||"網路錯誤");
-devApiResult(false,msg,use);
-devLog("錯誤","API 呼叫失敗（"+useLabel+"）："+msg);
-throw (err&&err.name==="AbortError")?new Error(msg):err;
+if(err&&err.name==="AbortError"&&!err.status)
+err=new Error("API 回應逾時（超過 "+Math.round((opts.timeoutMs||0)/1000)+" 秒）");
+devLog("錯誤","API 呼叫失敗（"+useLabel+"）· "+(api.name||"未命名")+"："+shortReason(err));
+throw err;
 }).then(function(v){ done(); return v; },
         function(e){ done(); throw e; });
+}
+function run(idx){
+var api=chain[idx];
+return attempt(api).catch(function(err){
+/* 429 限流：先排隊等幾秒、同一組重試一次，還不行才切備用 */
+if(err&&err.status===429&&apiFallbackEnabled()){
+devLog("API","「"+(api.name||"未命名")+"」限流（429），等 3 秒重試一次");
+return new Promise(function(resolve){ setTimeout(resolve,3000); })
+.then(function(){ return attempt(api); });
+}
+throw err;
+}).then(function(v){
+if(api.id!==primary.id)
+toast(useLabel+" API 已自動切換備用「"+(api.name||"備用配置")+"」"
++(api.model?"（"+api.model+"）":""));
+return v;
+},function(err){
+tried.push((api.name||"未命名")+"（"+shortReason(err)+"）");
+if(idx+1<chain.length){
+devLog("API","「"+(api.name||"未命名")+"」失敗，改試備用「"
++(chain[idx+1].name||"未命名")+"」");
+return run(idx+1);
+}
+var finalErr=err;
+if(chain.length>1)
+finalErr=new Error("API 全部失敗，已試："+tried.join(" → ")
++"。可到「設定」檢查各組的位址、Key 與模型，或稍後再試。");
+devApiResult(false,(finalErr&&finalErr.message)||"網路錯誤",use);
+throw finalErr;
+});
+}
+return run(0);
 }
 
 /* ----- playing a script ----- */
@@ -9145,8 +9231,7 @@ if(dmText2) text+=dmText2;
 return {text:text, choices:FREE_CHOICES.slice()};
 }
 function apiConfigured(use){
-  var a=apiForUse(use);
-  return !!(a.base && a.key && a.model);
+  return apiChainForUse(use).some(apiProfileReady);
 }
 function apiUrl(path, use){
   return apiForUse(use).base.replace(/\/+$/,"")+path;
@@ -9195,30 +9280,14 @@ var user=(freeMemory?"\n"+freeMemory+"\n\n":"")
 +(recent?"\n【最近劇情】\n"+wbInsertDepthLines(recentLines,wbSegFree).join("\n")+"\n"
 :(wbDepthText(wbSegFree)?"\n"+wbDepthText(wbSegFree)+"\n":""))
 +(syncStatePrompt("free",null)?syncStatePrompt("free",null)+"\n\n":"")+"【玩家行動】"+action+"\n請往下敘事。";
-var storyApi=apiForUse("story"), t0=Date.now();
-return fetch(apiUrl("/chat/completions","story"), {
-method:"POST",
-headers:{"Content-Type":"application/json","Authorization":"Bearer "+storyApi.key},
-body:JSON.stringify({model:storyApi.model, messages:[{role:"system",content:system},{role:"user",content:user}], temperature:0.85})
-}).then(function(res){
-if(!res.ok) throw new Error("API 回應錯誤（HTTP "+res.status+"）");
-return res.json();
-}).then(function(data){
-var msg=data && data.choices && data.choices[0] && data.choices[0].message;
-var split=extractThink(msg&&msg.content, msg&&(msg.reasoning_content||msg.reasoning));
-if(!split.text) throw new Error("API 回應裡沒有敘事內容");
-devApiResult(true,"模型 "+storyApi.model+" · "+(Date.now()-t0)+"ms","story");
-devLog("API","呼叫成功（主線）· "+storyApi.model+" · "+(Date.now()-t0)+"ms");
-var parts=split.text.split(/\n-{3,}\n?/);
+return callChatAPI([{role:"system",content:system},{role:"user",content:user}],
+{use:"story",withThink:true}).then(function(reply){
+var parts=reply.content.split(/\n-{3,}\n?/);
 var text=applyPromptDirectives(parts[0].trim(),{title:"自由文遊"},"free");
 var choices=[];
 if(parts[1]) choices=parts[1].split("\n").map(function(l){ return l.replace(/^[▸\-*\d.、\s]+/,"").trim();}).filter(Boolean).slice(0,4);
 if(!choices.length) choices=FREE_CHOICES.slice(0,3);
-return {text:text, choices:choices, think:split.think||undefined};
-}).catch(function(err){
-devApiResult(false,(err&&err.message)||"網路錯誤","story");
-devLog("錯誤","API 呼叫失敗（主線）："+((err&&err.message)||"網路錯誤"));
-throw err;
+return {text:text, choices:choices, think:reply.think||undefined};
 });
 }
 var freeBusy=false, freeNotice="", freeWalletSetupPending=false, freeBusyText="正在請你的 API 往下寫……";
@@ -9853,6 +9922,7 @@ var HELP_KB=[
 {keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成 app 了，在手機底部 Dock「世界書」：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在底部 Dock「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
+{keys:["多路備援","備用api","備用模型","模型死了","模型掛了","429","限流","請求太頻繁","自動切換","切備用"],a:"有「多路備援」：在底部 Dock「設定」最上面「接自己的 API」的「用途指派」下面。主線和聊天各自先用指派的那組；那組失敗時（逾時、5xx、連線失敗、模型掛了），會依你排的備用順序自動切到其他已填完整的配置，用 ↑↓ 調順序，沒填完整的會自動跳過。遇到 429 限流會先等 3 秒、同一組重試一次，還不行才切備用；切換成功會跳小提示告訴你用了哪組，全部都失敗才會顯示錯誤並列出試過哪些。失敗的回合不會落劇情狀態或扣錢包，不用怕重複。預設開，想關掉在同一區把開關切掉就好。"},
 {keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在底部 Dock「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事、節點劇本的自由打字續寫和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、微博私信回覆、查手機內容和角色主動訊息（朋友圈與微博貼文互動是本機生成，不花 API）。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
 {keys:["匯出劇本","導出劇本","分享劇本"],a:"匯出劇本在「主線」列表或桌面第二頁「工具箱」的「我的劇本」：每個自己做的劇本都有「匯出 JSON」，指令劇本和文字劇本還能「匯出文字檔」。匯出的檔案之後貼回導入就能再玩。"},
 {keys:["新建劇本","自己寫劇本","創作劇本","寫劇本","開一個新主線","開一本新故事","貼上整段玩法","從一個念頭開始","搬進節點劇本","用筆記寫場景","一格一格慢慢拼"],a:"開新主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」（工具箱最上面也有同一個入口），有五條路：貼上整段玩法、從一個念頭開始（讓 AI 把念頭養大）、搬進節點劇本（JSON）、用筆記寫場景、一格一格慢慢拼。"},
@@ -9875,7 +9945,7 @@ var HELP_KB=[
 {keys:["微博私信","私信","@我的","微博訊息","微博消息","私信在哪"],a:"微博私信在「微博」底部「訊息」分頁：上面三格是 @我的、評論、讚（誰 @ 你、評論你、讚你的微博，點進去看清單，看過紅點就消），下面是私信列表。劇本角色會自己來私信你，你也可以在「找人私信」點人、或在微博帖子點他的頭像進主頁按「私信」先開口。回覆私信和通訊一樣走聊天社交 API（會花聊天社交的額度），沒接 API 就用本機回覆、不花額度；粉絲主動來私信本身是本機生成的，不花額度；有未讀時「訊息」分頁和桌面微博圖標都會有紅點。玩明星／偶像／歌手／演員這類公眾人物身分時，粉絲帳號還會自己來私信應援告白（列表會標「粉絲」），可以回覆，也可以忽略（之後在訊息頁「已忽略」區點「找回」就回來）或封鎖，封鎖後就不再來；非明星劇本只有少量路人私信，不會洗版。"},
 {keys:["轉發","轉發微博","粉絲私信","粉絲","封鎖","忽略私信","路人私信"],a:"轉發：每條微博下面第一欄就是轉發和轉發數，點下去可以加一句轉發語（不填也行）再按「轉發」，就會轉到你自己的主頁（底部「我」看得到，原文會嵌在下面），原帖的轉發數也會加一；同一條只能轉一次，再點「已轉發」可以取消轉發。粉絲私信：玩明星／偶像／歌手／演員這類身分時，粉絲會主動私信你應援、告白，私信列表標「粉絲」，粉絲主動私信是本機生成的、不花 API 額度；點進去回覆走聊天社交 API（會花聊天額度，沒接就本機回覆、不花），上方有「忽略」（隱藏不再提醒，之後在訊息頁「已忽略」區點「找回」就回來）和「封鎖」（之後不再來，可解除）。非明星劇本只有少量路人私信，有冷卻和未讀上限，不會洗版。"},
 {keys:["聯想記憶","長期記憶","被想起","記憶浮上來","聊過的事","舊記憶","想起以前"],a:"聯想記憶是故事寶盒的長期記憶：主線敘事和聊天社交（通訊／微信的角色卡聊天、微信群聊、角色主動訊息）組 prompt 前，會依你當前輸入和最近對話裡的人名、地點、事件關鍵字，從故事寶盒挑出相關的舊記憶帶進上下文，聊過的事會自己浮上來；比對在手機本機做，不另外呼叫 API。哪條記憶被想起過、想起幾次、最近一次是什麼時候，在桌面第二頁「故事寶盒」最上面的「最近被想起」和每條記憶下面都看得到。開關在「設定」的「一般」區「聯想記憶」，預設開；關掉後主線改回整包帶入最近記憶，聊天就不帶舊記憶。"},
-{keys:["自由開發","導入app","自訂app","自己做的app","寫app","html app","開發app","匯入html","計數器範例"],a:"自由開發在桌面第二頁：可以把你自己寫的（或 AI 幫你寫的）單檔 HTML app 放進小手機，出現在桌面、可拖進資料夾。做法：點「＋ 建立新 app」貼上 HTML 程式碼，或「匯入 .html 檔」，或先按「範例：計數器」試玩。自訂 app 在沙盒裡執行，讀不到你的 API Key、存檔和 localStorage，只能透過 KitsuApp 讀目前劇情狀態（場景／時間／在場人物／關係／錢包，唯讀）、用它自己的儲存空間、跳小提示；想讓它呼叫 AI 生成文字，要在該 app 的編輯頁手動開 AI 權限（會花你的聊天 API 額度）。頁面下方有「給 AI 的開發說明」可以一鍵複製，丟給任何 AI 就能照規格寫 app。程式碼上限 256KB、最多 30 個 app，程式碼和 app 資料會跟著整機備份走；每個 app 都能編輯、匯出成 .html 或刪除。"},
+{keys:["自由開發","導入app","自訂app","自己做的app","寫app","html app","開發app","匯入html","計數器範例","劇情手帳"],a:"自由開發在桌面第二頁：可以把你自己寫的（或 AI 幫你寫的）單檔 HTML app 放進小手機，出現在桌面、可拖進資料夾。做法：點「＋ 建立新 app」貼上 HTML 程式碼，或「匯入 .html 檔」，或先按「範例：計數器」「範例：劇情手帳」試玩。自訂 app 在沙盒裡執行，讀不到你的 API Key、存檔和 localStorage，只能透過 KitsuApp 讀目前劇情狀態（場景／時間／在場人物／關係／錢包，唯讀）、用它自己的儲存空間、跳小提示；想讓它呼叫 AI 生成文字，要在該 app 的編輯頁手動開 AI 權限（會花你的聊天 API 額度）。頁面下方有「給 AI 的開發說明」可以一鍵複製，丟給任何 AI 就能照規格寫 app。程式碼上限 256KB、最多 30 個 app，程式碼和 app 資料會跟著整機備份走；每個 app 都能編輯、匯出成 .html 或刪除。"},
 {keys:["同步狀態表","狀態表","防ooc","ooc","跳戲","人物瞬移","忘記劇情","狀態同步"],a:"同步狀態表是防 OOC 的：每個劇本一張表（當前場景、劇情時間、在場人物、關係與好感、玩家身分狀態、持有物品、未解事件、最近關鍵變化），主線每回合送出前會重新讀一遍並以最高優先注入，敘事不得與它矛盾，人物比較不會瞬移或換性格。回合後會依劇情自動更新，不另外呼叫 API。在桌面第二頁「故事寶盒」最上面可以查看與手動編輯目前劇本的狀態表，手動改過的欄位會鎖定、不被自動覆寫，也可以清空重建。開關在「設定」的「一般」區「同步狀態表（防 OOC）」，預設開；狀態表會跟著存檔與整機備份走。"},
 {keys:["故事寶盒","記憶宮殿","記憶區","劇情記憶"],a:"故事寶盒在桌面第二頁「故事寶盒」：最上面「最近被想起」顯示聯想記憶最近撈起的舊條目，下面是每個劇本自動記錄的劇情記憶（被想起過的條目會標次數），再下面「我的記憶筆記」可以自己新增筆記。接上 API 後，主線敘事和聊天會依話題把相關舊記憶帶進上下文，開關在「設定」的「一般」區「聯想記憶」。"},
 {keys:["自由文遊"],a:"自由文遊在桌面第二頁「自由文遊」：輸入你想做的事或點選項，故事就往下寫；接了自己的 API 會用你的模型敘事，沒接就用本機敘事。最上面可以選要掛哪本世界書。"},
@@ -19645,6 +19715,29 @@ RENDERERS.devstatus=function(){
   },2000);
 };
 
+function apiFallbackHTML(){
+  normalizeApiFallback();
+  var on=apiFallbackEnabled();
+  var rows=S.apiFallback.order.map(function(id,idx){
+    var pr=apiProfileById(id); if(!pr) return "";
+    var ready=apiProfileReady(pr);
+    var badges=(S.apiUse&&S.apiUse.story===id?'<span class="chip">主線</span>':"")
+      +(S.apiUse&&S.apiUse.chat===id?'<span class="chip">聊天</span>':"");
+    return '<div class="list-row"><span class="lr-main">'
+      +'<span class="lr-title">'+(idx+1)+'. '+esc(pr.name||"未命名")+' '+badges+'</span>'
+      +'<div class="lr-sub">'+(ready?esc(pr.model):"未填完整，備援時會跳過")+'</div></span>'
+      +'<button type="button" class="small-btn" data-api-fb-up="'+esc(id)+'"'
+      +(idx===0?" disabled":"")+' aria-label="備用順序上移">↑</button>'
+      +'<button type="button" class="small-btn" data-api-fb-down="'+esc(id)+'"'
+      +(idx===S.apiFallback.order.length-1?" disabled":"")+' aria-label="備用順序下移">↓</button></div>';
+  }).join("");
+  return '<b>多路備援</b>'
+    +'<div class="switch-row"><span class="sr-main"><b>失敗自動切備用</b>'
+    +'<div class="muted">開（預設）：主線／聊天指派的那組失敗時（逾時、5xx、連線失敗），依下面順序自動切到其他已填完整的配置；429 限流先等 3 秒重試一次再切。切換成功會跳提示，全部失敗才顯示錯誤並列出試過哪些。失敗的回合不會落劇情狀態或扣錢包。</div></span>'
+    +'<button type="button" class="toggle'+(on?" on":"")+'" id="api-fallback-toggle" aria-label="多路備援開關" aria-pressed="'+on+'"><i></i></button></div>'
+    +(on?'<p class="muted" style="margin:6px 0 4px;line-height:1.7">備用順序（主線／聊天各自先用上面指派的那組，再照這個順序往下試）：</p>'+rows:"")
+    +'<div style="height:14px"></div>';
+}
 RENDERERS.settings=function(){
   var body=panelBody("settings"); panelFoot("settings").innerHTML="";
   var cur=activeApi();
@@ -19675,6 +19768,7 @@ RENDERERS.settings=function(){
     +'<label class="muted" for="api-use-chat">聊天社交使用</label>'
     +'<select class="wb-select" id="api-use-chat" aria-label="聊天社交使用的 API 配置" style="margin:6px 0 4px">'+apiUseOptions("chat")+'</select>'
     +'<p class="muted" style="margin:0 0 14px">通訊與微信聊天、群聊、微博私信回覆、查手機內容、角色主動訊息。（朋友圈與微博貼文的按讚留言是本機生成，不花 API。）</p>'
+    +apiFallbackHTML()
     +'<b>編輯配置</b>'
     +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">點下面分頁切換要編輯的那組；實際用哪組由上面的用途指派決定。</p>'
     +'<div class="tabs" style="margin-bottom:6px">'+profileTabs
@@ -19709,9 +19803,13 @@ RENDERERS.settings=function(){
     +'<button type="button" class="btn danger" id="api-delete">刪除這組</button></div>'
     +(apiTestMsg?'<div class="'+(apiTestMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap">'+esc(apiTestMsg.text)+'</div>':"")
     +'<p class="muted" style="margin-bottom:0">目前指派：主線敘事用「'+esc(storyApi.name||"未命名")+'」'
-    +(apiConfigured("story")?"（模型 "+esc(storyApi.model)+"）":"（尚未填完整，主線先用本機敘事）")
+    +(apiProfileReady(storyApi)?"（模型 "+esc(storyApi.model)+"）"
+      :apiConfigured("story")?"（尚未填完整，將自動用備用「"+esc(apiChainForUse("story")[0].name||"未命名")+"」）"
+      :"（尚未填完整，主線先用本機敘事）")
     +'；聊天社交用「'+esc(chatApi.name||"未命名")+'」'
-    +(apiConfigured("chat")?"（模型 "+esc(chatApi.model)+"）":"（尚未填完整，聊天先用本機回覆）")
+    +(apiProfileReady(chatApi)?"（模型 "+esc(chatApi.model)+"）"
+      :apiConfigured("chat")?"（尚未填完整，將自動用備用「"+esc(apiChainForUse("chat")[0].name||"未命名")+"」）"
+      :"（尚未填完整，聊天先用本機回覆）")
     +'。正在編輯的是「'+esc(cur.name||"未命名")+'」這組。</p></div>'
 
     +'<div class="sec-title">查手機</div>'
@@ -19825,6 +19923,29 @@ RENDERERS.settings=function(){
       normalizeApiUse();
       save(); apiTestMsg=null; RENDERERS.settings();
       toast(pair[2]+"改用「"+(apiForUse(pair[1]).name||"這組 API")+"」");
+    });
+  });
+  var fbToggle=$("#api-fallback-toggle",body);
+  if(fbToggle) fbToggle.addEventListener("click", function(){
+    saveCurrentProfile();
+    normalizeApiFallback();
+    S.apiFallback.enabled=!apiFallbackEnabled();
+    save(); RENDERERS.settings();
+    toast(S.apiFallback.enabled?"多路備援已開啟，失敗會自動切備用":"多路備援已關閉，只用指派的那組");
+  });
+  [["[data-api-fb-up]","data-api-fb-up",-1],
+   ["[data-api-fb-down]","data-api-fb-down",1]].forEach(function(pair){
+    $$(pair[0],body).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        saveCurrentProfile();
+        normalizeApiFallback();
+        var order=S.apiFallback.order;
+        var i=order.indexOf(btn.getAttribute(pair[1]));
+        var j=i+pair[2];
+        if(i<0||j<0||j>=order.length) return;
+        var tmp=order[i]; order[i]=order[j]; order[j]=tmp;
+        save(); RENDERERS.settings();
+      });
     });
   });
   $$("[data-api-profile]",body).forEach(function(btn){
@@ -20303,6 +20424,74 @@ var CAPP_COUNTER_CODE=[
 ' +"｜錢包："+(s.wallet?s.wallet.balance+" "+s.wallet.currency:"—");',
 '}).catch(function(e){ document.getElementById("state").textContent="狀態讀取失敗："+e.message;});',
 '<\/script></body></html>'].join("\n");
+var CAPP_JOURNAL_CODE=[
+"<!DOCTYPE html>",
+"<html lang=\"zh-Hant\"><head><meta charset=\"utf-8\">",
+"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
+"<title>劇情手帳</title>",
+"<style>",
+"*{box-sizing:border-box}body{font-family:-apple-system,sans-serif;margin:0;padding:20px 16px 32px;background:#fff7fb;color:#5a3a6e}",
+"h2{margin:4px 0 2px;font-size:24px}.sub{color:#a58bb0;font-size:13px;margin-bottom:16px}",
+".card{background:#fff;border:1px solid #f6d9e8;border-radius:18px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(230,150,190,.12)}",
+".row{display:flex;gap:8px;font-size:14px;line-height:1.9}.k{color:#b08bb8;flex:0 0 64px}.v{flex:1;word-break:break-word}",
+"textarea{width:100%;min-height:84px;border:1px solid #f0cfe0;border-radius:14px;padding:12px;font-size:16px;font-family:inherit;resize:vertical;background:#fffdfd;color:#5a3a6e}",
+"button{border:0;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:700;background:#ff9ec7;color:#fff}",
+"button:active{opacity:.75}.del{background:#f3e4f5;color:#a06bb0;padding:6px 14px;font-size:13px}",
+".note{border-top:1px dashed #f0cfe0;padding:12px 0}.note:first-child{border-top:0}",
+".meta{font-size:12px;color:#b08bb8;margin-bottom:4px}.txt{white-space:pre-wrap;line-height:1.7;font-size:15px}",
+".empty{color:#bfa3c9;text-align:center;padding:10px 0;font-size:14px}",
+"</style></head><body>",
+"<h2>📔 劇情手帳</h2>",
+"<div class=\"sub\">讀目前主線狀態，隨手記一筆，不花 API</div>",
+"<div class=\"card\" id=\"state\"><div class=\"empty\">讀取劇情狀態中…</div></div>",
+"<div class=\"card\">",
+"<textarea id=\"input\" placeholder=\"這一幕想記住什麼？（伏筆、台詞、心情都可以）\"></textarea>",
+"<div style=\"text-align:right;margin-top:10px\"><button id=\"save\">記下來</button></div>",
+"</div>",
+"<div class=\"card\"><div id=\"notes\"><div class=\"empty\">還沒有紀錄</div></div></div>",
+"<script>",
+"var cur={}, notes=[];",
+"function esc(s){return String(s==null?\"\":s).replace(/[&<>\"']/g,function(c){return{\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\",\"'\":\"&#39;\"}[c];});}",
+"function row(k,v){return v?'<div class=\"row\"><div class=\"k\">'+k+'</div><div class=\"v\">'+esc(v)+'</div></div>':\"\";}",
+"function drawState(){",
+" var rel=Object.keys(cur.relations||{}).map(function(n){var r=cur.relations[n];return n+(r&&r.affection!=null?\"（好感 \"+r.affection+\"）\":r?\"（\"+r+\"）\":\"\");}).join(\"、\");",
+" document.getElementById(\"state\").innerHTML=",
+"  row(\"劇本\",cur.scriptTitle||\"尚未開始主線\")+row(\"場景\",cur.scene)+row(\"時間\",cur.time)+",
+"  row(\"在場\",(cur.present||[]).join(\"、\"))+row(\"關係\",rel)+row(\"物品\",(cur.items||[]).join(\"、\"))+",
+"  row(\"未解\",(cur.open||[]).join(\"；\"))+row(\"錢包\",cur.wallet?cur.wallet.balance+\" \"+cur.wallet.currency:\"\")||",
+"  '<div class=\"empty\">尚未開始主線，先去跑一回合再回來</div>';",
+"}",
+"function drawNotes(){",
+" var el=document.getElementById(\"notes\");",
+" if(!notes.length){el.innerHTML='<div class=\"empty\">還沒有紀錄</div>';return;}",
+" el.innerHTML=notes.map(function(n,i){",
+"  return '<div class=\"note\"><div class=\"meta\">'+esc(n.at)+(n.scene?\"｜\"+esc(n.scene):\"\")+(n.time?\"｜\"+esc(n.time):\"\")+'</div>'+",
+"  '<div class=\"txt\">'+esc(n.text)+'</div>'+",
+"  '<div style=\"text-align:right;margin-top:6px\"><button class=\"del\" data-i=\"'+i+'\">刪除</button></div></div>';",
+" }).join(\"\");",
+" Array.prototype.forEach.call(el.querySelectorAll(\".del\"),function(b){",
+"  b.onclick=function(){notes.splice(+b.getAttribute(\"data-i\"),1);persist();drawNotes();};",
+" });",
+"}",
+"function persist(){if(window.KitsuApp)KitsuApp.set(\"notes\",notes);}",
+"document.getElementById(\"save\").onclick=function(){",
+" var t=document.getElementById(\"input\").value.trim();",
+" if(!t){if(window.KitsuApp)KitsuApp.toast(\"先寫一點東西再記喔\");return;}",
+" var d=new Date();",
+" notes.unshift({at:(d.getMonth()+1)+\"/\"+d.getDate()+\" \"+String(d.getHours()).padStart(2,\"0\")+\":\"+String(d.getMinutes()).padStart(2,\"0\"),",
+"  scene:cur.scene||\"\",time:cur.time||\"\",text:t});",
+" document.getElementById(\"input\").value=\"\";persist();drawNotes();",
+" if(window.KitsuApp)KitsuApp.toast(\"記下來了 📔\");",
+"};",
+"if(window.KitsuApp){",
+" KitsuApp.getState().then(function(s){cur=s||{};drawState();})",
+"  .catch(function(e){document.getElementById(\"state\").innerHTML='<div class=\"empty\">狀態讀取失敗：'+esc(e.message)+'</div>';});",
+" KitsuApp.get(\"notes\").then(function(v){notes=Array.isArray(v)?v:[];drawNotes();});",
+"}else{",
+" document.getElementById(\"state\").innerHTML='<div class=\"empty\">把這個檔案匯入 Kitsukiss「自由開發」後，就能讀到你的劇情狀態</div>';",
+" drawNotes();",
+"}",
+"<\/script></body></html>"].join("\n");
 var CAPP_STARTER_CODE=[
 '<!DOCTYPE html>','<html lang="zh-Hant"><head><meta charset="utf-8">',
 '<meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -20493,6 +20682,7 @@ body.innerHTML='<div class="card"><h3 style="margin-top:0">把自己做的 app �
 +'<div class="row" style="flex-wrap:wrap">'
 +'<button type="button" class="btn" id="devlab-new">＋ 建立新 app</button>'
 +'<button type="button" class="btn soft" id="devlab-template">範例：計數器</button>'
++'<button type="button" class="btn soft" id="devlab-journal">範例：劇情手帳</button>'
 +'<label class="btn soft" style="cursor:pointer">匯入.html 檔'
 +'<input type="file" id="devlab-import" accept=".html,.htm,text/html" style="display:none"></label>'
 +'</div></div>'
@@ -20511,6 +20701,10 @@ devlabEditId=""; devlabIconImg=undefined; devlabMsg=""; RENDERERS.devlab();
 $("#devlab-template",body).addEventListener("click",function(){
 var a=cappCreate("計數器",CAPP_COUNTER_CODE,"🍓","#ff9ec7");
 if(a){ toast("計數器已放到桌面第二頁，點「打開」試玩"); RENDERERS.devlab();}
+});
+$("#devlab-journal",body).addEventListener("click",function(){
+var a=cappCreate("劇情手帳",CAPP_JOURNAL_CODE,"📔","#f6a8c9");
+if(a){ toast("劇情手帳已放到桌面第二頁，點「打開」試玩"); RENDERERS.devlab();}
 });
 $("#devlab-import",body).addEventListener("change",function(e){
 var file=e.target.files&&e.target.files[0]; if(!file) return;
