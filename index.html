@@ -2012,7 +2012,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.17-rain-splash-long";
+var APP_BUILD = "2026.12.17-rain-splash-drizzle";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -6924,17 +6924,27 @@ function splashMakeNoise(ac){
 }
 function splashDroplet(){
   if(!splashRainOn||!splashAC) return;
+  /* 淅瀝瀝: many tiny scattered pings, the odd slightly bigger drop */
+  var big=Math.random()<0.08;
   var t=splashAC.currentTime, src=splashAC.createBufferSource();
   src.buffer=splashNoiseBuf;
   var bp=splashAC.createBiquadFilter();
-  bp.type="bandpass"; bp.frequency.value=1800+Math.random()*2200; bp.Q.value=6;
+  bp.type="bandpass";
+  bp.frequency.value=big?1400+Math.random()*900:2600+Math.random()*2600;
+  bp.Q.value=big?7:9+Math.random()*5;
   var g=splashAC.createGain();
+  var peak=big?0.10+Math.random()*0.05:0.028+Math.random()*0.045;
   g.gain.setValueAtTime(0.0001,t);
-  g.gain.exponentialRampToValueAtTime(0.09+Math.random()*0.07,t+0.008);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+0.09+Math.random()*0.06);
-  src.connect(bp); bp.connect(g); g.connect(splashRainGain);
+  g.gain.exponentialRampToValueAtTime(peak,t+0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+(big?0.16:0.05+Math.random()*0.05));
+  src.connect(bp); bp.connect(g);
+  if(splashAC.createStereoPanner){
+    var pan=splashAC.createStereoPanner();
+    pan.pan.value=Math.random()*1.6-0.8;
+    g.connect(pan); pan.connect(splashRainGain);
+  }else g.connect(splashRainGain);
   src.start(t,Math.random()*1.5,0.25);
-  splashDropTimer=setTimeout(splashDroplet,40+Math.random()*260);
+  splashDropTimer=setTimeout(splashDroplet,18+Math.random()*110);
 }
 function splashRainStart(){
   if(splashRainOn) return;
@@ -6949,17 +6959,18 @@ function splashRainStart(){
       splashRainGain.connect(comp); comp.connect(splashAC.destination);
       var src=splashAC.createBufferSource();
       src.buffer=splashNoiseBuf; src.loop=true;
-      var lp=splashAC.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1500;
-      var hp=splashAC.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=350;
-      src.connect(lp); lp.connect(hp); hp.connect(splashRainGain); src.start();
+      var lp=splashAC.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=820;
+      var hp=splashAC.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=420;
+      var bg2=splashAC.createGain(); bg2.gain.value=0.55;
+      src.connect(lp); lp.connect(hp); hp.connect(bg2); bg2.connect(splashRainGain); src.start();
       var hiss=splashAC.createBufferSource();
       hiss.buffer=splashNoiseBuf; hiss.loop=true; hiss.playbackRate.value=1.7;
       var bp=splashAC.createBiquadFilter();
-      bp.type="bandpass"; bp.frequency.value=4200; bp.Q.value=0.6;
-      var hg=splashAC.createGain(); hg.gain.value=0.38;
+      bp.type="bandpass"; bp.frequency.value=5200; bp.Q.value=0.5;
+      var hg=splashAC.createGain(); hg.gain.value=0.20;
       hiss.connect(bp); bp.connect(hg); hg.connect(splashRainGain); hiss.start();
       var lfo=splashAC.createOscillator(), lg=splashAC.createGain();
-      lfo.frequency.value=0.13; lg.gain.value=0.03;
+      lfo.frequency.value=0.09; lg.gain.value=0.015;
       lfo.connect(lg); lg.connect(splashRainGain.gain); lfo.start();
     }
     splashAC.resume();
@@ -6967,7 +6978,7 @@ function splashRainStart(){
     var t=splashAC.currentTime;
     splashRainGain.gain.cancelScheduledValues(t);
     splashRainGain.gain.setValueAtTime(Math.max(splashRainGain.gain.value,0.0001),t);
-    splashRainGain.gain.exponentialRampToValueAtTime(0.42,t+1.4);
+    splashRainGain.gain.exponentialRampToValueAtTime(0.36,t+0.9);
     clearTimeout(splashDropTimer); splashDroplet();
   }catch(e){}
 }
@@ -6981,14 +6992,38 @@ function splashRainFadeOut(sec){
     splashRainGain.gain.exponentialRampToValueAtTime(0.0001,t+(sec||3));
   }catch(e){}
 }
-/* the tap that enters is the gesture iOS needs: rain fades in then,
-   carries through the lock screen, and fades out after unlock.
+/* Rain should feel like it arrives WITH the splash. iOS still
+   refuses sound before any user gesture, so we take every chance:
+   try to start the moment the splash loads (works where the device
+   has already authorised audio, e.g. desktop or a returning
+   installed app; fails silently elsewhere), and otherwise start on
+   the very first touch anywhere — finger-down, before the tap that
+   skips or the slide that unlocks has even finished — so the rain
+   is already falling while the splash is still on screen.
    氛圍音樂 already playing wins — no doubled ambience. */
 function splashRainGesture(){
   if(!splashRainEnabled()) return;
   if(S.bgm&&S.bgm.enabled) return;
   splashRainStart();
 }
+function splashRainTryAuto(){
+  if(unlocked) return;
+  splashRainGesture();
+  if(splashAC&&splashAC.state!=="running"){
+    /* not authorised yet: the first-touch listeners below will
+       catch the earliest gesture instead */
+    try{ var pr=splashAC.resume(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
+  }
+}
+["pointerdown","touchstart","mousedown","keydown"].forEach(function(ev){
+  document.addEventListener(ev,function(){
+    if(!unlocked) splashRainGesture();
+  },{capture:true,passive:true});
+});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden) splashRainTryAuto();
+});
+splashRainTryAuto();
 function splashRainAfterUnlock(){
   clearTimeout(splashRainFadeTimer);
   splashRainFadeTimer=setTimeout(function(){ splashRainFadeOut(6); },5000);
@@ -10293,7 +10328,7 @@ var HELP_KB=[
 {keys:["電話","打電話","撥號"],a:"電話在桌面第一頁「電話」：上面「快速撥號」點角色名字就能打給他，或用下面的撥號盤輸入號碼。"},
 {keys:["下載","單檔","離線"],a:"下載單檔版在「設定」的「下載與備份」區，點「下載單檔版到手機」會存一個 HTML 檔，之後用瀏覽器打開就能離線玩（不要停在檔案預覽畫面）。"},
 {keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息（含聊天圖片與自訂表情包）、聊天背景、自訂字體、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
-{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在底部 Dock「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、經典鍵盤、柔和、機械鍵盤、打字機六種風格。開屏的下雨聲是「一般」區的「開屏雨聲」，預設開，點按進入時淡入、進桌面後淡出，跟隨靜音鍵。另外「遊戲音效」管遊戲大廳史萊姆的吱吱噗嘰聲和脆皮捏捏的喀滋脆響，預設開，史萊姆與捏捏頁面上也能直接開關。這些開關互不影響，關掉消息提示音不會讓史萊姆沒聲音；若聽不到，請確認 iPhone 靜音鍵已關閉、音量有調高。"},
+{keys:["提示音","消息提示音","通知聲音","聲音","靜音"],a:"聲音開關都在底部 Dock「設定」：「一般」區的「音樂聲音」管聽歌的本機合成曲和劇本音樂，「消息提示音」管新訊息與通知進來時那一聲輕輕的叮咚（預設開，正在看該聊天室時會更小聲）；氛圍音樂（背景音樂和白噪音）有自己的開關和音量，在「一般」下面的「氛圍音樂」區，預設關；打字音效也在「一般」區，預設關，有踩雪（預設）、Apple 鍵盤、經典鍵盤、柔和、機械鍵盤、打字機六種風格。開屏的淅瀝瀝小雨聲是「一般」區的「開屏雨聲」，預設開，開屏時就落下（iPhone 需要先碰一下畫面才會出聲）、進桌面後淡出，跟隨靜音鍵。另外「遊戲音效」管遊戲大廳史萊姆的吱吱噗嘰聲和脆皮捏捏的喀滋脆響，預設開，史萊姆與捏捏頁面上也能直接開關。這些開關互不影響，關掉消息提示音不會讓史萊姆沒聲音；若聽不到，請確認 iPhone 靜音鍵已關閉、音量有調高。"},
 {keys:["改名字","角色名字","換名字"],a:"改我的名字在底部 Dock「主題工坊」最下面的「答疑助手的名字與頭像」：可以自由取名，輸入新名字按「儲存」，桌面小組件和通訊裡顯示的名字會一起換；那裡點我的頭像也能換圖，桌面組件、通訊、微信會一起換。"},
 {keys:["微信在哪","微信app"],a:"微信在桌面第一頁「微信」：底部有微信、通訊錄、發現、我四個分頁，朋友圈在「發現」裡。聊天裡點 ＋ 可以發圖片和轉帳，點笑臉發表情包。"},
 {keys:["微信轉帳","轉帳","轉錢","收款","退回"],a:"微信轉帳在「微信」聊天裡：點輸入框旁邊的 ＋，選「轉帳」，輸入金額（備註可不填）按確認。錢會從目前劇本的錢包扣（餘額不足會擋下、轉不出去），對方會收款或退回並在聊天裡回你，退回的錢會回到錢包，收支紀錄在「錢包」app 看得到。"},
@@ -20153,7 +20188,7 @@ RENDERERS.settings=function(){
     +'<button type="button" class="toggle'+(S.notifySound!==false?" on":"")+'" id="set-notify-sound" aria-label="消息提示音開關" aria-pressed="'+(S.notifySound!==false)+'"><i></i></button></div>'
     +'<div class="switch-row"><span class="sr-main"><b>遊戲音效</b><div class="muted">遊戲大廳史萊姆的吱吱噗嘰聲與脆皮捏捏的喀滋脆響，預設開；跟消息提示音、音樂聲音分開，關掉消息提示音不影響它，史萊姆與捏捏頁面上也能直接開關</div></span>'
     +'<button type="button" class="toggle'+(miniSoundEnabled()?" on":"")+'" id="set-mini-sound" aria-label="遊戲音效開關" aria-pressed="'+miniSoundEnabled()+'"><i></i></button></div>'
-    +'<div class="switch-row"><span class="sr-main"><b>開屏雨聲</b><div class="muted">開屏落花流水的下雨聲，點按進入時輕輕淡入、進桌面後慢慢淡出，預設開；跟隨 iPhone 靜音鍵，氛圍音樂開著時不會疊聲</div></span>'
+    +'<div class="switch-row"><span class="sr-main"><b>開屏雨聲</b><div class="muted">開屏落花流水的淅瀝瀝小雨聲，開屏時就輕輕落下（iPhone 需要先碰一下畫面才會出聲）、進桌面後慢慢淡出，預設開；跟隨 iPhone 靜音鍵，氛圍音樂開著時不會疊聲</div></span>'
     +'<button type="button" class="toggle'+(S.splashRain!==false?" on":"")+'" id="set-splash-rain" aria-label="開屏雨聲開關" aria-pressed="'+(S.splashRain!==false)+'"><i></i></button></div>'
     +'<div class="switch-row"><span class="sr-main"><b>打字音效</b><div class="muted">聊天、主線自由輸入、答疑助手打字時的按鍵聲，預設是踩雪聲，刪除鍵比較低沉；跟氛圍音樂、消息提示音分開，預設關閉</div></span>'
     +'<button type="button" class="toggle'+(S.typingSound?" on":"")+'" id="set-typing-sound" aria-label="打字音效開關" aria-pressed="'+(!!S.typingSound)+'"><i></i></button></div>'
