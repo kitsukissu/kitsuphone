@@ -1718,6 +1718,73 @@ body[data-ui="digital"] .ui-deco img{filter:drop-shadow(0 5px 9px rgba(80,96,114
 .ui-meta .ui-txt{flex:1;min-width:0}
 .ui-meta b{font-size:16px}
 .ui-meta .muted{display:block;margin-top:2px;line-height:1.55}
+
+/* ===== UI專欄：落花流水・雨 (body[data-ui="rain"]) =====
+   Realistic pack matching the splash: the same photo water surface
+   (splash-rain.webp, already beside index.html) as lock + home
+   wallpaper, refined white line icons on glass droplet tiles,
+   clear glass widget, blue-grey palette. Display overlay only,
+   like the other packs. */
+body[data-ui="rain"]{--ui-ink:#f4f9fc;--ui-label:#ffffff;--ui-accent:#7fa8c4;--ui-border:rgba(255,255,255,.38);
+  --ui-wall:linear-gradient(180deg,rgba(16,27,37,.40) 0%,rgba(16,27,37,0) 30%,rgba(16,27,37,0) 60%,rgba(16,27,37,.36) 100%),url("splash-rain.webp");
+  --ui-panel:#eef4f7;--ui-bottom:#5d7d94;--ui-shadow:rgba(16,32,46,.38);
+  --ui-dot:transparent;
+  --ui-glass-border:rgba(255,255,255,.42);
+  --ui-tile:linear-gradient(150deg,rgba(226,240,248,.30) 0%,rgba(196,219,233,.16) 52%,rgba(160,192,214,.22) 100%);
+  --ui-tile-flat:rgba(214,231,242,.20);
+  --ui-glass:linear-gradient(150deg,rgba(226,240,248,.26) 0%,rgba(196,219,233,.14) 55%,rgba(160,192,214,.20) 100%);
+  --ui-tile-shadow:0 7px 16px rgba(10,24,36,.28),0 1px 3px rgba(10,24,36,.18),inset 0 1px 0 rgba(255,255,255,.55),inset 1px 0 0 rgba(255,255,255,.20),inset 0 -9px 14px rgba(120,160,190,.14)}
+body[data-ui="rain"] .wall{background-size:cover;background-position:center}
+body[data-ui="rain"] .wall::after{background-image:none}
+body[data-ui="rain"] #statusbar{color:#fff;text-shadow:0 1px 6px rgba(10,24,36,.45)}
+body[data-ui="rain"] #statusbar .sicons svg [fill="#fff"]{fill:#fff}
+body[data-ui="rain"] #statusbar .sicons svg [stroke="#fff"]{stroke:#fff}
+body[data-ui="rain"] #lock,body[data-ui="rain"] #home{color:#fff;font-weight:300;letter-spacing:.04em}
+body[data-ui="rain"] #lock .lock-date,body[data-ui="rain"] #lock .lock-time,body[data-ui="rain"] #lock .lock-sub,
+body[data-ui="rain"] #home .greet,body[data-ui="rain"] #home .home-clock,body[data-ui="rain"] #home .home-date{
+  text-shadow:0 1px 10px rgba(10,24,36,.5),0 1px 2px rgba(10,24,36,.35)}
+body[data-ui="rain"] #home .home-clock,body[data-ui="rain"] #lock .lock-time{font-weight:200}
+body[data-ui="rain"] .app-label,body[data-ui="rain"] .drag-ghost .app-label{
+  color:#fff;text-shadow:0 1px 5px rgba(10,24,36,.55);
+  background:rgba(16,32,46,.26);border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 1px 5px rgba(10,24,36,.20),inset 0 1px 0 rgba(255,255,255,.20)}
+body[data-ui="rain"] .widget,body[data-ui="rain"] #dock,
+body[data-ui="rain"] #home .widget-stack .stack-card{color:#fff;
+  box-shadow:0 10px 24px rgba(10,24,36,.30),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(120,160,190,.12)}
+body[data-ui="rain"] .widget .muted,body[data-ui="rain"] .cw-status,body[data-ui="rain"] .ww-sub,
+body[data-ui="rain"] .pw-meta{color:rgba(255,255,255,.88)}
+body[data-ui="rain"] .cw-hint{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.30)}
+body[data-ui="rain"] .cw-go,body[data-ui="rain"] .pw-go,body[data-ui="rain"] .weather-widget button{color:#fff}
+body[data-ui="rain"] .cw-go,body[data-ui="rain"] .pw-go{background:linear-gradient(135deg,rgba(147,184,210,.85),rgba(109,151,181,.85))}
+body[data-ui="rain"] .cw-deco,body[data-ui="rain"] .pw-deco{display:none}
+body[data-ui="rain"] .cw-go,body[data-ui="rain"] .pw-go,body[data-ui="rain"] .pw-cover,
+body[data-ui="rain"] .weather-widget .ww-ic,body[data-ui="rain"] .cw-deco,body[data-ui="rain"] .pw-deco{filter:none}
+body[data-ui="rain"] .weather-widget .ww-cal{border-left-color:rgba(255,255,255,.30)}
+body[data-ui="rain"] #dots i{background:rgba(255,255,255,.45)}
+body[data-ui="rain"] #dots button.on i{background:#fff}
+body[data-ui="rain"] .stack-dots i{background:rgba(255,255,255,.45)}
+body[data-ui="rain"] .stack-dots button.on i{background:#fff}
+body[data-ui="rain"] #lock .lock-notice{background:rgba(238,244,247,.86);color:#2c4256;
+  border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 24px rgba(10,24,36,.32)}
+body[data-ui="rain"] #slide{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body[data-ui="rain"] #slide .slide-label{color:#fff;text-shadow:0 1px 5px rgba(10,24,36,.5)}
+body[data-ui="rain"] #slide-knob{background:linear-gradient(145deg,#a9c8dd,#7fa8c4);color:#fff;
+  box-shadow:0 4px 14px rgba(10,24,36,.35)}
+body[data-ui="rain"] #lock .tap-hint{color:#fff;text-shadow:0 1px 5px rgba(10,24,36,.5)}
+body[data-ui="rain"] .btn,body[data-ui="rain"] .tab.on{
+  background:linear-gradient(135deg,#93b8d2,#6d97b5);color:#fff}
+body[data-ui="rain"] .app-icon .tile .rain-ic,body[data-ui="rain"] .drag-ghost .tile .rain-ic{
+  width:64%;height:64%;position:relative;z-index:1;pointer-events:none;
+  filter:drop-shadow(0 1px 2px rgba(10,24,36,.35))}
+body[data-ui="rain"] .folder-mini .rain-ic{width:72%;height:72%}
+.ui-card[data-ui-card="rain"].on{border-color:#7fa8c4;box-shadow:0 0 0 3px rgba(127,168,196,.22),0 10px 24px rgba(70,104,132,.30)}
+.ui-prev-rain{background:linear-gradient(180deg,rgba(16,27,37,.34),rgba(16,27,37,0) 45%,rgba(16,27,37,.30)),url("splash-rain.webp") center/cover}
+.ui-prev-rain .ui-prev-tile{background:linear-gradient(150deg,rgba(226,240,248,.30),rgba(160,192,214,.20));
+  border:1px solid rgba(255,255,255,.45);box-shadow:0 5px 14px rgba(10,24,36,.28),inset 0 1px 0 rgba(255,255,255,.55)}
+.ui-prev-rain .ui-prev-tile .rain-ic{width:64%;height:64%;position:relative;z-index:1;
+  filter:drop-shadow(0 1px 2px rgba(10,24,36,.35))}
+.rain-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </style>
 </head>
 <body data-theme="lilac">
@@ -2012,7 +2079,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.17-rain-splash-drizzle";
+var APP_BUILD = "2026.12.17-rain-theme";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -2141,7 +2208,7 @@ function defaultState(){
  syncState:true, storyStates:{},
     wallLock:null, wallHome:null, iconPack:"candy", iconShape:"squircle", customIcons:{},
     homeLayout:null,
-    retroTheme:"", retroColors:{window:{},terminal:{},pink:{}}, uiTheme:"",
+    retroTheme:"", retroColors:{window:{},terminal:{},pink:{}}, uiTheme:"", rainFx:true,
     fontChoice:"default", customFont:null,
     latinFontChoice:"follow", customLatinFont:null,
     apiProfiles:null, activeApiId:null, apiYueqiDefaulted:false,
@@ -2248,7 +2315,8 @@ function normalizeThemeState(){
   });
   if(typeof S.iconPack!=="string" || !/^[a-z]+$/.test(S.iconPack)) S.iconPack="candy";
   if(S.retroTheme!=="window" && S.retroTheme!=="terminal" && S.retroTheme!=="pink") S.retroTheme="";
-  if(S.uiTheme!=="coquette" && S.uiTheme!=="digital") S.uiTheme="";
+  if(S.uiTheme!=="coquette" && S.uiTheme!=="digital" && S.uiTheme!=="rain") S.uiTheme="";
+  S.rainFx=S.rainFx!==false;
   if(!S.retroColors || typeof S.retroColors!=="object") S.retroColors={window:{},terminal:{},pink:{}};
   ["window","terminal","pink"].forEach(function(pid){
     var rc=S.retroColors[pid];
@@ -6680,7 +6748,7 @@ setInterval(tickClock, 10000);
    the white tagline fades in. Wordmark and tagline are centred by
    their actual ink bounding box, not by font advance width — script
    fonts carry asymmetric side bearings, so advance-centring looks
-   shifted right. Rain sound is synthesized (no audio file); iOS
+   shifted right. Rain sound is splash-rain.m4a beside index.html; iOS
    needs a gesture, so it fades in on the tap that enters (splash
    tap or unlock), follows the silent switch via WebAudio, and
    fades out a few seconds after unlock. 設定 → 一般「開屏雨聲」
@@ -6912,85 +6980,47 @@ function splashStop(){
   splashStopped=true;
   if(splashRAF) cancelAnimationFrame(splashRAF);
 }
-/* synthesized rain sound (no audio file, no licence issue) */
-var splashAC=null, splashRainGain=null, splashRainOn=false,
-    splashDropTimer=null, splashNoiseBuf=null, splashRainFadeTimer=null;
-function splashMakeNoise(ac){
-  var b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate), d=b.getChannelData(0), last=0;
-  for(var i=0;i<d.length;i++){
-    var w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.2;
+/* Rain sound: splash-rain.m4a beside index.html (clip supplied by
+   the user, personal build only). Looped with JS volume fades;
+   iOS still needs a gesture, handled by the listeners below. */
+var splashRainAudio=null, splashRainOn=false,
+    splashRainFadeTimer=null, splashRainVolTimer=null;
+function splashRainEl(){
+  if(!splashRainAudio){
+    splashRainAudio=new Audio("splash-rain.m4a");
+    splashRainAudio.loop=true;
+    splashRainAudio.preload="auto";
+    splashRainAudio.volume=0;
   }
-  return b;
+  return splashRainAudio;
 }
-function splashDroplet(){
-  if(!splashRainOn||!splashAC) return;
-  /* 淅瀝瀝: many tiny scattered pings, the odd slightly bigger drop */
-  var big=Math.random()<0.08;
-  var t=splashAC.currentTime, src=splashAC.createBufferSource();
-  src.buffer=splashNoiseBuf;
-  var bp=splashAC.createBiquadFilter();
-  bp.type="bandpass";
-  bp.frequency.value=big?1400+Math.random()*900:2600+Math.random()*2600;
-  bp.Q.value=big?7:9+Math.random()*5;
-  var g=splashAC.createGain();
-  var peak=big?0.10+Math.random()*0.05:0.028+Math.random()*0.045;
-  g.gain.setValueAtTime(0.0001,t);
-  g.gain.exponentialRampToValueAtTime(peak,t+0.005);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+(big?0.16:0.05+Math.random()*0.05));
-  src.connect(bp); bp.connect(g);
-  if(splashAC.createStereoPanner){
-    var pan=splashAC.createStereoPanner();
-    pan.pan.value=Math.random()*1.6-0.8;
-    g.connect(pan); pan.connect(splashRainGain);
-  }else g.connect(splashRainGain);
-  src.start(t,Math.random()*1.5,0.25);
-  splashDropTimer=setTimeout(splashDroplet,18+Math.random()*110);
+function splashRainRamp(target,sec){
+  var a=splashRainEl();
+  clearInterval(splashRainVolTimer);
+  var from=a.volume, t0=Date.now(), dur=Math.max(60,(sec||1)*1000);
+  splashRainVolTimer=setInterval(function(){
+    var k=Math.min(1,(Date.now()-t0)/dur);
+    a.volume=Math.max(0,Math.min(1,from+(target-from)*k));
+    if(k>=1){
+      clearInterval(splashRainVolTimer);
+      if(target<=0&&!splashRainOn){ try{ a.pause(); }catch(e){} }
+    }
+  },50);
 }
 function splashRainStart(){
   if(splashRainOn) return;
   try{
-    if(!splashAC){
-      var AC=window.AudioContext||window.webkitAudioContext;
-      if(!AC) return;
-      splashAC=new AC(); splashNoiseBuf=splashMakeNoise(splashAC);
-      splashRainGain=splashAC.createGain(); splashRainGain.gain.value=0;
-      var comp=splashAC.createDynamicsCompressor();
-      comp.threshold.value=-18; comp.ratio.value=6;
-      splashRainGain.connect(comp); comp.connect(splashAC.destination);
-      var src=splashAC.createBufferSource();
-      src.buffer=splashNoiseBuf; src.loop=true;
-      var lp=splashAC.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=820;
-      var hp=splashAC.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=420;
-      var bg2=splashAC.createGain(); bg2.gain.value=0.55;
-      src.connect(lp); lp.connect(hp); hp.connect(bg2); bg2.connect(splashRainGain); src.start();
-      var hiss=splashAC.createBufferSource();
-      hiss.buffer=splashNoiseBuf; hiss.loop=true; hiss.playbackRate.value=1.7;
-      var bp=splashAC.createBiquadFilter();
-      bp.type="bandpass"; bp.frequency.value=5200; bp.Q.value=0.5;
-      var hg=splashAC.createGain(); hg.gain.value=0.20;
-      hiss.connect(bp); bp.connect(hg); hg.connect(splashRainGain); hiss.start();
-      var lfo=splashAC.createOscillator(), lg=splashAC.createGain();
-      lfo.frequency.value=0.09; lg.gain.value=0.015;
-      lfo.connect(lg); lg.connect(splashRainGain.gain); lfo.start();
-    }
-    splashAC.resume();
+    var a=splashRainEl();
     splashRainOn=true;
-    var t=splashAC.currentTime;
-    splashRainGain.gain.cancelScheduledValues(t);
-    splashRainGain.gain.setValueAtTime(Math.max(splashRainGain.gain.value,0.0001),t);
-    splashRainGain.gain.exponentialRampToValueAtTime(0.36,t+0.9);
-    clearTimeout(splashDropTimer); splashDroplet();
-  }catch(e){}
+    var pr=a.play();
+    if(pr&&pr.catch) pr.catch(function(){ splashRainOn=false; });
+    splashRainRamp(0.9,0.9);
+  }catch(e){ splashRainOn=false; }
 }
 function splashRainFadeOut(sec){
-  if(!splashAC||!splashRainOn) return;
-  splashRainOn=false; clearTimeout(splashDropTimer);
-  try{
-    var t=splashAC.currentTime;
-    splashRainGain.gain.cancelScheduledValues(t);
-    splashRainGain.gain.setValueAtTime(Math.max(splashRainGain.gain.value,0.0001),t);
-    splashRainGain.gain.exponentialRampToValueAtTime(0.0001,t+(sec||3));
-  }catch(e){}
+  if(!splashRainAudio||!splashRainOn) return;
+  splashRainOn=false;
+  splashRainRamp(0,sec||3);
 }
 /* Rain should feel like it arrives WITH the splash. iOS still
    refuses sound before any user gesture, so we take every chance:
@@ -7009,11 +7039,8 @@ function splashRainGesture(){
 function splashRainTryAuto(){
   if(unlocked) return;
   splashRainGesture();
-  if(splashAC&&splashAC.state!=="running"){
-    /* not authorised yet: the first-touch listeners below will
-       catch the earliest gesture instead */
-    try{ var pr=splashAC.resume(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
-  }
+  /* if autoplay was refused, splashRainOn reset itself and the
+     first-touch listeners below catch the earliest gesture */
 }
 ["pointerdown","touchstart","mousedown","keydown"].forEach(function(ev){
   document.addEventListener(ev,function(){
@@ -10293,11 +10320,11 @@ var HELP_KB=[
 {keys:["新建劇本","自己寫劇本","創作劇本","寫劇本","開一個新主線","開一本新故事","貼上整段玩法","從一個念頭開始","搬進節點劇本","用筆記寫場景","一格一格慢慢拼"],a:"開新主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」（工具箱最上面也有同一個入口），有五條路：貼上整段玩法、從一個念頭開始（讓 AI 把念頭養大）、搬進節點劇本（JSON）、用筆記寫場景、一格一格慢慢拼。"},
 {keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"帶來自己的主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」：有整段玩法文字就選「貼上整段玩法」整份放進來；節點式 JSON 選「搬進節點劇本」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
 {keys:["熱搜"],a:"熱搜在「微博」底部第二個「熱搜」分頁（首頁推薦流已經不放熱搜榜了，直接看帖子）。榜單會跟著正在玩的劇本劇情變，點話題看相關微博。微信「發現」裡的「看一看 · 微博熱搜」也能跳過去。"},
-{keys:["ui專欄","粉銀","粉銀coquette","coquette","藍感","藍感數碼","貼紙主題","雲朵貼紙","蕾絲貼紙","雪花貼紙","皇冠圖標","白熊圖標","櫻桃圖標","資料夾貼紙","換回原本主題","原本主題"],a:"UI專欄在底部 Dock「主題工坊」→上方「UI專欄」分頁，裡面有三套一鍵主題：古早電腦（像素風）、粉銀 Coquette（粉灰波點、玻璃半透明圖標磚，皇冠、白熊、櫻桃、白貓、雪花和蕾絲愛心邊條貼紙，圖標也是皇冠、櫻桃、蝴蝶結這些素材圖）和藍感數碼（藍灰波點、玻璃半透明圖標磚，資料夾、游標、便條和點點愛心貼紙）。點卡片上的「套用」就整套換上，桌面壁紙、小組件邊框和鎖屏裝飾會一起變，桌面和 Dock 的每個 app 圖標都會換成對應的素材圖，貼紙都貼在螢幕邊緣和空白處，不會擋住圖標和標籤，使用中的那套會標「使用中」。主題只是先蓋住顯示，你原本的鎖屏、桌布、圖標和字體都還保存著，沒有被覆蓋；想換回原本的樣子，在 UI專欄最上方（或鎖屏與桌布／App 圖標／字體分頁的提醒框）按「換回原本主題」，就會原樣回來。三套之間可以直接切換，古早電腦選過的配色和自訂顏色也都還記著。"},
+{keys:["落花流水","雨主題","線條圖標","雨絲","漣漪","ui專欄","粉銀","粉銀coquette","coquette","藍感","藍感數碼","貼紙主題","雲朵貼紙","蕾絲貼紙","雪花貼紙","皇冠圖標","白熊圖標","櫻桃圖標","資料夾貼紙","換回原本主題","原本主題"],a:"UI專欄在底部 Dock「主題工坊」→上方「UI專欄」分頁，裡面有四套一鍵主題：落花流水・雨（真實風，開屏同一片落花積水桌布、精緻白色線條圖標、玻璃水滴磚，桌面有雨絲漣漪小動效，可在同一頁關閉）、古早電腦（像素風）、粉銀 Coquette（粉灰波點、玻璃半透明圖標磚，皇冠、白熊、櫻桃、白貓、雪花和蕾絲愛心邊條貼紙，圖標也是皇冠、櫻桃、蝴蝶結這些素材圖）和藍感數碼（藍灰波點、玻璃半透明圖標磚，資料夾、游標、便條和點點愛心貼紙）。點卡片上的「套用」就整套換上，桌面壁紙、小組件邊框和鎖屏裝飾會一起變，桌面和 Dock 的每個 app 圖標都會換成對應的素材圖，貼紙都貼在螢幕邊緣和空白處，不會擋住圖標和標籤，使用中的那套會標「使用中」。主題只是先蓋住顯示，你原本的鎖屏、桌布、圖標和字體都還保存著，沒有被覆蓋；想換回原本的樣子，在 UI專欄最上方（或鎖屏與桌布／App 圖標／字體分頁的提醒框）按「換回原本主題」，就會原樣回來。三套之間可以直接切換，古早電腦選過的配色和自訂顏色也都還記著。"},
 {keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題在底部 Dock「主題工坊」→上方「UI專欄」分頁（跟粉銀 Coquette、藍感數碼並排）：一鍵套用整支手機，有「老視窗」（米白灰藍）、「終端機」（黑底綠字）和「粉紅古早」（Y2K 粉紅視窗、像素愛心）三種，套用後同一頁可以自己改主色、背景色、面板色和文字色（點色票或選色碼，即時生效），也有「回復預設配色」。主題期間只是先蓋住顯示，你自己換好的鎖屏、桌布、圖標和字體都還保存著，不會被洗掉；想換回原本的樣子，在同一頁最上方按「換回原本主題」，就會原樣回來。如果之前真的不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。"},
 {keys:["圖標","圖示","icon"],a:"換圖標在底部 Dock「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
 {keys:["資料夾","整理桌面","桌面太亂","長按","拖曳","移動app","排列app","桌面整理"],a:"整理桌面：長按任一桌面圖標進入整理模式（圖標會晃），按住拖曳就能調整順序；把一個 app 疊到另一個 app 上放開，就會建一個資料夾，之後拖到資料夾上放開可以加進去。拖曳時把圖標移到螢幕左／右邊緣停一下會翻頁，可以跨頁移動。點資料夾打開，點上面的名稱可以改名；整理模式下打開資料夾，把 app 拖出資料夾就能移回桌面（只剩一個 app 時資料夾會自動解散）。整理完點上方「完成」，或點桌面空白處。排版和資料夾都存在這台手機裡，也會包含在整機備份裡。底部 Dock（世界書、主題工坊、存檔、設定）是固定的，不能移動，也不會重複出現在桌面或資料夾裡。"},
-{keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"整套一鍵主題（古早電腦、粉銀 Coquette、藍感數碼）在「主題工坊」→「UI專欄」分頁套用；只換壁紙在底部 Dock「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
+{keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"整套一鍵主題（落花流水・雨、古早電腦、粉銀 Coquette、藍感數碼）在「主題工坊」→「UI專欄」分頁套用；只換壁紙在底部 Dock「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
 {keys:["字體","字型","font","ttf","woff","數字字體","英文字體","英文與數字"],a:"換字體在底部 Dock「主題工坊」→上方「字體」分頁，分兩區、各自獨立設定：上面「中文與系統字體」管中文，下面「英文與數字字體」只換英文和數字（時鐘、日期、溫度、金額、英文標籤），中文維持上面的選擇。英文與數字有圓潤、襯線、花體、手寫、像素、等寬等內建風格，預設是「跟隨中文／系統字體」。兩區都可以上傳自己的 ttf / otf / woff / woff2 字體檔，選了會先整支手機即時預覽，按各自的套用按鈕才保存；上傳的英文／數字字體就算裡面有中文，也不會蓋掉中文字體。字體檔存在手機本機的大容量空間（上限 50 MB），重開還在，也會包含在備份裡。"},
 {keys:["備份","匯出備份","導入備份","換手機"],a:"備份在底部 Dock「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆、各劇本錢包和桌面排版與資料夾都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在底部 Dock「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
@@ -16707,12 +16734,54 @@ var UI_THEMES={
           ["blue-28","width:48px;right:14px;top:calc(456px + var(--sat));transform:rotate(5deg)"],
           ["blue-29","width:54px;left:16px;bottom:206px;transform:rotate(-8deg)"],
           ["blue-39","width:64px;left:50%;bottom:200px;transform:translateX(-50%) rotate(-2deg)"],
-          ["blue-11","width:84px;right:12px;bottom:156px;transform:rotate(-4deg)"]]}
+          ["blue-11","width:84px;right:12px;bottom:156px;transform:rotate(-4deg)"]]},
+  rain:{name:"落花流水・雨",
+    desc:"真實風整套主題：開屏同一片落花積水當鎖屏與桌布，精緻白色線條圖標配玻璃水滴磚，清透組件、藍灰配色，桌面還有雨絲與漣漪小動效（可關）",
+    panel:"#eef4f7", bottom:"#5d7d94",
+    preview:["mainline","wechat","weibo","memory","worldbook","settings"],
+    icons:{}, home:[], lock:[]}
 };
+
+/* 落花流水・雨 line icons: refined white line glyphs (same drawing
+   language as the approved preview), inline SVG so they stay crisp
+   at tile and folder-mini sizes. viewBox 64, glyph half-size ~17. */
+var RAIN_ICONS={
+mainline:'<path d="M15 18.5 24 16.5 32 19.5 32 47 24 44.5 15 47Z"/><path d="M49 18.5 40 16.5 32 19.5 32 47 40 44.5 49 47Z"/><path d="M19.5 25.5 27 24M19.5 32 27 30.5M44.5 25.5 37 24M44.5 32 37 30.5"/>',
+messages:'<path d="M18 15h28a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H30l-9 8v-8h-3a4 4 0 0 1-4-4V19a4 4 0 0 1 4-4Z"/><circle cx="23" cy="27" r="1.6" fill="#fff" stroke="none"/><circle cx="32" cy="27" r="1.6" fill="#fff" stroke="none"/><circle cx="41" cy="27" r="1.6" fill="#fff" stroke="none"/>',
+wechat:'<rect x="13" y="16" width="31" height="22" rx="7"/><path d="M24 38v9l10-9"/><circle cx="22" cy="27" r="1.6" fill="#fff" stroke="none"/><circle cx="30" cy="27" r="1.6" fill="#fff" stroke="none"/><circle cx="38" cy="27" r="1.6" fill="#fff" stroke="none"/>',
+weibo:'<circle cx="32" cy="32" r="17"/><circle cx="30.5" cy="32" r="7.5"/><path d="M38 24.5v15c0 3 2 4.5 4.5 4"/>',
+phone:'<path d="M19 15.5c1-1.5 3-2 4.5-1l3.5 2.5c1.2 1 1.5 2.8.7 4.2l-1.8 3c2 3.6 5 6.6 8.6 8.6l3-1.8c1.4-.8 3.2-.5 4.2.7l2.5 3.5c1 1.5.5 3.5-1 4.5-2.4 1.7-5.6 1.9-8.6.7C26.4 36.6 21.4 31.6 18.1 23.4c-1.2-3-1-6.2.9-7.9Z"/><path d="M38 16a10 10 0 0 1 10 10M38 21a5 5 0 0 1 5 5"/>',
+games:'<rect x="16.5" y="16.5" width="31" height="31" rx="8"/><circle cx="24.5" cy="24.5" r="2.1" fill="#fff" stroke="none"/><circle cx="39.5" cy="24.5" r="2.1" fill="#fff" stroke="none"/><circle cx="32" cy="32" r="2.1" fill="#fff" stroke="none"/><circle cx="24.5" cy="39.5" r="2.1" fill="#fff" stroke="none"/><circle cx="39.5" cy="39.5" r="2.1" fill="#fff" stroke="none"/>',
+outing:'<circle cx="32" cy="32" r="17"/><path d="M40.5 23.5 35.5 35.5 23.5 40.5 28.5 28.5Z"/><circle cx="32" cy="32" r="1.7" fill="#fff" stroke="none"/>',
+checkphone:'<circle cx="28.5" cy="28.5" r="13.5"/><path d="M38.5 38.5 49 49"/>',
+music:'<path d="M25 44V20l19-5v22"/><path d="M25 27l19-5"/><ellipse cx="20.5" cy="44.5" rx="5" ry="3.8" fill="#fff" stroke="none"/><ellipse cx="39.5" cy="37.5" rx="5" ry="3.8" fill="#fff" stroke="none"/>',
+homeapp:'<path d="M15 31 32 16l17 15"/><path d="M20 28v19h24V28"/><path d="M27.5 47V36h9v11"/>',
+free:'<path d="M32 14l3.2 10.8L46 28l-10.8 3.2L32 42l-3.2-10.8L18 28l10.8-3.2Z"/><path d="M47 40l1.4 4.6L53 46l-4.6 1.4L47 52l-1.4-4.6L41 46l4.6-1.4Z"/>',
+memory:'<path d="M15 28v19h34V28"/><path d="M15 28a17 13 0 0 1 34 0"/><path d="M15 35h34"/><circle cx="32" cy="40.5" r="2.2" fill="#fff" stroke="none"/>',
+toolbox:'<rect x="14" y="24" width="36" height="24" rx="5"/><path d="M24 24v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4"/><path d="M14 34h36M28 34v5h8v-5"/>',
+worldbook:'<circle cx="32" cy="32" r="17"/><ellipse cx="32" cy="32" rx="8" ry="17"/><path d="M15 32h34M18.5 22.5h27M18.5 41.5h27"/>',
+themes:'<circle cx="32" cy="32" r="16.5"/><circle cx="24" cy="26" r="2.3" fill="#fff" stroke="none"/><circle cx="32" cy="22.5" r="2.3" fill="#fff" stroke="none"/><circle cx="40" cy="27" r="2.3" fill="#fff" stroke="none"/><circle cx="23" cy="35" r="2.3" fill="#fff" stroke="none"/><circle cx="38.5" cy="39.5" r="4.2"/>',
+saves:'<path d="M17 15h22l8 8v26H17Z"/><rect x="24" y="15" width="14" height="11" rx="2"/><rect x="22.5" y="36" width="19" height="13" rx="2"/><circle cx="35" cy="20.5" r="1.7" fill="#fff" stroke="none"/>',
+settings:'<circle cx="32" cy="32" r="11.5"/><circle cx="32" cy="32" r="4.6"/><path d="M32 13.5v7M32 43.5v7M13.5 32h7M43.5 32h7M18.9 18.9l5 5M40.1 40.1l5 5M45.1 18.9l-5 5M23.9 40.1l-5 5" stroke-width="4.6"/>',
+weather:'<path d="M20 40a8 8 0 0 1-.9-15.9A11 11 0 0 1 40.6 21 8.5 8.5 0 0 1 44 40Z"/><path d="M23 46l-1.6 4M32 46l-1.6 4M41 46l-1.6 4"/>',
+calendar:'<rect x="16.5" y="19" width="31" height="30" rx="5"/><path d="M16.5 28.5h31M24 15v8M40 15v8"/><circle cx="24.5" cy="36" r="1.7" fill="#fff" stroke="none"/><circle cx="32" cy="36" r="1.7" fill="#fff" stroke="none"/><circle cx="39.5" cy="36" r="1.7" fill="#fff" stroke="none"/><circle cx="24.5" cy="43" r="1.7" fill="#fff" stroke="none"/><circle cx="32" cy="43" r="1.7" fill="#fff" stroke="none"/>',
+wallet:'<rect x="13.5" y="19" width="37" height="27" rx="6"/><path d="M36 32.5h14.5M36 41h14.5M36 32.5a4.25 4.25 0 0 0 0 8.5"/><circle cx="43" cy="36.7" r="1.9" fill="#fff" stroke="none"/>',
+devlab:'<path d="M24 21 14 32l10 11M40 21l10 11-10 11M36 17l-8 30"/>',
+devstatus:'<path d="M13 32h11l4.5-13 7 26 4.5-13h11"/>'
+};
+function rainIconSVG(id){
+  var inner=RAIN_ICONS[id]||RAIN_ICONS.free;
+  return '<svg class="rain-ic" viewBox="0 0 64 64" fill="none" stroke="#fff" '
+    +'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    +inner
+    +'<path d="M52.5 9.5c1.8 2.4 3 4.2 3 6a3.2 3.2 0 1 1-6.4 0c0-1.8 1.4-3.6 3.4-6Z" stroke-width="1.7" opacity=".85"/>'
+    +'</svg>';
+}
 function uiThemeName(){ return UI_THEMES[S.uiTheme]?UI_THEMES[S.uiTheme].name:""; }
 /* sticker art for an app tile while a UI專欄 theme is on, else null;
    display-only, the saved icon settings underneath are never touched */
 function uiIconKey(id){
+  if(S.uiTheme==="rain") return "rain:"+id;
   var t=UI_THEMES[S.uiTheme];
   return (t&&t.icons&&t.icons[id]&&UI_STICKERS[t.icons[id]])?t.icons[id]:null;
 }
@@ -16753,7 +16822,10 @@ function uiStickerImg(key){
   return '<img class="tile-sticker" src="'+UI_STICKERS[key]+'" alt="" draggable="false"'
     +(fit?' style="'+fit+'"':"")+'>';
 }
-function uiTileInner(id){ return uiStickerImg(uiIconKey(id)); }
+function uiTileInner(id){
+  if(S.uiTheme==="rain") return rainIconSVG(id);
+  return uiStickerImg(uiIconKey(id));
+}
 /* the 古早電腦 preset actually showing (a UI theme covers it) */
 function retroEffective(){ return (!S.uiTheme&&RETRO_PRESETS[S.retroTheme])?S.retroTheme:""; }
 function uiDecoHTML(slots){
@@ -16761,6 +16833,90 @@ function uiDecoHTML(slots){
     return '<img src="'+UI_STICKERS[slot[0]]+'" alt="" draggable="false" style="'+slot[1]+'">';
   }).join("");
 }
+
+/* 落花流水・雨 desktop/lock rain: one low-fps canvas per deco layer,
+   faint rain streaks + expanding ripples on the water. Pointer taps
+   on home/lock add a ripple (passive, never intercepts). Toggle
+   S.rainFx (default on); reduced-motion disables it entirely. */
+var rainFxRAF=0, rainFxLayers=[], rainFxRipples=[];
+function rainFxEnabled(){
+  if(S.uiTheme!=="rain"||S.rainFx===false) return false;
+  try{ if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false; }catch(e){}
+  return true;
+}
+function rainFxStop(){
+  if(rainFxRAF) cancelAnimationFrame(rainFxRAF);
+  rainFxRAF=0; rainFxLayers=[]; rainFxRipples=[];
+}
+function rainFxStart(){
+  rainFxStop();
+  if(!rainFxEnabled()) return;
+  ["#ui-deco-home","#ui-deco-lock"].forEach(function(sel){
+    var host=$(sel); if(!host) return;
+    var cv=document.createElement("canvas");
+    cv.className="rain-fx"; cv.setAttribute("aria-hidden","true");
+    host.appendChild(cv);
+    rainFxLayers.push({cv:cv,ctx:cv.getContext("2d"),drops:[]});
+  });
+  if(!rainFxLayers.length) return;
+  var last=0;
+  function frame(ts){
+    rainFxRAF=requestAnimationFrame(frame);
+    if(ts-last<50) return; /* ~20fps is plenty for drizzle */
+    var dt=Math.min(100,ts-last||50); last=ts;
+    rainFxLayers.forEach(function(L){
+      var w=L.cv.clientWidth,h=L.cv.clientHeight;
+      if(!w||!h) return;
+      if(L.cv.width!==w||L.cv.height!==h){ L.cv.width=w; L.cv.height=h; }
+      var c=L.ctx; c.clearRect(0,0,w,h);
+      if(L.drops.length<46&&Math.random()<0.75)
+        L.drops.push({x:Math.random()*w,y:-14,v:0.32+Math.random()*0.3,l:11+Math.random()*16});
+      c.strokeStyle="rgba(238,247,252,.30)"; c.lineWidth=1.1; c.lineCap="round";
+      c.beginPath();
+      L.drops=L.drops.filter(function(d){
+        d.y+=d.v*dt; d.x-=d.v*dt*0.14;
+        if(d.y>h+16){
+          if(Math.random()<0.5) rainFxRipples.push({cv:L.cv,x:d.x,y:h*(0.55+Math.random()*0.42),r:2,max:16+Math.random()*22,a:0.34});
+          return false;
+        }
+        c.moveTo(d.x,d.y); c.lineTo(d.x-2,d.y+d.l);
+        return true;
+      });
+      c.stroke();
+      if(Math.random()<0.05)
+        rainFxRipples.push({cv:L.cv,x:Math.random()*w,y:h*(0.5+Math.random()*0.46),r:2,max:18+Math.random()*26,a:0.32});
+    });
+    rainFxRipples=rainFxRipples.filter(function(r){
+      r.r+=dt*0.045; r.a*=Math.pow(0.996,dt/16);
+      if(r.r>r.max||r.a<0.02) return false;
+      var L=null;
+      rainFxLayers.forEach(function(x){ if(x.cv===r.cv) L=x; });
+      if(!L) return false;
+      var c=L.ctx;
+      [1,0.68,0.42].forEach(function(k,i){
+        c.beginPath();
+        c.ellipse(r.x,r.y,r.r*k,r.r*k*0.30,0,0,Math.PI*2);
+        c.strokeStyle="rgba(244,250,253,"+(r.a*(1-i*0.28)).toFixed(3)+")";
+        c.lineWidth=1.2; c.stroke();
+      });
+      return true;
+    });
+  }
+  rainFxRAF=requestAnimationFrame(frame);
+}
+["pointerdown","touchstart"].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+    if(!rainFxEnabled()||!rainFxLayers.length) return;
+    var t=e.target;
+    var host=t&&t.closest?t.closest("#home,#lock"):null;
+    if(!host) return;
+    var deco=host.querySelector(".ui-deco"), cv=deco?deco.querySelector(".rain-fx"):null;
+    if(!cv) return;
+    var rect=cv.getBoundingClientRect(), pt=e.touches?e.touches[0]:e;
+    if(!pt) return;
+    rainFxRipples.push({cv:cv,x:pt.clientX-rect.left,y:pt.clientY-rect.top,r:3,max:34,a:0.5});
+  },{capture:true,passive:true});
+});
 function applyUiTheme(){
   var t=UI_THEMES[S.uiTheme];
   var homeDeco=$("#ui-deco-home"), lockDeco=$("#ui-deco-lock");
@@ -16768,14 +16924,16 @@ function applyUiTheme(){
     document.body.removeAttribute("data-ui");
     if(homeDeco) homeDeco.innerHTML="";
     if(lockDeco) lockDeco.innerHTML="";
+    rainFxStop();
     return;
   }
   document.body.setAttribute("data-ui",S.uiTheme);
   if(homeDeco) homeDeco.innerHTML=uiDecoHTML(t.home);
   if(lockDeco) lockDeco.innerHTML=uiDecoHTML(t.lock);
+  rainFxStart();
 }
 function setUiTheme(id){
-  if(id!=="coquette"&&id!=="digital") id="";
+  if(id!=="coquette"&&id!=="digital"&&id!=="rain") id="";
   S.uiTheme=id;
   var saved=save();
   applyTheme(); renderHome(); RENDERERS.themes();
@@ -17448,7 +17606,7 @@ RENDERERS.themes=function(){
       var t=UI_THEMES[id], on=S.uiTheme===id;
       return '<div class="ui-card'+(on?" on":"")+'" data-ui-card="'+id+'">'
         +'<div class="ui-prev ui-prev-'+id+'">'
-        +t.preview.map(function(k){ return '<span class="ui-prev-tile">'+uiStickerImg(k)+'</span>'; }).join("")
+        +t.preview.map(function(k){ return '<span class="ui-prev-tile">'+(id==="rain"?rainIconSVG(k):uiStickerImg(k))+'</span>'; }).join("")
         +'</div>'
         +'<div class="ui-meta"><span class="ui-txt"><b>'+esc(t.name)+'</b>'
         +'<span class="muted">'+esc(t.desc)+'</span></span>'
@@ -17470,7 +17628,7 @@ RENDERERS.themes=function(){
                :'<button type="button" class="btn" data-ui-apply="retro">套用</button>')
       +'</div></div>';
     html+='<div class="sec-title" style="margin-top:0">UI專欄</div>'
-      +'<p class="muted" style="margin-top:0">整套一鍵套用的主題：套用期間桌面與鎖屏先以主題的樣子顯示。這只是蓋住顯示，不會清除或覆寫你自己換好的鎖屏、桌布、圖標和字體；三套之間切換也不會互相破壞，換回原本主題就會原樣回來。</p>'
+      +'<p class="muted" style="margin-top:0">整套一鍵套用的主題：套用期間桌面與鎖屏先以主題的樣子顯示。這只是蓋住顯示，不會清除或覆寫你自己換好的鎖屏、桌布、圖標和字體；幾套之間切換也不會互相破壞，換回原本主題就會原樣回來。</p>'
       +(activeName
         ? '<div class="ok-box" style="margin:0 0 13px">「'+esc(activeName)
           +'」使用中。你原本的鎖屏（'+esc(wallLabel(S.wallLock))+'）和桌布（'+esc(wallLabel(S.wallHome))
@@ -17478,7 +17636,12 @@ RENDERERS.themes=function(){
           +(S.uiTheme&&S.retroTheme?'你選的古早電腦配色「'+esc(RETRO_PRESETS[S.retroTheme].name)+'」也還記著，點古早電腦卡片就能切回去。':"")
           +'<div style="margin-top:10px"><button type="button" class="btn block" data-theme-off>換回原本主題</button></div></div>'
         : "")
-      +retroCard+uiCard("coquette")+uiCard("digital")
+      +retroCard+uiCard("rain")+uiCard("coquette")+uiCard("digital")
+      +(S.uiTheme==="rain"
+        ? '<div class="card" style="padding-top:6px;padding-bottom:6px;margin-bottom:14px">'
+          +'<div class="switch-row"><span class="sr-main"><b>桌面雨絲漣漪</b><div class="muted">落花流水・雨的桌面與鎖屏小動效：細雨絲、隨機漣漪，點桌面也會泛漣漪，預設開</div></span>'
+          +'<button type="button" class="toggle'+(S.rainFx!==false?" on":"")+'" id="rain-fx-toggle" aria-label="桌面雨絲漣漪開關" aria-pressed="'+(S.rainFx!==false)+'"><i></i></button></div></div>'
+        : "")
       +'<p class="muted">如果你的鎖屏或桌布之前真的不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。</p>'
       +'<div class="sec-title">古早電腦配色</div>'
       +["window","terminal","pink"].map(function(pid){
@@ -17653,6 +17816,11 @@ RENDERERS.themes=function(){
   });
   $$("[data-theme-off]",body).forEach(function(btn){
     btn.addEventListener("click", function(){ clearOverlayTheme(); });
+  });
+  var rainFxBtn=$("#rain-fx-toggle",body);
+  if(rainFxBtn) rainFxBtn.addEventListener("click", function(){
+    S.rainFx=S.rainFx===false; save(); applyUiTheme(); RENDERERS.themes();
+    toast(S.rainFx?"桌面雨絲漣漪已開啟":"桌面雨絲漣漪已關閉，桌布和圖標維持落花流水・雨");
   });
   $$("[data-ui-apply]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
