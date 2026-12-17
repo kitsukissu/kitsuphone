@@ -2079,7 +2079,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.17-rain-theme";
+var APP_BUILD = "2026.12.17-rain-cc0";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -6748,7 +6748,7 @@ setInterval(tickClock, 10000);
    the white tagline fades in. Wordmark and tagline are centred by
    their actual ink bounding box, not by font advance width — script
    fonts carry asymmetric side bearings, so advance-centring looks
-   shifted right. Rain sound is splash-rain.m4a beside index.html; iOS
+   shifted right. Rain sound is splash-rain-cc0.m4a beside index.html; iOS
    needs a gesture, so it fades in on the tap that enters (splash
    tap or unlock), follows the silent switch via WebAudio, and
    fades out a few seconds after unlock. 設定 → 一般「開屏雨聲」
@@ -6980,14 +6980,15 @@ function splashStop(){
   splashStopped=true;
   if(splashRAF) cancelAnimationFrame(splashRAF);
 }
-/* Rain sound: splash-rain.m4a beside index.html (clip supplied by
-   the user, personal build only). Looped with JS volume fades;
+/* Rain sound: splash-rain-cc0.m4a beside index.html — "soft_rain_outside"
+   by Gustavo_C on Freesound, CC0 (public build may reuse it).
+   Looped with JS volume fades;
    iOS still needs a gesture, handled by the listeners below. */
 var splashRainAudio=null, splashRainOn=false,
     splashRainFadeTimer=null, splashRainVolTimer=null;
 function splashRainEl(){
   if(!splashRainAudio){
-    splashRainAudio=new Audio("splash-rain.m4a");
+    splashRainAudio=new Audio("splash-rain-cc0.m4a");
     splashRainAudio.loop=true;
     splashRainAudio.preload="auto";
     splashRainAudio.volume=0;
@@ -7014,7 +7015,7 @@ function splashRainStart(){
     splashRainOn=true;
     var pr=a.play();
     if(pr&&pr.catch) pr.catch(function(){ splashRainOn=false; });
-    splashRainRamp(0.9,0.9);
+    splashRainRamp(0.75,0.9);
   }catch(e){ splashRainOn=false; }
 }
 function splashRainFadeOut(sec){
