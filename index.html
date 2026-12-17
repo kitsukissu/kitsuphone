@@ -2012,7 +2012,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.17-rain-splash";
+var APP_BUILD = "2026.12.17-rain-splash-long";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -6798,7 +6798,7 @@ function splashRainEnabled(){ return S.splashRain!==false; }
     var wc=wordCache;
     /* visual centring: ink centre sits on screen centre */
     var x0=cx-wc.inkCx, y0=cy-wc.h/2;
-    var p=reduced?1:Math.max(0,Math.min((el-0.25)/1.45,1));
+    var p=reduced?1:Math.max(0,Math.min((el-0.3)/1.9,1));
     var pe=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
     var inkW=wc.inkRight-wc.inkLeft;
     var front=x0+wc.inkLeft+inkW*pe, feather=26;
@@ -6823,7 +6823,7 @@ function splashRainEnabled(){ return S.splashRain!==false; }
         ripples.push({x:front,y:cy+size*0.34,t0:now,max:20*(W/390),life:1300});
       }
     }
-    var rt=reduced?1:Math.max(0,Math.min((el-1.8)/0.9,1));
+    var rt=reduced?1:Math.max(0,Math.min((el-2.3)/1.0,1));
     if(rt>0){
       var baseY=cy+size*0.52;
       for(var i=0;i<20;i++){
@@ -6835,7 +6835,7 @@ function splashRainEnabled(){ return S.splashRain!==false; }
         ctx.restore();
       }
     }
-    var tt=reduced?1:Math.max(0,Math.min((el-2.05)/0.7,1));
+    var tt=reduced?1:Math.max(0,Math.min((el-2.65)/0.8,1));
     if(tt>0){
       var ts=Math.max(24,W*0.066);
       if(!tagCache||tagCache.size!==ts){ tagCache=renderTag(ts); tagCache.size=ts; }
@@ -6989,7 +6989,7 @@ function splashRainGesture(){
 }
 function splashRainAfterUnlock(){
   clearTimeout(splashRainFadeTimer);
-  splashRainFadeTimer=setTimeout(function(){ splashRainFadeOut(6); },4000);
+  splashRainFadeTimer=setTimeout(function(){ splashRainFadeOut(6); },5000);
 }
 
 /* ---------- boot & unlock ---------- */
@@ -7050,7 +7050,7 @@ $("#boot").addEventListener("click", function(){ splashRainGesture(); showLock()
 /* splash runs about two seconds, then leaves and hands over to the
    lock screen; tapping anywhere skips to that handover (the click
    handler above), and reduced-motion players are not made to wait */
-var bootDelay=2950;
+var bootDelay=4000;
 try{ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) bootDelay=450; }catch(e){}
 setTimeout(function(){ if(!unlocked &&!$("#boot").classList.contains("hidden")) showLock();}, bootDelay);
 /* core interaction is wired: cancel the preview/no-JS CSS fallback */
