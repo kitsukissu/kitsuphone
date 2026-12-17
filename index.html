@@ -2079,7 +2079,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.17-rain-cc0";
+var APP_BUILD = "2026.12.17-rain-fade";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -7001,12 +7001,13 @@ function splashRainRamp(target,sec){
   var from=a.volume, t0=Date.now(), dur=Math.max(60,(sec||1)*1000);
   splashRainVolTimer=setInterval(function(){
     var k=Math.min(1,(Date.now()-t0)/dur);
-    a.volume=Math.max(0,Math.min(1,from+(target-from)*k));
+    var e=k*k*(3-2*k); /* smoothstep: gentle start and landing */
+    a.volume=Math.max(0,Math.min(1,from+(target-from)*e));
     if(k>=1){
       clearInterval(splashRainVolTimer);
       if(target<=0&&!splashRainOn){ try{ a.pause(); }catch(e){} }
     }
-  },50);
+  },30);
 }
 function splashRainStart(){
   if(splashRainOn) return;
@@ -7015,7 +7016,7 @@ function splashRainStart(){
     splashRainOn=true;
     var pr=a.play();
     if(pr&&pr.catch) pr.catch(function(){ splashRainOn=false; });
-    splashRainRamp(0.75,0.9);
+    splashRainRamp(0.75,2.6);
   }catch(e){ splashRainOn=false; }
 }
 function splashRainFadeOut(sec){
@@ -7054,7 +7055,7 @@ document.addEventListener("visibilitychange",function(){
 splashRainTryAuto();
 function splashRainAfterUnlock(){
   clearTimeout(splashRainFadeTimer);
-  splashRainFadeTimer=setTimeout(function(){ splashRainFadeOut(6); },5000);
+  splashRainFadeTimer=setTimeout(function(){ splashRainFadeOut(10); },4000);
 }
 
 /* ---------- boot & unlock ---------- */
@@ -20643,8 +20644,8 @@ RENDERERS.settings=function(){
     S.splashRain=S.splashRain===false; save();
     RENDERERS.settings();
     /* turning it on previews the rain for a few seconds */
-    if(S.splashRain){ splashRainStart(); setTimeout(function(){ splashRainFadeOut(2); },3000); }
-    else splashRainFadeOut(0.8);
+    if(S.splashRain){ splashRainStart(); setTimeout(function(){ splashRainFadeOut(3.5); },3500); }
+    else splashRainFadeOut(1.5);
   });
   $("#set-typing-sound",body).addEventListener("click", function(){
     S.typingSound=!S.typingSound; save();
