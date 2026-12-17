@@ -2079,7 +2079,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.17-rain-fade";
+var APP_BUILD = "2026.12.17-rain-fadeout";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -7001,11 +7001,28 @@ function splashRainRamp(target,sec){
   var from=a.volume, t0=Date.now(), dur=Math.max(60,(sec||1)*1000);
   splashRainVolTimer=setInterval(function(){
     var k=Math.min(1,(Date.now()-t0)/dur);
-    var e=k*k*(3-2*k); /* smoothstep: gentle start and landing */
-    a.volume=Math.max(0,Math.min(1,from+(target-from)*e));
+    var v;
+    if(target<=0&&from>0){
+      /* Long cosine fade-out: stays present early, recedes through
+         the middle, and lands with zero slope at true silence, so
+         there is no audible moment where the rain "stops". Paired
+         with the 16s duration and the silent tail before pause()
+         below, the end is imperceptible rather than a cut. */
+      v=from*0.5*(1+Math.cos(Math.PI*k));
+    }else{
+      var e=k*k*(3-2*k); /* smoothstep fade-in: gentle start and landing */
+      v=from+(target-from)*e;
+    }
+    a.volume=Math.max(0,Math.min(1,v));
     if(k>=1){
       clearInterval(splashRainVolTimer);
-      if(target<=0&&!splashRainOn){ try{ a.pause(); }catch(e){} }
+      splashRainVolTimer=null;
+      if(target<=0&&!splashRainOn){
+        a.volume=0;
+        /* brief silent tail before pausing so the stop itself is
+           never audible, even if a loop point lands right here */
+        setTimeout(function(){ if(!splashRainOn){ try{ a.pause(); }catch(e){} } },400);
+      }
     }
   },30);
 }
@@ -7055,7 +7072,7 @@ document.addEventListener("visibilitychange",function(){
 splashRainTryAuto();
 function splashRainAfterUnlock(){
   clearTimeout(splashRainFadeTimer);
-  splashRainFadeTimer=setTimeout(function(){ splashRainFadeOut(10); },4000);
+  splashRainFadeTimer=setTimeout(function(){ splashRainFadeOut(16); },3000);
 }
 
 /* ---------- boot & unlock ---------- */
@@ -20644,8 +20661,8 @@ RENDERERS.settings=function(){
     S.splashRain=S.splashRain===false; save();
     RENDERERS.settings();
     /* turning it on previews the rain for a few seconds */
-    if(S.splashRain){ splashRainStart(); setTimeout(function(){ splashRainFadeOut(3.5); },3500); }
-    else splashRainFadeOut(1.5);
+    if(S.splashRain){ splashRainStart(); setTimeout(function(){ splashRainFadeOut(6); },3500); }
+    else splashRainFadeOut(4);
   });
   $("#set-typing-sound",body).addEventListener("click", function(){
     S.typingSound=!S.typingSound; save();
