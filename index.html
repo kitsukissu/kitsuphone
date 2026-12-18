@@ -2128,7 +2128,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-safe-area-playtest";
+var APP_BUILD = "2026.12.18-relation-gate-lang";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -5308,7 +5308,7 @@ var wbSeg=(typeof worldBookChatSegments==="function")
 var assocGrp=assocRecall({current:String(userText||""), recent:hist,
 terms:groupMemberNames(g).concat([groupDisplayName(g)]),
 via:"群聊", chat:true, limit:5, budget:700});
-var system="你在模擬一個微信群聊「"+groupDisplayName(g)+"」，用繁體中文寫成員的訊息。"
+var system="你在模擬一個微信群聊「"+groupDisplayName(g)+"」，用"+uiLangName()+"寫成員的訊息。"
 +"群組成員只有："+groupMemberNames(g).join("、")+"，和玩家「"+myName+"」。"
 +"絕對不要讓名單外的人說話，也不要新增、邀請或提到要拉新成員進群；成員名單是固定的。"
 +"訊息要像真人傳訊息：自然口語、符合各自性格，不要旁白、不要動作描寫括號。"
@@ -5453,6 +5453,54 @@ function affectionChipHTML(c){
   if(!affectionVisible(c)) return '<span class="aff-chip locked">好感 ？？？</span>';
   return '<span class="aff-chip'+(phoneUnlocked(c)?" open":"")+'">好感 '+v+'</span>';
 }
+function uiLangName(){ return (S&&S.uiLang==="zh-Hans")?"简体中文":"繁體中文"; }
+function langInstruction(){ return "回覆語言跟隨介面語言：用"+uiLangName()+"。"; }
+function contactRelationInfo(c){
+  if(!c) return {stage:"stranger",label:"陌生",aff:0,known:false,exchanged:false,canProactive:false};
+  var aff=affectionOf(c);
+  var msgs=(S.messages&&S.messages[c.id])||[];
+  var exchanged=!!c.contactExchanged||msgs.some(function(m){return m.from==="me";});
+  var rel="";
+  try{
+    var box=S.storyStates||{};
+    var key=S.progress&&S.progress.scriptKey;
+    if(key&&box[key]&&box[key].relations&&box[key].relations[c.name]) rel=String(box[key].relations[c.name]);
+    if(!rel) Object.keys(box).forEach(function(k){
+      if(!rel&&box[k]&&box[k].relations&&box[k].relations[c.name]) rel=String(box[k].relations[c.name]);
+    });
+  }catch(e){}
+  var builtin=!!(typeof CONTACTS!=="undefined"&&CONTACTS.some(function(x){return x.id===c.id;}));
+  var familiarRel=/朋友|好友|熟悉|熟識|曖昧|戀人|情侶|伴侶|同事|隊友|同組|室友|閨蜜|家人|親近|信任/.test(rel);
+  var strangerRel=/陌生|不熟|初識|初見|剛認識|沒見過|未交換|沒有聯絡/.test(rel);
+  var stage,label;
+  if(isAssistantContact(c)||c.cardId||builtin){ stage=aff>=51?"close":"familiar"; label=aff>=51?"親近":"熟悉"; }
+  else if(strangerRel&&aff<31&&!exchanged){ stage="stranger"; label="陌生"; }
+  else if(aff<16&&!exchanged&&!familiarRel){ stage="stranger"; label="陌生"; }
+  else if(aff<31){ stage="acquaintance"; label="剛認識"; }
+  else if(aff<51){ stage="familiar"; label="熟悉"; }
+  else if(aff<66){ stage="ambiguous"; label="曖昧"; }
+  else { stage="close"; label="親近"; }
+  var known=stage!=="stranger";
+  return {stage:stage,label:label,aff:aff,known:known,exchanged:exchanged||known,canProactive:known,relationText:rel};
+}
+function contactKnown(c){ return contactRelationInfo(c).known; }
+function contactLockChipHTML(c){ return contactRelationInfo(c).known?"":'<span class="aff-chip locked">未交換聯絡方式</span>'; }
+function markContactExchanged(c){
+  if(!c||isAssistantContact(c)) return;
+  var ex=(S.extraContacts||[]).filter(function(x){return x.id===c.id;})[0];
+  if(ex) ex.contactExchanged=true;
+  if(affectionOf(c)<16) S.affection[c.id]=16;
+  save();
+}
+function relationStagePromptLine(c){
+  var info=contactRelationInfo(c);
+  var tone=info.stage==="acquaintance"
+    ?"你們剛認識不久、還不熟：只能禮貌克制、就事論事（工作/劇情事務），不要假設是舊識，不要說好久沒聯繫、想你這類熟人話。"
+    :info.stage==="familiar"
+    ?"你們已經熟悉：可以日常閒聊，但不要無故跳到曖昧或戀人語氣。"
+    :"你們關係親近/曖昧：可以有拉扯感，但仍符合人設與劇情階段，不要跳級。";
+  return "關係階段："+info.label+"（好感 "+info.aff+"/100）。"+tone;
+}
 function bumpAffection(c, amount){
   if(!c||isAssistantContact(c)||!amount) return affectionOf(c);
   var before=affectionOf(c);
@@ -5595,8 +5643,9 @@ function contactDetailHTML(c){
     +avatarUploadHTML(c,84,"detail-avatar")
     +'<h3 style="margin:12px 0 6px;font-size:20px">'+esc(c.name)+'</h3>'
     +'<div class="row" style="justify-content:center;flex-wrap:wrap">'
-    +affectionChipHTML(c)+romanceChipHTML(c)
+    +affectionChipHTML(c)+romanceChipHTML(c)+contactLockChipHTML(c)
     +(assistant?'<span class="target-chip">無門檻全開</span>':"")+'</div>'
+    +(contactKnown(c)?"":'<p class="muted" style="margin:8px 0 0">未交換聯絡方式：陌生階段不會主動傳訊息給你，劇情裡認識後解鎖。</p>')
     +'<p class="muted" style="margin:8px 0 0">'+esc(contactSourceLabel(c))+' · '+esc(checkStatusText(c))+'</p>'
     +'<p class="muted" style="margin:4px 0 0">點頭像可以上傳你自己的圖片換掉他，桌面組件、通訊、微信、查手機會一起換。</p>'
     +'<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:14px">'
@@ -5976,7 +6025,7 @@ var hist=t.messages.slice(-10).map(function(m){
 return {role:m.from==="me"?"user":"assistant",content:m.text}; });
 var fame=wbPlayerFame();
 var system="你正在扮演微博帳號「"+name+"」，是"+(fame?"一位熱情的粉絲，正在私信你喜歡的明星/公眾人物":"一位路過的微博用戶，正在私信對方")
-+"。用繁體中文以第一人稱回覆，像真人傳私信：1-3 句、自然口語、"
++"。用"+uiLangName()+"以第一人稱回覆，像真人傳私信：1-3 句、自然口語、"
 +(fame?"帶粉絲的興奮與應援感但不失禮、不越界":"友善隨意")
 +"，不要旁白、不要動作描寫括號、不要提到系統或 AI。只輸出訊息本身，不要加名字前綴或引號。"
 +(S.progress?"\n對方正在經歷的故事：《"+S.progress.title+"》。":"");
@@ -7978,7 +8027,7 @@ lines.push("【世界和人物】");
 lines.push(idea||"（在這裡補上你想要的世界、人物和玩法）");
 lines.push("");
 lines.push("【怎麼演】");
-lines.push("1. 你是敘事者，用繁體中文推進劇情，每回合寫 250-450 字，有描寫、有對話、有氛圍，不要兩三句就跳選項。");
+lines.push("1. 你是敘事者，用"+uiLangName()+"推進劇情，每回合寫 250-450 字，有描寫、有對話、有氛圍，不要兩三句就跳選項。");
 lines.push("2. 不要替玩家做決定；玩家的行動是劇情的中心，世界要對行動做出真實的反應。");
 lines.push("3. 保持人物性格、地點與時間線一致，記得之前發生過的事。");
 lines.push("4. 重要角色第一次出場時，要讓玩家知道他的名字與特徵。");
@@ -9087,7 +9136,7 @@ grab(/【新角色[:：]\s*([^】]+)】/g, function(name){ ensureContact(name, s
 grab(/【熱搜[:：]\s*([^】]+)】/g, function(topic){ pushHotTopic(topic,"熱",""); });
 grab(/【訊息[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
 var c=ensureContact(name, sc.title);
-if(c){ pushMessage(c.id,"them",body); bumpAffection(c,1); banner(c.name, body, "messages"); }
+if(c){ markContactExchanged(c); pushMessage(c.id,"them",body); bumpAffection(c,1); banner(c.name, body, "messages"); }
 });
 grab(/【群聊[:：]\s*([^|】]+)\|([^|】]+)(?:\|([^】]*))?】/g, function(name, members, body){
 var names=members.split(/[、,，\/]/).map(function(x){ return x.trim(); }).filter(Boolean);
@@ -9099,7 +9148,7 @@ if(c){ postMoment(c.name, body); bumpAffection(c,1); }
 });
 grab(/【微博私信[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
 var c=ensureContact(name, sc.title);
-if(c){ pushWbDm(c.id,"them",body); bumpAffection(c,1);
+if(c){ markContactExchanged(c); pushWbDm(c.id,"them",body); bumpAffection(c,1);
 if(currentApp!=="weibo"){ weiboView="dm"; wbDmId=c.id; }
 banner(c.name+" 私信你", body, "weibo"); }
 });
@@ -9156,7 +9205,7 @@ parts.push(weatherContextLine());
 var calCtx=calendarContextLine();
 if(calCtx) parts.push(calCtx);
 parts.push(walletContextLine(scriptKey,sc));
-parts.push("用繁體中文敘事，每回合 250-450 字，有描寫、有對話、有氛圍，不要替玩家做決定。");
+parts.push("用"+uiLangName()+"敘事，每回合 250-450 字，有描寫、有對話、有氛圍，不要替玩家做決定。");
 parts.push("敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
 parts.push(syncStateEnabled()?syncStateMarkerHelp():"");
 parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；角色在微博私信玩家（比較私下、不公開的話）寫【微博私信：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。");
@@ -9956,7 +10005,7 @@ RENDERERS.mainline(); showGenerated(); return;
 createBusy=true; createMsg=null; RENDERERS.mainline();
 var ol=orientationLine(createDraft.orientation);
 callChatAPI([
-{role:"system", content:"你是一位文遊（文字遊戲）劇本設計師。把玩家粗略的想法擴寫整理成一份完整、可直接使用的文遊指令，包含：世界觀、主要角色設定、玩法規則、數值或狀態（如果適用）、輸出格式（敘事長度、選項格式）。用繁體中文，只輸出指令本身，不要加說明或寒暄。"+(ol?"\n"+ol:"")},
+{role:"system", content:"你是一位文遊（文字遊戲）劇本設計師。把玩家粗略的想法擴寫整理成一份完整、可直接使用的文遊指令，包含：世界觀、主要角色設定、玩法規則、數值或狀態（如果適用）、輸出格式（敘事長度、選項格式）。用"+uiLangName()+"，只輸出指令本身，不要加說明或寒暄。"+(ol?"\n"+ol:"")},
 {role:"user", content:"劇本名稱："+(createDraft.writeTitle||"未命名")+"\n我的想法："+createDraft.writeIdea}
 ], {use:"story"}).then(function(content){
 createBusy=false;
@@ -10249,7 +10298,7 @@ digest=memoryDigest();
 var freeScanText=action+" "+recent+" "+S.free.place;
 var wbSegFree=worldBookSegments("", freeScanText);
 var system=(wbSegFree.before_char?wbSegFree.before_char+"\n\n":"")
-+"你是一個文字遊戲（文遊）的敘事者，用繁體中文寫作。根據玩家的行動把故事往下寫一小段（120-220字），保持人物與地點一致，文風溫柔有畫面感，不要替玩家做決定。最後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。";
++"你是一個文字遊戲（文遊）的敘事者，用"+uiLangName()+"寫作。根據玩家的行動把故事往下寫一小段（120-220字），保持人物與地點一致，文風溫柔有畫面感，不要替玩家做決定。最後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。";
 if(wbSegFree.after_char) system+="\n\n"+wbSegFree.after_char;
 var chPartsFree=characterContextParts(freeScanText);
 if(chPartsFree.main) system+="\n\n"+chPartsFree.main;
@@ -10969,7 +11018,7 @@ var HELP_KB=[
 {keys:["思考鏈","思考過程","reasoning","思考內容"],a:"思考鏈開關在底部 Dock「設定」的「一般」區：「顯示思考鏈」決定要不要在主線與自由文遊的敘事旁顯示模型回傳的思考過程，「思考鏈預設展開」決定它一開始是展開還是摺疊（摺疊時點敘事下方的「思考過程」就能展開）。遊玩畫面上方也有「思考鏈 開／關」小標籤可以快速切換。只有接了自己的 API、且模型有回傳思考內容時才會出現，本機敘事和沒回傳思考的模型不會有這一塊。"},
 {keys:["重roll","重 roll","重新生成","不滿意","換一段"],a:"重 roll 在「自由文遊」和指令劇本的最新一段敘事下方，按「↻ 重 roll 這一段」就會用同一個行動重新生成一段取代它，只有最新一段可以，不限次數。被換掉那段造成的好感、錢包收支、記憶、熱搜、新聯絡人、行事曆和天氣變化都會先回滾，所以不能刷數值；接了自己的 API 時，每次重 roll 會重新呼叫一次 API（用你自己的額度），本機敘事則不花額度。"},
 {keys:["桌寵","貓咪桌寵","小助手","@dm","dm指示","導演指示","導演","紙條"],a:"點輸入框旁邊的「小助手」，或遊玩畫面角落的貓咪桌寵，會翻開「導演筆記本」：想交代敘事者的事寫成便利貼貼上去，例如誰該多露面、哪一幕慢慢演。選「貼著不撕」的每一幕都照著演，選「下一幕撕掉」的演完就回收；貼好的都在筆記本裡看得到，不想留的隨手撕掉。演過的戲不重演，筆記只管接下來的場次。桌寵可以拖動換位置，不想要可以在「設定」的「一般」區關掉「主線桌寵」。固定節點劇本也可以自己打字：選項下方有輸入框，送出後 AI 會順著目前節點劇情續寫並給新選項（需要接主線敘事 API，沒接會提示去設定，也可以先點劇本選項玩）；劇本原本的選項會留著，隨時能回到寫好的劇情線。筆記在節點劇本會於下一次自由輸入續寫時生效。"},
-{keys:["主動訊息","主動發消息","主動傳訊息","角色主動","後台運行","主動找我","補送"],a:"角色主動訊息在底部 Dock「設定」的「角色主動訊息」區，可以選關閉、低或一般（預設一般）。正在玩的劇本角色會主動傳訊息給你：劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時都可能收到，進通訊與微信並跳通知，有微信群組時也可能在群裡說話，偶爾也會改用微博私信找你（同一套頻率上限），有頻率上限不會洗版，只限當下劇本的角色。小手機關閉期間不會真的運行，但下次打開時可能會補送一則像是離開期間傳來的訊息。"},
+{keys:["主動訊息","主動發消息","主動傳訊息","角色主動","後台運行","主動找我","補送"],a:"角色主動訊息在底部 Dock「設定」的「角色主動訊息」區，可以選關閉、低或一般（預設一般）。已經認識、交換過聯絡方式的劇本角色才會主動傳訊息給你（陌生/好感低不會亂傳）：劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時都可能收到，進通訊與微信並跳通知，有微信群組時也可能在群裡說話，偶爾也會改用微博私信找你（同一套頻率上限），有頻率上限不會洗版，只限當下劇本的角色。小手機關閉期間不會真的運行，但下次打開時可能會補送一則像是離開期間傳來的訊息。"},
 {keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、故事寶盒、天氣、行事曆、錢包、工具箱。手機底部 Dock 固定是世界書、主題工坊、存檔、設定，這四個不會重複出現在桌面。長按桌面圖標可以整理桌面：拖曳調整順序、疊到另一個 app 上建資料夾、拖到螢幕邊緣翻頁。找不到的直接問我名字也行。"}
 ];
 function helpAnswerFor(text){
@@ -11092,7 +11141,7 @@ function replyToContact(c, userText, after, opts){
            ordinary chat stays light so the reply comes back fast
            instead of waiting on a huge prompt. */
         var asksFunction=/在哪|哪裡|哪邊|怎麼|如何|怎樣|為什麼|找不到|找不著|沒看到|沒看見|去哪|教我|功能|設定|導入|匯入|匯出|掛載/.test(userText);
-        var asystem="你是「"+assistantName()+"」，住在這支小手機裡的答疑助手，用繁體中文在聊天軟體裡回覆，1-3 句、簡短、講人話、口吻親切，不要旁白。"
+        var asystem="你是「"+assistantName()+"」，住在這支小手機裡的答疑助手，用"+uiLangName()+"在聊天軟體裡回覆，1-3 句、簡短、講人話、口吻親切，不要旁白。"
           +(opts.contextLine?"\n"+opts.contextLine:"");
         if(asksFunction){
           var kbText=HELP_KB.map(function(e){ return "- "+e.a; }).join("\n");
@@ -11121,8 +11170,9 @@ function replyToContact(c, userText, after, opts){
         recent:hist.map(function(h){ return h.content; }).join("\n"),
         terms:[card.name], via:"聊天", chat:true, limit:5, budget:700});
       var personaParts=cardPersonaParts(card);
-      var system="你正在扮演角色「"+card.name+"」，用繁體中文以第一人稱在聊天軟體裡回覆對方。"
+      var system="你正在扮演角色「"+card.name+"」，用"+uiLangName()+"以第一人稱在聊天軟體裡回覆對方。"
         +"回覆要像真人傳訊息：1-3 句、自然口語、符合角色的性格與口吻，不要旁白、不要動作描寫括號、不要跳出角色。"
++relationStagePromptLine(c)+" "+langInstruction()
         +(wbSeg.before_char?"\n\n"+wbSeg.before_char:"")
         +"\n\n【角色設定】\n"+personaParts.main
         +(wbSeg.after_char?"\n\n"+wbSeg.after_char:"")
@@ -11181,9 +11231,10 @@ RENDERERS.messages=function(){
     var c=contactById(openContactId);
     var msgs=S.messages[openContactId]||[];
     body.innerHTML='<div class="row msg-head" style="margin-bottom:8px;flex-wrap:wrap"><button type="button" class="small-btn" data-msg-back>‹ 所有對話</button>'
-      +'<b style="font-size:16px">'+esc(c.name)+'</b><span class="online-tag">在線</span>'+affectionChipHTML(c)+romanceChipHTML(c)
+      +'<b style="font-size:16px">'+esc(c.name)+'</b>'+(contactKnown(c)?'<span class="online-tag">在線</span>':'')+affectionChipHTML(c)+romanceChipHTML(c)+contactLockChipHTML(c)
       +'<button type="button" class="small-btn" data-chat-bg style="margin-left:auto">背景</button>'
       +'<button type="button" class="small-btn" data-msg-detail="'+c.id+'">詳情</button></div>'
+      +(contactKnown(c)?"":'<p class="muted chat-empty-note">還沒交換聯絡方式，他不會主動傳訊息給你。劇情裡認識、交換聯絡方式後就會解鎖；如果劇情已經交換了，點下面按鈕確認。</p><p><button type="button" class="small-btn" data-mark-exchanged>劇情裡已交換聯絡方式</button></p>')
       +(msgs.length?msgs.map(function(m){
           var rich=wxRichHTML(m);
           return '<div class="bubble-row'+(m.from==="me"?" me":"")+'">'
@@ -11191,14 +11242,17 @@ RENDERERS.messages=function(){
         }).join(""):'<p class="muted chat-empty-note">還沒聊過，你先開口。</p>');
     applyChatBgToBody(body,c.id);
     bindChatBgButton(body,c.id,c.name,function(){ RENDERERS.messages(); });
-    foot.innerHTML='<div class="chat-inputbar"><input type="text" id="msg-input" maxlength="2000" placeholder="傳訊息給 '+esc(c.name)+'" aria-label="訊息內容" value="'+esc(msgDrafts[c.id]||"")+'">'
-      +'<button type="button" class="btn" id="msg-send">'+icon("send",18)+'傳送</button></div>';
+    var _meBtn=$("[data-mark-exchanged]",body);
+    if(_meBtn) _meBtn.addEventListener("click",function(){ markContactExchanged(c); toast("已解鎖和"+c.name+"的聯絡方式"); RENDERERS.messages(); });
+    foot.innerHTML=contactKnown(c)?'<div class="chat-inputbar"><input type="text" id="msg-input" maxlength="2000" placeholder="傳訊息給 '+esc(c.name)+'" aria-label="訊息內容" value="'+esc(msgDrafts[c.id]||"")+'">'
+      +'<button type="button" class="btn" id="msg-send">'+icon("send",18)+'傳送</button></div>':'<p class="muted" style="text-align:center;margin:8px">未交換聯絡方式</p>';
     body.scrollTop=body.scrollHeight;
     $("[data-msg-back]",body).addEventListener("click", function(){ openContactId=null; RENDERERS.messages(); });
     $("[data-msg-detail]",body).addEventListener("click", function(){
       detailContactId=c.id; RENDERERS.messages();
     });
     var input=$("#msg-input",foot);
+    if(!input) return;
     input.addEventListener("input", function(){ msgDrafts[c.id]=input.value; });
     function send(){
       var v=input.value.trim();
@@ -11228,10 +11282,10 @@ RENDERERS.messages=function(){
       return '<div class="contact-row">'
         +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
         +'<button type="button" class="cr-main row-main-btn" data-contact="'+c.id+'">'
-        +'<span class="cr-name">'+esc(c.name)+(unread?' <span class="unread-dot">'+unread+'</span>':"")+affectionChipHTML(c)+romanceChipHTML(c)+'</span>'
+        +'<span class="cr-name">'+esc(c.name)+(unread?' <span class="unread-dot">'+unread+'</span>':"")+affectionChipHTML(c)+romanceChipHTML(c)+contactLockChipHTML(c)+'</span>'
         +'<span class="cr-last">'+(draft
           ? '<span style="color:#c93a5e;font-weight:700">[草稿]</span> '+esc(draft)
-          : esc(last?(last.from==="me"?"你：":"")+last.text:"點開開始聊天"))+'</span></button>'
+          : esc(last?(last.from==="me"?"你：":"")+last.text:(contactKnown(c)?"點開開始聊天":"未交換聯絡方式，劇情裡認識後解鎖")))+'</span></button>'
         +(last?'<span class="muted" style="flex:0 0 auto;font-size:12.5px">'+timeAgo(last.ts)+'</span>':"")
         +'</div>';
     }).join("");
@@ -11851,16 +11905,24 @@ RENDERERS.wechat=function(){
     if(!c){ wechatView="chats"; RENDERERS.wechat(); return; }
     var msgs=S.messages[c.id]||[];
     body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-back>‹ 微信</button>'
-      +'<b>'+esc(c.name)+'</b>'+affectionChipHTML(c)
+      +'<b>'+esc(c.name)+'</b>'+affectionChipHTML(c)+contactLockChipHTML(c)
       +'<span class="row" style="gap:2px"><button type="button" class="wx-head-act" data-chat-bg>背景</button>'
       +'<button type="button" class="wx-head-act" data-wx-detail="'+c.id+'">詳情</button></span></div>'
       +'<div class="wx-chat-room">'
+      +(contactKnown(c)?"":'<p class="muted chat-empty-note" style="padding-top:14px">還沒交換聯絡方式，他不會主動傳訊息給你。劇情裡認識後解鎖；如果劇情已經交換了，點下面按鈕確認。</p><p><button type="button" class="small-btn" data-wx-mark-exchanged>劇情裡已交換聯絡方式</button></p>')
       +(msgs.length?wxChatListHTML(msgs,c)
         :'<p class="muted chat-empty-note" style="padding-top:14px">空白。傳點什麼，或點 ＋ 發圖片、轉帳。</p>')
       +'</div>';
     applyChatBgToBody(body,c.id);
     bindChatBgButton(body,c.id,c.name,function(){ RENDERERS.wechat(); });
-    foot.innerHTML=wxComposerHTML("wx-input","傳訊息給 "+c.name,wxDraft,true);
+    foot.innerHTML=contactKnown(c)?wxComposerHTML("wx-input","傳訊息給 "+c.name,wxDraft,true):'<p class="muted" style="text-align:center;margin:8px">未交換聯絡方式</p>';
+    var _wxMe=$("[data-wx-mark-exchanged]",body);
+    if(_wxMe) _wxMe.addEventListener("click",function(){ markContactExchanged(c); toast("已解鎖和"+c.name+"的聯絡方式"); RENDERERS.wechat(); });
+    if(!contactKnown(c)){
+      $("[data-wx-back]",body).addEventListener("click",function(){ wechatView="chats"; wechatChatId=null; RENDERERS.wechat(); });
+      $("[data-wx-detail]",body).addEventListener("click",function(){ wechatDetailId=c.id; wechatView="contactDetail"; RENDERERS.wechat(); });
+      return;
+    }
     body.scrollTop=body.scrollHeight;
     $("[data-wx-back]",body).addEventListener("click", function(){
       wxDrafts[c.id]=wxDraft;
@@ -12413,8 +12475,8 @@ RENDERERS.wechat=function(){
           return '<div class="wx-row">'
             +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
             +'<button type="button" class="cr-main row-main-btn" data-wx-contact="'+c.id+'">'
-            +'<span class="cr-name">'+esc(c.name)+affectionChipHTML(c)+romanceChipHTML(c)+'</span>'
-            +'<span class="cr-last">'+esc(c.cardId?"角色卡好友":c.fromScript?("來自《"+c.fromScript+"》"):"微信好友")+'</span></button></div>';
+            +'<span class="cr-name">'+esc(c.name)+affectionChipHTML(c)+romanceChipHTML(c)+contactLockChipHTML(c)+'</span>'
+            +'<span class="cr-last">'+esc(contactKnown(c)?(c.cardId?"角色卡好友":c.fromScript?("來自《"+c.fromScript+"》"):"微信好友"):"未交換聯絡方式")+'</span></button></div>';
         }).join("")+'</div>';
   }else if(wechatView==="discover"){
     var latest=S.wechat.moments[0];
@@ -12480,7 +12542,7 @@ RENDERERS.wechat=function(){
             +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
             +'<span class="cr-main"><span class="cr-name">'+esc(c.name)
             +(unread?' <span class="unread-dot">'+unread+'</span>':"")+'</span>'
-            +'<span class="cr-last">'+esc(last?(last.from==="me"?"你：":"")+last.text:"點開開始聊天")+'</span></span>'
+            +'<span class="cr-last">'+esc(last?(last.from==="me"?"你：":"")+last.text:(contactKnown(c)?"點開開始聊天":"未交換聯絡方式"))+'</span></span>'
             +(last?'<span class="muted" style="flex:0 0 auto">'+timeAgo(last.ts)+'</span>':"")
             +'</button>';
         }).join("")+'</div>'
@@ -14163,7 +14225,7 @@ function apiPhoneContent(c, seed, done){
     bits.post?("他最近的微博："+bits.post):"",
     bits.lastThem?("他最近傳給玩家的訊息："+bits.lastThem):""
   ].filter(Boolean).join("\n");
-  var system="你負責生成一位角色手機裡的日常內容，用繁體中文，內容要像他本人：符合人設口吻、和劇情有關、生活化，不要旁白。"
+  var system="你負責生成一位角色手機裡的日常內容，用"+uiLangName()+"，內容要像他本人：符合人設口吻、和劇情有關、生活化，不要旁白。"
     +"只輸出一個 JSON 物件，不要加說明或 code fence，格式："
     +'{"chats":[{"with":"對方名字","lines":[{"from":"me","text":"他說的話"},{"from":"them","text":"對方說的話"}]}],'
     +'"photos":["相簿照片標籤"],"notes":["備忘錄"],"searches":["搜尋紀錄"],"apps":[{"name":"App名","when":"剛剛"}]}'
@@ -15407,7 +15469,7 @@ if(typeof apiConfigured==="function"&&apiConfigured("story")){
       ?"，降雨機率 "+wx.rainProb+"%":"")
     +(wx.precip?"，預計降雨約 "+wx.precip+" mm":"")+"。";
   var ai=callChatAPI([
-    {role:"system",content:"你是小手機的天氣預報推送。用繁體中文寫一則友善簡短的推送正文（1-2句、60字內），像早上出門前的提醒：包含天氣與溫度，適時提醒帶傘或加外套。只能使用提供的數字，不要編造，不要加標題、引號或表情符號。"},
+    {role:"system",content:"你是小手機的天氣預報推送。用"+uiLangName()+"寫一則友善簡短的推送正文（1-2句、60字內），像早上出門前的提醒：包含天氣與溫度，適時提醒帶傘或加外套。只能使用提供的數字，不要編造，不要加標題、引號或表情符號。"},
     {role:"user",content:dataText}
   ],{use:"story"});
   var timeout=new Promise(function(resolve){
@@ -19941,6 +20003,7 @@ var latest=recentStoryTexts(1).join("");
 var targets=(cast.script&&cast.script.targets)||[];
 var best=null,bestScore=-1e9;
 cast.contacts.forEach(function(c){
+if(!contactRelationInfo(c).canProactive) return;
 if(ctx.contactId&&c.id!==ctx.contactId) return;
 if(now-(st.lastByContact[c.id]||0)<limits.per) return;
 var score=Math.random()*10+affectionOf(c)/5;
@@ -19970,6 +20033,7 @@ return true;
 function deliverProactive(ctx,contact,script,scriptKey){
 proactivePending=false;
 if(proactiveMode()==="off") return;
+if(!contactRelationInfo(contact).canProactive) return;
 if(!S.progress||S.progress.scriptKey!==scriptKey) return;
 if(typeof promptBusy!=="undefined"&&promptBusy){
 proactivePending=true;
@@ -20066,9 +20130,10 @@ recent:recent+" "+hist,
 terms:[contact.name].concat((script&&script.characters)||[]),
 scriptKey:p?p.scriptKey:"", via:"主動訊息", chat:true, limit:4, budget:600,
 excludeTexts:[recent]});
-var system="你正在扮演角色「"+contact.name+"」，用繁體中文以第一人稱在聊天軟體裡主動傳一則訊息給玩家。"
+var system="你正在扮演角色「"+contact.name+"」，用"+uiLangName()+"以第一人稱在聊天軟體裡主動傳一則訊息給玩家。"
 +"像真人傳訊息：1-3 句、自然口語、符合角色性格，不要旁白、不要動作描寫括號、不要跳出角色，"
 +"不要提到系統、AI、觸發條件或好感度數字。只輸出訊息本身，不要加名字前綴或引號。"
++"\n"+relationStagePromptLine(contact)+" "+langInstruction()
 +(wbSeg.before_char?"\n\n"+wbSeg.before_char:"")
 +"\n\n\n"+proactivePersonaLine(contact)
 +(script?"\n\n《"+script.title+"》"+(script.description?"："+String(script.description).slice(0,300):""):"")
@@ -20103,6 +20168,22 @@ var story=ctx.text||recentStoryTexts(1).join("");
 var choice=String(ctx.choice||"").trim().slice(0,28);
 var title=script?script.title:(p?p.title:"");
 var pool=[];
+var _stage=contactRelationInfo(contact).stage;
+if(_stage==="stranger") return "";
+if(_stage==="acquaintance"){
+  var polite=[
+    "你好，我是"+contact.name+"。剛才的事我確認一下，之後有需要再聯絡。",
+    "打擾了，剛剛那件事我還在想。先跟你說一聲，有進展我再告訴你。",
+    "你好，謝謝你剛才幫忙。之後如果有安排，再麻煩你確認一下。"
+  ];
+  if(ctx.type==="calendar"&&ctx.event)
+    polite=["你好，提醒一下「"+ctx.event.title+"」的時間，怕你忙忘了。"];
+  else if(ctx.type==="weather")
+    polite=["你好，外面天氣變了，出門記得帶傘。剛好想到，就提醒一聲。"];
+  else if(ctx.type==="idle"||ctx.type==="catchup")
+    polite=["你好，之前那件事還沒確認完，你方便的時候回我一下就好。"];
+  return pick(polite);
+}
 if(ctx.type==="calendar"&&ctx.event){
 var when=ctx.event.date===todayStr()?"今天":"明天";
 pool=[
@@ -20195,6 +20276,7 @@ return g.scriptTitle===title&&g.createdBy!=="me";
 });
 if(already) return false;
 var cast=currentScriptCast();
+cast.contacts=cast.contacts.filter(function(c){return contactRelationInfo(c).canProactive;});
 if(cast.contacts.length<3) return false;
 if(Math.random()>(proactiveMode()==="low"?0.08:0.16)) return false;
 var sorted=cast.contacts.slice().sort(function(a,b){
@@ -20337,7 +20419,7 @@ var desc=mode==="off"?"已關閉：角色不會主動傳訊息給你。"
 :"一般：劇情有進展、隔一陣子沒理他等時機，角色會主動找你。";
 return '<div class="sec-title">角色主動訊息</div>'
 +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">'
-+'正在玩的劇本角色會主動傳訊息給你——劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時，都可能收到，進通訊與微信並跳通知；有群組時也可能在群裡說話，偶爾也會改用微博私信找你，同一套頻率上限，不會因為管道變多而變吵。同劇本角色偶爾也會自己組一個微信群把你拉進去（成員固定，不會亂加人）。有頻率上限，不會洗版；只限當下劇本的角色。</p>'
++'已經認識、交換過聯絡方式的劇本角色才會主動傳訊息給你（陌生階段不會亂傳）——劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時，都可能收到，進通訊與微信並跳通知；有群組時也可能在群裡說話，偶爾也會改用微博私信找你，同一套頻率上限，不會因為管道變多而變吵。同劇本角色偶爾也會自己組一個微信群把你拉進去（成員固定，不會亂加人）。有頻率上限，不會洗版；只限當下劇本的角色。</p>'
 +'<div class="tabs" style="margin-bottom:8px">'
 +[["off","關閉"],["low","低"],["normal","一般"]].map(function(o){
 return '<button type="button" class="tab'+(mode===o[0]?" on":"")+'" data-proactive-mode="'+o[0]+'">'+o[1]+'</button>';
@@ -21959,7 +22041,7 @@ function toSimp(t){
 }
 function lang(){ try{ return (window.S&&S.uiLang==="zh-Hans")?"zh-Hans":"zh-Hant"; }catch(e){ return "zh-Hant"; } }
 var origText=new WeakMap(), origAttr=new WeakMap(), lastConv=new WeakMap(), lastConvAttr=new WeakMap();
-var EXCLUDE=".story-text,.bubble,.wx-bubble,.wb-post-text,.moment-text,.wb-comments,.log-item,.think-body,.dm-tag,.choice-btn,.story-speaker,.script-card h3,.script-card p,.char-setting-editor,textarea,input,select,[contenteditable],script,style";
+var EXCLUDE=".story-text,.bubble-row.me .bubble,.wx-msg-row.me .wx-bubble,.wx-bubble-me,.wb-post-text,.moment-text,.wb-comments,.log-item,.think-body,.dm-tag,.choice-btn,.story-speaker,.script-card h3,.script-card p,.char-setting-editor,textarea,input,select,[contenteditable],script,style";
 function excluded(node){
   var el=node.nodeType===1?node:node.parentElement;
   return !el || (el.closest && el.closest(EXCLUDE));
@@ -21979,7 +22061,7 @@ function convertAttrs(el){
   /* placeholder/title/aria-label are UI even on inputs/textareas
      (their values are user text and are never touched); only
      story-content containers stay excluded */
-  if(el.closest&&el.closest(".story-text,.bubble,.wx-bubble,.wb-post-text,.moment-text,.wb-comments,.log-item,.think-body,.dm-tag,.choice-btn,script,style")) return;
+  if(el.closest&&el.closest(".story-text,.bubble-row.me .bubble,.wx-msg-row.me .wx-bubble,.wx-bubble-me,.wb-post-text,.moment-text,.wb-comments,.log-item,.think-body,.dm-tag,.choice-btn,script,style")) return;
   ["placeholder","title","aria-label"].forEach(function(a){
     var v=el.getAttribute&&el.getAttribute(a);
     if(!v||!/[\u4e00-\u9fff]/.test(v)) return;
