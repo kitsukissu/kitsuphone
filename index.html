@@ -847,6 +847,20 @@ body[data-retro="pink"] .mini-entry-stage{border-color:var(--r-accent)}
 .row-main-btn{flex:1;min-width:0;text-align:left;padding:0}
 .cr-last{display:block}
 .detail-head{text-align:center;padding:22px 16px 18px}
+.npc-book{position:relative;overflow:hidden;background:linear-gradient(160deg,#fffafc,#f6efff 58%,#eef6fb);border:1.5px dashed #d9bde8;border-radius:26px;padding:18px 16px 16px}
+.npc-book::before{content:"";position:absolute;right:-34px;top:-34px;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,rgba(255,158,199,.35),rgba(255,158,199,0) 70%);pointer-events:none}
+.npc-book-head{position:relative;display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.npc-book-cat{flex:0 0 54px;width:54px;height:54px}
+.npc-book-title{font-size:17px;font-weight:900;color:#5b3a72}
+.npc-book-sub{font-size:12.5px;color:#93839f;line-height:1.55;margin-top:2px}
+.npc-rel-strip{position:relative;display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.npc-rel-strip span{background:rgba(255,255,255,.78);border:1px solid #eadff5;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:800;color:#7a55ad}
+.npc-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;position:relative}
+.npc-grid .field-label{margin-top:13px}
+.npc-book textarea,.npc-book input,.npc-book select{position:relative;background:rgba(255,255,255,.92)}
+body[data-ui="rain"] .npc-book{background:linear-gradient(160deg,rgba(244,249,252,.94),rgba(226,238,246,.92));border-color:rgba(127,168,196,.55)}
+body[data-ui="rain"] .npc-book-title{color:#2c4256}
+body[data-retro] .npc-book{background:var(--r-card);border:2px solid var(--r-ink);border-radius:0;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
 .detail-avatar{width:96px;height:96px;border-radius:30px;font-size:36px;font-weight:800;color:#8a5a2b;margin:0 auto}
 .threshold-row{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
 .threshold-row input[type=range]{flex:1;min-width:0}
@@ -2128,7 +2142,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-relation-gate-lang";
+var APP_BUILD = "2026.12.18-npc-profile";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -4136,18 +4150,25 @@ if(!name) return;
     var desc=isRecord(c)?String(c.description||c.desc||c.setting||c.settings||c.persona||c.profile||c["設定"]||c["角色設定"]||"").trim().slice(0,4000):"";
 var pers=isRecord(c)?String(c.personality||c["性格"]||"").trim().slice(0,1000):"";
 var appe=isRecord(c)?String(c.appearance||c["外貌"]||c["外觀"]||"").trim().slice(0,1000):"";
-var rela=isRecord(c)?String(c.relationship||c.relation||c["關係"]||"").trim().slice(0,1000):"";
+var rela=isRecord(c)?String(c.relationship||c.relation||c["關係"]||c["和你的關係"]||"").trim().slice(0,1000):"";
+var gender=isRecord(c)?String(c.gender||c.sex||c["性別"]||"").trim().slice(0,30):"";
+var age=isRecord(c)?String(c.age==null?"":c.age).trim().slice(0,30):"";
+if(isRecord(c)&&!age) age=String(c["年齡"]||"").trim().slice(0,30);
+var intro=isRecord(c)?String(c.intro||c.introduction||c.bio||c["簡介"]||"").trim().slice(0,2000):"";
 if(seen[name]!==undefined){
 var ex=out[seen[name]];
 if(desc&&!ex.description) ex.description=desc;
 if(pers&&!ex.personality) ex.personality=pers;
 if(appe&&!ex.appearance) ex.appearance=appe;
 if(rela&&!ex.relationship) ex.relationship=rela;
+if(gender&&!ex.gender) ex.gender=gender;
+if(age&&!ex.age) ex.age=age;
+if(intro&&!ex.intro) ex.intro=intro;
 if(isTarget) ex.role="攻略對象";
 return;
 }
 seen[name]=out.length;
-out.push({name:name, role:roleOf(c,isTarget), personality:pers, appearance:appe, relationship:rela, description:desc});
+out.push({name:name, role:roleOf(c,isTarget), gender:gender, age:age, personality:pers, appearance:appe, relationship:rela, intro:intro, description:desc});
 }
 if(Array.isArray(list)) list.forEach(function(c){ add(c, isRecord(c)&&characterEntryIsTarget(c));});
 (characters||[]).forEach(function(n){ add(n,(targets||[]).indexOf(n)>=0);});
@@ -4244,9 +4265,13 @@ if(ex){
 if(!ex.personality&&pc.personality) ex.personality=pc.personality;
 if(!ex.description&&pc.description) ex.description=pc.description;
 if(!ex.relationship&&pc.relationship) ex.relationship=pc.relationship;
+if(!ex.gender&&pc.gender) ex.gender=pc.gender;
+if(!ex.age&&pc.age) ex.age=pc.age;
+if(!ex.intro&&pc.intro) ex.intro=pc.intro;
+if(!ex.appearance&&pc.appearance) ex.appearance=pc.appearance;
 }else{
-var c={name:pc.name,role:pc.role,personality:pc.personality||"",
-appearance:pc.appearance||"",relationship:pc.relationship||"",
+var c={name:pc.name,role:pc.role,gender:pc.gender||"",age:pc.age||"",personality:pc.personality||"",
+appearance:pc.appearance||"",relationship:pc.relationship||"",intro:pc.intro||"",
 description:pc.description||""};
 merged.push(c); byName[c.name]=c;
 }
@@ -4261,8 +4286,17 @@ var lastCharInjectStats=null;
 function characterSettingsPrompt(sc, opts){
 opts=opts||{};
 var list=normalizeCharacterSettings(sc&&sc.characterSettings, sc&&sc.characters, sc&&sc.targets);
-if(!list.length){ lastCharInjectStats=null; return "";}
 var scan=String(opts.scanText||"");
+try{
+var profs=(typeof S!=="undefined"&&S.npcProfiles)||{};
+Object.keys(profs).forEach(function(n){
+if(list.some(function(c){return c.name===n;})) return;
+var pr=profs[n];
+if(pr&&(scan.indexOf(n)>=0||pr.role==="攻略對象"||pr.role==="常駐NPC"))
+list.push(normalizeCharacterSettings([pr],[],[])[0]);
+});
+}catch(e){}
+if(!list.length){ lastCharInjectStats=null; return "";}
 var present=[];
 try{
 var st=opts.scriptKey&&S.storyStates?S.storyStates[opts.scriptKey]:null;
@@ -4290,7 +4324,10 @@ list.forEach(function(c,i){ (fullSet[i]?full:brief).push(c);});
 }
 function fullLine(c){
 var bits=[];
+if(c.gender) bits.push("性別："+c.gender);
+if(c.age) bits.push("年齡："+c.age);
 if(c.personality) bits.push("性格："+c.personality);
+if(c.intro) bits.push("簡介："+c.intro);
 if(c.appearance) bits.push("外貌："+c.appearance);
 if(c.relationship) bits.push("關係："+c.relationship);
 if(c.description) bits.push(c.description);
@@ -5626,6 +5663,118 @@ function bindAvatarInputs(body, rerender){
     });
   });
 }
+
+/* ----- 故事寶盒人物頁（NPC 設定詳情）-----
+   原創版面：粉紫紙卡＋奶油貓，從通訊/微信聯絡人詳情進入，
+   也和主線「角色設定」共用同一份 characterSettings。
+   找得到所屬劇本就存回該劇本（分層注入立刻吃到新設定）；
+   找不到（內建角色等）存 S.npcProfiles，注入時依名字併入。 */
+function npcSettingForContact(c){
+  if(!c||isAssistantContact(c)) return null;
+  var best=null;
+  (S.imported||[]).forEach(function(sc,i){
+    var list=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets);
+    list.forEach(function(st,idx){
+      if(st.name!==c.name) return;
+      var score=0;
+      if(S.progress&&S.progress.scriptKey==="imported:"+i) score+=50;
+      if(c.fromScript&&sc.title===c.fromScript) score+=30;
+      if(st.role==="攻略對象") score+=10;
+      if(!best||score>best.score) best={script:sc,scriptIndex:i,index:idx,setting:st,score:score};
+    });
+  });
+  if(best) return best;
+  var prof=(S.npcProfiles&&S.npcProfiles[c.name])||null;
+  if(prof) return {script:null,scriptIndex:-1,index:-1,
+    setting:normalizeCharacterSettings([prof],[],[])[0],score:0};
+  var seed={name:c.name,role:isRomanceTarget(c)?"攻略對象":"常駐NPC",
+    gender:"",age:"",personality:"",appearance:"",relationship:"",intro:"",description:""};
+  if(c.cardId){
+    var card=null;
+    (S.characterCards||[]).forEach(function(x){ if(x.id===c.cardId) card=x; });
+    if(card){ seed.personality=card.personality||""; seed.intro=card.description||""; }
+  }
+  return {script:null,scriptIndex:-1,index:-1,setting:seed,score:0};
+}
+function npcProfileHTML(c){
+  if(isAssistantContact(c)) return "";
+  var found=npcSettingForContact(c), st=found.setting;
+  var info=contactRelationInfo(c);
+  var affText=affectionVisible(c)?("好感 "+info.aff+" / 100"):"好感 ？？？";
+  var roles=["主角","攻略對象","常駐NPC","背景NPC","其他"];
+  function field(label,inner){
+    return '<div><div class="field-label">'+label+'</div>'+inner+'</div>';
+  }
+  return '<div class="card npc-book" data-npc-book="'+esc(c.id)+'">'
+    +'<div class="npc-book-head"><span class="npc-book-cat cat-photo" aria-hidden="true"></span>'
+    +'<span><span class="npc-book-title">故事寶盒裡的'+esc(c.name)+'</span>'
+    +'<span class="npc-book-sub" style="display:block">'
+    +(found.script?("住在《"+esc(found.script.title)+"》這條主線裡。"):"還沒綁進某條主線，先收在寶盒裡。")
+    +'改完存好，下一回合敘事就照新設定演。</span></span></div>'
+    +'<div class="npc-rel-strip"><span>'+esc(affText)+'</span>'
+    +'<span>關係階段：'+esc(info.label)+'</span>'
+    +(info.known?"":'<span>未交換聯絡方式</span>')+'</div>'
+    +'<div class="npc-grid">'
+    +field("名字",'<input type="text" data-npc="name" maxlength="40" value="'+esc(st.name)+'" aria-label="NPC 名字">')
+    +field("在故事裡的位置",'<select data-npc="role" aria-label="NPC 身分" style="width:100%;border:1.5px solid #e2d2f2;border-radius:14px;padding:12px 14px;font-size:15px;color:#3d2c46">'
+      +roles.map(function(r){return '<option value="'+r+'"'+(st.role===r?" selected":"")+'>'+r+'</option>';}).join("")+'</select>')
+    +field("性別",'<input type="text" data-npc="gender" maxlength="30" placeholder="可空著" value="'+esc(st.gender||"")+'" aria-label="NPC 性別">')
+    +field("年齡",'<input type="text" data-npc="age" maxlength="30" placeholder="例：34，或成年" value="'+esc(st.age||"")+'" aria-label="NPC 年齡">')
+    +'</div>'
+    +field("性格",'<textarea data-npc="personality" rows="2" placeholder="她說話做事的樣子，例：嘴硬心軟，練舞比誰都嚴格" aria-label="NPC 性格">'+esc(st.personality||"")+'</textarea>')
+    +field("和你的關係",'<input type="text" data-npc="relationship" maxlength="200" placeholder="例：同組隊友，還不熟／青梅竹馬" value="'+esc(st.relationship||"")+'" aria-label="和你的關係">')
+    +field("簡介",'<textarea data-npc="intro" rows="3" placeholder="她是誰、正在經歷什麼、最近卡在哪裡" aria-label="NPC 簡介">'+esc(st.intro||"")+'</textarea>')
+    +field("外貌",'<textarea data-npc="appearance" rows="2" placeholder="一眼認得出她的樣子：頭髮、常穿的、習慣動作" aria-label="NPC 外貌">'+esc(st.appearance||"")+'</textarea>')
+    +field("其他設定",'<textarea data-npc="description" rows="3" placeholder="禁忌、口頭禪、適合出現的場景、不能寫錯的事" aria-label="NPC 其他設定">'+esc(st.description||"")+'</textarea>')
+    +'<div class="row" style="margin-top:16px;flex-wrap:wrap;position:relative">'
+    +'<button type="button" class="btn" data-npc-save="'+esc(c.id)+'">存進故事寶盒</button>'
+    +'<span class="muted">存好會同步通訊錄與主線注入</span></div></div>';
+}
+function saveNpcProfile(body,c,rerender){
+  var box=$("[data-npc-book]",body); if(!box) return;
+  function v(k){ var el=$('[data-npc="'+k+'"]',box); return el?el.value.trim():""; }
+  var name=v("name").slice(0,40);
+  if(!name){ toast("名字不能空著喔"); return; }
+  if(name!==c.name&&contactByName(name)){ toast("通訊錄裡已經有一個"+name+"了，換個名字再存"); return; }
+  var setting={name:name,role:v("role")||"常駐NPC",gender:v("gender").slice(0,30),
+    age:v("age").slice(0,30),personality:v("personality").slice(0,1000),
+    relationship:v("relationship").slice(0,1000),intro:v("intro").slice(0,2000),
+    appearance:v("appearance").slice(0,1000),description:v("description").slice(0,4000)};
+  var found=npcSettingForContact(c), oldName=c.name;
+  if(found&&found.script){
+    var sc=found.script;
+    var list=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets);
+    var at=-1;
+    list.forEach(function(x,i){ if(x.name===oldName) at=i; });
+    if(at>=0) list[at]=setting; else list.push(setting);
+    sc.characterSettings=list;
+    sc.characters=list.map(function(x){return x.name;});
+    sc.targets=list.filter(function(x){return x.role==="攻略對象";}).map(function(x){return x.name;});
+  }else{
+    if(!S.npcProfiles||typeof S.npcProfiles!=="object") S.npcProfiles={};
+    if(oldName!==name) delete S.npcProfiles[oldName];
+    S.npcProfiles[name]=setting;
+  }
+  if(name!==oldName){
+    (S.extraContacts||[]).forEach(function(x){ if(x.id===c.id){ x.name=name; } });
+    (S.characterCards||[]).forEach(function(x){ if(x.id===c.cardId) x.name=name; });
+    try{
+      Object.keys(S.storyStates||{}).forEach(function(k){
+        var st=S.storyStates[k]; if(!st) return;
+        if(Array.isArray(st.present)) st.present=st.present.map(function(n){return n===oldName?name:n;});
+        if(st.relations&&st.relations[oldName]!==undefined){
+          st.relations[name]=st.relations[oldName]; delete st.relations[oldName];
+        }
+      });
+    }catch(e){}
+  }
+  if(setting.role==="攻略對象") setRomanceMark(contactById(c.id)||c,true);
+  else if(S.romanceMarks) delete S.romanceMarks[c.id];
+  if(setting.role!=="主角") ensureContact(name,found&&found.script?found.script.title:(c.fromScript||""));
+  save(); refreshBadges();
+  toast("已把"+name+"的新設定存進故事寶盒");
+  if(rerender) rerender();
+}
 function contactDetailHTML(c){
   var assistant=isAssistantContact(c), target=isRomanceTarget(c), scriptTarget=isScriptRomanceTarget(c);
   var markedByPlayer=!!(S.romanceMarks&&S.romanceMarks[c.id]===true);
@@ -5654,6 +5803,7 @@ function contactDetailHTML(c){
     +(customAvatarOf(c)?'<button type="button" class="btn ghost" data-avatar-restore="'+c.id+'">恢復預設頭像</button>':"")
     +'<button type="button" class="btn" data-detail-chat="'+c.id+'">傳訊息</button>'
     +'</div></div>'
+    +npcProfileHTML(c)
     +'<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><b>攻略對象</b>'
     +(assistant?'<span class="chip">教學助手</span>'
       :target?'<span class="target-chip">已標記</span>':'<span class="chip">未標記</span>')
@@ -5672,6 +5822,8 @@ function contactDetailHTML(c){
 function bindContactDetail(body,c,opts){
   opts=opts||{};
   bindAvatarInputs(body,opts.rerender);
+  var npcSave=$("[data-npc-save]",body);
+  if(npcSave) npcSave.addEventListener("click",function(){ saveNpcProfile(body,c,opts.rerender); });
   var mark=$("[data-detail-mark]",body);
   if(mark) mark.addEventListener("click", function(){
     var on=!isRomanceTarget(c);
@@ -7887,8 +8039,10 @@ var idx=Number(el.getAttribute("data-char-index"));
 var old=prev[idx]||{};
 function cv(sel,fb){ var x=$(sel,el); return x?x.value:(fb||""); }
 return {name:cv(".cs-name",old.name), role:cv(".cs-role",old.role)||"常駐NPC",
+gender:cv(".cs-gender",old.gender), age:cv(".cs-age",old.age),
 personality:cv(".cs-personality",old.personality), appearance:cv(".cs-appearance",old.appearance),
-relationship:cv(".cs-relationship",old.relationship), description:cv(".cs-desc",old.description)};
+relationship:cv(".cs-relationship",old.relationship), intro:cv(".cs-intro",old.intro),
+description:cv(".cs-desc",old.description)};
 });
 }
 if($("#op-scene",body)){ createDraft.openingScene=val("#op-scene");
@@ -9734,7 +9888,10 @@ return '<div class="scene-editor char-setting-editor" data-char-index="'+i+'">'+
 var cur=(c.role==="NPC")?"常駐NPC":(c.role||"常駐NPC");
 return '<option value="'+r+'"'+(cur===r?" selected":"")+'>'+r+'</option>';
 }).join("")+'</select></div>'
++'<div class="row"><input type="text" class="cs-gender" placeholder="性別（可空）" value="'+esc(c.gender||"")+'" aria-label="性別" style="flex:1">'
++'<input type="text" class="cs-age" placeholder="年齡（可空）" value="'+esc(c.age||"")+'" aria-label="年齡" style="flex:1"></div>'
 +'<input type="text" class="cs-personality" placeholder="性格／定位（例：嘴硬心軟、舞台ACE）" value="'+esc(c.personality||"")+'" aria-label="性格">'
++'<textarea class="cs-intro" rows="2" placeholder="簡介：她是誰、正在經歷什麼（可空）" aria-label="簡介">'+esc(c.intro||"")+'</textarea>'
 +'<input type="text" class="cs-appearance" placeholder="外貌（例：長黑髮、總穿風衣）" value="'+esc(c.appearance||"")+'" aria-label="外貌">'
 +'<input type="text" class="cs-relationship" placeholder="關係（例：主角的青梅竹馬／攻略對象）" value="'+esc(c.relationship||"")+'" aria-label="關係">'
 +'<textarea class="cs-desc" rows="3" placeholder="其他設定：身分、說話方式、禁忌、背景……" aria-label="其他角色設定">'+esc(c.description||"")+'</textarea>'
@@ -10976,6 +11133,7 @@ var HELP_KB=[
 {keys:["備份","匯出備份","導入備份","換手機"],a:"備份在底部 Dock「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆、各劇本錢包和桌面排版與資料夾都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在底部 Dock「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
 {keys:["查手機","好感度","好感","解鎖手機","門檻"],a:"查手機在桌面第二頁「查手機」：裡面只列攻略對象的手機，外加我（答疑助手，無門檻全開）。攻略對象好感度達到你設的門檻（查手機頁面或「設定」裡的「查手機解鎖門檻」可以調，預設 60）就能看他的手機；達到門檻一半時，好感數字會從「？？？」變成可見。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
+{keys:["npc設定","修改npc","角色詳情","人物頁","改設定"],a:"改 NPC 設定有兩個入口：通訊或微信點開和他的聊天，點上方「詳情」，中間「故事寶盒裡的他」那張卡可以改名字、身分（主角／攻略對象／常駐／背景）、性別、年齡、性格、和你的關係、簡介、外貌和其他設定，存好下一回合敘事就照新設定演；主線列表按「角色設定」也能改同一份。"},
 {keys:["攻略對象","標記攻略","取消攻略"],a:"攻略對象有兩種：劇本有標記的會自動進「查手機」列表；你也可以自己標——去「通訊」或「微信」點開和他的聊天，點聊天上方「詳情」，按「標記為攻略對象」他就會出現在查手機列表，按「取消攻略對象標記」就移出。"},
 {keys:["npc頭像","角色頭像","換頭像","恢復預設頭像"],a:"換 NPC 頭像有兩個地方：在「查手機」列表直接點那個角色的頭像，或去「通訊」／「微信」點開和他的聊天，點聊天上方「詳情」再點頭像（或「換頭像」），從相簿選圖就行。換完通訊、微信、查手機會一起換；想換回來按「恢復預設頭像」。"},
 {keys:["朋友圈"],a:"朋友圈在「微信」→底部「發現」→「朋友圈」：上面可以發新動態，下面的動態可以按讚和評論。換封面背景也在那一頁最上方。"},
