@@ -636,7 +636,7 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .nb-note .nb-tear{position:absolute;right:8px;bottom:7px;font-size:11.5px;font-weight:800;color:#b0526e;background:rgba(255,255,255,.65);border-radius:99px;padding:4px 10px}
 .nb-note .nb-tear:active{transform:scale(.94)}
 .nb-empty{grid-column:1/-1;border:2px dashed #e3cdb4;border-radius:6px;padding:20px 16px;text-align:center;color:#b39a7d;font-size:13.5px;line-height:1.8;transform:rotate(-.5deg);background:rgba(255,255,255,.45)}
-.nb-compose{margin-top:8px}
+.nb-compose{margin-top:8px;position:sticky;bottom:-20px;background:#fffaf1;padding:6px 0 20px;z-index:2}
 .nb-compose textarea{background:#fff6c9;border:0;border-radius:3px 3px 16px 3px;box-shadow:0 7px 16px rgba(150,115,40,.2);transform:rotate(-.4deg);padding:16px 15px;font-size:14.5px;line-height:1.7;color:#4a3a2a}
 .nb-compose textarea:focus{box-shadow:0 7px 16px rgba(150,115,40,.25),0 0 0 2px rgba(232,139,177,.55)}
 .nb-compose textarea::placeholder{color:#bfae7e}
@@ -1050,7 +1050,14 @@ body.has-device-status #banner{top:max(calc(var(--sat) + 8px),66px)}
 /* 鍵盤+工具列避讓：--kb-inset 由 visualViewport 即時量測，
    panel 整體上縮、長文字欄位留 scroll-margin，游標行不被擋 */
 :root{--kb-inset:0px}
-.app-panel{padding-bottom:var(--kb-inset,0px)}
+ .app-panel{padding-bottom:var(--kb-inset,0px)}
+/* sheet/modal 彈層同樣避讓鍵盤：底部彈層上移+縮高，
+   置中彈層在鍵盤上方置中，輸入框不被工具列擋 */
+#dm-overlay{padding-bottom:var(--kb-inset,0px)}
+.dm-sheet{max-height:88%;scroll-padding-bottom:96px;scroll-padding-top:14px}
+#folder-overlay,#confirm-overlay{padding-bottom:calc(22px + var(--kb-inset,0px))}
+#folder-sheet{max-height:100%;scroll-padding-bottom:96px}
+#toast{bottom:calc(118px + var(--sab-eff) + var(--kb-inset,0px))}
 .app-body{scroll-padding-bottom:96px;scroll-padding-top:14px}
 input,textarea,select{scroll-margin-bottom:96px;scroll-margin-top:14px}
 .chat-inputbar{margin-bottom:0}
@@ -2081,6 +2088,8 @@ body[data-ui="rain"] .folder-mini .rain-ic{width:72%;height:72%}
         }
         sc=sc.parentElement;
       }
+      /* sheet 內容剛好塞滿、捲不動時，靠 --kb-inset 上移已足夠；
+         長 textarea 內部捲動交給瀏覽器原生游標跟隨 */
     }
     function updateKbInset(){
       var vv=window.visualViewport, inset=0;
@@ -2221,7 +2230,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-expand-date-sync";
+var APP_BUILD = "2026.12.18-sheet-kb-abcd";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -4264,7 +4273,8 @@ function parseCharactersFromText(raw){
 var lines=String(raw||"").replace(/\r\n/g,"\n").split("\n");
 var heads=[];
 function isMajorSection(t){
-return /^[一二三四五六七八九十]{1,3}、/.test(t)||/^]{2,30}】\s*$/.test(t)
+return /^[#*\s]*[一二三四五六七八九十]{1,3}\s*[、.．]/.test(t)
+||/^【[^】]{2,40}】\s*$/.test(t)||/^#{1,4}\s/.test(t)
 ||/^(注意|重要提示|後續|后续|⚠️)/.test(t);
 }
 function blockHasCharFields(from){
@@ -9516,6 +9526,23 @@ if(!storyMarkerSeen&&typeof scanStoryClockText==="function")
   scanStoryClockText(out,key);
 return out.replace(/\n{3,}/g,"\n\n").trim();
 }
+function scriptWantsABCD(sc){
+var t=String((sc&&(sc.prompt||sc.promptCore))||"");
+return /自由行動|自由行动/.test(t)&&/(A\s*[\/、.．]|可選行動|可选行动|選項格式|选项格式)/.test(t);
+}
+function scriptStageLine(sc,scriptKey){
+var t=String((sc&&(sc.prompt||sc.promptCore))||"");
+if(!/感情階段|感情阶段|好感度階段|好感阶段|關係階段|关系阶段/.test(t)) return "";
+var names=(sc&&sc.targets&&sc.targets.length)?sc.targets:((sc&&sc.characters)||[]).slice(0,3);
+var bits=names.map(function(n){
+var c=(typeof contactByName==="function")?contactByName(n):null;
+var aff=c&&typeof affectionOf==="function"?affectionOf(c):0;
+var stage=aff<=15?"陌生人":aff<=30?"剛認識":aff<=50?"熟悉":aff<=65?"曖昧":aff<=90?"親近":"深愛";
+return n+" 好感 "+aff+"/100（"+stage+"階段）";
+});
+return "【感情階段邊界（最高優先）】"+bits.join("；")
++"。嚴禁跳級：行為、稱呼、肢體接觸與私下聯絡必須符合指令裡該階段的邊界，好感只能隨劇情小幅增減，不能一回合跨階段。";
+}
 function promptSystemPrompt(sc, scriptKey, scanText, wbSeg){
 /* 劇本指令 is the character/setting anchor here: 角色設定前 lands
    before it, 角色設定後 right after it (where world-book entries
@@ -9524,7 +9551,11 @@ function promptSystemPrompt(sc, scriptKey, scanText, wbSeg){
 if(!wbSeg) wbSeg=worldBookSegments(scriptKey, scanText||"");
 var parts=[];
 if(wbSeg.before_char) parts.push(wbSeg.before_char);
-parts.push(sc.promptCore||sc.prompt||"");
+/* 舊存檔的 promptCore 可能已被舊版誤剝規則段，每回合從原文重算 */
+var coreNow="";
+try{ if(sc.prompt){ var bpNow=parseCharactersFromText(sc.prompt);
+coreNow=stripParsedCharacterBlocks(sc.prompt,bpNow); } }catch(e){}
+parts.push(coreNow||sc.promptCore||sc.prompt||"");
 var ol=orientationLine(sc.orientation);
 if(ol) parts.push(ol);
 var charSettings=characterSettingsPrompt(sc,{scriptKey:scriptKey,scanText:scanText||""});
@@ -9539,8 +9570,14 @@ parts.push(weatherContextLine());
 var calCtx=calendarContextLine();
 if(calCtx) parts.push(calCtx);
 parts.push(walletContextLine(scriptKey,sc));
-parts.push("用"+uiLangName()+"敘事，每回合 250-450 字，有描寫、有對話、有氛圍，不要替玩家做決定。");
-parts.push("敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
+parts.push("用"+uiLangName()+"敘事，有描寫、有對話、有氛圍，不要替玩家做決定。劇本指令裡的系統規則（感情階段、事件生成、屬性、格式）優先於一般敘事習慣，必須逐條照做，不得省略或改格式。");
+var stageLine=scriptStageLine(sc,scriptKey);
+if(stageLine) parts.push(stageLine);
+if(scriptWantsABCD(sc)){
+parts.push("【選項格式（最高優先）】敘事結束後另起一行用「---」分隔，給出恰好四個選項，每行一個，格式固定：\nA. （具體行動）\nB. （具體行動）\nC. （具體行動）\nD. 自由行動\nA/B/C 必須是本幕真正不同的走向，各自影響至少兩項屬性（在選項後用括號註明受影響的屬性，如（人氣+、體力-））；D 永遠是「自由行動」四個字，不可省略、不可換成別的行動。事件標題/正文/可選行動等段落格式照劇本指令。");
+}else{
+parts.push("每回合 250-450 字。敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
+}
 parts.push(syncStateEnabled()?syncStateMarkerHelp():"");
 parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；角色在微博私信玩家（比較私下、不公開的話）寫【微博私信：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。");
 return parts.join("\n\n");
@@ -9554,9 +9591,25 @@ var parts=String(content||"").split(/\n-{3,}\n?/);
 var text=applyPromptDirectives(parts[0], sc, scriptKey);
 var choices=[];
 if(parts[1]) choices=parts[1].split("\n").map(function(l){
-return l.replace(/^[▸\-*\d.、\s]+/,"").trim();
-}).filter(Boolean).slice(0,4);
+return l.replace(/^[▸\-*\s]+/,"").trim();
+}).filter(Boolean).slice(0,6);
+if(sc&&scriptWantsABCD(sc)){
+var labeled={};
+choices.forEach(function(c){
+var m=c.match(/^([ABCD])\s*[.、．:：)]\s*(.+)$/);
+if(m) labeled[m[1]]=m[2].trim();
+});
+var plain=choices.filter(function(c){ return !/^[ABCD]\s*[.、．:：)]/.test(c)&&!/自由行動|自由行动/.test(c); });
+["A","B","C"].forEach(function(k){
+if(!labeled[k]&&plain.length) labeled[k]=plain.shift();
+});
+var pads=["主動上前，把話說清楚","先觀察一會兒，摸清現場氣氛","找身邊的人幫忙或打聽消息"];
+choices=["A","B","C"].map(function(k,i){ return k+". "+(labeled[k]||pads[i]); });
+choices.push("D. 自由行動");
+}else{
+choices=choices.map(function(c){ return c.replace(/^[\d.、\s]+/,"").trim(); }).filter(Boolean).slice(0,4);
 if(!choices.length) choices=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周"];
+}
 return {text:text, choices:choices, think:think||undefined};
 }
 function storyLogEntry(r){
@@ -9778,7 +9831,15 @@ body.scrollTop=body.scrollHeight;
 bindThinkToggle(body, function(){ RENDERERS.mainline(); });
 bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
 $$("[data-prompt-choice]",body).forEach(function(btn){
-btn.addEventListener("click", function(){ promptAct(btn.getAttribute("data-prompt-choice"));});
+btn.addEventListener("click", function(){
+var c=btn.getAttribute("data-prompt-choice")||"";
+if(/^D\s*[.、．]\s*(自由行動|自由行动)\s*$/.test(c)){
+var inp=$("#prompt-input",foot);
+if(inp){ inp.focus(); inp.placeholder="自由行動：打下你想做的事"; }
+return;
+}
+promptAct(c);
+});
 });
 $$("[data-reroll]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ rerollPrompt();});
