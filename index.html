@@ -2234,7 +2234,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-opening-expand";
+var APP_BUILD = "2026.12.18-opening-continue";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -8514,9 +8514,32 @@ return lines.join("\n");
    that want to display it ask for it explicitly (withThink) and
    store it on that segment's log entry only: display-only, never
    remembered, never fed back, replaced together on reroll. */
+function thinkTextOf(v){
+if(!v) return "";
+if(typeof v==="string") return v.trim();
+if(Array.isArray(v)) return v.map(thinkTextOf).filter(Boolean).join("\n\n");
+if(typeof v==="object") return thinkTextOf(v.text||v.content||v.thinking||v.reasoning||v.summary||"");
+return "";
+}
 function extractThink(content, reasoning){
 var thinks=[];
-if(typeof reasoning==="string"&&reasoning.trim()) thinks.push(reasoning.trim());
+var _rt=thinkTextOf(reasoning);
+if(_rt) thinks.push(_rt);
+/* content may be an array of parts (some relays/Gemini gateways):
+   thinking/reasoning parts are the chain, text parts are the story */
+if(Array.isArray(content)){
+var _parts=[];
+content.forEach(function(part){
+if(!part) return;
+if(typeof part==="string"){ _parts.push(part); return; }
+var _type=String(part.type||"").toLowerCase();
+if(_type.indexOf("think")>=0||_type.indexOf("reason")>=0){
+var _t=thinkTextOf(part.thinking||part.text||part.content||part.reasoning||"");
+if(_t) thinks.push(_t);
+}else if(part.text||part.content) _parts.push(thinkTextOf(part.text||part.content));
+});
+content=_parts.join("\n\n");
+}
 var text=String(content==null?"":content);
 text=text.replace(/<think(?:ing)?\b[^>]*>([\s\S]*?)<\/think(?:ing)?\s*>/gi,function(m,inner){
 if(inner.trim()) thinks.push(inner.trim());
@@ -8540,7 +8563,11 @@ if(think.length>6000) think=think.slice(0,6000)+"…";
 return {text:text.replace(/\n{3,}/g,"\n\n").trim(), think:think};
 }
 function thinkBlockHTML(l){
-if(!l||!l.think||S.showThink===false) return "";
+if(!l||S.showThink===false) return "";
+if(!l.think){
+if(l.thinkMissing) return '<div class="muted" style="font-size:12px;margin-top:8px">思維鏈：這回合模型沒有回傳（中轉站/模型沒給，不是你沒開）</div>';
+return "";
+}
 return '<details class="think-block"'+(S.thinkOpen?" open":"")+'><summary>思考過程</summary>'
 +'<div class="think-body">'+esc(l.think)+'</div></details>';
 }
@@ -8609,7 +8636,7 @@ throw httpErr;
 return res.json();
 }).then(function(data){
 var msg=data && data.choices && data.choices[0] && data.choices[0].message;
-var split=extractThink(msg&&msg.content, msg&&(msg.reasoning_content||msg.reasoning));
+var split=extractThink(msg&&msg.content, msg&&(msg.reasoning_content||msg.reasoning||msg.thinking||msg.reasoning_details||msg.reasoning_text||msg.thoughts||msg.thought));
 if(!split.text){
 var emptyErr=new Error("API 回應裡沒有內容");
 emptyErr.empty=true;
@@ -8956,7 +8983,7 @@ var parsed=parsePromptReply(content, sc, key);
 var pp=S.progress;
 pp.round+=1; pp.aiActive=true; pp.aiChoices=parsed.choices;
 var entry={text:parsed.text, choice:action, ai:true};
-if(parsed.think) entry.think=parsed.think;
+if(parsed.think) entry.think=parsed.think; else if(parsed.thinkMissing) entry.thinkMissing=true;
 pp.log.push(entry);
 if(pp.log.length>60) pp.log=pp.log.slice(-60);
 syncStateAfterTurn(key,action,parsed.text,sc);
@@ -9909,11 +9936,12 @@ choices.push(freeActionChoice());
 choices=choices.map(function(c){ return c.replace(/^[\d.、\s]+/,"").trim(); }).filter(Boolean).slice(0,4);
 if(!choices.length) choices=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周"];
 }
-return {text:text, choices:choices, think:think||undefined};
+return {text:text, choices:choices, think:think||undefined, thinkMissing:(!think&&reply&&typeof reply==="object")?true:undefined};
 }
 function storyLogEntry(r){
 var entry={who:"story", text:r.text};
 if(r.think) entry.think=r.think;
+else if(r.thinkMissing) entry.thinkMissing=true;
 return entry;
 }
 /* 開局日期同步：故事時鐘/同步狀態表/行事曆/劇本天氣
@@ -9965,7 +9993,7 @@ return;
 }
 if(apiConfigured("story")){
 promptBusy=true;
-promptBusyText=opts.reroll?"正在重 roll 開場，重新請你的 API 寫……":(wantExpand?"正在請你的 API 把開局設置擴寫成第一幕……":"正在請你的 API 寫開場……");
+promptBusyText=opts.reroll?"正在重 roll 開場，重新請你的 API 寫……":(wantExpand?"正在請你的 API 接著你的開局往下寫……":"正在請你的 API 寫開場……");
 RENDERERS.mainline();
 var assocOpen=assocRecall({current:sc.title+" "+(sc.description||""),
 recent:(sc.characters||[]).join(" "),
@@ -9976,9 +10004,27 @@ var openMemory=[wbSegOpen.before_memory,assocOpen,wbSegOpen.after_memory,
 wbDepthText(wbSegOpen)].filter(Boolean).join("\n\n");
 callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""), wbSegOpen)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
-{role:"user", content:(openMemory?openMemory+"\n\n":"")+(syncStatePrompt(key,sc)?syncStatePrompt(key,sc)+"\n\n":"")+(openingPromptLine(sc)?openingPromptLine(sc)+"\n":"")+((presetOpening&&presetOpening.text&&presetOpening.expand!==false)?("【開局設置（種子，必須擴寫、不要原文照貼）】\n"+presetOpening.text+"\n\n（開始遊戲）把上面的開局設置擴寫成完整的第一幕：保留裡面所有事實（日期、季節、場景、在場的人、關係階段），補上描寫、對話與氛圍，不要逐字照抄設置原文，不要替玩家做決定。嚴守劇本規則：選項格式、屬性欄模板、感情階段邊界、季節與天氣一致；已刪除的角色不得出現；還不認識的人保持陌生人邊界。選項必須由你這次一起生成、緊扣正文最後的情境（誰在場、剛發生什麼），不要套模板、不要點名正文沒出現的人；選項語言與介面語言一致。"):"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。")}
+{role:"user", content:(openMemory?openMemory+"\n\n":"")+(syncStatePrompt(key,sc)?syncStatePrompt(key,sc)+"\n\n":"")+(openingPromptLine(sc)?openingPromptLine(sc)+"\n":"")+((presetOpening&&presetOpening.text&&presetOpening.expand!==false)?("【玩家親手寫的開局（原文會完整保留顯示，你不要重述、不要改寫）】\n"+presetOpening.text+"\n\n（開始遊戲）直接接著上面這段的結尾往下續寫：從最後一句之後自然接下去，補上後續描寫、對話與氛圍，把第一幕寫完整。嚴禁重述或改寫玩家原文、嚴禁從頭再寫一遍場景；原文裡已有的屬性欄/標題不要重複輸出。不要替玩家做決定。嚴守劇本規則：選項格式、屬性欄模板、感情階段邊界、季節與天氣一致；已刪除的角色不得出現；還不認識的人保持陌生人邊界。選項必須由你這次一起生成、緊扣你續寫結尾的情境（誰在場、剛發生什麼），不要套模板、不要點名正文沒出現的人；選項語言與介面語言一致。"):"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。")}
 ], {withThink:true, use:"story"}).then(function(content){
-applyOpening(parsePromptReply(content, sc, key));
+var _r=parsePromptReply(content, sc, key);
+if(wantExpand&&presetOpening&&presetOpening.text){
+var _orig=presetOpening.text.replace(/\s+$/,"");
+var _cont=String(_r.text||"").replace(/^\s+/,"");
+/* model sometimes repeats the player's opening despite instructions:
+   drop an exact/near prefix repeat so the original appears once, verbatim */
+if(_cont.indexOf(_orig)===0) _cont=_cont.slice(_orig.length).replace(/^\s+/,"");
+else{
+var _head=_orig.slice(0,60);
+var _hi=_head?_cont.indexOf(_head):-1;
+if(_hi>=0&&_hi<200){
+var _tail=_orig.slice(-40);
+var _ti=_tail?_cont.indexOf(_tail,_hi):-1;
+if(_ti>=0) _cont=_cont.slice(_ti+_tail.length).replace(/^[\s，。、；：…]+/,"");
+}
+}
+_r.text=_cont?(_orig+"\n\n"+_cont):_orig;
+}
+applyOpening(_r);
 }).catch(function(err){
 if(opts.reroll){
 restoreRerollSnapshot(opts.discardedState);
@@ -9989,7 +10035,7 @@ if(currentApp==="mainline") RENDERERS.mainline();
 return;
 }
 if(presetOpening&&presetOpening.text){
-promptNotice="AI 擴寫開局失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），先照你的開局設置原文開場。可到「設定」檢查 API，或按重 roll 再試一次擴寫。";
+promptNotice="AI 接著寫開局失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），先照你寫的開局原文開場。可到「設定」檢查 API，或按重 roll 再試一次接著寫。";
 applyOpening({local:true,text:presetOpening.text,
 choices:openingChoicesFor(sc,presetOpening)});
 return;
@@ -10504,7 +10550,7 @@ return '<div class="creator-step" id="opening-settings"><i>4</i>預設開局劇�
 +'<div class="field-label">開局日期<span class="muted">故事從這天開始，行事曆／天氣／星期跟著走；第一幕文字裡寫了 {2026/4/8} 也會自動辨識</span></div>'
 +'<input type="date" id="op-date" value="'+esc(createDraft.openingDate||"")+'" aria-label="開局日期">'
 +'<div class="field-label">開局方式</div>'
-+'<select id="op-expand" aria-label="開局方式"><option value="expand"'+(createDraft.openingExpand!==false?' selected':'')+'>AI 擴寫開局（用主線 API，把設置寫成第一幕）</option><option value="verbatim"'+(createDraft.openingExpand===false?' selected':'')+'>原文開局（照我寫的顯示，不呼叫 API）</option></select>'
++'<select id="op-expand" aria-label="開局方式"><option value="expand"'+(createDraft.openingExpand!==false?' selected':'')+'>接著寫下去（用主線 API，原文保留、AI 從結尾續寫）</option><option value="verbatim"'+(createDraft.openingExpand===false?' selected':'')+'>原文開局（照我寫的顯示，不呼叫 API）</option></select>'
 +'<div class="field-label">第一幕文字／開局設置<span class="muted">寫種子就好，AI 會擴寫；原文開局才逐字顯示</span></div>'
 +'<textarea id="op-text" rows="7" placeholder="把你寫好的開場放進來：傍晚六點四十三分，長沙的雨剛停……" aria-label="第一幕文字">'+esc(createDraft.openingText)+'</textarea>'
 +'<div class="field-label">開局選項<span class="muted">一行一個，可空著</span></div>'
@@ -11171,7 +11217,7 @@ var text=applyPromptDirectives(parts[0].trim(),{title:"自由文遊"},"free");
 var choices=[];
 if(parts[1]) choices=parts[1].split("\n").map(function(l){ return l.replace(/^[▸\-*\d.、\s]+/,"").trim();}).filter(Boolean).slice(0,4);
 if(!choices.length) choices=FREE_CHOICES.slice(0,3);
-return {text:text, choices:choices, think:reply.think||undefined};
+return {text:text, choices:choices, think:reply.think||undefined, thinkMissing:reply.think?undefined:true};
 });
 }
 var freeBusy=false, freeNotice="", freeWalletSetupPending=false, freeBusyText="正在請你的 API 往下寫……";
