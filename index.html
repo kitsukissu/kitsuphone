@@ -593,7 +593,7 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .reroll-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #e6d6f5}
 .reroll-note{font-size:12px;line-height:1.6;flex:1;min-width:180px}
 /* 思考鏈：模型回傳的 reasoning，淡色小字斜體，和故事正文明顯分開 */
-.think-block{margin-top:10px;border:1.5px dashed #e2d2f2;border-radius:14px;background:#faf6ff;padding:8px 12px}
+.think-block{margin:0 0 10px;border:1.5px dashed #e2d2f2;border-radius:14px;background:#faf6ff;padding:8px 12px}
 .think-block summary{cursor:pointer;list-style:none;font-size:12.5px;font-weight:700;color:#a58cc4;letter-spacing:.04em}
 .think-block summary::-webkit-details-marker{display:none}
 .think-block summary::after{content:" ▸";font-weight:400}
@@ -2234,7 +2234,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-opening-continue";
+var APP_BUILD = "2026.12.18-busy-think";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -8565,11 +8565,26 @@ return {text:text.replace(/\n{3,}/g,"\n\n").trim(), think:think};
 function thinkBlockHTML(l){
 if(!l||S.showThink===false) return "";
 if(!l.think){
-if(l.thinkMissing) return '<div class="muted" style="font-size:12px;margin-top:8px">思維鏈：這回合模型沒有回傳（中轉站/模型沒給，不是你沒開）</div>';
+if(l.thinkMissing) return '<div class="muted" style="font-size:12px;margin-bottom:8px">思維鏈：這回合模型沒有回傳（中轉站/模型沒給，不是你沒開）</div>';
 return "";
 }
 return '<details class="think-block"'+(S.thinkOpen?" open":"")+'><summary>思考過程</summary>'
 +'<div class="think-body">'+esc(l.think)+'</div></details>';
+}
+/* 生成中先到的思維鏈（串流）：顯示在生成提示上方，展開著看它想；
+   回覆完成後改存進該回合，摺疊在正文上方。 */
+var liveThinkText="";
+function liveThinkHTML(){
+if(S.showThink===false) return "";
+if(!liveThinkText) return '<div class="muted" style="font-size:12px;margin-bottom:6px">思考鏈：等模型回傳中（有回傳會先顯示在這裡）</div>';
+return '<details class="think-block" open><summary>思考中…</summary>'
++'<div class="think-body" id="live-think-body">'+esc(liveThinkText)+'</div></details>';
+}
+function setLiveThink(t, rerender){
+liveThinkText=t||"";
+var el=document.getElementById("live-think-body");
+if(el){ el.textContent=liveThinkText; return; }
+if(rerender) rerender();
 }
 function thinkChipHTML(){
 var on=S.showThink!==false;
@@ -8583,6 +8598,49 @@ S.showThink=S.showThink===false; save(); rerender();
 body.scrollTop=st;
 });
 });
+}
+/* SSE 串流：reasoning 先到先回報給畫面，正文照常累積；
+   中途斷線但已有正文就用已收到的，不整回合重燒額度。 */
+function readThinkStream(res, onThink){
+var reader=res.body.getReader(), decoder=new TextDecoder();
+var buf="", contentRaw="", thinkRaw="";
+function emit(){
+var split=extractThink(contentRaw, thinkRaw);
+if(split.think&&onThink) onThink(split.think);
+}
+function handleLine(line){
+line=line.trim();
+if(line.indexOf("data:")!==0) return;
+var data=line.slice(5).trim();
+if(!data||data==="[DONE]") return;
+var obj; try{ obj=JSON.parse(data); }catch(e){ return; }
+var delta=obj&&obj.choices&&obj.choices[0]&&(obj.choices[0].delta||obj.choices[0].message);
+if(!delta) return;
+var rt=thinkTextOf(delta.reasoning_content||delta.reasoning||delta.thinking||delta.reasoning_details||delta.reasoning_text||delta.thoughts||delta.thought);
+if(rt) thinkRaw+=rt;
+if(typeof delta.content==="string") contentRaw+=delta.content;
+else if(Array.isArray(delta.content)){
+var sp=extractThink(delta.content,"");
+contentRaw+=sp.text; if(sp.think) thinkRaw+=sp.think;
+}
+emit();
+}
+function pump(){
+return reader.read().then(function(r){
+if(r.done){
+if(buf) buf.split(/\n/).forEach(handleLine);
+return {content:contentRaw, think:thinkRaw};
+}
+buf+=decoder.decode(r.value,{stream:true});
+var lines=buf.split(/\n/); buf=lines.pop();
+lines.forEach(handleLine);
+return pump();
+}).catch(function(err){
+if(contentRaw.trim()) return {content:contentRaw, think:thinkRaw};
+throw err;
+});
+}
+return pump();
 }
 function callChatAPI(messages, opts){
 var use=(opts&&(opts.use==="story"||opts.use==="chat"))?opts.use:"chat";
@@ -8601,8 +8659,9 @@ if(err&&/load failed|failed to fetch|networkerror/i.test(err.message||""))
 return "連線失敗（Load failed：連不上中轉站，可能是對方服務不穩、網路或 CORS；模型清單拉得到不代表生成通道正常）";
 return (err&&err.message)||"網路錯誤";
 }
-function attempt(api){
+function attempt(api, noStream){
 var t0=Date.now(), model=api.model||"";
+var wantStream=!noStream&&opts&&opts.withThink&&opts.onThink&&S.showThink!==false;
 /* Slow relays/models can take ~1min to generate (e.g. YueqiAI
    models averaging 52s), so timeouts are generous: story 180s,
    chat 90s by default. Fallback only switches after a real
@@ -8620,11 +8679,16 @@ try{
 req=fetch(String(api.base||"").replace(/\/+$/,"")+"/chat/completions", {
 method:"POST",
 headers:{"Content-Type":"application/json","Authorization":"Bearer "+api.key},
-body:JSON.stringify({model:api.model, messages:messages, temperature:0.85}),
+body:JSON.stringify(wantStream?{model:api.model, messages:messages, temperature:0.85, stream:true}
+:{model:api.model, messages:messages, temperature:0.85}),
 signal:ctrl?ctrl.signal:undefined
 });
 }catch(e){ done(); return Promise.reject(e); }
 return req.then(function(res){
+if(!res.ok&&wantStream&&(res.status===400||res.status===404||res.status===422)){
+/* 中轉站不吃 stream 參數：同一組改非串流重試，不切備用 */
+done(); return attempt(api,true).then(function(v){ return {__done:v}; });
+}
 if(!res.ok){
 var httpErr=new Error("API 回應錯誤（HTTP "+res.status
 +(res.status===429?"，請求太頻繁／限流"
@@ -8633,8 +8697,15 @@ var httpErr=new Error("API 回應錯誤（HTTP "+res.status
 httpErr.status=res.status;
 throw httpErr;
 }
+var ctype=(res.headers&&res.headers.get)?(res.headers.get("content-type")||""):"";
+if(wantStream&&/text\/event-stream/.test(ctype)&&res.body&&res.body.getReader){
+return readThinkStream(res, opts.onThink).then(function(acc){
+return {choices:[{message:{content:acc.content, reasoning_content:acc.think}}]};
+});
+}
 return res.json();
 }).then(function(data){
+if(data&&data.__done!==undefined) return data.__done;
 var msg=data && data.choices && data.choices[0] && data.choices[0].message;
 var split=extractThink(msg&&msg.content, msg&&(msg.reasoning_content||msg.reasoning||msg.thinking||msg.reasoning_details||msg.reasoning_text||msg.thoughts||msg.thought));
 if(!split.text){
@@ -8932,7 +9003,7 @@ var key=p.scriptKey, seq=++nodeTurnSeq;
 var node=sc.nodes[p.node]||{text:""};
 var nodeChoiceTexts=visibleChoices(node,p.vars).map(function(c){ return c.text; });
 var dmNotes=takeDmNotes(key);
-nodeBusy=true; save();
+nodeBusy=true; liveThinkText=""; save();
 if(currentApp==="mainline") RENDERERS.mainline();
 var recentRaw=(p.log||[]).slice(-8);
 var recentLines=recentRaw.map(function(l){
@@ -8977,7 +9048,7 @@ callChatAPI([
 +(nodeChoiceTexts.length?"\n\n【劇本原本給的選項（參考）】\n"
 +nodeChoiceTexts.map(function(t){ return "▸ "+t; }).join("\n"):"")
 +(syncStatePrompt(key,sc)?"\n\n"+syncStatePrompt(key,sc):"")+"\n\n【玩家自由行動】"+action+"\n請往下敘事，並給出新的下一步選項。"}
-], {withThink:true, use:"story"}).then(function(content){
+], {withThink:true, use:"story", onThink:function(t){ setLiveThink(t,function(){ if(currentApp==="mainline") RENDERERS.mainline(); }); }}).then(function(content){
 if(seq!==nodeTurnSeq||!S.progress||S.progress.scriptKey!==key) return;
 var parsed=parsePromptReply(content, sc, key);
 var pp=S.progress;
@@ -9992,7 +10063,7 @@ choices:openingChoicesFor(sc,presetOpening)});
 return;
 }
 if(apiConfigured("story")){
-promptBusy=true;
+promptBusy=true; liveThinkText="";
 promptBusyText=opts.reroll?"正在重 roll 開場，重新請你的 API 寫……":(wantExpand?"正在請你的 API 接著你的開局往下寫……":"正在請你的 API 寫開場……");
 RENDERERS.mainline();
 var assocOpen=assocRecall({current:sc.title+" "+(sc.description||""),
@@ -10005,7 +10076,7 @@ wbDepthText(wbSegOpen)].filter(Boolean).join("\n\n");
 callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""), wbSegOpen)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
 {role:"user", content:(openMemory?openMemory+"\n\n":"")+(syncStatePrompt(key,sc)?syncStatePrompt(key,sc)+"\n\n":"")+(openingPromptLine(sc)?openingPromptLine(sc)+"\n":"")+((presetOpening&&presetOpening.text&&presetOpening.expand!==false)?("【玩家親手寫的開局（原文會完整保留顯示，你不要重述、不要改寫）】\n"+presetOpening.text+"\n\n（開始遊戲）直接接著上面這段的結尾往下續寫：從最後一句之後自然接下去，補上後續描寫、對話與氛圍，把第一幕寫完整。嚴禁重述或改寫玩家原文、嚴禁從頭再寫一遍場景；原文裡已有的屬性欄/標題不要重複輸出。不要替玩家做決定。嚴守劇本規則：選項格式、屬性欄模板、感情階段邊界、季節與天氣一致；已刪除的角色不得出現；還不認識的人保持陌生人邊界。選項必須由你這次一起生成、緊扣你續寫結尾的情境（誰在場、剛發生什麼），不要套模板、不要點名正文沒出現的人；選項語言與介面語言一致。"):"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。")}
-], {withThink:true, use:"story"}).then(function(content){
+], {withThink:true, use:"story", onThink:function(t){ setLiveThink(t,function(){ if(currentApp==="mainline") RENDERERS.mainline(); }); }}).then(function(content){
 var _r=parsePromptReply(content, sc, key);
 if(wantExpand&&presetOpening&&presetOpening.text){
 var _orig=presetOpening.text.replace(/\s+$/,"");
@@ -10093,7 +10164,7 @@ if(typeof proactiveStoryAdvance==="function"&&!opts.reroll)
   proactiveStoryAdvance({choice:action,text:r.text});
 }
 if(apiConfigured("story")){
-promptBusy=true;
+promptBusy=true; liveThinkText="";
 promptBusyText=opts.reroll?"正在重 roll，重新請你的 API 往下寫……":"正在請你的 API 往下寫……";
 save(); RENDERERS.mainline();
 var mem=S.memory.scripts[p.scriptKey];
@@ -10122,7 +10193,7 @@ callChatAPI([
 {role:"user", content:(turnMemory?turnMemory+"\n\n":"")+"【最近劇情】\n"
 +wbInsertDepthLines(recentLines,wbSegTurn).join("\n")
 +(syncStatePrompt(p.scriptKey,sc)?"\n\n"+syncStatePrompt(p.scriptKey,sc):"")+"\n\n【玩家行動】"+action+"\n請往下敘事。"}
-], {withThink:true, use:"story"}).then(function(content){
+], {withThink:true, use:"story", onThink:function(t){ setLiveThink(t,function(){ if(currentApp==="mainline") RENDERERS.mainline(); }); }}).then(function(content){
 applyResult(parsePromptReply(content, sc, p.scriptKey));
 }).catch(function(err){
 if(opts.reroll){
@@ -10152,9 +10223,9 @@ var logHTML=pp.log.map(function(l,idx){
 if(l.who==="dm") return '<div><span class="dm-tag">導演筆記'+(l.mode==="always"?"（貼著不撕）":l.mode==="once"?"（下一幕撕掉）":"")+'：'+esc(l.text)+'</span></div>';
 if(l.who==="me") return '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>';
 var canReroll=idx===pp.log.length-1&&promptReroll&&promptReroll.scriptKey===pp.scriptKey;
-return '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
-+thinkBlockHTML(l)
-+(canReroll?rerollBtnHTML("prompt",promptBusy):"")+'</div>';
+return '<div class="card" style="margin:9px 0">'+thinkBlockHTML(l)
++'<div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
++(canReroll&&!promptBusy?rerollBtnHTML("prompt",promptBusy):"")+'</div>';
 }).join("");
 var pchoices=(pp.choices&&pp.choices.length)?pp.choices:[];
 body.innerHTML=
@@ -10170,10 +10241,10 @@ ensureWallet(pp.scriptKey,(findScript(pp.scriptKey)||{}).script).currency))+'</b
 +'<button type="button" class="small-btn" data-open-app="worldbook">管理</button></div>'
 +(promptNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(promptNotice)+'</div>':"")
 +(logHTML||'<div class="card"><span class="muted">正在請你的 API 寫開場……</span></div>')
-+(promptBusy&&pp.log.length?'<div class="card"><span class="muted">'+esc(promptBusyText)+'</span></div>':"")
-+'<div style="margin-top:14px">'+pchoices.map(function(c){
-return '<button type="button" class="choice-btn" data-prompt-choice="'+esc(c)+'" '+(promptBusy?"disabled":"")+'>'+esc(c)+'</button>';
-}).join("")+'</div>'
++(promptBusy?'<div class="card">'+liveThinkHTML()+'<span class="muted">'+esc(promptBusyText)+'</span></div>':"")
++(promptBusy?"":'<div style="margin-top:14px">'+pchoices.map(function(c){
+return '<button type="button" class="choice-btn" data-prompt-choice="'+esc(c)+'">'+esc(c)+'</button>';
+}).join("")+'</div>')
 +'<div class="row" style="margin-top:16px;flex-wrap:wrap">'
 +'<button type="button" class="btn ghost" data-ml="restart">重新開始</button>'
 +'<button type="button" class="btn soft" data-open-app="memory">看故事寶盒</button></div>'
@@ -10290,11 +10361,11 @@ body.innerHTML =
 :(p.ended?'<span class="ending-tag">結局</span>':""))
 +(!aiActive&&node.place?'<div class="story-place">⌖ '+esc(node.place)+'</div>':"")
 +(!aiActive&&node.speaker?'<div class="story-speaker" style="margin-bottom:6px">'+esc(node.speaker)+'</div>':"")
-+'<div class="story-text">'+esc(aiActive?lastLog.text:node.text)+'</div>'
 +(aiActive?thinkBlockHTML(lastLog):"")
-+choicesHTML
++'<div class="story-text">'+esc(aiActive?lastLog.text:node.text)+'</div>'
++(nodeBusy?"":choicesHTML)
 +'</div>'
-+(nodeBusy?'<div class="card"><span class="muted">正在請你的 API 順著目前劇情往下寫……</span></div>':"")
++(nodeBusy?'<div class="card">'+liveThinkHTML()+'<span class="muted">正在請你的 API 順著目前劇情往下寫……</span></div>':"")
 +noticeHTML
 +(logHTML2?'<div class="sec-title">先前劇情</div><div class="card" style="padding-top:6px;padding-bottom:6px">'+logHTML2+'</div>':"")
 +'<p class="muted">不想照選項走就自己打字，AI 順著劇情續寫'
@@ -11211,7 +11282,7 @@ var user=(freeMemory?"\n"+freeMemory+"\n\n":"")
 :(wbDepthText(wbSegFree)?"\n"+wbDepthText(wbSegFree)+"\n":""))
 +(syncStatePrompt("free",null)?syncStatePrompt("free",null)+"\n\n":"")+"【玩家行動】"+action+"\n請往下敘事。";
 return callChatAPI([{role:"system",content:system},{role:"user",content:user}],
-{use:"story",withThink:true}).then(function(reply){
+{use:"story",withThink:true,onThink:function(t){ setLiveThink(t,function(){ if(currentApp==="free") RENDERERS.free(); }); }}).then(function(reply){
 var parts=reply.content.split(/\n-{3,}\n?/);
 var text=applyPromptDirectives(parts[0].trim(),{title:"自由文遊"},"free");
 var choices=[];
@@ -11269,7 +11340,7 @@ freeBusy=false;
 if(currentApp==="free") RENDERERS.free();
 }
 if(apiConfigured("story")){
-freeBusy=true;
+freeBusy=true; liveThinkText="";
 freeBusyText=opts.reroll?"正在重 roll，重新請你的 API 往下寫……":"正在請你的 API 往下寫……";
 RENDERERS.free();
 callOwnAPI(action, dmNotes).then(function(result){
@@ -11324,9 +11395,9 @@ var logHTML=f.log.length
 if(l.who==="dm") return '<div><span class="dm-tag">導演筆記'+(l.mode==="always"?"（貼著不撕）":l.mode==="once"?"（下一幕撕掉）":"")+'：'+esc(l.text)+'</span></div>';
 if(l.who==="me") return '<div class="bubble-row me"><div class="bubble">'+esc(l.text)+'</div></div>';
 var canReroll=idx===f.log.length-1&&freeReroll&&freeReroll.turn===f.turn;
-return '<div class="card" style="margin:9px 0"><div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
-+thinkBlockHTML(l)
-+(canReroll?rerollBtnHTML("free",freeBusy):"")+'</div>';
+return '<div class="card" style="margin:9px 0">'+thinkBlockHTML(l)
++'<div class="story-text" style="font-size:15.5px">'+esc(l.text)+'</div>'
++(canReroll&&!freeBusy?rerollBtnHTML("free",freeBusy):"")+'</div>';
 }).join("")
 : '<div class="card"><div class="story-place">⌖ '+esc(f.place)+'</div><div class="story-text">'+esc(FREE_SCENES[0].open)+'</div>'
 +'<p class="muted" style="margin-bottom:0">打你想做的事，或直接點選項。'
@@ -11341,10 +11412,10 @@ body.innerHTML='<div class="wb-pick-row"><span class="wb-pick-label">世界書</
 +'<span class="chip">'+(apiConfigured("story")?"你的 API 敘事":"本機敘事")+'</span>'+dmPendingChip("free")+thinkChipHTML()+'</div>'
 +(freeNotice?'<div class="err-box" style="margin:0 0 12px">'+esc(freeNotice)+'</div>':"")
 +logHTML
-+(freeBusy?'<div class="card"><span class="muted">'+esc(freeBusyText)+'</span></div>':"")
-+'<div style="margin-top:14px">'+choices.map(function(c){
-return '<button type="button" class="choice-btn" data-free-choice="'+esc(c)+'" '+(freeBusy?"disabled":"")+'>'+esc(c)+'</button>';
-}).join("")+'</div>'
+ +(freeBusy?'<div class="card">'+liveThinkHTML()+'<span class="muted">'+esc(freeBusyText)+'</span></div>':"")
++(freeBusy?"":'<div style="margin-top:14px">'+choices.map(function(c){
+return '<button type="button" class="choice-btn" data-free-choice="'+esc(c)+'">'+esc(c)+'</button>';
+}).join("")+'</div>')
 +'<div class="row" style="margin-top:16px"><button type="button" class="btn ghost" data-free-reset>重新開局</button>'
 +'<button type="button" class="btn soft" data-open-app="memory">看故事寶盒</button></div>';
 foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button><input type="text" id="free-input" placeholder="輸入你的行動，或點小助手給指示" aria-label="輸入你的行動">'
