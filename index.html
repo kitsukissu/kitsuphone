@@ -41,11 +41,11 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 input,textarea,select{font-family:inherit}
 ::-webkit-scrollbar{width:0;height:0}
 
-#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 600px at 50% 0%,#46335c,#241a2e 70%);padding:14px}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(900px 600px at 50% 0%,#46335c,#241a2e 70%);padding:14px}
 @media(max-width:560px){#stage{padding:0}}
 
 /* ===== phone frame ===== */
-#phone{position:relative;width:min(430px,100%);height:min(900px,100%);border-radius:52px;background:#17101f;padding:11px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 2px #3a2c4a}
+#phone{position:relative;width:min(430px,100%);height:min(900px,100%);border-radius:52px;overflow:hidden;background:#17101f;padding:11px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 2px #3a2c4a}
 @media(max-width:560px){#phone{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none}}
 #screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--backdrop,#4a3550)}
 @media(max-width:560px){#screen{border-radius:0}}
@@ -189,7 +189,7 @@ body.has-device-status #statusbar{display:none}
 /* lock screen */
 #lock{z-index:30;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(96px + var(--sat)) 28px calc(30px + var(--sab-eff))}
 #lock.lock-enter{opacity:0;visibility:visible;pointer-events:none;transform:translateY(24px)}
-body.has-device-status #lock{padding-top:calc(var(--sat) + 40px)}
+body.has-device-status #lock{padding-top:max(calc(var(--sat) + 40px),100px)}
 #lock .lock-date{font-size:17px;font-weight:600;text-shadow:0 1px 8px rgba(60,30,90,.4)}
 #lock .lock-time{font-size:86px;font-weight:800;line-height:1.05;letter-spacing:.01em;text-shadow:0 3px 18px rgba(60,30,90,.35);font-variant-numeric:tabular-nums}
 #lock .lock-sub{font-size:12px;letter-spacing:.34em;text-indent:.34em;opacity:.92;margin-top:2px}
@@ -436,10 +436,10 @@ body[data-retro] .folder-mini{border-radius:0}
 .app-panel{position:absolute;inset:0;z-index:25;background:#faf6ff;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .4s cubic-bezier(.3,.85,.3,1);visibility:hidden}
 .app-panel.open{transform:translateY(0);visibility:visible}
 .app-head{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:calc(56px + var(--sat)) 14px 10px;background:rgba(250,246,255,.92);border-bottom:1px solid #eadff5;z-index:2}
-body.has-device-status .app-head{padding-top:calc(var(--sat) + 10px)}
+body.has-device-status .app-head{padding-top:max(calc(var(--sat) + 12px),62px)}
 .app-head .back{min-width:44px;min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#8b6bb8;font-size:15px;font-weight:700;gap:1px}
 .app-head h2{font-size:19px;margin:0;flex:1}
-.app-head .head-act{min-height:40px;padding:0 13px;border-radius:99px;background:#efe4fb;color:#7a55ad;font-size:13px;font-weight:700}
+.app-head .head-act{min-height:44px;padding:0 13px;border-radius:99px;background:#efe4fb;color:#7a55ad;font-size:13px;font-weight:700}
 .tile-emoji{line-height:1}
 .capp-frame{width:100%;height:100%;border:0;display:block;background:#fff}
 .devlab-label{display:block;font-size:13px;font-weight:700;color:#7a55ad;margin-bottom:6px}
@@ -588,7 +588,7 @@ pre.code{background:#38294a;color:#f0e6fb;border-radius:16px;padding:14px;font-s
 .list-row .lr-main{flex:1;min-width:0}
 .list-row .lr-title{font-weight:800;font-size:15px}
 .list-row .lr-sub{font-size:12.5px;color:#93839f;margin-top:2px;line-height:1.5}
-.small-btn{min-height:38px;padding:0 13px;border-radius:999px;background:#efe4fb;color:#7a55ad;font-size:13px;font-weight:700;flex:0 0 auto}
+.small-btn{min-height:44px;padding:0 13px;border-radius:999px;background:#efe4fb;color:#7a55ad;font-size:13px;font-weight:700;flex:0 0 auto}
 .small-btn.danger{background:#ffe3ea;color:#c93a5e}
 .reroll-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #e6d6f5}
 .reroll-note{font-size:12px;line-height:1.6;flex:1;min-width:180px}
@@ -724,7 +724,7 @@ body[data-retro] .toggle.wb-power.on .wb-power-label{color:var(--r-accent-ink)}
 .mini-entry p{margin:0 0 8px;font-size:12.5px;color:#93839f;line-height:1.5}
 .mini-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
 .mini-head h3{margin:0;font-size:17px;flex:1;min-width:0}
-.mini-back{min-height:40px;padding:0 14px;border-radius:999px;background:#efe4fb;color:#7a55ad;
+.mini-back{min-height:44px;padding:0 14px;border-radius:999px;background:#efe4fb;color:#7a55ad;
   font-size:13.5px;font-weight:700;flex:0 0 auto}
 .mini-stage{position:relative;height:262px;border-radius:24px;overflow:hidden;margin-bottom:13px;
   border:1px solid #eee2f8;background:linear-gradient(180deg,#e6f7ff 0%,#fdf3ff 62%,#eaf7ec 62.2%,#dff2e2 100%)}
@@ -993,7 +993,7 @@ input[type=time]{width:100%;border:1.5px solid #e2d2f2;border-radius:14px;paddin
 /* toast / banner */
 #banner{position:absolute;top:calc(52px + var(--sat));left:14px;right:14px;z-index:70;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:12px 15px;display:flex;gap:11px;align-items:flex-start;box-shadow:0 14px 34px rgba(50,25,85,.3);transform:translateY(-140%);transition:transform .45s cubic-bezier(.3,.85,.3,1);text-align:left;width:calc(100% - 28px)}
 #banner{opacity:0;visibility:hidden;pointer-events:none}
-body.has-device-status #banner{top:calc(var(--sat) + 8px)}
+body.has-device-status #banner{top:max(calc(var(--sat) + 8px),66px)}
 #banner.show{transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto}
 #banner .bn-ic{flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#ff9ec7,#b388e8);display:flex;align-items:center;justify-content:center;color:#fff}
 #banner b{font-size:14px;display:block;color:#43304f}
@@ -1015,14 +1015,20 @@ body.has-device-status #banner{top:calc(var(--sat) + 8px)}
    missed safe-area probe can never bring the ghost back. */
 @media(max-width:560px),(display-mode:standalone){
 #statusbar{display:none!important}
-#lock{padding-top:calc(var(--sat) + 40px)}
+#lock{padding-top:max(calc(var(--sat) + 40px),100px)}
 /* greeting + big clock clear the Dynamic Island: a full 32px below
    the top safe area, floored at 56px so a zero/missed safe-area
    inset can never let the island overlap them; matching
-   body.has-device-status above */
+   body.has-device-status above. App heads get the same floor
+   treatment (2026-12-18 wallet-setup screenshot: head row sat
+   under the device status bar, back button untappable): even if
+   env(safe-area-inset-top) reports 0 in standalone, the back
+   button + title start below the island/status bar. */
 #home{padding-top:max(calc(var(--sat) + 32px),56px)}
-.app-head{padding-top:calc(var(--sat) + 10px)}
-#banner{top:calc(var(--sat) + 8px)}
+.app-head{padding-top:max(calc(var(--sat) + 12px),62px)}
+#banner{top:max(calc(var(--sat) + 8px),66px)}
+#folder-overlay{padding-top:calc(22px + var(--sat))}
+#dm-overlay{padding-top:var(--sat)}
 }
 .tab-badge{position:absolute;top:-5px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;
   background:#ff4d6d;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
@@ -1032,7 +1038,7 @@ body.has-device-status #banner{top:calc(var(--sat) + 8px)}
 /* ===== 微信 ===== */
 .wx-head{display:flex;align-items:center;justify-content:space-between;background:#ededed;margin:-16px -18px 0;padding:14px 18px 10px;border-bottom:1px solid #ddd;position:sticky;top:-16px;z-index:6}
 .wx-head b{font-size:17px;color:#111}
-.wx-head .wx-head-act{color:#111;font-size:13px;font-weight:700;min-height:36px;padding:0 6px}
+.wx-head .wx-head-act{color:#111;font-size:13px;font-weight:700;min-height:44px;padding:0 6px}
 .wx-search{margin:12px 0;background:#fff;border-radius:10px;padding:9px 12px;color:#999;font-size:14px;text-align:center}
 .wx-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;padding:12px 14px;border-bottom:1px solid #f0f0f0;min-height:64px}
 .wx-row .avatar{width:46px;height:46px;border-radius:8px;font-size:18px}
@@ -1974,6 +1980,49 @@ body[data-ui="rain"] .folder-mini .rain-ic{width:72%;height:72%}
       document.body.className=cls;
     };
     fitViewport();
+    /* iOS standalone: focusing an input (e.g. wallet amount) shifts
+       the visual viewport up for the keyboard, and after the
+       keyboard closes the whole app can stay shifted up with a
+       dead band at the bottom and the app head under the status
+       bar (2026-12-18 screenshot). Once no editable is focused,
+       snap the page back to the origin. */
+    var editableFocused=function(){
+      var a=document.activeElement;
+      return !!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"
+        ||a.tagName==="SELECT"||a.isContentEditable));
+    };
+    var resetViewportShift=function(){
+      try{ window.scrollTo(0,0); }catch(e){}
+      try{
+        [document.documentElement,document.body,
+         document.getElementById("stage"),document.getElementById("phone"),
+         document.getElementById("screen"),document.getElementById("panels")
+        ].forEach(function(el){ if(el){ el.scrollTop=0; el.scrollLeft=0; } });
+      }catch(e){}
+    };
+    /* scrollIntoView / input focus must never scroll the phone
+       frame itself: that shifts the whole app up, app head under
+       the status bar, dead band at the bottom (2026-12-18).
+       Only inner scrollers (.app-body, sheets, textareas) may move. */
+    document.addEventListener("scroll",function(e){
+      var t=e.target;
+      if(t===document||t===document.documentElement||t===document.body
+         ||(t&&t.id&&/^(stage|phone|screen|panels|home|lock)$/.test(t.id)))
+        resetViewportShift();
+    },true);
+    document.addEventListener("focusout",function(){
+      setTimeout(resetViewportShift,60);
+      setTimeout(resetViewportShift,350);
+    },true);
+    if(window.visualViewport){
+      window.visualViewport.addEventListener("resize",function(){
+        setTimeout(resetViewportShift,60);
+      });
+      window.visualViewport.addEventListener("scroll",function(){
+        if(!editableFocused()&&window.visualViewport.offsetTop>0)
+          resetViewportShift();
+      });
+    }
     window.addEventListener("resize",fitViewport);
     window.addEventListener("orientationchange",function(){ setTimeout(fitViewport,60); });
   }catch(e){}
@@ -2079,7 +2128,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-lang-widget-fix";
+var APP_BUILD = "2026.12.18-safe-area-playtest";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -4268,6 +4317,32 @@ var st=lastCharInjectStats;
 if(!st) return "";
 return "角色注入：完整 "+st.full+" 人＋簡列 "+st.brief+" 人，約 "+st.chars+" 字";
 }
+function normalizeOpening(o){
+  if(typeof o==="string") o={text:o};
+  if(!isRecord(o)) return undefined;
+  var scene=String(o.scene||o.place||o["場景"]||o["開場場景"]||"").trim().slice(0,120);
+  var theme=String(o.theme||o.chapter||o["主題"]||o["開局主題"]||o["主題章節"]||"").trim().slice(0,200);
+  var text=String(o.text||o.openingText||o["第一幕"]||o["開局文字"]||"").trim().slice(0,20000);
+  var choices=[];
+  var rawChoices=o.choices||o["選項"];
+  if(typeof rawChoices==="string") rawChoices=rawChoices.split(/\n+/);
+  if(Array.isArray(rawChoices)) choices=rawChoices.map(function(c){
+    return String(isRecord(c)?(c.text||""):c||"").replace(/^[▸\-*\d.、\s]+/,"").trim().slice(0,200);
+  }).filter(Boolean).slice(0,6);
+  if(!scene&&!theme&&!text&&!choices.length) return undefined;
+  var out={}; if(scene)out.scene=scene; if(theme)out.theme=theme;
+  if(text)out.text=text; if(choices.length)out.choices=choices;
+  return out;
+}
+function openingPromptLine(sc){
+  var o=sc&&normalizeOpening(sc.opening); if(!o) return "";
+  var parts=[];
+  if(o.theme) parts.push("開局主題章節："+o.theme);
+  if(o.scene) parts.push("開場場景："+o.scene);
+  if(!parts.length) return "";
+  return "【預設開局】"+parts.join("；")
+    +"。開場敘事必須從這個場景／主題開始，不要換地方、不要跳過。";
+}
 function parseScriptCharacters(data){
 var characters=[], targets=[], rawSettings=[];
 function addChar(name,isTarget,entry){
@@ -4373,6 +4448,7 @@ promptCore:stripParsedCharacterBlocks(promptText,bulkParsed)||undefined,
       idea:typeof data.idea==="string"?data.idea:"", variables:{}, characters:pparsed.characters, targets:pparsed.targets, characterSettings:pparsed.characterSettings,
       weather:typeof data.weather==="string"?data.weather:typeof data["天氣"]==="string"?data["天氣"]:undefined,
       startMoney:declaredStartMoney(data), currency:declaredCurrency(data),
+      opening:normalizeOpening(data.opening||data["開局"]||data["開局劇情"]),
       hotsearch:(Array.isArray(data.hotsearch)||isRecord(data.hotsearch))?data.hotsearch:undefined}, errors:[]};
   }
   var variables={};
@@ -4438,6 +4514,7 @@ promptCore:stripParsedCharacterBlocks(promptText,bulkParsed)||undefined,
     characters:parsedChars.characters, targets:parsedChars.targets, characterSettings:parsedChars.characterSettings,
     weather:typeof data.weather==="string"?data.weather:typeof data["天氣"]==="string"?data["天氣"]:undefined,
     startMoney:declaredStartMoney(data), currency:declaredCurrency(data),
+    opening:normalizeOpening(data.opening||data["開局"]||data["開局劇情"]),
     hotsearch:(Array.isArray(data.hotsearch)||isRecord(data.hotsearch))?data.hotsearch:
       (Array.isArray(data.trending)||isRecord(data.trending))?data.trending:undefined}, errors:[]};
 }
@@ -6834,6 +6911,14 @@ return '<section class="app-panel" id="panel-'+id+'" aria-label="'+APPS[id].name
 }).join("");
 }
 function panelBody(id){ return $("#panel-"+id+" [data-body]");}
+function scrollPanelTo(el,center){
+if(!el) return;
+var body=el.closest?el.closest(".app-body"):null;
+if(!body){ el.scrollIntoView({block:center?"center":"start"}); return; }
+var top=body.scrollTop+el.getBoundingClientRect().top-body.getBoundingClientRect().top
+-(center?Math.max(0,(body.clientHeight-el.offsetHeight)/2):10);
+body.scrollTop=Math.max(0,top);
+}
 function panelFoot(id){ return $("#panel-"+id+" [data-foot-slot]");}
 /* Backdrop colour: while iOS standalone is still growing from its
    one-inset-short launch viewport to the full screen (see the 100vh
@@ -7623,7 +7708,8 @@ var createDraft={ pasteTitle:"", pastePrompt:"", orientation:"",
 writeTitle:"", writeIdea:"", writeGenerated:"",
 jsonText:"", textTitle:"", textBody:"", formTitle:"", formDesc:"",
 characterSettings:[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}],
-charSearch:"", charOpen:{}, charChecked:{}, charParsedFor:"", charParseMsg:""};
+charSearch:"", charOpen:{}, charChecked:{}, charParsedFor:"", charParseMsg:"",
+openingScene:"", openingTheme:"", openingText:"", openingChoices:""};
 var formScenes=null;
 function defaultFormScenes(){
 return [
@@ -7703,7 +7789,10 @@ createMsg=null;
 if(editingIndex!==null){
 var sc=S.imported[editingIndex];
 if(!sc){ editingIndex=null;}
-else createDraft.characterSettings=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets);
+else{ createDraft.characterSettings=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets);
+var _op=normalizeOpening(sc.opening)||{};
+createDraft.openingScene=_op.scene||""; createDraft.openingTheme=_op.theme||"";
+createDraft.openingText=_op.text||""; createDraft.openingChoices=(_op.choices||[]).join("\n"); }
 if(sc&&sc.kind==="prompt"){
 createMode=(sc.sourceType==="write")?"write":"paste";
 createDraft.pasteTitle=sc.title; createDraft.pastePrompt=sc.prompt||"";
@@ -7728,6 +7817,7 @@ createDraft.jsonText=JSON.stringify(copy,null,2);
 createMode=mode;
 createDraft.characterSettings=[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}];
 createDraft.charSearch=""; createDraft.charOpen={}; createDraft.charChecked={}; createDraft.charParsedFor=""; createDraft.charParseMsg="";
+createDraft.openingScene=""; createDraft.openingTheme=""; createDraft.openingText=""; createDraft.openingChoices="";
 }
 mainlineView="create";
 if(currentApp!=="mainline") openApp("mainline");
@@ -7752,6 +7842,9 @@ personality:cv(".cs-personality",old.personality), appearance:cv(".cs-appearance
 relationship:cv(".cs-relationship",old.relationship), description:cv(".cs-desc",old.description)};
 });
 }
+if($("#op-scene",body)){ createDraft.openingScene=val("#op-scene");
+createDraft.openingTheme=val("#op-theme"); createDraft.openingText=val("#op-text");
+createDraft.openingChoices=val("#op-choices");}
 var csSearchEl=$("#cs-search",body);
 if(csSearchEl) createDraft.charSearch=csSearchEl.value;
 }
@@ -8071,6 +8164,12 @@ if(sc.kind==="prompt"){ startPromptScript(key, sc); return;}
 var vars={}; Object.keys(sc.variables||{}).forEach(function(k){ vars[k]=sc.variables[k];});
 if(setup.moneyVar) vars[setup.moneyVar]=S.wallets[key].balance;
 var first=sc.nodes[sc.start]||{};
+var _opening=normalizeOpening(sc.opening);
+if(_opening&&( _opening.text||_opening.scene)){
+first=Object.assign({},first);
+if(_opening.text) first.text=_opening.text;
+if(_opening.scene) first.place=_opening.scene;
+}
 resetStoryState(key,sc.title);
 S.progress={scriptKey:key, title:sc.title, node:sc.start, vars:vars, round:1,
 place:first.place||"", ended:!!first.ending,
@@ -8914,6 +9013,12 @@ st.updated=Date.now();
 
 /* ----- prompt （文遊指令） scripts ----- */
 function localPromptOpening(sc, scriptKey, avoidText){
+var _op=normalizeOpening(sc.opening);
+if(_op&&(_op.scene||_op.theme)){
+var head=[_op.theme?("【"+_op.theme+"】"):"",_op.scene?("場景："+_op.scene):""].filter(Boolean).join("\n");
+return head+"\n\n就從這裡開始。人和地方都還陌生，你先決定第一步。"
++weatherAtmosphereLine()+"\n\n接下來，你想做什麼？";
+}
 var intro=(sc.description||"").trim();
 if(!intro&&sc.prompt) intro=sc.prompt.replace(/\s+/g," ").slice(0,160);
 var note=worldBookLocalNote(scriptKey, sc.title+" "+intro);
@@ -9079,7 +9184,7 @@ return entry;
 function startPromptScript(key, sc){
 resetStoryState(key,sc.title);
 S.progress={scriptKey:key, title:sc.title, kind:"prompt", node:"", vars:{}, round:1,
-place:"", ended:false, log:[], choices:[]};
+place:(normalizeOpening(sc.opening)||{}).scene||"", ended:false, log:[], choices:[]};
 promptNotice=""; promptReroll=null; takeDmNotes(key);
 save();
 rememberEvent(key, sc.title, "開始指令劇本《"+sc.title+"》", "", {});
@@ -9102,6 +9207,13 @@ if(currentApp==="mainline") RENDERERS.mainline();
 if(typeof proactiveStoryAdvance==="function"&&!opts.reroll)
   proactiveStoryAdvance({opening:true,text:r.text});
 }
+var presetOpening=normalizeOpening(sc.opening);
+if(presetOpening&&presetOpening.text&&!opts.reroll){
+applyOpening({local:true,text:presetOpening.text,
+choices:(presetOpening.choices&&presetOpening.choices.length)?presetOpening.choices:
+["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"]});
+return;
+}
 if(apiConfigured("story")){
 promptBusy=true;
 promptBusyText=opts.reroll?"正在重 roll 開場，重新請你的 API 寫……":"正在請你的 API 寫開場……";
@@ -9115,7 +9227,7 @@ var openMemory=[wbSegOpen.before_memory,assocOpen,wbSegOpen.after_memory,
 wbDepthText(wbSegOpen)].filter(Boolean).join("\n\n");
 callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""), wbSegOpen)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
-{role:"user", content:(openMemory?openMemory+"\n\n":"")+(syncStatePrompt(key,sc)?syncStatePrompt(key,sc)+"\n\n":"")+"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
+{role:"user", content:(openMemory?openMemory+"\n\n":"")+(syncStatePrompt(key,sc)?syncStatePrompt(key,sc)+"\n\n":"")+(openingPromptLine(sc)?openingPromptLine(sc)+"\n":"")+"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
 ], {withThink:true, use:"story"}).then(function(content){
 applyOpening(parsePromptReply(content, sc, key));
 }).catch(function(err){
@@ -9473,7 +9585,7 @@ btn.addEventListener("click", function(){ openCreator(null, Number(btn.getAttrib
 $$("[data-ml-characters]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
 openCreator(null, Number(btn.getAttribute("data-ml-characters")));
-setTimeout(function(){ var el=document.querySelector("#character-settings"); if(el) el.scrollIntoView({block:"start"});},80);
+setTimeout(function(){ var el=document.querySelector("#character-settings"); if(el) scrollPanelTo(el);},80);
 });
 });
 $$("[data-ml-del]",body).forEach(function(btn){
@@ -9580,7 +9692,19 @@ return '<option value="'+r+'"'+(cur===r?" selected":"")+'>'+r+'</option>';
 +'</div>';
 }).join("");
 return head+rows
-+'<button type="button" class="btn soft block" id="cs-add">＋ 再加一個角色</button>'
++'<button type="button" class="btn soft block" id="cs-add">＋ 再加一個角色</button></div>';
+}
+function openingSettingsHTML(){
+return '<div class="creator-step" id="opening-settings"><i>4</i>預設開局劇情<span>可空著，空著就照指令開場</span></div>'
++'<div class="creator-sheet"><p class="creator-sheet-note">想好第一幕從哪開始就填這裡。填了第一幕文字，開始時直接顯示它、不呼叫 API；只填場景／主題章節，會交代 API（或本機敘事）從那裡寫開場。之後在主線列表按「編輯」還能改。</p>'
++'<div class="field-label">開場場景<span class="muted">例：初舞台後台化妝間</span></div>'
++'<input type="text" id="op-scene" placeholder="例：初舞台後台化妝間" value="'+esc(createDraft.openingScene)+'" aria-label="開場場景">'
++'<div class="field-label">開局主題章節<span class="muted">例：練習室鏡面／淘汰夜告別</span></div>'
++'<input type="text" id="op-theme" placeholder="例：練習室鏡面" value="'+esc(createDraft.openingTheme)+'" aria-label="開局主題章節">'
++'<div class="field-label">第一幕文字<span class="muted">填了就直接當第一回合顯示</span></div>'
++'<textarea id="op-text" rows="7" placeholder="把你寫好的開場放進來：傍晚六點四十三分，長沙的雨剛停……" aria-label="第一幕文字">'+esc(createDraft.openingText)+'</textarea>'
++'<div class="field-label">開局選項<span class="muted">一行一個，可空著</span></div>'
++'<textarea id="op-choices" rows="3" placeholder="立刻離開，不給自己惹麻煩\n小聲再說一次謝謝" aria-label="開局選項">'+esc(createDraft.openingChoices)+'</textarea>'
 +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
 +'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div></div>';
 }
@@ -9697,7 +9821,7 @@ return '<div class="choice-editor"><div class="ce-main">'
 +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
 +'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div>';
 }
-html+='</div>'+characterSettingsHTML();
+html+='</div>'+characterSettingsHTML()+openingSettingsHTML();
 body.innerHTML=html;
 
 $("#create-back",body).addEventListener("click", function(){
@@ -9726,7 +9850,7 @@ collectDraft(body);
 createDraft.characterSettings.push({name:"",role:"常駐NPC",description:""});
 createDraft.charOpen[createDraft.characterSettings.length-1]=true;
 RENDERERS.mainline();
-setTimeout(function(){ var el=document.querySelector("#character-settings"); if(el) el.scrollIntoView({block:"start"});},60);
+setTimeout(function(){ var el=document.querySelector("#character-settings"); if(el) scrollPanelTo(el);},60);
 });
 $$("[data-char-del]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
@@ -9739,7 +9863,7 @@ RENDERERS.mainline();
 });
 function rerenderChars(){ RENDERERS.mainline();
 setTimeout(function(){ var el=document.querySelector("#character-settings");
-if(el) el.scrollIntoView({block:"start"});},60); }
+if(el) scrollPanelTo(el);},60); }
 var csBulk=$("#cs-bulk-parse",body);
 if(csBulk) csBulk.addEventListener("click", function(){
 collectDraft(body); bulkParseIntoDraft(true); rerenderChars(); });
@@ -9817,7 +9941,7 @@ saveCreator(btn.getAttribute("data-create-save")==="start");
 });
 });
 var aiBtn=$("#cw-ai",body);
-function showGenerated(){ setTimeout(function(){ var g=document.querySelector("#cw-generated"); if(g) g.scrollIntoView({block:"center"}); },60); }
+function showGenerated(){ setTimeout(function(){ var g=document.querySelector("#cw-generated"); if(g) scrollPanelTo(g,true); },60); }
 if(aiBtn) aiBtn.addEventListener("click", function(){
 collectDraft(body);
 if(!createDraft.writeIdea.trim()){
@@ -10030,6 +10154,9 @@ if(core) script.promptCore=core;
 if(bp.characters.length)
 script.characterSettings=mergeParsedCharacters(script.characterSettings||[],bp.characters);
 }
+script.opening=normalizeOpening({scene:createDraft.openingScene,
+theme:createDraft.openingTheme,text:createDraft.openingText,
+choices:createDraft.openingChoices});
 var draftSettings=normalizeCharacterSettings(createDraft.characterSettings,[],[]);
 script.characterSettings=normalizeCharacterSettings(
 draftSettings.concat(script.characterSettings||[]),
@@ -14519,6 +14646,7 @@ function beginWalletSetup(key){
   });
 }
 function renderWalletSetup(body){
+  body.scrollTop=0;
   var setup=walletSetup;
   if(!setup){ mainlineView="list"; RENDERERS.mainline(); return; }
   var existing=S.wallets&&S.wallets[setup.key];
@@ -21847,7 +21975,11 @@ function convertTextNode(node){
   if(nv!==v) node.nodeValue=nv;
 }
 function convertAttrs(el){
-  if(!el||el.nodeType!==1||excluded(el)) return;
+  if(!el||el.nodeType!==1) return;
+  /* placeholder/title/aria-label are UI even on inputs/textareas
+     (their values are user text and are never touched); only
+     story-content containers stay excluded */
+  if(el.closest&&el.closest(".story-text,.bubble,.wx-bubble,.wb-post-text,.moment-text,.wb-comments,.log-item,.think-body,.dm-tag,.choice-btn,script,style")) return;
   ["placeholder","title","aria-label"].forEach(function(a){
     var v=el.getAttribute&&el.getAttribute(a);
     if(!v||!/[\u4e00-\u9fff]/.test(v)) return;
