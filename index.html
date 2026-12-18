@@ -1818,7 +1818,7 @@ body[data-ui="rain"] .folder-mini .rain-ic{width:72%;height:72%}
     <div class="lock-sub">WENYOU OS · SIMULATION</div>
     <button class="lock-notice" id="lock-notice" type="button">
       <span class="ln-ic" data-icon="message"></span>
-      <span><b id="lock-notice-title">答疑助手</b><span id="lock-notice-body">醒啦？我把小手機充好電了，滑開就能玩。找不到功能在哪，傳訊息問我就行。</span></span>
+      <span><b id="lock-notice-title">答疑助手</b><span id="lock-notice-body">醒啦。滑開就能玩，功能找不到再問我。</span></span>
     </button>
     <div class="spacer"></div>
     <div id="slide" role="button" aria-label="滑動解鎖">
@@ -1873,7 +1873,7 @@ body[data-ui="rain"] .folder-mini .rain-ic{width:72%;height:72%}
           <span class="pw-body">
             <span class="pw-cover" data-icon="book" aria-hidden="true"></span>
             <span class="pw-text">
-              <span class="pw-title" id="pw-title">挑一個模擬器開始吧</span>
+              <span class="pw-title" id="pw-title">還沒開本</span>
               <span class="pw-meta" id="pw-meta">一日小店長 · 雨夜書店 · 星塵學院，還能導入你自己的劇本。</span>
             </span>
           </span>
@@ -2079,7 +2079,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-character-settings-lang";
+var APP_BUILD = "2026.12.18-char-lang-timeout-copy";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -3656,7 +3656,7 @@ var BUILTIN_SCRIPTS = [
   {
     builtinId: "shop",
     title: "一日小店長",
-    description: "經營一家巷口小店：進貨、招呼客人、應付房東，把人氣衝上去。",
+    description: "巷口小店，房東下週來收租。人氣先衝上去再說。",
     icon: "store",
     variables: { 金幣: 120, 人氣: 10, 心情: 50 },
     characters: ["小葵", "市場阿姨", "房東"], targets: ["小葵"],
@@ -3699,7 +3699,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       tidy: {
-        text: "你把貨架上的瓶瓶罐罐按顏色排好，又踩著小凳子把招牌擦得發亮，連門口那盆快要垂頭的薄荷都澆了水。整間店像剛洗過臉一樣，乾淨得讓人想多看兩眼。\n\n門鈴輕響，第一位客人抱著一束向日葵走進來，是常客小葵。她把花插進櫃檯的花瓶，退後一步打量：「哇，今天的店看起來特別亮欸。你是不是偷偷施了什麼魔法？」\n\n「是試營運最後一天的魔法。」你笑著擦了擦手，「要不要當第一個試喝新品的人？」",
+        text: "你把貨架上的瓶瓶罐罐按顏色排好，又踩著小凳子把招牌擦得發亮，連門口那盆快要垂頭的薄荷都澆了水。整間店收拾乾淨了，看著順眼。\n\n門鈴輕響，第一位客人抱著一束向日葵走進來，是常客小葵。她把花插進櫃檯的花瓶，退後一步打量：「哇，今天的店看起來特別亮欸。你是不是偷偷施了什麼魔法？」\n\n「是試營運最後一天的魔法。」你笑著擦了擦手，「要不要當第一個試喝新品的人？」",
         speaker: "小葵",
         place: "店內",
         choices: [
@@ -3709,7 +3709,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       market: {
-        text: "傳統市場才剛甦醒，攤販的吆喝聲和剁肉聲此起彼落。你在蔬菜攤前蹲下來挑薄荷，攤主阿姨一眼就認出你：「開店的那個年輕人喔？今天試營運最後一天對不對，我聽隔壁賣花的說了。」\n\n她手腳俐落地把食材裝袋，又多塞了一大把薄荷葉進去，壓低聲音像在傳授秘方：「拿去做飲料，客人喝了會記得你。開店不容易，阿姨挺你。」\n\n你抱著滿滿一袋食材走回巷子，袋子裡的檸檬和薄荷散發著清新的香氣，腳步都輕快了起來。",
+        text: "傳統市場才剛甦醒，攤販的吆喝聲和剁肉聲此起彼落。你在蔬菜攤前蹲下來挑薄荷，攤主阿姨一眼就認出你：「開店的那個年輕人喔？今天試營運最後一天對不對，我聽隔壁賣花的說了。」\n\n她手腳俐落地把食材裝袋，又多塞了一大把薄荷葉進去，壓低聲音像在傳授秘方：「拿去做飲料，客人喝了會記得你。開店不容易，阿姨挺你。」\n\n你抱著滿滿一袋食材走回巷子，袋子裡檸檬和薄荷的味道一直往外冒。",
         speaker: "市場阿姨",
         place: "傳統市場",
         choices: [
@@ -3718,7 +3718,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       gacha: {
-        text: "扭蛋機才在門口放穩，透明的圓球在陽光下閃閃發亮，兩個背著書包的小學生就圍了過來，鼻子幾乎貼在玻璃上。「裡面有月亮貼紙欸！」其中一個驚呼，掏出零錢的手都在抖。\n\n喀啦一聲，扭蛋滾出來，兩個人拆開一看，歡呼著跑去跟巷口的同學炫耀。不一會兒，店門口就聚了一小群孩子，連帶著接送的家長也好奇地往店裡張望。\n\n你站在門邊看著這一幕，忽然覺得這條安靜了很久的巷子，好像正在慢慢醒過來。",
+        text: "扭蛋機才在門口放穩，透明的圓球在陽光下閃閃發亮，兩個背著書包的小學生就圍了過來，鼻子幾乎貼在玻璃上。「裡面有月亮貼紙欸！」其中一個驚呼，掏出零錢的手都在抖。\n\n喀啦一聲，扭蛋滾出來，兩個人拆開一看，歡呼著跑去跟巷口的同學炫耀。不一會兒，店門口就聚了一小群孩子，連帶著接送的家長也好奇地往店裡張望。\n\n你站在門邊看著。巷子還是那條巷子，只是今天人多了一點。",
         place: "店門口",
         choices: [
           { text: "趁熱打鐵，發試吃小餅乾", goto: "noon", effects: { 人氣: 10, 金幣: -10 } },
@@ -3726,7 +3726,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       noon: {
-        text: "中午十二點，店裡坐了七成滿。靠窗的客人把丁香拿鐵拍了又拍，角落的大學生攤開筆記，吧檯邊的老先生照例點了最便宜的那杯，卻把零錢留在了小費罐裡。你在櫃檯和桌子之間穿梭，圍裙口袋裡的手機忽然震了一下。\n\n是房東傳來的訊息，短短一行：「下午三點我過去看看，試營運成績就看今天了。」你的心跳快了一拍，差點把手裡的杯子放歪。\n\n還有三個小時。店裡的笑聲和杯盤聲交織在一起，你告訴自己：先把眼前的每一位客人顧好，其他的，交給今天的努力。",
+        text: "中午十二點，店裡坐了七成滿。靠窗的客人把丁香拿鐵拍了又拍，角落的大學生攤開筆記，吧檯邊的老先生照例點了最便宜的那杯，卻把零錢留在了小費罐裡。你在櫃檯和桌子之間穿梭，圍裙口袋裡的手機忽然震了一下。\n\n是房東傳來的訊息，短短一行：「下午三點我過去看看，試營運成績就看今天了。」你的心跳快了一拍，差點把手裡的杯子放歪。\n\n還有三個小時。先把客人顧好，其他的等房東來了再說。",
         place: "店內・中午",
         actions: [{ type: "hot", topic: "巷口小店中午坐滿了", tag: "熱", heat: "212萬" },
           { type: "calendar", title: "房東來店裡看試營運成績", date: "今天", time: "15:00" }],
@@ -3739,7 +3739,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       afternoon: {
-        text: "下午三點整，門鈴響起的瞬間，店裡的聲音不約而同小了下來。房東站在門口，雙手背在身後，目光從擦得發亮的招牌，慢慢掃過坐了大半的座位、櫃檯上的向日葵，最後落在你身上。\n\n他的眉頭先是皺著，像在挑什麼毛病；然後，靠窗的客人笑出聲來，吧檯邊的老先生舉杯跟他打了個招呼。房東的眉頭一點一點鬆開，清了清喉嚨：「嗯……比我想像中有人氣。」\n\n你把手在圍裙上擦了擦，迎上去。這一刻，你等了整整一個試營運期。",
+        text: "下午三點整，門鈴響起的瞬間，店裡的聲音不約而同小了下來。房東站在門口，雙手背在身後，目光從擦得發亮的招牌，慢慢掃過坐了大半的座位、櫃檯上的向日葵，最後落在你身上。\n\n他的眉頭先是皺著，像在挑什麼毛病；然後，靠窗的客人笑出聲來，吧檯邊的老先生舉杯跟他打了個招呼。房東的眉頭一點一點鬆開，清了清喉嚨：「嗯……比我想像中有人氣。」\n\n你把手在圍裙上擦了擦，迎上去。",
         speaker: "房東",
         place: "店內・下午",
         choices: [
@@ -3748,7 +3748,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       judge: {
-        text: "房東在靠窗的位置坐下，慢慢喝完那杯招牌飲品，連杯底的最後一口都沒有浪費。他把杯子輕輕放回碟子上，發出清脆的一聲響。窗外的夕陽正把整間店染成蜂蜜色，連空氣裡的灰塵都像金粉一樣漂浮著。\n\n店裡的客人假裝各忙各的，耳朵卻全都豎著。小葵在門口假裝整理花束，眼睛一直往這邊瞟。你的手心微微出汗，帳本的邊角被你捏出了一道摺痕。\n\n房東終於抬起頭，看著你，緩緩開口——",
+        text: "房東在靠窗的位置坐下，慢慢喝完那杯招牌飲品，連杯底的最後一口都沒有浪費。他把杯子輕輕放回碟子上，發出清脆的一聲響。窗外夕陽斜進來，店裡一片金黃，灰塵在光裡浮著。\n\n店裡的客人假裝各忙各的，耳朵卻全都豎著。小葵在門口假裝整理花束，眼睛一直往這邊瞟。你的手心微微出汗，帳本的邊角被你捏出了一道摺痕。\n\n房東終於抬起頭，看著你，緩緩開口——",
         place: "店內・黃昏",
         actions: [{ type: "hot", topic: "房東親自來店裡了", tag: "熱", heat: "326萬" }],
         choices: [
@@ -3758,15 +3758,15 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       ending_star: {
-        text: "「租金照舊，合約再續三年。」房東站起身，拍了拍你的肩，力道不輕，卻帶著一點長輩式的欣慰，「這條巷子，好久沒這麼熱鬧了。你這孩子，有本事。」\n\n話音剛落，店裡爆出一陣歡呼，靠窗的客人帶頭鼓掌，小葵在門口偷偷比了個大大的讚，向日葵在她身後開得正燦爛。你站在蜂蜜色的夕陽裡，忽然覺得眼眶有點熱。\n\n從今天起，這不只是一間試營運的小店了。它是這條巷子的一部分，而你，是它的店長。（結局：巷口名店）",
+        text: "「租金照舊，合約再續三年。」房東站起身，拍了拍你的肩，力道不輕，卻帶著一點長輩式的欣慰，「這條巷子，好久沒這麼熱鬧了。你這孩子，有本事。」\n\n話音剛落，店裡爆出一陣歡呼，靠窗的客人帶頭鼓掌，小葵在門口偷偷比了個大大的讚，向日葵在她身後。夕陽照進來，你眼睛有點熱，趕緊眨了眨。\n\n合約續了三年。這間店，你可以慢慢做了。（結局：巷口名店）",
         ending: true,
       },
       ending_ok: {
-        text: "「先續一年，之後再看。」房東把合約推到你面前，語氣算不上熱情，卻也沒有了最初的冷淡，「人氣是有一點了，別鬆懈。」\n\n他推門離開後，小葵湊過來小聲說：「一年欸，夠你把這裡變成名店了。」你看著帳本上今天的數字，雖然不算大獲全勝，但小店活下來了，而且活得比昨天好一點。\n\n明天早上七點，鐵捲門還會升起，麻雀還會在電線桿上吵架。而你會繼續站在櫃檯後面，一杯一杯地，把客人留下來。（結局：穩穩落地）",
+        text: "「先續一年，之後再看。」房東把合約推到你面前，語氣算不上熱情，卻也沒有了最初的冷淡，「人氣是有一點了，別鬆懈。」\n\n他推門離開後，小葵湊過來小聲說：「一年欸，夠你把這裡變成名店了。」你看著帳本上今天的數字，雖然不算大獲全勝，但小店活下來了，而且活得比昨天好一點。\n\n明天七點照常開門。先把這一年做好。（結局：穩穩落地）",
         ending: true,
       },
       ending_hard: {
-        text: "房東嘆了口氣，手指在桌面上敲了兩下：「人氣還是不夠啊。租金，下個月起漲一點。」他站起身，走到門口又停下來，回頭看了一眼店裡稀稀落落的座位，搖搖頭走了。\n\n夕陽把影子拉得很長。你獨自收著桌子，把帳本一頁一頁翻過去，想著今天哪裡可以做得更好：是招牌不夠亮？是新品推得太晚？還是你太緊張，忘了對進門的客人笑一笑？\n\n你把最後一張椅子靠好，在門口的看板上寫下明天的計畫。沒關係，店還在，明天換個打法，再試一次。（結局：重新出發）",
+        text: "房東嘆了口氣，手指在桌面上敲了兩下：「人氣還是不夠啊。租金，下個月起漲一點。」他站起身，走到門口又停下來，回頭看了一眼店裡稀稀落落的座位，搖搖頭走了。\n\n夕陽把影子拉得很長。你獨自收著桌子，把帳本一頁一頁翻過去，想著今天哪裡可以做得更好：是招牌不夠亮？是新品推得太晚？還是你太緊張，忘了對進門的客人笑一笑？\n\n你把椅子靠好，在看板上寫明天的計畫。店還在，明天換個打法。（結局：重新出發）",
         ending: true,
       },
     },
@@ -3774,7 +3774,7 @@ var BUILTIN_SCRIPTS = [
   {
     builtinId: "bookstore",
     title: "雨夜書店",
-    description: "在只在雨夜開門的書店打工，每本書都藏著一個客人的秘密。",
+    description: "書店只在下雨的晚上開門。你是今晚的店員，有個客人來找一本不存在的書。",
     icon: "book",
     variables: { 線索: 0, 好感: 10, 膽量: 30 }, startMoney: 3000, currency: "元",
     characters: ["風衣客人", "雨夜書店"], targets: ["風衣客人"],
@@ -3807,7 +3807,7 @@ var BUILTIN_SCRIPTS = [
     nodes: {
       start: {
         weather: "雨",
-        text: "雨下得正大，雨點敲在鐵皮屋簷上，像有人在樓上撒了一把豆子。你收起傘，推開「雨夜書店」那扇沉重的木門，門鈴發出一聲沙啞的輕響，舊紙和木頭的味道迎面而來。\n\n店裡只亮著櫃檯上一盞綠罩檯燈。老闆不在，檯燈下壓著一張紙條，字跡工整得像印刷的：「今晚有位客人會來找一本不存在的書，不要讓他失望。」\n\n你把紙條讀了三遍，抬頭看向一排排在昏暗中沉默的書架。窗外雨聲如瀑，今晚注定不會是普通的一晚。",
+        text: "雨下得正大，雨點敲在鐵皮屋簷上，像有人在樓上撒了一把豆子。你收起傘，推開「雨夜書店」那扇沉重的木門，門鈴發出一聲沙啞的輕響，舊紙和木頭的味道迎面而來。\n\n店裡只亮著櫃檯上一盞綠罩檯燈。老闆不在，檯燈下壓著一張紙條，字跡工整得像印刷的：「今晚有位客人會來找一本不存在的書，不要讓他失望。」\n\n你把紙條讀了三遍，抬頭看向一排排在昏暗中沉默的書架。窗外雨很大。今晚大概不會太安靜。",
         place: "雨夜書店",
         choices: [
           { text: "先把櫃檯的燈打開，泡一壺茶", goto: "tea", effects: { 膽量: 5 } },
@@ -3815,7 +3815,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       tea: {
-        text: "你把店裡的燈一盞盞點亮，又燒水泡了一壺老闆留下的焙茶。茶香慢慢漫開，混著雨聲和舊書的氣味，整間書店像一隻被喚醒的、溫馴的野獸。\n\n就在這時，門鈴響了。一位穿深色風衣的客人站在門口，雨水從傘尖一滴一滴落在門墊上。他沒有立刻進來，只是望著店裡，目光掃過書架，像在確認什麼。\n\n「請問……」他終於開口，聲音被雨聲襯得有些沙啞，「有賣《不存在的夏天》嗎？」",
+        text: "你把店裡的燈一盞盞點亮，又燒水泡了一壺老闆留下的焙茶。茶香慢慢漫開，混著雨聲和舊書的氣味，整間書店總算有了點人氣。\n\n就在這時，門鈴響了。一位穿深色風衣的客人站在門口，雨水從傘尖一滴一滴落在門墊上。他沒有立刻進來，只是望著店裡，目光掃過書架，像在確認什麼。\n\n「請問……」他終於開口，聲音被雨聲襯得有些沙啞，「有賣《不存在的夏天》嗎？」",
         speaker: "風衣客人",
         place: "書店門口",
         choices: [
@@ -3824,7 +3824,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       ledger: {
-        text: "櫃檯下最深的那個抽屜裡，躺著一本皮面登記簿，邊角已經磨得發亮。你小心地翻開，紙頁脆得像秋天的落葉，上面記錄著歷年雨夜借出的書，字跡換過好幾個人。\n\n最後一頁，同一句話年復一年地出現，字跡一年比一年淡：「《不存在的夏天》，每年雨季的第一場雨，有人來借。」而今年的日期旁邊，已經打了一個小小的勾——勾的墨跡還很新。\n\n你盯著那個勾，背脊微微發涼。今晚，就是雨季的第一場雨。",
+        text: "櫃檯下最深的那個抽屜裡，躺著一本皮面登記簿，邊角已經磨得發亮。你小心地翻開，紙頁很脆，上面記錄著歷年雨夜借出的書，字跡換過好幾個人。\n\n最後一頁，同一句話年復一年地出現，字跡一年比一年淡：「《不存在的夏天》，每年雨季的第一場雨，有人來借。」而今年的日期旁邊，已經打了一個小小的勾——勾的墨跡還很新。\n\n你盯著那個勾，背脊微微發涼。今晚，就是雨季的第一場雨。",
         place: "櫃檯後",
         choices: [
           { text: "把登記簿收好，假裝什麼都不知道", goto: "tea", effects: { 膽量: 5 } },
@@ -3832,14 +3832,14 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       shelf: {
-        text: "書店最裡面的那排書架，燈光幾乎照不到。你舉著手機的手電筒走進去，腳步聲被地毯吞沒，兩側的書脊在光裡一閃一閃，像許多雙半睜的眼睛。\n\n最深處，有一格書架是空的。積灰的形狀恰好是一本書的輪廓，乾淨得彷彿那本書昨天還在。空位旁邊貼著一張泛黃的書籤，上面是一行娟秀的小字：「借書的人，要留下一段夏天。」\n\n你伸手碰了碰那個空位，指尖沾了一點灰。不知道為什麼，你覺得這間書店正在等你做決定。",
+        text: "書店最裡面的那排書架，燈光幾乎照不到。你舉著手機的手電筒走進去，腳步聲被地毯吞沒，兩側書脊在光裡一閃一閃的。\n\n最深處，有一格書架是空的。積灰的形狀恰好是一本書的輪廓，乾淨得彷彿那本書昨天還在。空位旁邊貼著一張泛黃的書籤，上面是一行娟秀的小字：「借書的人，要留下一段夏天。」\n\n你伸手碰了碰那個空位，指尖沾了一點灰。你站在那裡看了一會兒，沒動。",
         place: "書架深處",
         choices: [
           { text: "記下這句話，回到櫃檯", goto: "tea", effects: { 線索: 1 } },
         ],
       },
       search: {
-        text: "你把目錄從頭查到尾，又查了電腦裡的庫存，果然沒有《不存在的夏天》這本書。客人聽完並不意外，反而像是鬆了一口氣，在窗邊的座位坐下，雙手捧著茶杯，望著玻璃上蜿蜒的雨痕。\n\n「她說過，」他慢慢地說，「如果哪天我來找這本書，就代表我終於敢想起那個夏天了。」他笑了一下，那笑容裡有很久很久的疲憊，「我走了很多年，才走到這間書店門口。」\n\n雨聲填滿了沉默。你忽然明白，老闆紙條上那句「不要讓他失望」，是什麼意思。",
+        text: "你把目錄從頭查到尾，又查了電腦裡的庫存，果然沒有《不存在的夏天》這本書。客人聽完並不意外，反而像是鬆了一口氣，在窗邊的座位坐下，雙手捧著茶杯，望著玻璃上蜿蜒的雨痕。\n\n「她說過，」他慢慢地說，「如果哪天我來找這本書，就代表我終於敢想起那個夏天了。」他笑了一下，笑得有點累，「我走了很多年，才走到這間書店門口。」\n\n雨聲很大，誰都沒急著說話。你大概懂老闆那張紙條了。",
         speaker: "風衣客人",
         place: "窗邊座位",
         actions: [{ type: "hot", topic: "有人在找不存在的夏天", tag: "熱", heat: "187萬" }],
@@ -3850,7 +3850,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       story: {
-        text: "他慢慢說起很多年前的夏天：海邊的小車站、汽水瓶蓋收集成的寶藏、和一個總是把書籤夾在同一頁的女孩。她說那一頁是她最喜歡的，等他讀懂了，就來還書。後來車站拆了，人也走散了，只剩下那句話，在心裡放了很多年。\n\n「我一直不敢來，」他說，「怕書不在了，也怕書還在。」窗外的雨聲不知何時小了下來，茶杯裡的熱氣筆直地上升。\n\n他抬起頭看你，眼睛裡有水光，卻是笑著的：「謝謝你聽我說完。光是這樣，今晚就沒有白來。」",
+        text: "他慢慢說起很多年前的夏天：海邊的小車站、汽水瓶蓋收集成的寶藏、和一個總是把書籤夾在同一頁的女孩。她說那一頁是她最喜歡的，等他讀懂了，就來還書。後來車站拆了，人也走散了，只剩下那句話，在心裡放了很多年。\n\n「我一直不敢來，」他說，「怕書不在了，也怕書還在。」窗外的雨聲不知何時小了下來，茶杯裡的熱氣筆直地上升。\n\n他抬起頭看你，眼睛有點濕，還在笑：「謝謝你聽我說完。光是這樣，今晚就沒有白來。」",
         speaker: "風衣客人",
         place: "窗邊座位",
         choices: [
@@ -3860,7 +3860,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       found: {
-        text: "你再次走進書架深處，這一次，腳步沒有猶豫。手電筒的光掃過那個空位時，你停住了——空位裡，不知何時多了一本書。\n\n它沒有書名，封面是夏天的海，藍得讓人想起汽水的味道。你屏住呼吸翻開第一頁，整頁只有一行字，字跡和書籤上的一模一樣：「給終於回來的人。」\n\n書頁間還夾著那張泛黃的書籤，正好夾在他說的那一頁。你抱著書往回走，雨聲在身後漸漸遠了，像一個很長很長的夏天，終於走到了盡頭。",
+        text: "你再次走進書架深處，這一次，腳步沒有猶豫。手電筒的光掃過那個空位時，你停住了——空位裡，不知何時多了一本書。\n\n它沒有書名，封面是夏天的海，藍得很透。你屏住呼吸翻開第一頁，整頁只有一行字，字跡和書籤上的一模一樣：「給終於回來的人。」\n\n書頁間還夾著那張泛黃的書籤，正好夾在他說的那一頁。你抱著書往回走，雨聲在身後漸漸遠了，雨聲也小了。",
         place: "書架深處",
         actions: [{ type: "hot", topic: "不存在的夏天被找到了", tag: "熱", heat: "402萬" }],
         choices: [
@@ -3869,15 +3869,15 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       ending_book: {
-        text: "他雙手接過書，像接過一件失而復得的寶物，站在原地看了很久，久到窗外的雨完全停了。清晨的第一道光從雲層後透出來，街道濕漉漉地反著光。\n\n「原來她真的留了一本書給我。」他把書抱在胸前，笑得像個少年，「這次，我會把那一頁讀懂的。」\n\n你站在門口目送他走進清晨的街道，背影輕得像放下了一整個夏天。回到櫃檯，你在登記簿上寫下今晚的日期，旁邊打了一個小小的勾。（結局：不存在的夏天）",
+        text: "他雙手接過書，像接過一件失而復得的寶物，站在原地看了很久，久到窗外的雨完全停了。清晨的第一道光從雲層後透出來，街道濕漉漉地反著光。\n\n「原來她真的留了一本書給我。」他把書抱在胸前，笑得像個少年，「這次，我會把那一頁讀懂的。」\n\n你看著他走進清晨的街道，步子比來時輕。回到櫃檯，你在登記簿上寫下今晚的日期，旁邊打了一個小小的勾。（結局：不存在的夏天）",
         ending: true,
       },
       ending_warm: {
-        text: "他收下那份心意，像收下一封遲到了很多年的信，小心地放進風衣內側的口袋，貼著心臟的位置。\n\n「今晚的茶很好喝。」他站在門口，雨已經小成細絲，「下一個雨季，我再來。說不定那時候，書就出現了。」門鈴輕響，他的身影消失在巷口的霧氣裡。\n\n你收拾著茶杯，忽然覺得這間只在雨夜開門的書店，守著的不只是書，而是每個人心裡那段還沒讀完的故事。（結局：雨停之前）",
+        text: "他收下那份心意，像收下一封遲到了很多年的信，小心地放進風衣內側的口袋，貼著心臟的位置。\n\n「今晚的茶很好喝。」他站在門口，雨已經小成細絲，「下一個雨季，我再來。說不定那時候，書就出現了。」門鈴輕響，他的身影消失在巷口的霧氣裡。\n\n你把茶杯收好。書沒找到，人倒是把話說完了。（結局：雨停之前）",
         ending: true,
       },
       ending_quiet: {
-        text: "雨停了，屋簷還在滴水，一滴一滴，像書店在輕輕數著什麼。客人道了謝，撐起傘走進微亮的街道，腳步比來時輕快了許多。\n\n你關掉一盞盞燈，最後只剩下櫃檯的綠罩檯燈。在登記簿上，你寫下今晚的日期，停頓了一下，旁邊打了一個小小的勾。\n\n有些故事不需要結局，只要有人願意在雨夜走進來，把它說出口，就已經足夠了。（結局：登記簿上的一勾）",
+        text: "雨停了，屋簷還在滴水，一滴一滴，像書店在輕輕數著什麼。客人道了謝，撐起傘走進微亮的街道，腳步比來時輕快了許多。\n\n你關掉一盞盞燈，最後只剩下櫃檯的綠罩檯燈。在登記簿上，你寫下今晚的日期，停頓了一下，旁邊打了一個小小的勾。\n\n有些話說出口，就夠了。（結局：登記簿上的一勾）",
         ending: true,
       },
     },
@@ -3885,7 +3885,7 @@ var BUILTIN_SCRIPTS = [
   {
     builtinId: "academy",
     title: "星塵學院",
-    description: "轉學到魔法學院的第一週：上課、交朋友，準備星塵祭的演出。",
+    description: "轉學第一週，樓梯會自己換方向。星塵祭還缺一個合唱的。",
     icon: "sparkles",
     variables: { 魔力: 20, 學分: 0, 好感: 10 }, startMoney: 2000, currency: "元",
     characters: ["諾諾"], targets: ["諾諾"],
@@ -3927,7 +3927,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       meet: {
-        text: "「新來的？跟我走，樓梯今天心情不錯。」抱著貓頭鷹的女生回過頭，眼睛笑成兩彎月牙。她熟練地在樓梯轉向的瞬間踏上去，還回頭拉了你一把，「我叫諾諾，這是布丁。布丁，跟新同學打招呼。」\n\n貓頭鷹嚴肅地點了點頭，彷彿在說「幸會」。諾諾壓低聲音，神秘兮兮地湊過來：「對了，星塵祭我們班要表演流星雨合唱，正缺人。你要不要加入？布丁說它也要表演。」\n\n樓梯載著你們緩緩上升，窗外是整片灑滿星塵的學院屋頂。你忽然覺得，轉學到這裡，或許是個不錯的決定。",
+        text: "「新來的？跟我走，樓梯今天心情不錯。」抱著貓頭鷹的女生回過頭，笑得眼睛都彎了。她熟練地在樓梯轉向的瞬間踏上去，還回頭拉了你一把，「我叫諾諾，這是布丁。布丁，跟新同學打招呼。」\n\n貓頭鷹嚴肅地點了點頭，像在打招呼。諾諾壓低聲音，神秘兮兮地湊過來：「對了，星塵祭我們班要表演流星雨合唱，正缺人。你要不要加入？布丁說它也要表演。」\n\n樓梯往上升，窗外是學院屋頂，星塵還沒散。你想，轉來這裡好像還不錯。",
         speaker: "諾諾",
         place: "移動樓梯上",
         choices: [
@@ -3955,7 +3955,7 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       library: {
-        text: "圖書館的書會自己翻頁，管理員是一隻戴著眼鏡的老貓頭鷹，據說是布丁的曾祖父。你在「校史」那一區找到一本厚厚的《星塵祭歷年演出集》，封面上的星塵還在緩緩流動。\n\n翻到去年那一頁，照片裡的穹頂下著流星雨，台上台下的人都仰著頭，有人笑著，有人哭著。旁邊的註解寫著：「壓軸：流星雨合唱。全校都哭了，包括校長。」\n\n你把靈感一字一句記在筆記本上。原來星塵祭不只是一場演出，它是這間學院一年一度，把所有人的心連在一起的魔法。",
+        text: "圖書館的書會自己翻頁，管理員是一隻戴著眼鏡的老貓頭鷹，據說是布丁的曾祖父。你在「校史」那一區找到一本厚厚的《星塵祭歷年演出集》，封面上的星塵還在緩緩流動。\n\n翻到去年那一頁，照片裡的穹頂下著流星雨，台上台下的人都仰著頭，有人笑著，有人哭著。旁邊的註解寫著：「壓軸：流星雨合唱。全校都哭了，包括校長。」\n\n你把靈感一字一句記在筆記本上。原來星塵祭在這間學院，分量比你想的重。",
         place: "圖書館",
         choices: [
           { text: "把靈感記下來，去上魔藥課", goto: "potion", effects: { 魔力: 5, 學分: 3 } },
@@ -3981,15 +3981,15 @@ var BUILTIN_SCRIPTS = [
         ],
       },
       ending_star: {
-        text: "你閉上眼睛，把這一週學到的所有東西——走廊裡的樓梯、教室裡的星空、魔藥的丁香紫——全都凝聚在指尖。星塵先是跳動，然後匯聚，最後綻放成一盞巨大的月亮燈，緩緩升上穹頂，照亮了整個大廳，也照亮了每一個人仰起的臉。\n\n掌聲像潮水一樣湧來。老師在台下輕輕鼓掌，眼裡帶著笑意：「今年的新生，不簡單。」諾諾抱著布丁跳起來，蝴蝶結都歪了。\n\n你站在月亮燈的光裡，忽然明白：魔法從來不是一個人的事，它是把星塵，一點一點，聚成光。（結局：月亮燈）",
+        text: "你閉上眼睛，把這一週學到的所有東西——走廊裡的樓梯、教室裡的星空、魔藥的丁香紫——全都凝聚在指尖。星塵先是跳動，然後匯聚，最後綻放成一盞巨大的月亮燈，緩緩升上穹頂，照亮了整個大廳，也照亮了每一個人仰起的臉。\n\n掌聲像潮水一樣湧來。老師在台下輕輕鼓掌，眼裡帶著笑意：「今年的新生，不簡單。」諾諾抱著布丁跳起來，蝴蝶結都歪了。\n\n你站在燈下，手還有點抖。成了。（結局：月亮燈）",
         ending: true,
       },
       ending_friend: {
-        text: "你和諾諾的聲音在穹頂下交織，流星雨應聲落下，一顆接一顆，拖著金色的尾巴，照亮了全場。布丁站在譜架上跟著搖頭晃腦，蝴蝶結一顫一顫，台下有人笑出聲，又很快被歌聲帶進了眼淚裡。\n\n最後一個音符落下時，掌聲久久不息。諾諾轉過頭，眼睛亮得像盛滿了星塵：「你看，我就說我們是一起的。」\n\n這一週，你不只學會了魔法，還交到了朋友。星塵落在你們的肩上，像一句小小的、溫柔的歡迎。（結局：流星雨合唱）",
+        text: "你和諾諾的聲音在穹頂下交織，流星雨應聲落下，一顆接一顆，拖著金色的尾巴，照亮了全場。布丁站在譜架上跟著搖頭晃腦，蝴蝶結一顫一顫，台下有人笑出聲，又很快被歌聲帶進了眼淚裡。\n\n最後一個音符落下時，掌聲久久不息。諾諾轉過頭，眼睛亮得像盛滿了星塵：「你看，我就說我們是一起的。」\n\n這一週沒白過。魔法學了，朋友也交了。（結局：流星雨合唱）",
         ending: true,
       },
       ending_calm: {
-        text: "你穩穩地完成了自己的部分，沒有出錯，也沒有怯場。流星雨在穹頂落下，掌聲溫暖而真誠，諾諾在旁邊對你豎起大拇指，布丁莊重地點了點頭，像在頒發什麼勳章。\n\n走出大廳時，夜風帶著星塵的微光拂過臉頰，學院的塔尖在月色下閃閃發亮。你想起第一天站在走廊裡，看著移動樓梯發呆的自己，忍不住笑了。\n\n新的開始，原來是這種感覺。（結局：新的開始）",
+        text: "你穩穩地完成了自己的部分，沒有出錯，也沒有怯場。流星雨在穹頂落下，掌聲溫暖而真誠，諾諾在旁邊對你豎起大拇指，布丁莊重地點了點頭，像在頒發什麼勳章。\n\n走出大廳時，夜風帶著星塵的微光拂過臉頰，學院的塔尖在月色下閃閃發亮。你想起第一天站在走廊裡，看著移動樓梯發呆的自己，忍不住笑了。\n\n第一週，過關。（結局：新的開始）",
         ending: true,
       },
     },
@@ -4082,15 +4082,21 @@ return r?r.slice(0,20):"NPC";
 function add(c,isTarget){
 var name=String(isRecord(c)?(c.name||""):c==null?"":c).trim().slice(0,40);
 if(!name) return;
-var desc=isRecord(c)?String(c.description||c.desc||c.setting||c.settings||c.persona||c.profile||c["設定"]||c["角色設定"]||"").trim().slice(0,4000):"";
+    var desc=isRecord(c)?String(c.description||c.desc||c.setting||c.settings||c.persona||c.profile||c["設定"]||c["角色設定"]||"").trim().slice(0,4000):"";
+var pers=isRecord(c)?String(c.personality||c["性格"]||"").trim().slice(0,1000):"";
+var appe=isRecord(c)?String(c.appearance||c["外貌"]||c["外觀"]||"").trim().slice(0,1000):"";
+var rela=isRecord(c)?String(c.relationship||c.relation||c["關係"]||"").trim().slice(0,1000):"";
 if(seen[name]!==undefined){
 var ex=out[seen[name]];
 if(desc&&!ex.description) ex.description=desc;
+if(pers&&!ex.personality) ex.personality=pers;
+if(appe&&!ex.appearance) ex.appearance=appe;
+if(rela&&!ex.relationship) ex.relationship=rela;
 if(isTarget) ex.role="攻略對象";
 return;
 }
 seen[name]=out.length;
-out.push({name:name, role:roleOf(c,isTarget), description:desc});
+out.push({name:name, role:roleOf(c,isTarget), personality:pers, appearance:appe, relationship:rela, description:desc});
 }
 if(Array.isArray(list)) list.forEach(function(c){ add(c, isRecord(c)&&characterEntryIsTarget(c));});
 (characters||[]).forEach(function(n){ add(n,(targets||[]).indexOf(n)>=0);});
@@ -4100,7 +4106,7 @@ return out.slice(0,60);
 function characterSettingsPrompt(sc){
 var list=normalizeCharacterSettings(sc&&sc.characterSettings, sc&&sc.characters, sc&&sc.targets);
 if(!list.length) return "";
-return "\u3010\u89d2\u8272\u8a2d\u5b9a\u3011\n"+list.map(function(c){ return "\u30fb"+c.name+"\uff08"+c.role+"\uff09"+(c.description?"\uff1a"+c.description:""); }).join("\n")+"\n\u8acb\u4f9d\u7167\u4ee5\u4e0a\u89d2\u8272\u8a2d\u5b9a\u6f14\u7e79\uff0c\u4e0d\u8981\u64c5\u81ea\u66f4\u6539\u59d3\u540d\u3001\u8eab\u5206\u3001\u6027\u683c\u8207\u95dc\u4fc2\uff1b\u4e3b\u89d2\u7531\u73a9\u5bb6\u6c7a\u5b9a\u884c\u52d5\uff0c\u4e0d\u8981\u66ff\u4e3b\u89d2\u505a\u6c7a\u5b9a\u3002";
+return "\u3010\u89d2\u8272\u8a2d\u5b9a\u3011\n"+list.map(function(c){ var bits=[]; if(c.personality)bits.push("\u6027\u683c\uff1a"+c.personality); if(c.appearance)bits.push("\u5916\u8c8c\uff1a"+c.appearance); if(c.relationship)bits.push("\u95dc\u4fc2\uff1a"+c.relationship); if(c.description)bits.push(c.description); return "\u30fb"+c.name+"\uff08"+c.role+"\uff09"+(bits.length?"\uff1a"+bits.join("\uff1b"):""); }).join("\n")+"\n\u8acb\u4f9d\u7167\u4ee5\u4e0a\u89d2\u8272\u8a2d\u5b9a\u6f14\u7e79\uff0c\u4e0d\u8981\u64c5\u81ea\u66f4\u6539\u59d3\u540d\u3001\u8eab\u5206\u3001\u6027\u683c\u8207\u95dc\u4fc2\uff1b\u4e3b\u89d2\u7531\u73a9\u5bb6\u6c7a\u5b9a\u884c\u52d5\uff0c\u4e0d\u8981\u66ff\u4e3b\u89d2\u505a\u6c7a\u5b9a\u3002";
 }
 function parseScriptCharacters(data){
 var characters=[], targets=[], rawSettings=[];
@@ -4314,7 +4320,7 @@ function findScript(key){
 /* ---------- contacts & messages ---------- */
 var CONTACTS = [
 {id:"muse", name:"答疑助手", color:"linear-gradient(150deg,#fff3e2,#ffd9b8)", bear:true,
-replies:["嗯嗯，我有在聽。找不到功能在哪也可以直接問我，像「世界書在哪」這樣。","要不要先去主線推進一回合？我陪你。","今天的月亮很圓，適合寫新劇本。","我把你的進度都收好啦，不會弄丟的。"]},
+replies:["在聽。功能找不到就直接打名字問我，像「世界書」。","主線卡住的話，把上一幕貼給我看。","奶油貓剛剛睡在我鍵盤上，所以我回慢了。","進度都存好了，放心關掉也沒事。"]},
 {id:"xiaokui", name:"小葵", color:"linear-gradient(135deg,#ffd9ec,#ffb7d9)",
 replies:["哈哈哈真的假的！","下次去你店裡要請我喝新品喔。","我剛拍了一張超好看的夕陽，等下傳你。","你最近是不是又熬夜寫劇本了？"]},
 {id:"nuonuo", name:"諾諾", color:"linear-gradient(135deg,#d9c8ff,#b388e8)",
@@ -4357,8 +4363,7 @@ return found;
 }
 var NON_CONTACT_NAMES={"旁白":1,"系統":1,"我":1,"你":1,"小手機":1,"敘事":1,"通知":1,"未知":1};
 function defaultReplies(name){
-return ["嗯，我在。剛剛那一幕我還記得。","你找我？說吧，我聽著。","下次見面再慢慢聊，記得把故事講完。",
-"哈哈，你果然會這樣問。","我這邊一切都好，你那邊呢？"];
+return ["嗯？","你剛說的那個，我還在想。","等下，我先忙完手邊的。","哈哈被你抓到了。","我這邊還行，你呢，劇情走到哪了？"];
 }
 function ensureContact(name, fromScript){
 name=String(name==null?"":name).trim().slice(0,40);
@@ -4734,7 +4739,7 @@ function hideChatTyping(key){
   delete chatTypingEls[key];
 }
 function chatApiErrorText(){
-  return "我這邊連不上 API，剛剛那句沒能好好回你……去「設定」檢查一下 API 連接，再傳一次給我好嗎？";
+  return "我這邊斷線了，剛那句沒收到。等下再傳一次，或去「設定」看 API。";
 }
 /* 破壞性操作共用確認對話框：askConfirm(標題, 說明, 確認鈕文字, 確認後) */
 function askConfirm(title,msg,okLabel,onOk){
@@ -5081,7 +5086,7 @@ var user=(hist?"【最近的群聊】\n"+histDepth+"\n\n"
 +" 回應玩家（也可以互相接話、可以 @ 對方），每人 1 句、最多 2 句，不要全員一起洗版。")
 +"\n只輸出訊息本身，每行一則，格式「名字：內容」，不要加其他說明。";
 callChatAPI([{role:"system",content:system},{role:"user",content:user}],
-  {use:"chat", timeoutMs:45000})
+  {use:"chat", timeoutMs:90000})
 .then(function(content){
 if(settled) return;
 var lines=[];
@@ -5449,7 +5454,7 @@ var now=Date.now();
 S.wechat.moments=[
 {id:"seed-m1",name:"小葵",text:"新品丁香拿鐵試喝成功！下次來店裡請你喝一杯，記得帶著好心情來。",ts:now-2*3600e3,likes:["諾諾","答疑助手"],comments:[{name:"諾諾",text:"布丁說它也要一杯（無咖啡因版）",ts:now-3600e3}]},
 {id:"seed-m2",name:"諾諾",text:"星塵祭排練第一天，布丁全程監工。流星雨合唱一定會成功的。",ts:now-26*3600e3,likes:["小葵"],comments:[]},
-{id:"seed-m3",name:"答疑助手",text:"小手機充好電了。今晚的月亮很圓，適合開一本新劇本。找不到功能在哪，問我就行。",ts:now-50*3600e3,likes:["小葵","諾諾"],comments:[{name:"小葵",text:"我已經準備好零食了",ts:now-49*3600e3}]}
+{id:"seed-m3",name:"答疑助手",text:"剛把桌面整理好，奶油貓坐在世界書上面不肯走。",ts:now-50*3600e3,likes:["小葵","諾諾"],comments:[{name:"小葵",text:"我已經準備好零食了",ts:now-49*3600e3}]}
 ];
 }
 if(!S.weibo.seeded){
@@ -5630,14 +5635,14 @@ var me=wbMyName();
 if(!fame) return [
 "滑到你的微博，寫得真好，忍不住來打個招呼。",
 "不好意思打擾了，你剛剛那條微博我看了好幾遍。",
-"路人一枚，你的生活看起來好有趣，關注了！",
+"路過被你那條戳到，關注了，不打擾。",
 "請問你微博裡提到的那個地方在哪呀？好想去看看。"];
 var pool=[
 me+"！！今天的舞台我看了三遍了，應援棒都揮到沒電了！",
 "姐姐/哥哥早安！今天也要記得吃飯，我們都在台下陪你。",
-"喜歡你好久了，從出道就開始追，你一定要一直發光下去。",
+"從你還在小場地唱的時候就追了，現在票越來越難搶，痛並快樂著。",
 "剛剛的表演太絕了，我在台下哭到妝都花了，真的好驕傲。",
-"告白一下：你的歌陪我走過了最難熬的那段日子，謝謝你。",
+"你那首我單曲循環到室友都會唱了，謝謝你寫它。",
 "新造型好好看！！造型師加雞腿，你本人更是神顏。",
 "今天行程好滿，要注意休息呀，我們不急著等新作品的。",
 "抽到簽售名額了！！到時候我要親口跟你說謝謝。",
@@ -5701,7 +5706,7 @@ function wbFanLocalReply(){
 return pick([
 "啊啊啊你回我了！！我可以截圖裱起來嗎，太開心了！",
 "被翻牌了！！今晚睡不著了，謝謝你願意回我。",
-"嗚嗚你好溫柔，我會一直支持你的，加油加油！",
+"啊啊被回了！！我先去跟群裡炫耀，晚點再回來哭。",
 "真的嗎真的嗎，我把這句話讀了十遍，心跳好快。",
 "你也要注意休息喔，我們粉絲會乖乖等你的，不催你。",
 "這是我今年最開心的一天了，我要去跟粉絲群炫耀！"]);
@@ -5733,7 +5738,7 @@ var system="你正在扮演微博帳號「"+name+"」，是"+(fame?"一位熱情
 +"，不要旁白、不要動作描寫括號、不要提到系統或 AI。只輸出訊息本身，不要加名字前綴或引號。"
 +(S.progress?"\n對方正在經歷的故事：《"+S.progress.title+"》。":"");
 callChatAPI([{role:"system",content:system}].concat(hist),
-{use:"chat",timeoutMs:45000}).then(function(content){
+{use:"chat",timeoutMs:90000}).then(function(content){
 clearTimeout(watchdog);
 var text=String(content||"").trim()
 .replace(new RegExp("^"+name+"[:：]\\s*"),"")
@@ -5758,7 +5763,7 @@ return topic;
 }
 var DEFAULT_HOT=[
 {topic:"Kitsukiss更新了",tag:"熱",heat:"512萬"},
-{topic:"今晚的月亮特別圓",tag:"",heat:"388萬"},
+{topic:"基隆又下雨了",tag:"",heat:"388萬"},
 {topic:"丁香拿鐵到底有多好喝",tag:"娛",heat:"296萬"},
 {topic:"雨夜書店今晚開門嗎",tag:"新",heat:"201萬"},
 {topic:"星塵祭排練花絮",tag:"娛",heat:"174萬"},
@@ -6602,7 +6607,7 @@ if(openFolderId) closeFolder();
 else if(homeEdit) exitHomeEdit();
 });
 
-var CHAR_STATUSES = ["在窗邊看月亮，等你開新劇本。","剛把存檔整理好，隨時可以繼續。","哼著歌，在故事寶盒裡擦灰塵。","抱著熱可可，說今天適合推進主線。"];
+var CHAR_STATUSES = ["剛餵完奶油貓，它現在不理我。","寶盒整理到一半，灰比想像中多。","在等你，順便把熱可可喝完了。","存檔都檢查過了，沒壞。"];
 function refreshCharWidget(){
 $("#char-name").textContent = assistantName();
 var lockTitle=$("#lock-notice-title");
@@ -6641,7 +6646,7 @@ dots.className="pw-dots"; dots.innerHTML=html;
 }
 }else{
 $("#pw-round").textContent="尚未開始";
-$("#pw-title").textContent="挑一個模擬器開始吧";
+$("#pw-title").textContent="還沒開本";
 $("#pw-meta").textContent="一日小店長 · 雨夜書店 · 星塵學院，還能導入你自己的劇本。";
 if(go) go.textContent="挑劇本開始 ›";
 if(dots){ dots.className="pw-dots empty"; dots.innerHTML="<i></i><i></i><i></i><i></i><i></i>"; }
@@ -7571,7 +7576,7 @@ var charRows=$$(".char-setting-editor",body);
 if(charRows.length){
 createDraft.characterSettings=charRows.map(function(el){
 function cv(sel){ var x=$(sel,el); return x?x.value:"";}
-return {name:cv(".cs-name"), role:cv(".cs-role")||"NPC", description:cv(".cs-desc")};
+return {name:cv(".cs-name"), role:cv(".cs-role")||"NPC", personality:cv(".cs-personality"), appearance:cv(".cs-appearance"), relationship:cv(".cs-relationship"), description:cv(".cs-desc")};
 });
 }
 }
@@ -7775,22 +7780,28 @@ var primary=apiForUse(use);
 var chain=apiChainForUse(use);
 var tried=[];
 function shortReason(err){
-if(err&&err.status===429) return "HTTP 429 限流";
+if(err&&err.status===429) return "HTTP 429 限流（請求太頻繁）";
+if(err&&err.status===503) return "HTTP 503 對方服務暫時不可用（中轉站／上游的問題，不是你的 Key 或設定錯）";
+if(err&&err.status>=500) return "HTTP "+err.status+" 對方伺服器錯誤（不是你的設定錯）";
 if(err&&err.status) return "HTTP "+err.status;
-if(err&&err.name==="AbortError") return "回應逾時";
+if(err&&err.timedOut) return "回應逾時（模型出字慢或中轉站卡住）";
 if(err&&err.empty) return "回應沒有內容";
+if(err&&/load failed|failed to fetch|networkerror/i.test(err.message||""))
+return "連線失敗（Load failed：連不上中轉站，可能是對方服務不穩、網路或 CORS；模型清單拉得到不代表生成通道正常）";
 return (err&&err.message)||"網路錯誤";
 }
 function attempt(api){
 var t0=Date.now(), model=api.model||"";
-/* Chat callers pass timeoutMs: a hung relay must fail into the
-   friendly in-chat notice instead of leaving the conversation
-   silent forever. Story-length calls pass none and keep waiting.
+/* Slow relays/models can take ~1min to generate (e.g. YueqiAI
+   models averaging 52s), so timeouts are generous: story 180s,
+   chat 90s by default. Fallback only switches after a real
+   failure/timeout, never just because a model is slow.
    The timeout applies per attempt, so a backup gets its own. */
+var timeoutMs=(opts&&opts.timeoutMs)||(use==="story"?180000:90000);
 var ctrl=null, timer=null;
-if(opts&&opts.timeoutMs&&typeof AbortController!=="undefined"){
+if(typeof AbortController!=="undefined"){
 ctrl=new AbortController();
-timer=setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, opts.timeoutMs);
+timer=setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, timeoutMs);
 }
 function done(){ if(timer){ clearTimeout(timer); timer=null; } }
 var req;
@@ -7805,7 +7816,9 @@ signal:ctrl?ctrl.signal:undefined
 return req.then(function(res){
 if(!res.ok){
 var httpErr=new Error("API 回應錯誤（HTTP "+res.status
-+(res.status===429?"，請求太頻繁／限流":"")+"）");
++(res.status===429?"，請求太頻繁／限流"
+:res.status===503?"，對方服務暫時不可用，是中轉站／上游的問題，不是你的 Key 或設定錯，稍後再試或換備用配置"
+:res.status>=500?"，對方伺服器錯誤，不是你的設定錯":"")+"）");
 httpErr.status=res.status;
 throw httpErr;
 }
@@ -7822,8 +7835,12 @@ devApiResult(true,"模型 "+model+" · "+(Date.now()-t0)+"ms",use);
 devLog("API","呼叫成功（"+useLabel+"）· "+(api.name||"未命名")+" · "+model+" · "+(Date.now()-t0)+"ms");
 return (opts&&opts.withThink)?{content:split.text, think:split.think}:split.text;
 }).catch(function(err){
-if(err&&err.name==="AbortError"&&!err.status)
-err=new Error("API 回應逾時（超過 "+Math.round((opts.timeoutMs||0)/1000)+" 秒）");
+if(err&&err.name==="AbortError"&&!err.status){
+err=new Error("API 回應逾時（等了超過 "+Math.round(timeoutMs/1000)+" 秒，模型出字慢或中轉站卡住；不是你的設定錯，可再試一次或換快一點的模型）");
+err.timedOut=true;
+}else if(err&&!err.status&&/load failed|failed to fetch|networkerror/i.test(err.message||"")){
+err=new Error("API 連線失敗（Load failed：連不上中轉站，可能是對方服務不穩、網路或 CORS；模型清單拉得到不代表生成通道正常）");
+}
 devLog("錯誤","API 呼叫失敗（"+useLabel+"）· "+(api.name||"未命名")+"："+shortReason(err));
 throw err;
 }).then(function(v){ done(); return v; },
@@ -8139,7 +8156,7 @@ var lines=[];
 var wm=note.match(/(雷雨|多雲|晴天|雨天|雪天|陰天|霧|晴|雨|雪|陰)/);
 if(wm&&/(天氣|變|下|放晴|轉)/.test(note)){
 var w=setWeather(wm[1],"script");
-if(w&&!styleOnly) lines.push("天色說變就變——"+weatherAtmosphereLine());
+if(w&&!styleOnly) lines.push("天氣說變就變。"+weatherAtmosphereLine());
 }
 var cm=note.match(/讓\s*([^\s，。、！？]{2,6}?)(?:出場|出現|登場|到場|來)/);
 var name=cm?cm[1]:null;
@@ -8150,17 +8167,17 @@ if(!name&&c.name.length>=2&&note.indexOf(c.name)>=0&&/(出場|出現|登場|到�
 }
 if(name){
 var c=ensureContact(name, sc?sc.title:"自由文遊");
-if(c&&!styleOnly) lines.push(c.name+" 也在這時出現了，目光正好和你對上，故事的空氣跟著一緊。");
+if(c&&!styleOnly) lines.push(c.name+" 也來了，剛好跟你對上眼。");
 }
 if(/放慢|慢一點|節奏慢|慢慢來/.test(note))
-lines.push(pick(["時間像是被放慢了，每一個細節都被拉長，連呼吸都變得清晰。",
-"這一刻走得很慢，慢到能聽見自己的心跳，和遠處若有似無的聲音。"]));
+lines.push(pick(["這一幕走得很慢，慢到你能聽清自己的呼吸。",
+"大家都不急。遠處的聲音一下一下傳過來。"]));
 else if(/加快|快一點|節奏快|推進/.test(note))
-lines.push(pick(["事情一件接著一件，節奏明顯快了起來，沒有太多喘息的空檔。",
-"局面迅速往前滾動，你幾乎是被推著走進下一幕。"]));
+lines.push(pick(["事情一件接一件，沒什麼空檔。",
+"局面推著你往前走，下一幕直接來了。"]));
 if(/寫長|長一點|詳細|多寫/.test(note))
-lines.push(pick(["這一幕被細細描摹：光線、聲音、每個人臉上細微的表情，都在你眼前慢慢展開，像一幅還沒乾透的畫。",
-"周圍的一切都被仔細放大——空氣的味道、衣料摩擦的輕響、遠處模糊的交談聲，全都清晰得不像話。"]));
+lines.push(pick(["這一幕寫得細一點：光、聲音、每個人臉上的表情，都看得清楚。",
+"空氣的味道、衣服摩擦的聲音、遠處有人在說話，這一幕都放大了。"]));
 return lines;
 }
 function applyDmLocal(dm, sc){
@@ -8198,12 +8215,12 @@ return '<div class="nb-note">'+esc(n.text)
 +'<span class="nb-tag">'+(n.kind==="always"?"貼著不撕":"下一幕撕掉")+'</span>'
 +'<button type="button" class="nb-tear" data-dm-del="'+n.kind+":"+n.idx+'" aria-label="撕掉這張筆記">撕掉</button></div>';
 }).join("")
-: '<div class="nb-empty">這一頁還空著。<br>第一張想交代什麼，寫在下面貼上來吧。</div>';
+: '<div class="nb-empty">還沒有筆記。想交代什麼，寫在下面。</div>';
 o.innerHTML='<div class="dm-sheet nb-sheet" role="dialog" aria-label="導演筆記本">'
 +'<div class="nb-head"><div><span class="nb-tape">小助手的手帳</span>'
 +'<h3 class="nb-title">導演筆記本</h3></div>'
 +'<button type="button" class="nb-close" data-dm-close aria-label="闔上筆記本">✕</button></div>'
-+'<p class="nb-sub">想交代敘事者的事，寫成一張張貼在這裡——誰該多露面、哪一幕慢慢演、什麼話少說一點。演過的戲不重演，筆記只管接下來的場次。</p>'
++'<p class="nb-sub">想交代敘事者的事寫在這裡：誰多露面、哪幕慢一點、什麼少說。只管接下來的場次。</p>'
 +(dmPanelHooks&&dmPanelHooks.notice
   ? '<div class="err-box" style="margin:10px 0 0">'+esc(dmPanelHooks.notice)+'</div>' : "")
 +'<div class="nb-sec"><b>已經貼好的</b><span>'+(notes.length?notes.length+" 張":"還沒有")+'</span></div>'
@@ -8215,7 +8232,7 @@ o.innerHTML='<div class="dm-sheet nb-sheet" role="dialog" aria-label="導演筆�
 +'<button type="button" class="'+(dmPanelMode==="once"?"on":"")+'" data-dm-mode="once"'+(dmDisabled?" disabled":"")+'>下一幕撕掉</button>'
 +'</div>'
 +'<button type="button" class="nb-stick" data-dm-submit'+(dmDisabled?" disabled":"")+'>'+(dmDisabled?"先收起來":"貼上去")+'</button></div>'
-+'<p class="nb-hint">貼著不撕的，每一幕都照著演；下一幕撕掉的，演完就回收。不想留的，隨手撕掉就好。</p>'
++'<p class="nb-hint">貼著不撕：每幕都照著演。下一幕撕掉：演完就回收。</p>'
 +'</div></div>';
 o.classList.add("show");
 o.onclick=function(e){ if(e.target===o) closeDmPanel(); };
@@ -8265,8 +8282,8 @@ toast(always?"貼好了，會一直貼在這頁上":"貼好了，下一幕演完
    live in localStorage with the rest of S. */
 var petBubbleTimer=null, petIdleTimer=null, petFirstTimer=null,
 petBubbleIdx=0, petDrag=null, petSuppressClickUntil=0, petOpening=false;
-var PET_LINES=["想交代什麼？點我翻筆記本","我陪你看劇情，慢慢來",
-"節奏想慢一點，寫張筆記給我","拖我可以換位置喔"];
+var PET_LINES=["要交代什麼？點我","我陪你看，不急",
+"想慢一點就寫張筆記","拖我可以換位置"];
 function storyPetContext(){
 if(currentApp==="free"&&typeof freeNeedsWalletSetup==="function"&&!freeNeedsWalletSetup())
   return {key:"free",node:false};
@@ -8727,9 +8744,9 @@ var intro=(sc.description||"").trim();
 if(!intro&&sc.prompt) intro=sc.prompt.replace(/\s+/g," ").slice(0,160);
 var note=worldBookLocalNote(scriptKey, sc.title+" "+intro);
 var middles=[
-"你站在故事的起點，周圍的一切都還帶著新鮮的氣息——人物、地點、還沒說出口的秘密，都在等你踏出第一步。",
-"你睜開眼睛，故事已經悄悄開始了。身邊的人和事都還陌生，但有什麼正在醞釀，等你伸手去碰。",
-"一切都還沒有定下來：相遇、選擇、還沒揭開的伏筆，都排在你面前，等你決定先走向哪一個。"
+"就從這裡開始。人和地方都還陌生，你先決定第一步。",
+"你睜開眼睛，事情已經開始了。先看看身邊有什麼。",
+"還沒定下來。你想先去哪、先找誰，自己選。"
 ];
 var pool=middles.filter(function(m){ return !avoidText||avoidText.indexOf(m)<0; });
 return "《"+sc.title+"》開始了。\n\n"+(intro?intro+"\n\n":"")
@@ -8739,16 +8756,16 @@ return "《"+sc.title+"》開始了。\n\n"+(intro?intro+"\n\n":"")
 }
 function localPromptNarrate(action, sc, scriptKey, avoidText, dmNotes){
 var templates=[
-"你決定「"+action+"」。這個決定像一顆小石子落進水裡，漣漪一圈圈擴散開來：有人抬起頭看你，有人的表情變了，空氣裡的氣氛也跟著微妙地轉了方向。故事沒有停下來等你猶豫，它順著你的選擇，往前走了一大步。",
-"「"+action+"」——你付諸行動的瞬間，周圍的細節忽然都清晰起來：光線的角度、遠處的聲音、身邊人欲言又止的神情。事情朝著意想不到的方向發展了一步，而你隱約感覺到，這一步會被記得很久。",
-"你做了「"+action+"」。短暫的安靜之後，回應來了，比你預想的更直接、也更真實。命運的齒輪咔噠轉了一格，新的局面在你面前展開，等你決定下一步要把故事帶去哪裡。"
+"你決定「"+action+"」。有人抬頭看你，表情變了。事情照你選的方向往前走。",
+"「"+action+"」你動手了。身邊的人欲言又止，事情跟你想的有一點不一樣。",
+"你做了「"+action+"」。安靜了一下，回應來了，比你想的直接。接下來換你。"
 ];
 var pool=templates.filter(function(t){ return !avoidText||avoidText.indexOf(t.slice(0,24))!==0; });
 var text=pick(pool.length?pool:templates);
 var meet=String(action).match(/認識(?:了)?\s*([^\s，。、！？]{2,6})/);
 if(meet){
 var c=ensureContact(meet[1], sc.title);
-if(c) text+="\n\n"+c.name+" 的名字被你記了下來——他已經加入你的通訊錄與微信好友，之後隨時可以找他聊天。";
+if(c) text+="\n\n"+c.name+" 進了你的通訊錄和微信，之後可以找他聊天。";
 }
 var lastStory="";
 if(S.progress&&S.progress.log){
@@ -9070,7 +9087,7 @@ return '<button type="button" class="choice-btn" data-prompt-choice="'+esc(c)+'"
 +'<div class="row" style="margin-top:16px;flex-wrap:wrap">'
 +'<button type="button" class="btn ghost" data-ml="restart">重新開始</button>'
 +'<button type="button" class="btn soft" data-open-app="memory">看故事寶盒</button></div>'
-+'<p class="muted">存檔與記憶會自動存在這台手機裡；劇情中認識的角色會加入通訊錄與微信，大事可能登上微博熱搜。</p>';
++'<p class="muted">存檔自動存在這台手機。認識的人會進通訊和微信。</p>';
 foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button><input type="text" id="prompt-input" placeholder="輸入你的行動，或點小助手給指示" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="prompt-send" '+(promptBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
@@ -9182,9 +9199,9 @@ body.innerHTML =
 +(nodeBusy?'<div class="card"><span class="muted">正在請你的 API 順著目前劇情往下寫……</span></div>':"")
 +noticeHTML
 +(logHTML2?'<div class="sec-title">先前劇情</div><div class="card" style="padding-top:6px;padding-bottom:6px">'+logHTML2+'</div>':"")
-+'<p class="muted">不想照選項走？在最下面自己打字，AI 會順著目前劇情續寫並給新選項'
++'<p class="muted">不想照選項走就自己打字，AI 順著劇情續寫'
 +(apiConfigured("story")?"。":"（需要先接主線敘事 API）。")
-+'劇本原本的選項也會留著，隨時能回到寫好的劇情線。進度與記憶會自動存在這台手機裡，關鍵事件也寫進了「故事寶盒」。</p>';
++'劇本原本的選項也會留著，隨時能回到寫好的劇情線。進度自動存，關鍵事件會進故事寶盒。</p>';
 foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button>'
 +'<input type="text" id="node-input" placeholder="自己打字往下寫…" aria-label="自己打字往下寫" value="'+esc(nodeDraft)+'"'
 +(nodeBusy?" disabled":"")+'>'
@@ -9256,7 +9273,7 @@ return '<div class="card script-card">'
 +worldBookSelectHTML("bind",it.key)+'</span>'
 +'</span></div>';
 }).join("");
-body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：數值、選項分支、條件與多結局。劇情中認識的角色會自動加入通訊錄與微信，大事還可能登上微博熱搜。</p>'
+body.innerHTML='<p class="muted" style="margin-top:0">選一條主線開始。劇情裡認識的人會進通訊和微信，大事可能上熱搜。</p>'
 +'<button type="button" class="create-entry" id="ml-create">'
 +'<span class="ce-ic">'+icon("book",25)+'</span>'
 +'<span><b>開一個新主線，帶來自己的也行</b>'
@@ -9265,7 +9282,7 @@ body.innerHTML='<p class="muted" style="margin-top:0">文字模擬器劇本：�
 +worldBookSelectHTML("global")
 +'<button type="button" class="small-btn" data-open-app="worldbook">管理世界書</button>'
 +'<button type="button" class="small-btn" data-open-app="toolbox">角色卡</button></div>'
-+'<p class="muted" style="margin:0">有世界書時一定會掛一本（預設全域那本，可以換）；AI 敘事（指令劇本、自由文遊、節點劇本的自由打字續寫）會自動帶入常駐條目與被關鍵字觸發的條目；每個劇本也可以在下面各自綁一本，綁定的優先於全域。聊天社交（通訊／微信／群聊／主動訊息）要不要也吃世界書，在底部 Dock「世界書」app 每本世界書的「套用範圍」選。還沒有世界書也能照常開玩，去「世界書」app 新增／導入一本就會自動掛上。</p></div>'
++'<p class="muted" style="margin:0">AI 敘事會帶入掛載的世界書；每個劇本也能在下面綁一本，綁定的優先。聊天要不要吃世界書，去 Dock「世界書」改每本的「套用範圍」。沒有世界書也能玩。</p></div>'
 +cards
 +'<button type="button" class="btn soft block" data-open-app="free">自由文遊：自己輸入行動往下寫</button>';
 bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
@@ -9312,7 +9329,7 @@ return '<button type="button" class="orient-btn'+(createDraft.orientation===o?" 
 function characterSettingsHTML(){
 var list=(createDraft.characterSettings&&createDraft.characterSettings.length)
 ?createDraft.characterSettings:[{name:"",role:"主角",description:""}];
-return '<div class="creator-step" id="character-settings"><i>3</i>角色設定<span>主角、攻略對象、NPC 都寫在這裡</span></div>'
+return '<div class="creator-step" id="character-settings"><i>3</i>創建角色<span>主角、攻略對象、NPC 都在這裡建</span></div>'
 +'<div class="creator-sheet"><p class="creator-sheet-note">創建後也能在主線列表點「角色設定」回來改。填好的設定會存進這條主線，每回合主線敘事都會帶入，不用再重複交代。</p>'
 +list.map(function(c,i){
 return '<div class="scene-editor char-setting-editor">'
@@ -9323,7 +9340,10 @@ return '<div class="scene-editor char-setting-editor">'
 +["主角","攻略對象","NPC","其他"].map(function(r){
 return '<option value="'+r+'"'+((c.role||"NPC")===r?" selected":"")+'>'+r+'</option>';
 }).join("")+'</select></div>'
-+'<textarea class="cs-desc" rows="3" placeholder="性格、外貌、身分、和主角的關係、說話方式、禁忌……" aria-label="角色設定內容">'+esc(c.description||"")+'</textarea>'
++'<input type="text" class="cs-personality" placeholder="性格（例：嘴硬心軟、說話慢條斯理）" value="'+esc(c.personality||"")+'" aria-label="性格">'
++'<input type="text" class="cs-appearance" placeholder="外貌（例：長黑髮、總穿風衣）" value="'+esc(c.appearance||"")+'" aria-label="外貌">'
++'<input type="text" class="cs-relationship" placeholder="關係（例：主角的青梅竹馬／攻略對象）" value="'+esc(c.relationship||"")+'" aria-label="關係">'
++'<textarea class="cs-desc" rows="3" placeholder="其他設定：身分、說話方式、禁忌、背景……" aria-label="其他角色設定">'+esc(c.description||"")+'</textarea>'
 +'</div>';
 }).join("")
 +'<button type="button" class="btn soft block" id="cs-add">＋ 再加一個角色</button>'
@@ -9342,7 +9362,7 @@ var pawSVG='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" 
 var html='<button type="button" class="small-btn creator-back" id="create-back">‹ 回主線列表</button>'
 +'<div class="creator-hero"><div class="creator-hero-text">'
 +'<div class="creator-title">'+(editingIndex!==null?"修一修這條主線":"開一個新主線")+'</div>'
-+'<p class="creator-sub">'+(editingIndex!==null?"改好再收回寶盒，下次打開還是你熟悉的那個世界。":"貓咪把新主線的起點推到你面前了。選一條路進來，把主線收進寶盒，點開就能演。")+'</p>'
++'<p class="creator-sub">'+(editingIndex!==null?"改好存回去，下次打開就是新版。":"選一種方式把主線建起來，建好就能玩。下一步還能創建角色。")+'</p>'
 +'</div><span class="creator-cat cat-photo" aria-hidden="true"></span></div>'
 +'<div class="creator-step"><i>1</i>先選一條路進主線<span>五條路，通到同一個寶盒</span></div>'
 +'<div class="mode-grid">'+modes.map(function(m){
@@ -9358,17 +9378,17 @@ return '<button type="button" class="mode-card'+(createMode===m[0]?" on":"")+'" 
 +(createMsg?'<div class="'+(createMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(createMsg.text)+'</div>':"");
 
 if(createMode==="paste"){
-html+='<p class="creator-sheet-note">整段玩法，整份放進來——它怎麼寫，故事就怎麼演。</p>'
+html+='<p class="creator-sheet-note">整段玩法直接貼進來，照它寫的演。</p>'
 +'<div class="field-label">這條主線叫什麼？</div>'
 +'<input type="text" id="cp-title" placeholder="例：月台邊的貓咪咖啡館" value="'+esc(createDraft.pasteTitle)+'" aria-label="這條主線的名字">'
 +'<div class="field-label">整段玩法文字<span class="muted">世界、人物、怎麼推進，全在這裡</span></div>'
 +'<textarea id="cp-prompt" rows="11" placeholder="把你拿到的整段文字放進來。世界長什麼樣、誰會出場、每一回合怎麼往下走，都寫在這一段裡。" aria-label="整段玩法文字">'+esc(createDraft.pastePrompt)+'</textarea>'
 +orientationHTML()
-+'<p class="muted">收好就能開演：用你在「設定」接的 API 照這段文字往下演，沒接 API 或呼叫失敗時退回本機敘事。故事裡認識的人會自己走進通訊和微信，大事還可能爬上微博熱搜，重要片段會收進故事寶盒。</p>'
++'<p class="muted">收好就能開演：用你在「設定」接的 API 照這段文字往下演，沒接 API 或呼叫失敗時退回本機敘事。劇情裡認識的人會進通訊和微信，大事可能上微博熱搜，重要片段會存進故事寶盒。</p>'
 +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
 +'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div>';
 }else if(createMode==="write"){
-html+='<p class="creator-sheet-note">先寫畫面就好，剩下的交給 AI 慢慢養。</p>'
+html+='<p class="creator-sheet-note">先寫你想到的畫面，剩下的讓 AI 補。</p>'
 +'<div class="field-label">這條主線叫什麼？</div>'
 +'<input type="text" id="cw-title" placeholder="例：雨停以後的小鎮" value="'+esc(createDraft.writeTitle)+'" aria-label="這條主線的名字">'
 +'<div class="field-label">你腦中的畫面<span class="muted">世界、人物、想怎麼玩，想到什麼寫什麼</span></div>'
@@ -9378,7 +9398,7 @@ html+='<p class="creator-sheet-note">先寫畫面就好，剩下的交給 AI 慢
 +icon("sparkles",18)+(createBusy?"AI 正在養大中……":"讓 AI 把念頭養大")+'</button>'
 +'<p class="muted">用你在「設定」接的 API 把念頭養成完整的玩法文字；沒接 API 時退回本機簡易整理。養好之後可以在下面再修幾句。</p>'
 +'<div class="field-label">養好的完整版本</div>'
-+'<textarea id="cw-generated" rows="10" placeholder="按「讓 AI 把念頭養大」後，完整的玩法文字會躺在這裡，你也可以自己修幾句。" aria-label="養好的完整版本">'+esc(createDraft.writeGenerated)+'</textarea>'
++'<textarea id="cw-generated" rows="10" placeholder="按「讓 AI 把念頭養大」後，完整的玩法文字會出現在這裡，你也可以自己改。" aria-label="養好的完整版本">'+esc(createDraft.writeGenerated)+'</textarea>'
 +'<div class="row" style="margin-top:13px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
 +'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div>';
 }else if(createMode==="json"){
@@ -9703,24 +9723,24 @@ saveImportedScript(script, startNow);
 
 /* ---------- 自由文遊 (own API first, local narrator fallback) ---------- */
 var FREE_SCENES=[
-{place:"月台邊的小站", open:"末班車還沒來，月台的燈把影子拉得很長。販賣機嗡嗡作響，遠處有海的味道。"},
-{place:"雨後的巷子", open:"雨剛停，石板路亮得像鏡子。巷口那家沒招牌的小店，窗裡透出暖黃色的光。"},
-{place:"天台花園", open:"天台上種滿了薄荷和向日葵，城市的燈在腳下鋪開。風把晾著的白襯衫吹得鼓起來。"}
+{place:"月台邊的小站", open:"末班車還沒來。月台只剩你一個，販賣機嗡嗡響，風裡有海水的鹹味。"},
+{place:"雨後的巷子", open:"雨剛停，石板路還濕著。巷口那家沒招牌的小店亮著燈，門沒關嚴。"},
+{place:"天台花園", open:"天台種了薄荷和向日葵，盆栽擠成一排。晾著的白襯衫被風吹得啪啪響。"}
 ];
 var FREE_BEATS={
-talk:["你開口的瞬間，對方明顯愣了一下，隨即笑起來：「你果然會這樣說。」話匣子就這樣打開了，連風都放輕了腳步。",
-"對話像溪水一樣往前淌，說到某句話時，對方低下頭，耳尖有點紅。你把這句話悄悄記進了心裡。"],
-go:["你邁開步子往前走，鞋底踩過水窪，濺起一小朵光。轉過彎，景色豁然開朗，新的故事正在那裡等你。",
-"路越走越安靜，只剩下自己的呼吸。就在你以為走錯路的時候，前方亮起了一盞燈。"],
-look:["你仔細打量四周，在不起眼的角落發現了一樣東西——它不該出現在這裡，卻偏偏在等你發現。",
-"目光掃過每一個細節：牆上的舊海報、半開的窗、以及一張被風吹到腳邊的紙條。"],
-eat:["熱氣騰騰的食物端上來，第一口就讓人瞇起眼睛。老闆笑著說：「好吃就常來，這裡永遠給你留位置。」",
-"甜味在舌尖化開，疲憊也跟著散了。旁邊的人把最後一塊推到你面前：「你吃，我看著就飽了。」"],
-wait:["你決定什麼都不做，只是安靜地等。時間慢下來，雲影在地上移動，心裡那團亂麻自己鬆開了一點。",
-"等待並不無聊——你聽見了遠處的鐘聲、貓的叫聲，還有自己慢慢平穩下來的心跳。"],
-generic:["事情朝著意想不到的方向發展了一步。你深吸一口氣，覺得這一幕值得被記住——故事還在繼續。",
-"空氣裡有什麼輕輕變了。對方看著你，像是在等你決定下一步要把故事帶去哪裡。",
-"你做的事引起了一點小小的漣漪：有人回頭、有人微笑，命運的齒輪咔噠轉了一格。"]
+talk:["你一開口，對方先愣住，然後笑出來：「就知道你會這樣說。」話就這麼聊開了。",
+"聊到某句話，對方忽然低頭，耳朵紅了。你沒戳破，心裡默默記下這一句。"],
+go:["你踩過水窪往前走，鞋邊濺濕了一點。轉過彎，前面的路一下子寬了。",
+"越走越安靜。你正懷疑是不是走錯路，前面一盞燈亮了。"],
+look:["你多看了兩眼，在角落發現一樣不該在這裡的東西。",
+"牆上貼著舊海報，窗半開著。一張紙條被風吹到你腳邊。"],
+eat:["吃的端上來還冒著熱氣。老闆說：「好吃就常來，位置給你留著。」",
+"甜的吃下去，人鬆了一口氣。旁邊的人把最後一塊推過來：「你吃，我看著就飽了。」"],
+wait:["你什麼都不做，就等著。雲影在地上慢慢移，心裡那團亂也鬆了一點。",
+"等著也不無聊。遠處有鐘聲，還有貓叫，你的心跳慢慢穩下來。"],
+generic:["事情跟你想的不太一樣。你吸了口氣，先看下去再說。",
+"對方看著你，沒說話，像在等你先開口。",
+"有人回頭看了你一眼，又轉回去。事情開始有點不一樣了。"]
 };
 var FREE_CHOICES=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"];
 function freeCategory(text){
@@ -9926,8 +9946,8 @@ return '<div class="card" style="margin:9px 0"><div class="story-text" style="fo
 +(canReroll?rerollBtnHTML("free",freeBusy):"")+'</div>';
 }).join("")
 : '<div class="card"><div class="story-place">⌖ '+esc(f.place)+'</div><div class="story-text">'+esc(FREE_SCENES[0].open)+'</div>'
-+'<p class="muted" style="margin-bottom:0">輸入你想做的事，或點下面的選項，故事就會往下寫。'
-+(apiConfigured("story")?"目前使用你自己的 API 敘事，並會帶上故事寶盒的內容。":"目前使用本機敘事；到「設定」接上自己的 API 後，會改用你的模型往下寫。")+'</p></div>';
++'<p class="muted" style="margin-bottom:0">打你想做的事，或直接點選項。'
++(apiConfigured("story")?"目前使用你自己的 API 敘事，並會帶上故事寶盒的內容。":"現在是本機在寫，有點笨。去「設定」接 API 會聰明很多。")+'</p></div>';
 var choices=(f.choices&&f.choices.length?f.choices:FREE_CHOICES);
 body.innerHTML='<div class="wb-pick-row"><span class="wb-pick-label">世界書</span>'+worldBookSelectHTML("global")
 +'<button type="button" class="small-btn" data-open-app="worldbook">管理</button></div>'
@@ -10408,7 +10428,7 @@ var openContactId=null, detailContactId=null, replyIdx={}, msgDrafts={};
 function seedMessages(){
   if(Object.keys(S.messages).length) return;
   S.messages={
-    muse:[{from:"them", text:"醒啦？小手機充好電了。我是答疑助手，找不到功能在哪就問我，像「世界書在哪」「怎麼導入角色卡」都可以；想聊天也行。", ts:Date.now()-3600e3}],
+    muse:[{from:"them", text:"醒啦，我是答疑助手。功能找不到就打名字問我，像「世界書」；想聊天也行。", ts:Date.now()-3600e3}],
     xiaokui:[{from:"them", text:"今天店裡忙嗎？我下班去找你喝丁香拿鐵！", ts:Date.now()-7200e3}],
     nuonuo:[{from:"them", text:"星塵祭排練表我傳你了，布丁說它也要表演。", ts:Date.now()-86400e3}]
   };
@@ -10425,12 +10445,12 @@ function localCardReply(card, userText){
     return "我是"+card.name+"。"+desc;
   }
   if(/^(你好|嗨|哈囉|hi|hello|早安|晚安)/i.test(u)){
-    return "嗯，我在。"+(trait?trait+"——所以你找我，我都會認真回。":"你找我，我都會認真回。");
+    return "嗯，在。找我幹嘛？";
   }
   var templates=[
-    "你說的「"+u+"」我記下了。"+(trait?trait+"，所以我不會隨便敷衍你。":"")+"再多跟我說一點，我想聽完。",
-    "嗯……「"+u+"」是嗎。"+(trait?"照我的性子（"+trait+"），我會這樣回你：好，我陪你把這件事弄清楚。":"好，我陪你把這件事弄清楚。"),
-    "收到。"+(trait?trait+"——這就是我，說話可能不繞彎，但每一句都是真的。":"")+"你剛剛說的，我都有放在心上。"
+    "「"+u+"」……然後呢？你講一半我很難受欸。",
+    "「"+u+"」喔。好，先說你想怎麼辦，我聽聽看合不合理。",
+    "收到。先這樣，我晚點再回你細的。"
   ];
   return pick(templates);
 }
@@ -10545,24 +10565,24 @@ function assistantLocalReply(userText){
     return pick(["嗨，我在。今天想玩劇本、整理世界書，還是先隨便聊聊？",
       "哈囉，醒啦？找不到功能在哪，問我就好。",
       "你好呀，我一直都在。想聊天還是想找功能？",
-      "嗨嗨，今天也要一起把故事往下寫嗎？"]);
+      "嗨。先說，今天是來玩的還是來找功能的？"]);
   if(/無聊|沒事做|陪我聊|聊聊天/.test(u))
     return pick(["那陪你聊。最近劇情走到哪了？還是有什麼想吐槽的？",
       "無聊的話，去主線推進一回合？我陪你。",
       "好啊，我在聽。先說說你今天過得怎樣？"]);
   if(/在哪|哪裡|怎麼|如何|怎樣|找不到|沒看到|沒看見/.test(u))
-    return "這個我先不亂指路，怕指錯地方。你可以換個說法問我，像「世界書在哪」「怎麼導入角色卡」「API 在哪設定」「怎麼換朋友圈背景」「存檔在哪」，我都答得出來。";
+    return "這句我沒對上，怕指錯。打功能名字就好，像「世界書」「存檔」「換背景」。";
   if(/[？?]$/.test(u))
     return pick(["嗯……這個我想一下。先說說你的想法？我陪你一起想。",
       "好問題，我先不亂答，你多講一點，我聽完再回你。"]);
   var reps=[
     "嗯嗯，我有在聽，繼續說。",
     "要不要先去主線推進一回合？我陪你。",
-    "今天的月亮很圓，適合寫新劇本。",
-    "我把你的進度都收好啦，不會弄丟的。找不到功能在哪也可以問我喔。",
+    "剛把寶盒裡的舊存檔翻出來，你上次停在一個很關鍵的地方欸。",
+    "存好了。",
     "收到，我記下來了。還有想說的嗎？",
     "哈哈，我懂。然後呢？",
-    "好，我陪你。想聊劇情，還是隨便聊聊都行。"
+    "好啊，你先開頭，我接。"
   ];
   if(u&&u.length<=24) reps.push("「"+u+"」——嗯，我聽到了。");
   return pick(reps);
@@ -10604,7 +10624,7 @@ function replyToContact(c, userText, after, opts){
     try{
       if(isAssistantContact(c))
         deliver(assistantLocalReply(userText)
-          +"\n（剛剛連不上 API，我先用本機回你；想檢查的話去「設定」看看 API 連接。）");
+          +"\n（API 沒回，我先用本機的答。）");
       else if(card&&apiConfigured("chat"))
         deliver(chatApiErrorText());
       else if(card)
@@ -10638,7 +10658,7 @@ function replyToContact(c, userText, after, opts){
           asystem+="正常聊天就好，不要硬塞教學；如果對方問功能在哪、怎麼操作，你不確定位置時就老實說不確定，請他換個說法問（像「世界書在哪」），不要自己編位置。";
         }
         callChatAPI([{role:"system",content:asystem}].concat(ahist),
-          {use:"chat", timeoutMs:45000}).then(function(content){
+          {use:"chat", timeoutMs:90000}).then(function(content){
           var text=String(content||"").trim();
           if(text) deliver(text); else failReply();
         }).catch(failReply);
@@ -10671,7 +10691,7 @@ function replyToContact(c, userText, after, opts){
         +(opts.contextLine?"\n\n"+opts.contextLine:"");
       callChatAPI([{role:"system",content:system}]
         .concat(wbInsertDepthMessages(hist,wbSeg)),
-        {use:"chat", timeoutMs:45000}).then(function(content){
+        {use:"chat", timeoutMs:90000}).then(function(content){
         var text=String(content||"").trim().replace(new RegExp("^"+card.name+"[:：]\\s*"),"");
         if(text) deliver(text); else failReply();
       }).catch(failReply);
@@ -10724,7 +10744,7 @@ RENDERERS.messages=function(){
           var rich=wxRichHTML(m);
           return '<div class="bubble-row'+(m.from==="me"?" me":"")+'">'
             +(rich||'<div class="bubble">'+esc(m.text)+'</div>')+'</div>';
-        }).join(""):'<p class="muted chat-empty-note">還沒有訊息，傳一句打招呼吧。</p>');
+        }).join(""):'<p class="muted chat-empty-note">還沒聊過，你先開口。</p>');
     applyChatBgToBody(body,c.id);
     bindChatBgButton(body,c.id,c.name,function(){ RENDERERS.messages(); });
     foot.innerHTML='<div class="chat-inputbar"><input type="text" id="msg-input" maxlength="2000" placeholder="傳訊息給 '+esc(c.name)+'" aria-label="訊息內容" value="'+esc(msgDrafts[c.id]||"")+'">'
@@ -10738,7 +10758,7 @@ RENDERERS.messages=function(){
     input.addEventListener("input", function(){ msgDrafts[c.id]=input.value; });
     function send(){
       var v=input.value.trim();
-      if(!v){ toast("先寫一點內容吧"); return; }
+      if(!v){ toast("還沒寫東西喔"); return; }
       if(v.length>2000){ toast("訊息太長了，上限 2000 字，先刪減一下"); return; }
       input.value=""; delete msgDrafts[c.id];
       pushMessage(c.id,"me",v); bumpAffection(c,1); RENDERERS.messages();
@@ -11098,7 +11118,7 @@ function bindWxComposer(foot, opts){
   }
   function guardedSend(){
     var v=input?input.value.trim():"";
-    if(!v){ toast("先寫一點內容吧"); return; }
+    if(!v){ toast("還沒寫東西喔"); return; }
     if(v.length>2000){ toast("訊息太長了，上限 2000 字，先刪減一下"); return; }
     opts.send();
   }
@@ -11392,7 +11412,7 @@ RENDERERS.wechat=function(){
       +'<button type="button" class="wx-head-act" data-wx-detail="'+c.id+'">詳情</button></span></div>'
       +'<div class="wx-chat-room">'
       +(msgs.length?wxChatListHTML(msgs,c)
-        :'<p class="muted chat-empty-note" style="padding-top:14px">還沒有訊息，傳一句打招呼吧。點 ＋ 還可以發圖片、轉帳，點笑臉發表情包。</p>')
+        :'<p class="muted chat-empty-note" style="padding-top:14px">空白。傳點什麼，或點 ＋ 發圖片、轉帳。</p>')
       +'</div>';
     applyChatBgToBody(body,c.id);
     bindChatBgButton(body,c.id,c.name,function(){ RENDERERS.wechat(); });
@@ -11540,7 +11560,7 @@ RENDERERS.wechat=function(){
       +'<span class="row" style="gap:2px"><button type="button" class="wx-head-act" data-chat-bg>背景</button>'
       +'<button type="button" class="wx-head-act" data-group-info>⋯</button></span></div>'
       +'<div class="wx-chat-room">'
-      +(gg.messages.length?gList:'<p class="muted chat-empty-note" style="padding-top:14px">還沒有訊息，傳一句打招呼吧。</p>')
+      +(gg.messages.length?gList:'<p class="muted chat-empty-note" style="padding-top:14px">還沒聊過，你先開口。</p>')
       +'</div>';
     applyChatBgToBody(body,"group:"+gg.id);
     bindChatBgButton(body,"group:"+gg.id,groupDisplayName(gg),function(){ RENDERERS.wechat(); });
@@ -11785,7 +11805,7 @@ RENDERERS.wechat=function(){
       +(S.wechat.momentsBg?'<div class="row" style="justify-content:flex-end"><button type="button" class="small-btn danger" id="wx-bg-remove">移除朋友圈背景</button></div>':"")
       +'<div class="card" style="margin-top:10px"><textarea id="moment-new" rows="2" maxlength="1000" placeholder="分享新鮮事……" aria-label="發朋友圈"></textarea>'
       +'<div class="row" style="margin-top:10px;justify-content:flex-end"><button type="button" class="wx-green-btn" id="moment-post">發表</button></div></div>'
-      +(momentsHTML||'<p class="muted">還沒有朋友圈動態，發第一條吧。</p>')
+      +(momentsHTML||'<p class="muted">還沒人發動態，你先。</p>')
       +'</div>';
     foot.innerHTML="";
     $("[data-wx-back]",body).addEventListener("click", function(){
@@ -11813,7 +11833,7 @@ RENDERERS.wechat=function(){
       if(momentPosting) return;
       var momentInput=$("#moment-new",body);
       var v=momentInput?momentInput.value.trim():"";
-      if(!v){ toast("先寫一點內容吧"); return; }
+      if(!v){ toast("還沒寫東西喔"); return; }
       if(v.length>1000){ toast("朋友圈太長了，上限 1000 字，先刪減一下"); return; }
       momentPosting=true;
       var m=postMoment(pr.name, v, true);
@@ -12472,7 +12492,7 @@ RENDERERS.weibo=function(){
   if(dmInput&&dmSend){
     var sendDm=function(){
       var v=dmInput.value.trim();
-      if(!v){ toast("先寫一點內容吧"); return; }
+      if(!v){ toast("還沒寫東西喔"); return; }
       if(v.length>2000){ toast("私信太長了，上限 2000 字，先刪減一下"); return; }
       var c=contactById(wbDmId);
       if(!c){
@@ -12529,7 +12549,7 @@ RENDERERS.weibo=function(){
     if(wbPublishing) return;
     var composeInput=$("#wb-compose",body);
     var v=composeInput?composeInput.value.trim():"";
-    if(!v){ toast("先寫一點內容吧"); return; }
+    if(!v){ toast("還沒寫東西喔"); return; }
     if(v.length>1000){ toast("微博太長了，上限 1000 字，先刪減一下"); return; }
     wbPublishing=true;
     publish.disabled=true;
@@ -12771,7 +12791,7 @@ function startCall(c){
 
 /* ---------- 遊戲大廳 ---------- */
 var FORTUNES=[
-  {level:"大吉", text:"今天適合推進主線，選項怎麼選都順。月亮站在你這邊。"},
+  {level:"大吉", text:"大吉。今天選什麼都順，連重 roll 都省了。"},
   {level:"中吉", text:"會有小小的好消息從通訊裡傳來，記得點開看。"},
   {level:"小吉", text:"適合整理故事寶盒，把重要的事寫下來。"},
   {level:"吉", text:"平穩的一天。喝杯熱的，慢慢玩就好。"},
@@ -12814,7 +12834,7 @@ var SLIME_VARIANTS=[
    need:200, pitch:.95, line:"葡萄紫裡閃著小亮片。"},
   {id:"starry", name:"星空亮片", short:"星空亮片", texture:"亮片果凍", body:"#7d8fe0",
    edge:"#5563b8", opacity:.82, gloss:.8, glitter:"#ffffff",
-   need:320, pitch:.9, line:"像把一小片星空捏在手裡。"}
+   need:320, pitch:.9, line:"亮片會黏在手上，捏完記得洗手。"}
 ];
 var SQUISH_VARIANTS=[
   {id:"strawberry", name:"草莓脆皮", short:"草莓", shell:"#ff8fb5", shellDark:"#e56b9c",
@@ -13498,15 +13518,15 @@ RENDERERS.games=function(){
 var PLACES=[
   {id:"cafe", name:"巷口咖啡館", icon:"coffee", desc:"丁香拿鐵和靠窗的位置", events:["你點了丁香拿鐵，店員在杯子上畫了一顆小月亮。","靠窗的位置剛好空著，陽光把桌子曬得暖暖的。","隔壁桌在討論一本小說，你偷偷記下了書名。"]},
   {id:"bookstore", name:"雨夜書店", icon:"book", desc:"只在雨夜開門的書店", events:["書店的木門半掩著，裡面有舊紙和茶的味道。","你在書架深處找到一張泛黃的書籤。","老闆不在，櫃檯上留了一壺還溫著的茶。"]},
-  {id:"park", name:"河濱公園", icon:"leaf", desc:"散步、看夕陽、餵鴿子", events:["河面把夕陽揉碎成金粉，你沿著步道慢慢走。","一隻鴿子跟著你走了好長一段路。","長椅上有人彈吉他，旋律輕得像風。"]},
+  {id:"park", name:"河濱公園", icon:"leaf", desc:"散步、看夕陽、餵鴿子", events:["河邊風很大，頭髮被吹得亂七八糟，夕陽倒是真的好看。","一隻鴿子跟著你走了好長一段路。","長椅上有人彈吉他，旋律輕得像風。"]},
   {id:"market", name:"傳統市場", icon:"store", desc:"新鮮食材和熱情的阿姨", events:["市場阿姨多塞了一把薄荷葉給你：「拿去做飲料。」","你買到了剛出爐的紅豆餅，燙得要左右手交換拿。","花攤的向日葵開得正好，你帶了一束回家。"]},
   {id:"station", name:"月台邊的小站", icon:"compass", desc:"末班車和販賣機的燈", events:["販賣機的燈在夜裡亮著，你買了一罐熱玉米濃湯。","末班車進站前，月台安靜得能聽見自己的心跳。","你在留言板上看到有人寫：「明天也要好好過。」"]},
-  {id:"hill", name:"看星星的山丘", icon:"moon", desc:"城市邊緣的星空", events:["星星比想像中多，你找到了一顆特別亮的。","山丘的風帶著草的味道，城市在腳下閃爍。","你許了一個小小的願望，沒有說出口。"]}
+  {id:"hill", name:"看星星的山丘", icon:"moon", desc:"城市邊緣的星空", events:["星星比想像中多，你找到了一顆特別亮的。","山丘的風帶著草的味道，城市在腳下閃爍。","你在山丘上坐了一會，手機沒訊號，反而清淨。"]}
 ];
 var outingResult="";
 RENDERERS.outing=function(){
   var body=panelBody("outing"); panelFoot("outing").innerHTML="";
-  body.innerHTML='<p class="muted" style="margin-top:0">出去走走，心情會變好；去過的地方會收集成郵票，存在這台手機裡。</p>'
+  body.innerHTML='<p class="muted" style="margin-top:0">挑個地方去晃晃。去過的會蓋郵票，集滿六個有點成就感。</p>'
     +'<div class="chips" style="margin-bottom:14px"><span class="chip">心情 '+S.outing.mood+'</span><span class="chip">郵票 '+S.outing.stamps.length+' / '+PLACES.length+'</span></div>'
     +(outingResult?'<div class="card"><div class="story-text" style="font-size:15.5px">'+esc(outingResult)+'</div></div>':"")
     +'<div class="place-grid">'+PLACES.map(function(pl){
@@ -14261,7 +14281,7 @@ RENDERERS.wallet=function(){
           +'<span class="tx-amt '+(t.amount>0?"tx-in":"tx-out")+'">'
           +(t.amount>0?"+":"−")+esc(formatMoney(Math.abs(t.amount),wallet.currency))+'</span></div>';
       }).join("")
-    : '<p class="muted">還沒有收支紀錄。劇情裡賺到或花掉錢時，會一筆一筆記在這裡。</p>';
+    : '<p class="muted">還沒花到錢。劇情裡有進出會記在這。</p>';
   body.innerHTML='<p class="muted" style="margin-top:0;line-height:1.7">每個劇本都有自己的錢包，餘額和收支紀錄分開存，不會跨劇本共用。'
     +'目前遊玩中的是《'+esc(walletTitleFor(currentKey))+'》；切換到其他劇本只能唯讀回顧。</p>'
     +'<div class="chips" style="margin-bottom:14px">'+entries.map(function(e){
@@ -14310,8 +14330,8 @@ cloudy:{name:"多雲",icon:"cloud",grad:"linear-gradient(145deg,#a8c8f5,#6a7fd7)
 overcast:{name:"陰",icon:"cloud",grad:"linear-gradient(145deg,#9aa8c0,#5f708c)",hum:[55,75],dTemp:-2,line:"天色灰灰的，風裡帶著一點涼意"},
 rain:{name:"雨",icon:"rain",grad:"linear-gradient(145deg,#7fb2e0,#3a6fb8)",hum:[78,95],dTemp:-3,line:"雨點敲在屋簷和傘面上，街道反著濕漉漉的光"},
 storm:{name:"雷雨",icon:"storm",grad:"linear-gradient(145deg,#5a5f9e,#2c2f5e)",hum:[82,98],dTemp:-4,line:"遠處傳來悶雷，雨勢一陣一陣打在窗上"},
-snow:{name:"雪",icon:"snow",grad:"linear-gradient(145deg,#c8e4f5,#7fb2d9)",hum:[65,85],dTemp:-8,line:"雪花慢慢落下來，世界被蓋上一層安靜的白"},
-fog:{name:"霧",icon:"fog",grad:"linear-gradient(145deg,#c9d4e0,#8a9ab0)",hum:[85,100],dTemp:-2,line:"霧把遠處的燈暈成一團團柔光，腳步聲都變輕了"}
+snow:{name:"雪",icon:"snow",grad:"linear-gradient(145deg,#c8e4f5,#7fb2d9)",hum:[65,85],dTemp:-8,line:"雪不大，落在袖子上一下就化了"},
+fog:{name:"霧",icon:"fog",grad:"linear-gradient(145deg,#c9d4e0,#8a9ab0)",hum:[85,100],dTemp:-2,line:"霧很厚，對街的招牌只剩一團亮"}
 };
 function pad2(n){ return (n<10?"0":"")+n;}
 function dateStrOf(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
@@ -15318,7 +15338,7 @@ var BGM_TRACKS=[
   {id:"rainy-night", group:"氛圍曲", name:"雨夜安靜", title:"Meditation Impromptu 01", file:"bgm/rainy-night.mp3", desc:"安靜的夜，適合睡前劇情", grad:"linear-gradient(145deg,#8fa8c8,#5a7099)"},
   {id:"dreamy", group:"氛圍曲", name:"夢幻", title:"Floating Cities", file:"bgm/dreamy.mp3", desc:"漂浮感，像在雲上散步", grad:"linear-gradient(145deg,#a8c8f5,#6a7fd7)"},
   {id:"ethereal", group:"氛圍曲", name:"空靈", title:"Dream Culture", file:"bgm/ethereal.mp3", desc:"空靈遼遠，奇幻場景很搭", grad:"linear-gradient(145deg,#c9b8f5,#8b6bb8)"},
-  {id:"healing", group:"氛圍曲", name:"治癒", title:"Deliberate Thought", file:"bgm/healing.mp3", desc:"溫柔治癒，慢慢呼吸", grad:"linear-gradient(145deg,#b8ecd9,#2ea8a0)"},
+  {id:"healing", group:"氛圍曲", name:"治癒", title:"Deliberate Thought", file:"bgm/healing.mp3", desc:"鋼琴很輕，適合寫信的場景", grad:"linear-gradient(145deg,#b8ecd9,#2ea8a0)"},
   {id:"white-noise", group:"白噪音", name:"白噪音", title:"", file:"bgm/white-noise.mp3", desc:"均勻的沙沙聲，遮住雜音", grad:"linear-gradient(145deg,#d9d9e3,#8a8a99)"},
   {id:"pink-noise", group:"白噪音", name:"粉紅噪音", title:"", file:"bgm/pink-noise.mp3", desc:"比白噪音柔和、低沉一點", grad:"linear-gradient(145deg,#f5c8d8,#d97a9e)"},
   {id:"rain", group:"白噪音", name:"雨聲", title:"", file:"bgm/rain2.mp3", desc:"窗外下雨的聲音", grad:"linear-gradient(145deg,#8fd0f5,#4a90d9)"},
@@ -17841,7 +17861,7 @@ RENDERERS.themes=function(){
       +((fontPreview||latinFontPreview)
         ? '<br>整支手機都先換給你看，按套用才保存' : "")
       +'</div>'
-      +'<div class="fp-story">月亮很圓，適合開一本新劇本。<br>「你找我，我都會認真回。」</div>'
+      +'<div class="fp-story">落花泡在水裡，雨還沒停。<br>奶油貓睡著了，先別吵牠。</div>'
       +'<div class="fp-latin">11:23 · 18°C · NT$1,280<br>Kitsukiss ABC abc</div>'
       +'<div class="muted" style="margin-top:8px">主線 · 通訊 · 微信 · 查手機</div></div>'
       +(fontMsg?'<div class="'+(fontMsg.ok?"ok-box":"err-box")+'" style="margin:0 0 13px">'+esc(fontMsg.text)+'</div>':"")
@@ -17862,7 +17882,7 @@ RENDERERS.themes=function(){
           +(S.fontChoice==="custom"&&!pendingCustom?'<span class="chip">目前使用</span>':"")
           +(pendingCustom?'<span class="chip">預覽中</span>':"")
           +'</span><span class="muted">自傳字體 · '+esc(shownCustom.format)+' · '+formatBytes(shownCustom.size)+'</span>'
-          +'<span class="fo-sample" style=\'font-family:'+fontStackFor("custom",shownCustom)+'\'>月亮很圓，適合寫新劇本。</span></button>'
+          +'<span class="fo-sample" style=\'font-family:'+fontStackFor("custom",shownCustom)+'\'>奶油貓睡著了，先別吵牠。</span></button>'
         : "")
       +'<label class="btn" style="cursor:pointer">'+icon("upload",17)+'上傳字體檔（ttf / otf / woff / woff2）'
       +'<input type="file" id="font-file" accept=".ttf,.otf,.woff,.woff2" style="display:none"></label>'
@@ -19120,7 +19140,7 @@ RENDERERS.toolbox=function(){
             ? '<button type="button" class="small-btn" data-tool-export-txt="'+i+'">匯出文字檔</button>' : "")
           +'<button type="button" class="small-btn danger" data-tool-del="'+i+'">刪除</button></div>';
       }).join("")
-    : '<p class="muted">寶盒裡還沒有自己的主線。點上面「開一個新主線」，五條路都能進來。</p>';
+    : '<p class="muted">這裡還空著。上面「開一個新主線」，把你的故事放進來。</p>';
   body.innerHTML='<button type="button" class="create-entry" id="tool-create">'
     +'<span class="ce-ic">'+icon("book",25)+'</span>'
     +'<span><b>開一個新主線，帶來自己的也行</b>'
@@ -19252,7 +19272,7 @@ RENDERERS.memory=function(){
       +(events?'<div class="sec-title" style="margin:12px 0 2px;font-size:13.5px">已發生的事</div>'+events:"")
       +(choices?'<div class="sec-title" style="margin:12px 0 6px;font-size:13.5px">做過的關鍵選擇</div><div class="chips">'+choices+'</div>':"")
       +'</div>';
-  }).join(""):'<p class="muted">還沒有劇情記憶。去「主線」或「自由文遊」玩一回合，關鍵事件會自動記錄在這裡。</p>';
+  }).join(""):'<p class="muted">寶盒還空著。去玩一回合，重要的事會自己收進來。</p>';
   var notesHTML=S.memory.notes.length?S.memory.notes.slice().reverse().map(function(n){
     if(editingNoteId===n.id){
       return '<div class="card"><input type="text" id="note-edit-title" value="'+esc(n.title)+'" aria-label="筆記標題">'
@@ -19340,7 +19360,7 @@ resetStoryState(ssKey,ss.title); save(); RENDERERS.memory(); toast("狀態表已
 $("#note-add",body).addEventListener("click", function(){
     var title=$("#note-new-title",body).value.trim();
     var text=$("#note-new-body",body).value.trim();
-    if(!title&&!text){ toast("先寫一點內容吧"); return; }
+    if(!title&&!text){ toast("還沒寫東西喔"); return; }
     S.memory.notes.push({id:"n"+Date.now(), title:title||"未命名筆記", body:text, ts:Date.now()});
     save(); RENDERERS.memory(); toast("已加入故事寶盒");
   });
@@ -19896,7 +19916,7 @@ RENDERERS.saves=function(){
       +'<div class="lr-sub">'+esc(new Date(sv.ts).toLocaleString())+(sv.place?" · "+esc(sv.place):"")+'</div></span>'
       +'<button type="button" class="small-btn" data-save-load="'+i+'">讀取</button>'
       +'<button type="button" class="small-btn danger" data-save-del="'+i+'">刪除</button></div>';
-  }).join(""):'<p class="muted">還沒有手動存檔。主線進度會自動保存，這裡可以另外留幾個快照。</p>';
+  }).join(""):'<p class="muted">進度本來就會自動存。這裡是給你額外留快照的，還沒留過。</p>';
   body.innerHTML='<div class="card"><h3 style="margin-top:0">目前進度</h3>'
     +(p?'<p style="margin:0 0 12px;line-height:1.7">《'+esc(p.title)+'》第 '+p.round+' 回合'+(p.place?" · "+esc(p.place):"")+'</p>'
         +'<button type="button" class="btn" id="save-snapshot">存成快照</button>'
@@ -20434,18 +20454,18 @@ RENDERERS.settings=function(){
     +'<button type="button" class="tab'+(S.uiLang==="zh-Hans"?" on":"")+'" data-ui-lang="zh-Hans" aria-pressed="'+(S.uiLang==="zh-Hans")+'">简体中文</button>'
     +'</div></div>'
     +'<div class="sec-title">接自己的 API</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以保存多組 API 配置，再用下面的「用途指派」決定主線敘事與聊天社交各用哪一組（兩邊選同一組就跟以前一樣），並帶上世界書、角色卡與故事寶盒的內容。已預填三家中轉站的位址（可自行修改），預設兩邊都用 YueqiAI，Key 和模型請自己填；模型可以按「取得模型清單」用這組的位址和 Key 拉下拉清單選。設定只存在這台手機本機（localStorage），Key 不會顯示在其他畫面，也不會包含在備份匯出裡。指派的那組沒填完整或呼叫失敗時，該邊會自動退回本機敘事／本機回覆，另一邊不受影響。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以存多組 API，主線和聊天各指派一組（選同一組也可以）。三家中轉站位址已預填，Key 和模型自己填，模型可按「取得模型清單」拉清單選。Key 只存在這台手機，不會進備份。指派的那組沒填好或呼叫失敗，會退回本機敘事／回覆。</p>'
     +'<b>用途指派</b>'
-    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">主線和聊天可以各用一組配置：例如主線用情感濃郁的模型、聊天用便宜快速的模型。</p>'
+    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">例如主線用寫得好的模型，聊天用便宜快速的。</p>'
     +'<label class="muted" for="api-use-story">主線敘事使用</label>'
     +'<select class="wb-select" id="api-use-story" aria-label="主線敘事使用的 API 配置" style="margin:6px 0 4px">'+apiUseOptions("story")+'</select>'
-    +'<p class="muted" style="margin:0 0 10px">自由文遊、整段玩法劇本的敘事、「讓 AI 把念頭養大」等故事生成。</p>'
+    +'<p class="muted" style="margin:0 0 10px">自由文遊、整段玩法劇本、「讓 AI 把念頭養大」用這組。</p>'
     +'<label class="muted" for="api-use-chat">聊天社交使用</label>'
     +'<select class="wb-select" id="api-use-chat" aria-label="聊天社交使用的 API 配置" style="margin:6px 0 4px">'+apiUseOptions("chat")+'</select>'
-    +'<p class="muted" style="margin:0 0 14px">通訊與微信聊天、群聊、微博私信回覆、查手機內容、角色主動訊息。（朋友圈與微博貼文的按讚留言是本機生成，不花 API。）</p>'
+    +'<p class="muted" style="margin:0 0 14px">通訊、微信、群聊、微博私信、查手機、主動訊息用這組。朋友圈和微博按讚留言是本機的，不花 API。</p>'
     +apiFallbackHTML()
     +'<b>編輯配置</b>'
-    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">點下面分頁切換要編輯的那組；實際用哪組由上面的用途指派決定。</p>'
+    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">點分頁切換要編輯的那組。</p>'
     +'<div class="tabs" style="margin-bottom:6px">'+profileTabs
     +'<button type="button" class="tab" id="api-add">＋ 新增一組</button></div>'
     +'<label class="muted" for="api-name">配置名稱</label>'
@@ -20541,16 +20561,16 @@ RENDERERS.settings=function(){
     +'<div class="switch-row" style="border-bottom:0;padding-bottom:2px"><span class="sr-main"><b>劇情天氣預報推送</b><div class="muted">主線劇情日期推進到新的一天（例如劇情跑到隔天早上）時，依劇情地點與那天的日期推一則當日天氣預報通知，同一劇情日期只推一次，點通知進天氣 app。推送的天氣跟劇本天氣是同一份，你手動改過就以你改的為準。</div></span>'
     +'<button type="button" class="toggle'+(S.weatherPush.enabled!==false?" on":"")+'" id="set-weather-push" aria-label="劇情天氣預報推送開關" aria-pressed="'+(S.weatherPush.enabled!==false)+'"><i></i></button></div></div>'
     +'<div class="sec-title">下載與備份</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">把整台小手機下載成一個 HTML 檔，存到手機後離線也能開。進度存在開啟它的瀏覽器本機。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">下載成一個 HTML 檔，離線也能開。進度存在開啟它的瀏覽器裡。</p>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="set-download">'+icon("download",17)+'下載單檔版到手機</button>'
     +'<button type="button" class="btn soft" data-open-app="saves">存檔與備份</button></div></div>'
 
     +'<div class="sec-title">開發者</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">像看伺服器儀表板一樣，即時看這支手機的狀態：目前劇本、角色好感、錢包、API 連線與事件日誌。出問題時一鍵複製診斷報告貼給開發者報修（不含 API Key 與聊天內容）。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">看目前劇本、好感、錢包、API 連線和事件日誌。出問題可一鍵複製診斷報告（不含 Key 和聊天內容）。</p>'
     +'<button type="button" class="btn soft" data-open-app="devstatus">'+icon("activity",17)+'開啟開發者狀態</button></div>'
 
     +'<div class="sec-title">危險區</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0">清除這台手機上的所有進度、訊息（含聊天圖片與自訂表情包）、聊天背景、自訂字體、故事寶盒、導入劇本、世界書、角色卡與 API 設定，回到剛開機的樣子。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0">清掉這台手機上的進度、訊息、劇本、世界書、角色卡和 API 設定，回到剛開機的樣子。</p>'
     +'<button type="button" class="btn danger" id="set-reset">清除全部資料</button></div>'
     +'<p class="muted" style="text-align:center;margin-top:18px">Kitsukiss · 單檔離線版</p>';
 
@@ -21063,7 +21083,7 @@ var msgs=[];
 var sys=String(args.system||"").slice(0,1000);
 if(sys) msgs.push({role:"system",content:sys});
 msgs.push({role:"user",content:prompt});
-callChatAPI(msgs,{use:"chat",timeoutMs:60000}).then(function(text){
+callChatAPI(msgs,{use:"chat",timeoutMs:90000}).then(function(text){
 cappAiBusy[app.id]=false;
 cappBridgeReply(frame,d.id,true,String(text||"").slice(0,8000));
 },function(err){
@@ -21370,7 +21390,7 @@ return '<div class="list-row">'
 +'<button type="button" class="small-btn" data-capp-edit="'+a.id+'">編輯</button>'
 +'<button type="button" class="small-btn" data-capp-export="'+a.id+'">匯出</button>'
 +'<button type="button" class="small-btn danger" data-capp-del="'+a.id+'">刪除</button></div>';
-}).join(""):'<p class="muted">還沒有自訂 app。貼上你寫的（或 AI 幫你寫的）HTML，或先用範例試試。</p>';
+}).join(""):'<p class="muted">還沒放自己的 app。貼一段 HTML 進來，或先玩範例。</p>';
 body.innerHTML='<div class="card"><h3 style="margin-top:0">把自己做的 app 放進小手機</h3>'
 +'<p class="muted" style="margin:0 0 12px">自訂 app 會出現在桌面（可拖進資料夾），在沙盒裡執行：讀不到你的 API Key 和存檔，只能透過 KitsuApp 讀劇情狀態、用自己的儲存空間。程式碼和它的資料會跟著整機備份走。</p>'
 +'<div class="row" style="flex-wrap:wrap">'
