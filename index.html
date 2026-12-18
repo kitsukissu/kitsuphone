@@ -2230,7 +2230,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-purge-contacts-channel";
+var APP_BUILD = "2026.12.18-restart-opening";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -8624,10 +8624,103 @@ return run(0);
 
 /* ----- playing a script ----- */
 var nodeBusy=false, nodeNotice="", nodeDraft="", nodeTurnSeq=0;
+/* 重新開始：確認後直接回到預設開局第一幕，不再先跳開局錢包頁擋路。
+   錢包沿用上次確認的起始金額重置；還沒建過錢包才走錢包設定。
+   可反覆重開：每次狀態/好感/錢包/日期乾淨重置。 */
+function restartScript(key){
+var found=findScript(key); if(!found) return;
+var sc=found.script;
+var existing=S.wallets&&S.wallets[key];
+if(!existing){ beginWalletSetup(key); return; }
+var setup={amount:existing.startingBalance,currency:existing.currency,
+moneyVar:existing.moneyVar||"",reason:existing.startingReason||"",hash:existing.setupHash||""};
+function go(){ startScript(key,{walletConfirmed:true,walletSetup:setup,restart:true}); }
+if(S.progress){
+askConfirm("重新開始主線？",
+"目前《"+S.progress.title+"》第 "+(S.progress.round||1)
++" 回合的進度會被覆寫，回到《"+sc.title+"》的開局第一幕；這個劇本的錢包重置為起始金額 "
++formatMoney(setup.amount,setup.currency)+"，好感與故事狀態也重新來過，沒辦法復原。確定要重新開始嗎？",
+"確定重新開始",go);
+}else go();
+}
+/* 重開時把這個劇本角色的好感/交換狀態/舊訊息清乾淨，
+   陌生人重新不進通訊錄；其他劇本還活著的同名角色不動。 */
+function resetScriptContacts(sc, key){
+var deleted=deletedCharacterSet(sc.deletedCharacters);
+var elsewhere={};
+allScripts().forEach(function(it){
+if(it.key===key) return;
+(it.script.characters||[]).forEach(function(n){ elsewhere[n]=true; });
+});
+(sc.characters||[]).forEach(function(name){
+if(deleted[name]||elsewhere[name]) return;
+var c=contactByName(name); if(!c||isAssistantContact(c)||c.cardId) return;
+if(S.affection) S.affection[c.id]=8;
+var ex=(S.extraContacts||[]).filter(function(x){return x.id===c.id;})[0];
+if(ex) ex.contactExchanged=false;
+if(S.messages) delete S.messages[c.id];
+if(S.unread) delete S.unread[c.id];
+});
+}
+/* 預設開局的選項：她填的優先；沒填就從第一幕文字裡認 ABCD；
+   再沒有就照這一幕在場的人與場景給具體選項（劇本要 ABCD 就給 ABCD），
+   不再塞「仔細觀察四周」這類通用選項。 */
+function openingChoicesFor(sc, preset){
+var wants=typeof scriptWantsABCD==="function"&&scriptWantsABCD(sc);
+var raw=(preset&&preset.choices&&preset.choices.length)?preset.choices.slice():[];
+if(!raw.length&&preset&&preset.text){
+var found={};
+String(preset.text).split(/\n+/).forEach(function(line){
+var m=line.trim().match(/^([ABCD])\s*[.、．:：)]\s*(.+)$/);
+if(m&&!found[m[1]]) found[m[1]]=m[2].trim();
+});
+if(found.A&&found.B) raw=["A","B","C","D"].filter(function(k){return found[k];})
+.map(function(k){return k+". "+found[k];});
+}
+if(raw.length){
+if(!wants) return raw;
+var labeled={}, plain=[];
+raw.forEach(function(c){
+var m=String(c).match(/^([ABCD])\s*[.、．:：)]\s*(.+)$/);
+if(m&&!/自由行動|自由行动/.test(m[2])) labeled[m[1]]=m[2].trim();
+else if(!/自由行動|自由行动/.test(c)) plain.push(String(c).trim());
+});
+["A","B","C"].forEach(function(k){ if(!labeled[k]&&plain.length) labeled[k]=plain.shift(); });
+var pads=contextualOpeningChoices(sc,preset);
+return ["A","B","C"].map(function(k,i){ return k+". "+(labeled[k]||pads[i]); })
+.concat(["D. 自由行動"]);
+}
+var ctx=contextualOpeningChoices(sc,preset);
+if(wants) return ["A. "+ctx[0],"B. "+ctx[1],"C. "+ctx[2],"D. 自由行動"];
+return ctx;
+}
+function contextualOpeningChoices(sc, preset){
+var text=(preset&&preset.text)||"";
+var deleted=deletedCharacterSet(sc.deletedCharacters);
+var settings=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets);
+var hero={}; settings.forEach(function(c){ if(c.role==="主角") hero[c.name]=true; });
+var present=settings.filter(function(c){return c.role!=="攻略對象";})
+.concat(settings.filter(function(c){return c.role==="攻略對象";}))
+.map(function(c){return c.name;})
+.filter(function(n){ return n&&!hero[n]&&!deleted[n]&&text.indexOf(n)>=0; });
+if(!present.length) present=(sc.targets||[]).filter(function(n){return !deleted[n];});
+var first=present[0]||"", second=present[1]||"";
+var scene=(preset&&preset.scene)||"";
+var attrs=/好感度/.test(String(sc.prompt||""));
+var tail=attrs?"（好感度、心情值）":"";
+return [
+first?("主動和"+first+"說話，把這一幕接下去"+tail)
+:("主動開口，把"+(scene||"這一幕")+"接下去"+tail),
+second?("先不打擾，留意"+second+"和現場的反應再決定"+(attrs?"（粉圈關注度、心情值）":""))
+:("先把"+(scene||"現場")+"的氣氛看清楚，再決定下一步"+(attrs?"（事業壓力、心情值）":"")),
+"找個理由先離開這一幕，去處理自己的事"+(attrs?"（金錢、心情值）":"")
+];
+}
 function startScript(key, opts){
 var found=findScript(key); if(!found) return;
 var sc=found.script;
 if(!opts||!opts.walletConfirmed){ beginWalletSetup(key); return; }
+if(opts.restart) resetScriptContacts(sc,key);
 nodeTurnSeq++; nodeBusy=false; nodeNotice=""; nodeDraft="";
 purgeDeletedContacts(sc.deletedCharacters);
 (sc.characters||[]).forEach(function(name){
@@ -9818,8 +9911,7 @@ if(typeof proactiveStoryAdvance==="function"&&!opts.reroll)
 var presetOpening=normalizeOpening(sc.opening);
 if(presetOpening&&presetOpening.text&&!opts.reroll){
 applyOpening({local:true,text:presetOpening.text,
-choices:(presetOpening.choices&&presetOpening.choices.length)?presetOpening.choices:
-["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周","先休息一下，等等看"]});
+choices:openingChoicesFor(sc,presetOpening)});
 return;
 }
 if(apiConfigured("story")){
@@ -10006,7 +10098,7 @@ $$("[data-ml]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
 var act=btn.getAttribute("data-ml");
 if(act==="list"){ mainlineView="list"; RENDERERS.mainline();}
-if(act==="restart") startScript(pp.scriptKey);
+if(act==="restart") restartScript(pp.scriptKey);
 });
 });
 var pinput=$("#prompt-input",foot), psend=$("#prompt-send",foot);
@@ -10121,7 +10213,7 @@ $$("[data-ml]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
 var act=btn.getAttribute("data-ml");
 if(act==="list"){ mainlineView="list"; RENDERERS.mainline();}
-if(act==="restart") startScript(p.scriptKey);
+if(act==="restart") restartScript(p.scriptKey);
 });
 });
 var ninput=$("#node-input",foot), nsend=$("#node-send",foot);
@@ -10161,7 +10253,7 @@ return '<div class="card script-card">'
 : (!it.builtin?'<span class="chip" style="margin-top:7px">角色設定：尚未填寫</span>':""))
 +'<span class="row" style="margin-top:11px;flex-wrap:wrap">'
 +(isCurrent
-? '<button type="button" class="btn" data-ml-continue>繼續玩</button><button type="button" class="btn ghost" data-ml-start="'+esc(it.key)+'">重新開始</button>'
+? '<button type="button" class="btn" data-ml-continue>繼續玩</button><button type="button" class="btn ghost" data-ml-restart="'+esc(it.key)+'">重新開始</button>'
 : '<button type="button" class="btn" data-ml-start="'+esc(it.key)+'">開始</button>')
 +(!it.builtin
 ? '<button type="button" class="btn soft" data-ml-edit="'+it.index+'">編輯</button>'
@@ -10192,6 +10284,9 @@ bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
 $("#ml-create",body).addEventListener("click", function(){ openCreator("paste", null);});
 $$("[data-ml-start]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ startScript(btn.getAttribute("data-ml-start"));});
+});
+$$("[data-ml-restart]",body).forEach(function(btn){
+btn.addEventListener("click", function(){ restartScript(btn.getAttribute("data-ml-restart"));});
 });
 var cont=$("[data-ml-continue]",body);
 if(cont) cont.addEventListener("click", function(){ mainlineView="play"; RENDERERS.mainline();});
@@ -15445,7 +15540,7 @@ function renderWalletSetup(body){
     var key=setup.key;
     function go(){
       walletSetup=null;
-      startScript(key,{walletConfirmed:true,walletSetup:confirmed});
+      startScript(key,{walletConfirmed:true,walletSetup:confirmed,restart:!!S.progress});
     }
     if(S.progress){
       askConfirm("重新開始主線？",
