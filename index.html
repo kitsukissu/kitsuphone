@@ -1046,7 +1046,13 @@ body.has-device-status #banner{top:max(calc(var(--sat) + 8px),66px)}
 }
 .tab-badge{position:absolute;top:-5px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;
   background:#ff4d6d;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
-.app-body{overflow-x:hidden;padding-bottom:calc(28px + var(--sab-eff))}
+.app-body{overflow-x:hidden;padding-bottom:calc(28px + var(--sab-eff) + 12px)}
+/* 鍵盤+工具列避讓：--kb-inset 由 visualViewport 即時量測，
+   panel 整體上縮、長文字欄位留 scroll-margin，游標行不被擋 */
+:root{--kb-inset:0px}
+.app-panel{padding-bottom:var(--kb-inset,0px)}
+.app-body{scroll-padding-bottom:96px;scroll-padding-top:14px}
+input,textarea,select{scroll-margin-bottom:96px;scroll-margin-top:14px}
 .chat-inputbar{margin-bottom:0}
 
 /* ===== 微信 ===== */
@@ -2025,16 +2031,89 @@ body[data-ui="rain"] .folder-mini .rain-ic{width:72%;height:72%}
         resetViewportShift();
     },true);
     document.addEventListener("focusout",function(){
-      setTimeout(resetViewportShift,60);
-      setTimeout(resetViewportShift,350);
+      setTimeout(function(){ updateKbInset(); if(!editableFocused()) resetViewportShift(); },60);
+      setTimeout(function(){ updateKbInset(); if(!editableFocused()) resetViewportShift(); },350);
+    },true);
+    /* 鍵盤避讓：量 visualViewport 被鍵盤吃掉的高度（含上方工具列
+       預留），寫進 --kb-inset 讓 panel 上縮；再把游標行捲進
+       可見區。所有長文字欄位（第一幕、玩法、世界書、聊天）適用。 */
+    var kbMirror=null;
+    function caretViewportY(el){
+      var rect=el.getBoundingClientRect();
+      if(el.tagName!=="TEXTAREA") return rect.top+rect.height/2;
+      try{
+        if(!kbMirror){
+          kbMirror=document.createElement("div");
+          kbMirror.setAttribute("aria-hidden","true");
+          kbMirror.style.cssText="position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;white-space:pre-wrap;word-wrap:break-word;overflow:hidden";
+          document.body.appendChild(kbMirror);
+        }
+        var cs=window.getComputedStyle(el);
+        ["fontFamily","fontSize","fontWeight","fontStyle","lineHeight",
+         "letterSpacing","textTransform","wordSpacing","textIndent",
+         "paddingTop","paddingRight","paddingBottom","paddingLeft",
+         "borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth",
+         "boxSizing"].forEach(function(k){ kbMirror.style[k]=cs[k]; });
+        kbMirror.style.width=rect.width+"px";
+        var upto=el.value.slice(0,el.selectionStart==null?el.value.length:el.selectionStart);
+        kbMirror.textContent=upto+"\u200b";
+        var lh=parseFloat(cs.lineHeight)||22;
+        return rect.top+(kbMirror.scrollHeight-lh-el.scrollTop)+lh/2;
+      }catch(e){ return rect.bottom; }
+    }
+    function ensureCaretVisible(){
+      var el=document.activeElement;
+      if(!editableFocused()||!el.getBoundingClientRect) return;
+      var vv=window.visualViewport;
+      var vTop=vv?vv.offsetTop:0;
+      var vBottom=vv?(vv.offsetTop+vv.height):window.innerHeight;
+      /* 工具列在鍵盤上方，額外預留 64px，游標行不貼著它 */
+      var safeBottom=vBottom-64, safeTop=vTop+64;
+      var y=caretViewportY(el), delta=0;
+      if(y>safeBottom-12) delta=y-(safeBottom-12);
+      else if(y<safeTop) delta=y-safeTop;
+      if(!delta) return;
+      var sc=el.parentElement;
+      while(sc&&sc!==document.body){
+        var oy=window.getComputedStyle(sc).overflowY;
+        if((oy==="auto"||oy==="scroll")&&sc.scrollHeight>sc.clientHeight){
+          sc.scrollTop+=delta; return;
+        }
+        sc=sc.parentElement;
+      }
+    }
+    function updateKbInset(){
+      var vv=window.visualViewport, inset=0;
+      if(vv&&editableFocused())
+        inset=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+      /* 小幅變化多半是工具列/建議列，鍵盤真的開著才留 */
+      if(inset<80) inset=0;
+      document.documentElement.style.setProperty("--kb-inset",inset+"px");
+      if(inset>0){
+        requestAnimationFrame(ensureCaretVisible);
+        setTimeout(ensureCaretVisible,120);
+        setTimeout(ensureCaretVisible,320);
+      }
+    }
+    document.addEventListener("focusin",function(){
+      setTimeout(updateKbInset,60);
+      setTimeout(updateKbInset,320);
+    },true);
+    document.addEventListener("input",function(){
+      if(editableFocused()) requestAnimationFrame(ensureCaretVisible);
+    },true);
+    document.addEventListener("keyup",function(){
+      if(editableFocused()) requestAnimationFrame(ensureCaretVisible);
     },true);
     if(window.visualViewport){
       window.visualViewport.addEventListener("resize",function(){
-        setTimeout(resetViewportShift,60);
+        updateKbInset();
+        if(!editableFocused()) setTimeout(resetViewportShift,60);
       });
       window.visualViewport.addEventListener("scroll",function(){
         if(!editableFocused()&&window.visualViewport.offsetTop>0)
           resetViewportShift();
+        else updateKbInset();
       });
     }
     window.addEventListener("resize",fitViewport);
@@ -2142,7 +2221,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-npc-profile";
+var APP_BUILD = "2026.12.18-deleted-kb-scroll";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -4255,8 +4334,33 @@ var kept=parsed.lines.filter(function(_,i){ return!drop[i];}).join("\n")
 if(kept.length<60) return "";
 return kept+"\n\n";
 }
-function mergeParsedCharacters(existing, parsedList){
-var merged=normalizeCharacterSettings(existing,[],[]);
+/* 刪除墓碑：刪掉的角色名字記在 script.deletedCharacters，
+   自動拆/保存/匯入都不復活；只有使用者明確重新拆並確認才恢復。
+   適用所有劇本。 */
+function normalizeDeletedCharacters(list){
+var out=[], seen={};
+(Array.isArray(list)?list:[]).forEach(function(x){
+var n=String(isRecord(x)?(x.name||""):x==null?"":x).trim().slice(0,40);
+if(n&&!seen[n]){ seen[n]=1; out.push(n); }
+});
+return out.slice(0,200);
+}
+function deletedCharacterSet(list){
+var set={};
+normalizeDeletedCharacters(list).forEach(function(n){ set[n]=1; });
+return set;
+}
+function filterDeletedCharacters(list, deleted){
+var set=deletedCharacterSet(deleted);
+if(!Object.keys(set).length) return list||[];
+return (list||[]).filter(function(c){
+var n=String(isRecord(c)?(c.name||""):c==null?"":c).trim();
+return !set[n];
+});
+}
+function mergeParsedCharacters(existing, parsedList, deleted){
+var merged=filterDeletedCharacters(normalizeCharacterSettings(existing,[],[]),deleted);
+parsedList=filterDeletedCharacters(parsedList,deleted);
 var byName={};
 merged.forEach(function(c){ byName[c.name]=c;});
 (parsedList||[]).forEach(function(pc){
@@ -4285,11 +4389,14 @@ return merged.slice(0,120);
 var lastCharInjectStats=null;
 function characterSettingsPrompt(sc, opts){
 opts=opts||{};
-var list=normalizeCharacterSettings(sc&&sc.characterSettings, sc&&sc.characters, sc&&sc.targets);
+var list=filterDeletedCharacters(
+normalizeCharacterSettings(sc&&sc.characterSettings, sc&&sc.characters, sc&&sc.targets),
+sc&&sc.deletedCharacters);
 var scan=String(opts.scanText||"");
 try{
 var profs=(typeof S!=="undefined"&&S.npcProfiles)||{};
 Object.keys(profs).forEach(function(n){
+if(deletedCharacterSet(sc&&sc.deletedCharacters)[n]) return;
 if(list.some(function(c){return c.name===n;})) return;
 var pr=profs[n];
 if(pr&&(scan.indexOf(n)>=0||pr.role==="攻略對象"||pr.role==="常駐NPC"))
@@ -4347,7 +4454,9 @@ lastCharInjectStats={full:full.length, brief:brief.length, chars:text.length};
 return text;
 }
 function characterInjectChip(sc, scriptKey, scanText){
-var list=normalizeCharacterSettings(sc&&sc.characterSettings, sc&&sc.characters, sc&&sc.targets);
+var list=filterDeletedCharacters(
+normalizeCharacterSettings(sc&&sc.characterSettings, sc&&sc.characters, sc&&sc.targets),
+sc&&sc.deletedCharacters);
 if(list.length<=6) return "";
 characterSettingsPrompt(sc,{scriptKey:scriptKey,scanText:scanText||""});
 var st=lastCharInjectStats;
@@ -4381,10 +4490,13 @@ function openingPromptLine(sc){
     +"。開場敘事必須從這個場景／主題開始，不要換地方、不要跳過。";
 }
 function parseScriptCharacters(data){
+var deletedCharacters=normalizeDeletedCharacters(
+data.deletedCharacters||data.deleted_characters||data["已刪除角色"]||data["已删除角色"]);
+var deletedSet=deletedCharacterSet(deletedCharacters);
 var characters=[], targets=[], rawSettings=[];
 function addChar(name,isTarget,entry){
 name=String(name==null?"":name).trim().slice(0,40);
-if(!name) return;
+if(!name||deletedSet[name]) return;
 if(characters.indexOf(name)<0) characters.push(name);
 if(isTarget&&targets.indexOf(name)<0) targets.push(name);
 if(isRecord(entry)) rawSettings.push(entry);
@@ -4411,8 +4523,9 @@ if(isRecord(data.nodes)) Object.keys(data.nodes).forEach(function(k){
 var n=data.nodes[k];
 if(isRecord(n)&&typeof n.speaker==="string"&&n.speaker.trim()) addChar(n.speaker,false);
 });
-return {characters:characters, targets:targets,
-characterSettings:normalizeCharacterSettings(rawSettings,characters,targets)};
+return {characters:characters, targets:targets, deletedCharacters:deletedCharacters,
+characterSettings:filterDeletedCharacters(
+normalizeCharacterSettings(rawSettings,characters,targets),deletedCharacters)};
 }
 function parseMoneyAmount(v){
   if(typeof v==="number"&&isFinite(v)) return Math.round(v);
@@ -4475,14 +4588,14 @@ function parseScript(raw){
 var pparsed=parseScriptCharacters(data);
 var bulkParsed=parseCharactersFromText(promptText);
 if(bulkParsed.characters.length)
-pparsed.characterSettings=mergeParsedCharacters(pparsed.characterSettings,bulkParsed.characters);
+pparsed.characterSettings=mergeParsedCharacters(pparsed.characterSettings,bulkParsed.characters,pparsed.deletedCharacters);
 pparsed.characters=pparsed.characterSettings.map(function(c){return c.name;});
 pparsed.targets=pparsed.characterSettings.filter(function(c){return c.role==="攻略對象";}).map(function(c){return c.name;});
 return {script:{title:title, description:typeof data.description==="string"?data.description:"",
 icon:typeof data.icon==="string"?data.icon:"sparkles", kind:"prompt", prompt:promptText,
 promptCore:stripParsedCharacterBlocks(promptText,bulkParsed)||undefined,
       orientation:typeof data.orientation==="string"?data.orientation:"",
-      idea:typeof data.idea==="string"?data.idea:"", variables:{}, characters:pparsed.characters, targets:pparsed.targets, characterSettings:pparsed.characterSettings,
+      idea:typeof data.idea==="string"?data.idea:"", variables:{}, characters:pparsed.characters, targets:pparsed.targets, characterSettings:pparsed.characterSettings, deletedCharacters:pparsed.deletedCharacters,
       weather:typeof data.weather==="string"?data.weather:typeof data["天氣"]==="string"?data["天氣"]:undefined,
       startMoney:declaredStartMoney(data), currency:declaredCurrency(data),
       opening:normalizeOpening(data.opening||data["開局"]||data["開局劇情"]),
@@ -4548,7 +4661,7 @@ promptCore:stripParsedCharacterBlocks(promptText,bulkParsed)||undefined,
   var parsedChars=parseScriptCharacters(data);
   return {script:{title:title, description:typeof data.description==="string"?data.description:"",
     icon:typeof data.icon==="string"?data.icon:"book", variables:variables, start:start, nodes:nodes,
-    characters:parsedChars.characters, targets:parsedChars.targets, characterSettings:parsedChars.characterSettings,
+    characters:parsedChars.characters, targets:parsedChars.targets, characterSettings:parsedChars.characterSettings, deletedCharacters:parsedChars.deletedCharacters,
     weather:typeof data.weather==="string"?data.weather:typeof data["天氣"]==="string"?data["天氣"]:undefined,
     startMoney:declaredStartMoney(data), currency:declaredCurrency(data),
     opening:normalizeOpening(data.opening||data["開局"]||data["開局劇情"]),
@@ -5673,7 +5786,10 @@ function npcSettingForContact(c){
   if(!c||isAssistantContact(c)) return null;
   var best=null;
   (S.imported||[]).forEach(function(sc,i){
-    var list=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets);
+    if(deletedCharacterSet(sc.deletedCharacters)[c.name]) return;
+    var list=filterDeletedCharacters(
+      normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets),
+      sc.deletedCharacters);
     list.forEach(function(st,idx){
       if(st.name!==c.name) return;
       var score=0;
@@ -5747,7 +5863,9 @@ function saveNpcProfile(body,c,rerender){
     var at=-1;
     list.forEach(function(x,i){ if(x.name===oldName) at=i; });
     if(at>=0) list[at]=setting; else list.push(setting);
-    sc.characterSettings=list;
+    sc.deletedCharacters=normalizeDeletedCharacters(sc.deletedCharacters)
+      .filter(function(n){return n!==name;});
+    sc.characterSettings=filterDeletedCharacters(list,sc.deletedCharacters);
     sc.characters=list.map(function(x){return x.name;});
     sc.targets=list.filter(function(x){return x.role==="攻略對象";}).map(function(x){return x.name;});
   }else{
@@ -7112,6 +7230,28 @@ return '<section class="app-panel" id="panel-'+id+'" aria-label="'+APPS[id].name
 }).join("");
 }
 function panelBody(id){ return $("#panel-"+id+" [data-body]");}
+/* 長列表重繪保捲動：記住 panel scrollTop（可錨定某張卡的
+   視窗相對位置），重繪後還原，展開/收合/刪除不彈回頂部。 */
+function rerenderKeepingScroll(appId,fn,anchorSelector){
+var body=panelBody(appId);
+var top=body?body.scrollTop:0, anchorTop=null;
+if(body&&anchorSelector){
+var a=body.querySelector(anchorSelector);
+if(a) anchorTop=a.getBoundingClientRect().top;
+}
+fn();
+function restore(){
+var b=panelBody(appId); if(!b) return;
+if(anchorSelector&&anchorTop!==null){
+var a2=b.querySelector(anchorSelector);
+if(a2){ b.scrollTop+=a2.getBoundingClientRect().top-anchorTop; return; }
+}
+b.scrollTop=top;
+}
+restore();
+requestAnimationFrame(restore);
+setTimeout(restore,60);
+}
 function scrollPanelTo(el,center){
 if(!el) return;
 var body=el.closest?el.closest(".app-body"):null;
@@ -7909,7 +8049,7 @@ var createDraft={ pasteTitle:"", pastePrompt:"", orientation:"",
 writeTitle:"", writeIdea:"", writeGenerated:"",
 jsonText:"", textTitle:"", textBody:"", formTitle:"", formDesc:"",
 characterSettings:[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}],
-charSearch:"", charOpen:{}, charChecked:{}, charParsedFor:"", charParseMsg:"",
+charSearch:"", charOpen:{}, charChecked:{}, charParsedFor:"", charParseMsg:"", deletedCharacters:[],
 openingScene:"", openingTheme:"", openingText:"", openingChoices:""};
 var formScenes=null;
 function defaultFormScenes(){
@@ -7990,7 +8130,12 @@ createMsg=null;
 if(editingIndex!==null){
 var sc=S.imported[editingIndex];
 if(!sc){ editingIndex=null;}
-else{ createDraft.characterSettings=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets);
+else{ createDraft.deletedCharacters=normalizeDeletedCharacters(sc.deletedCharacters);
+createDraft.characterSettings=filterDeletedCharacters(
+normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets),
+createDraft.deletedCharacters);
+createDraft.charSearch=""; createDraft.charOpen={}; createDraft.charChecked={};
+createDraft.charParsedFor=""; createDraft.charParseMsg="";
 var _op=normalizeOpening(sc.opening)||{};
 createDraft.openingScene=_op.scene||""; createDraft.openingTheme=_op.theme||"";
 createDraft.openingText=_op.text||""; createDraft.openingChoices=(_op.choices||[]).join("\n"); }
@@ -8017,7 +8162,7 @@ createDraft.jsonText=JSON.stringify(copy,null,2);
 }else if(mode){
 createMode=mode;
 createDraft.characterSettings=[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}];
-createDraft.charSearch=""; createDraft.charOpen={}; createDraft.charChecked={}; createDraft.charParsedFor=""; createDraft.charParseMsg="";
+createDraft.charSearch=""; createDraft.charOpen={}; createDraft.charChecked={}; createDraft.charParsedFor=""; createDraft.charParseMsg=""; createDraft.deletedCharacters=[];
 createDraft.openingScene=""; createDraft.openingTheme=""; createDraft.openingText=""; createDraft.openingChoices="";
 }
 mainlineView="create";
@@ -8073,13 +8218,20 @@ if((!script.targets||!script.targets.length)&&S.imported[idx].targets) script.ta
 if(!script.weather&&S.imported[idx].weather) script.weather=S.imported[idx].weather;
 if(script.startMoney===undefined&&S.imported[idx].startMoney!==undefined) script.startMoney=S.imported[idx].startMoney;
 if(!script.currency&&S.imported[idx].currency) script.currency=S.imported[idx].currency;
+script.deletedCharacters=normalizeDeletedCharacters(
+(script.deletedCharacters||[]).concat(S.imported[idx].deletedCharacters||[]));
 if((!script.characterSettings||!script.characterSettings.length)&&S.imported[idx].characterSettings)
 script.characterSettings=S.imported[idx].characterSettings;
 S.imported[idx]=script;
 }
 else{ S.imported.push(script); idx=S.imported.length-1;}
 editingIndex=null;
-script.characterSettings=normalizeCharacterSettings(script.characterSettings,script.characters,script.targets);
+script.deletedCharacters=normalizeDeletedCharacters(script.deletedCharacters);
+script.characterSettings=filterDeletedCharacters(
+normalizeCharacterSettings(script.characterSettings,script.characters,script.targets),
+script.deletedCharacters);
+script.deletedCharacters=script.deletedCharacters.filter(function(n){
+return !script.characterSettings.some(function(c){return c.name===n;});});
 script.characters=script.characterSettings.map(function(c){return c.name;});
 script.targets=script.characterSettings.filter(function(c){return c.role==="攻略對象";}).map(function(c){return c.name;});
 script.characterSettings.forEach(function(c){ if(c.role!=="主角") ensureContact(c.name, script.title); });
@@ -8357,7 +8509,8 @@ var found=findScript(key); if(!found) return;
 var sc=found.script;
 if(!opts||!opts.walletConfirmed){ beginWalletSetup(key); return; }
 nodeTurnSeq++; nodeBusy=false; nodeNotice=""; nodeDraft="";
-(sc.characters||[]).forEach(function(name){ ensureContact(name, sc.title);});
+(sc.characters||[]).forEach(function(name){
+if(!deletedCharacterSet(sc.deletedCharacters)[name]) ensureContact(name, sc.title);});
 var setup=opts.walletSetup||inferStartingWallet(sc);
 setup.hash=setup.hash||walletSetupHash(sc);
 createWallet(key,sc.title,setup,"起始金額");
@@ -8378,7 +8531,8 @@ S.progress={scriptKey:key, title:sc.title, node:sc.start, vars:vars, round:1,
 place:first.place||"", ended:!!first.ending,
 log:[{text:first.text||"", choice:""}]};
 save();
-if(first.speaker){ var fc=ensureContact(first.speaker, sc.title); if(fc) bumpAffection(fc,2); }
+if(first.speaker&&!deletedCharacterSet(sc.deletedCharacters)[first.speaker]){
+var fc=ensureContact(first.speaker, sc.title); if(fc) bumpAffection(fc,2); }
 bumpAffectionByTexts([{text:first.text||"", amount:1}]);
 if(typeof scanStoryClockText==="function")
   scanStoryClockText(first.text||"",key,key+":"+sc.start);
@@ -9834,11 +9988,25 @@ if(!parsed.characters.length){
 createDraft.charParseMsg="本地沒拆到角色段落。可以手動加，或用 AI 幫忙拆（會耗主線 API 額度）。";
 return 0;
 }
+var tomb=deletedCharacterSet(createDraft.deletedCharacters);
+var revivable=parsed.characters.filter(function(c){return tomb[c.name];})
+.map(function(c){return c.name;});
+if(force&&revivable.length){
+if(window.confirm("你之前刪掉過這些角色："+revivable.join("、")
++"。\n\n要把他們恢復回列表嗎？按取消就繼續保持刪除。")){
+createDraft.deletedCharacters=normalizeDeletedCharacters(createDraft.deletedCharacters)
+.filter(function(n){return revivable.indexOf(n)<0;});
+}
+}
 var before=normalizeCharacterSettings(createDraft.characterSettings,[],[]).length;
-createDraft.characterSettings=mergeParsedCharacters(createDraft.characterSettings,parsed.characters);
+createDraft.characterSettings=mergeParsedCharacters(
+createDraft.characterSettings,parsed.characters,createDraft.deletedCharacters);
 var added=createDraft.characterSettings.length-before;
+var keptDeleted=revivable.filter(function(n){
+return deletedCharacterSet(createDraft.deletedCharacters)[n];});
 createDraft.charParseMsg="已從文字拆出 "+parsed.characters.length+" 位角色"
 +(added>0?"（新增 "+added+" 位）":"（都已經在列表裡）")
++(keptDeleted.length?"。之前刪掉的 "+keptDeleted.join("、")+" 保持刪除，沒有加回來。":"")
 +"。預設標成背景NPC，NPC 槽位標常駐NPC；把攻略對象改標出來就好。";
 return parsed.characters.length;
 }
@@ -9858,7 +10026,11 @@ var head='<div class="creator-step" id="character-settings"><i>3</i>創建角色
 +'<button type="button" class="btn soft" id="cs-bulk-parse">從上面文字拆角色（不耗 API）</button>'
 +'<button type="button" class="btn ghost" id="cs-ai-parse" '+(createBusy?"disabled":"")+'>AI 幫忙拆（耗額度）</button></div>'
 +(createDraft.charParseMsg?'<div class="ok-box" style="margin:0 0 11px">'+esc(createDraft.charParseMsg)+'</div>':"")
-+'<p class="muted" style="margin:0 0 10px">共 '+named.length+' 位'+(countLine?"（"+esc(countLine)+"）":"")
++((createDraft.deletedCharacters||[]).length
+?'<p class="muted" style="margin:0 0 10px">已刪掉並記住：'
++esc(normalizeDeletedCharacters(createDraft.deletedCharacters).join("、"))
++'。保存或自動拆角色都不會把他們加回來；想恢復就按「從上面文字拆角色」並確認。</p>':"")
++'<p class="muted" style="margin:0 0 10px">共 '+named.length+' 位' +(countLine?"（"+esc(countLine)+"）":"")
 +(chip?"。"+esc(chip):"")+'</p>';
 if(many){
 head+='<input type="text" id="cs-search" placeholder="搜尋角色名字／定位" value="'+esc(q)+'" aria-label="搜尋角色">'
@@ -10055,21 +10227,29 @@ if(csAdd) csAdd.addEventListener("click", function(){
 collectDraft(body);
 createDraft.characterSettings.push({name:"",role:"常駐NPC",description:""});
 createDraft.charOpen[createDraft.characterSettings.length-1]=true;
-RENDERERS.mainline();
-setTimeout(function(){ var el=document.querySelector("#character-settings"); if(el) scrollPanelTo(el);},60);
+var newIdx=createDraft.characterSettings.length-1;
+rerenderKeepingScroll("mainline",function(){ RENDERERS.mainline(); });
+setTimeout(function(){
+var el=document.querySelector('.char-setting-editor[data-char-index="'+newIdx+'"]');
+if(el) scrollPanelTo(el);},80);
 });
 $$("[data-char-del]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
 collectDraft(body);
-createDraft.characterSettings.splice(Number(btn.getAttribute("data-char-del")),1);
+var removedChar=createDraft.characterSettings.splice(Number(btn.getAttribute("data-char-del")),1)[0];
+if(removedChar&&(removedChar.name||"").trim())
+createDraft.deletedCharacters=normalizeDeletedCharacters(
+(createDraft.deletedCharacters||[]).concat([removedChar.name.trim()]));
 if(!createDraft.characterSettings.length)
 createDraft.characterSettings=[{name:"",role:"主角",description:""}];
-RENDERERS.mainline();
+rerenderKeepingScroll("mainline",function(){ RENDERERS.mainline(); });
 });
 });
-function rerenderChars(){ RENDERERS.mainline();
-setTimeout(function(){ var el=document.querySelector("#character-settings");
-if(el) scrollPanelTo(el);},60); }
+function rerenderChars(anchorIdx){
+rerenderKeepingScroll("mainline",function(){ RENDERERS.mainline(); },
+(anchorIdx===undefined||anchorIdx===null)?null
+:'.char-setting-editor[data-char-index="'+anchorIdx+'"]');
+}
 var csBulk=$("#cs-bulk-parse",body);
 if(csBulk) csBulk.addEventListener("click", function(){
 collectDraft(body); bulkParseIntoDraft(true); rerenderChars(); });
@@ -10094,12 +10274,20 @@ try{ arr=JSON.parse(txt.slice(a,b+1)); }catch(e){}
 if(!Array.isArray(arr)||!arr.length){
 createDraft.charParseMsg="AI 沒拆出可用的角色清單，列表沒動。";
 }else{
+var aiNames=arr.filter(function(x){return x&&x.name;}).map(function(x){return String(x.name).trim();});
+var aiRevivable=aiNames.filter(function(n){
+return deletedCharacterSet(createDraft.deletedCharacters)[n];});
+if(aiRevivable.length&&window.confirm("你之前刪掉過這些角色："+aiRevivable.join("、")
++"。\n\n要把他們恢復回列表嗎？按取消就繼續保持刪除。")){
+createDraft.deletedCharacters=normalizeDeletedCharacters(createDraft.deletedCharacters)
+.filter(function(n){return aiRevivable.indexOf(n)<0;});
+}
 createDraft.characterSettings=mergeParsedCharacters(createDraft.characterSettings,
 arr.filter(function(x){return x&&x.name;}).map(function(x){
 return {name:String(x.name).slice(0,40),
 role:/攻略/.test(x.role||"")?"攻略對象":/常駐/.test(x.role||"")?"常駐NPC":"背景NPC",
 personality:String(x.personality||"").slice(0,500),
-description:String(x.description||"").slice(0,2000)};}));
+description:String(x.description||"").slice(0,2000)};}),createDraft.deletedCharacters);
 createDraft.charParseMsg="AI 拆出 "+arr.length+" 位，已併進列表（這次有耗主線 API 額度）。";
 }
 if(currentApp==="mainline") rerenderChars();
@@ -10117,13 +10305,18 @@ btn.addEventListener("click", function(){
 collectDraft(body);
 var i=btn.getAttribute("data-char-toggle");
 createDraft.charOpen[i]=!createDraft.charOpen[i];
-rerenderChars(); }); });
+rerenderChars(Number(i)); }); });
 $$("[data-char-check]",body).forEach(function(box){
 box.addEventListener("change", function(){
 createDraft.charChecked[box.getAttribute("data-char-check")]=box.checked; }); });
 var csDelChecked=$("#cs-del-checked",body);
 if(csDelChecked) csDelChecked.addEventListener("click", function(){
 collectDraft(body);
+createDraft.deletedCharacters=normalizeDeletedCharacters(
+(createDraft.deletedCharacters||[]).concat(
+createDraft.characterSettings.filter(function(c,i){
+return createDraft.charChecked[i]&&(c.name||"").trim();})
+.map(function(c){return c.name.trim();})));
 createDraft.characterSettings=createDraft.characterSettings.filter(function(c,i){
 return !createDraft.charChecked[i]; });
 createDraft.charChecked={}; createDraft.charOpen={};
@@ -10133,6 +10326,11 @@ rerenderChars(); });
 var csKeepCore=$("#cs-keep-core",body);
 if(csKeepCore) csKeepCore.addEventListener("click", function(){
 collectDraft(body);
+createDraft.deletedCharacters=normalizeDeletedCharacters(
+(createDraft.deletedCharacters||[]).concat(
+createDraft.characterSettings.filter(function(c){
+return c.role!=="主角"&&c.role!=="攻略對象"&&(c.name||"").trim();})
+.map(function(c){return c.name.trim();})));
 createDraft.characterSettings=createDraft.characterSettings.filter(function(c){
 return c.role==="主角"||c.role==="攻略對象"||!(c.name||"").trim(); });
 createDraft.charChecked={}; createDraft.charOpen={};
@@ -10357,16 +10555,26 @@ if(script.kind==="prompt"&&script.prompt){
 var bp=parseCharactersFromText(script.prompt);
 var core=stripParsedCharacterBlocks(script.prompt,bp);
 if(core) script.promptCore=core;
+script.deletedCharacters=normalizeDeletedCharacters(
+(createDraft.deletedCharacters||[]).concat(script.deletedCharacters||[]));
 if(bp.characters.length)
-script.characterSettings=mergeParsedCharacters(script.characterSettings||[],bp.characters);
+script.characterSettings=mergeParsedCharacters(
+script.characterSettings||[],bp.characters,script.deletedCharacters);
 }
 script.opening=normalizeOpening({scene:createDraft.openingScene,
 theme:createDraft.openingTheme,text:createDraft.openingText,
 choices:createDraft.openingChoices});
-var draftSettings=normalizeCharacterSettings(createDraft.characterSettings,[],[]);
-script.characterSettings=normalizeCharacterSettings(
+script.deletedCharacters=normalizeDeletedCharacters(
+(createDraft.deletedCharacters||[]).concat(script.deletedCharacters||[]));
+var draftSettings=filterDeletedCharacters(
+normalizeCharacterSettings(createDraft.characterSettings,[],[]),
+script.deletedCharacters);
+/* 使用者手動留在列表裡的名字視為明確恢復，移出墓碑 */
+script.deletedCharacters=script.deletedCharacters.filter(function(n){
+return !draftSettings.some(function(c){return c.name===n;});});
+script.characterSettings=filterDeletedCharacters(normalizeCharacterSettings(
 draftSettings.concat(script.characterSettings||[]),
-script.characters, script.targets);
+script.characters, script.targets),script.deletedCharacters);
 saveImportedScript(script, startNow);
 }
 
@@ -19089,12 +19297,12 @@ function exportScriptData(sc){
   if(sc.kind==="prompt"){
     return { title:sc.title, description:sc.description||"", icon:sc.icon||"sparkles",
       kind:"prompt", prompt:sc.prompt||"", orientation:sc.orientation||"",
-      idea:sc.idea||"", characters:sc.characters||[], targets:sc.targets||[], characterSettings:sc.characterSettings||[],
+      idea:sc.idea||"", characters:sc.characters||[], targets:sc.targets||[], characterSettings:sc.characterSettings||[], deletedCharacters:sc.deletedCharacters||[],
       weather:sc.weather, startMoney:sc.startMoney, currency:sc.currency, hotsearch:sc.hotsearch };
   }
   return { title:sc.title, description:sc.description||"", icon:sc.icon||"book",
     variables:sc.variables||{}, start:sc.start, nodes:sc.nodes,
-    characters:sc.characters||[], targets:sc.targets||[], characterSettings:sc.characterSettings||[],
+    characters:sc.characters||[], targets:sc.targets||[], characterSettings:sc.characterSettings||[], deletedCharacters:sc.deletedCharacters||[],
     weather:sc.weather, startMoney:sc.startMoney, currency:sc.currency, hotsearch:sc.hotsearch };
 }
 function exportImportedScript(i, format){
@@ -19146,7 +19354,12 @@ if(impCore) script.promptCore=impCore;
   if(errors){
     toolboxMsg={ok:false, text:"導入失敗：\n· "+errors.join("\n· ")};
   }else{
-     script.characterSettings=normalizeCharacterSettings(script.characterSettings,script.characters,script.targets);
+     script.deletedCharacters=normalizeDeletedCharacters(script.deletedCharacters);
+script.characterSettings=filterDeletedCharacters(
+normalizeCharacterSettings(script.characterSettings,script.characters,script.targets),
+script.deletedCharacters);
+script.characters=script.characterSettings.map(function(c){return c.name;});
+script.targets=script.characterSettings.filter(function(c){return c.role==="攻略對象";}).map(function(c){return c.name;});
 S.imported.push(script);
 script.characterSettings.forEach(function(c){ if(c.role!=="主角") ensureContact(c.name, script.title); });
     save();
