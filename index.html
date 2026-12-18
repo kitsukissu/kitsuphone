@@ -2230,7 +2230,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-sheet-kb-rules";
+var APP_BUILD = "2026.12.18-purge-contacts-channel";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -2624,6 +2624,7 @@ function normalizeExtraState(){
     var out={from:m.from,text:cleanStr(m.text,8000),
       ts:typeof m.ts==="number"?m.ts:Date.now()};
     if(["transfer","image","sticker"].indexOf(m.kind)>=0) out.kind=m.kind;
+    if(m.channel==="wx"||m.channel==="msg") out.channel=m.channel;
     if(out.kind==="transfer"){
       out.amount=(typeof m.amount==="number"&&isFinite(m.amount))
         ?Math.max(0,Math.min(100000000,Math.round(m.amount))):0;
@@ -2646,7 +2647,7 @@ function normalizeExtraState(){
     return { id:c.id, name:cleanStr(c.name,40).trim(),
       color:CONTACT_COLORS.indexOf(c.color)>=0?c.color:CONTACT_COLORS[0],
       replies:Array.isArray(c.replies)?c.replies.filter(function(r){ return typeof r==="string"; }).slice(0,8):[],
-      fromScript:cleanStr(c.fromScript,80) };
+      fromScript:cleanStr(c.fromScript,80), contactExchanged:!!c.contactExchanged };
   });
   if(!S.wechat || typeof S.wechat!=="object") S.wechat=defaultState().wechat;
   var pr=(S.wechat.profile&&typeof S.wechat.profile==="object")?S.wechat.profile:{};
@@ -5180,12 +5181,30 @@ function askConfirm(title,msg,okLabel,onOk){
     if(confirmDone) return; confirmDone=true; close(); if(onOk) onOk();
   });
 }
+/* 通訊與微信是兩個渠道：一則訊息只進一邊，不雙發。
+   msg.channel="wx"|"msg"；舊訊息沒有 channel，兩邊都看得到
+   （不自動刪，避免誤刪），新訊息一律標渠道。 */
+function channelMsgs(contactId, channel){
+return (S.messages[contactId]||[]).filter(function(m){
+return !m.channel||m.channel===channel;});
+}
+function contactChannel(contactId){
+var msgs=S.messages[contactId]||[];
+for(var i=msgs.length-1;i>=0;i--)
+if(msgs[i].channel==="wx"||msgs[i].channel==="msg") return msgs[i].channel;
+var c=contactById(contactId);
+return (c&&(isAssistantContact(c)||c.cardId))?"msg":"wx";
+}
 function pushMessage(contactId, from, text, ts, extra){
 if(!S.messages[contactId]) S.messages[contactId]=[];
 var msg={from:from, text:text,
   ts:(typeof ts==="number"&&isFinite(ts)&&ts>0)?ts:Date.now()};
 if(extra&&typeof extra==="object")
 Object.keys(extra).forEach(function(k){ msg[k]=extra[k]; });
+if(msg.channel!=="wx"&&msg.channel!=="msg")
+msg.channel=(typeof currentApp!=="undefined"&&currentApp==="wechat")?"wx"
+:(typeof currentApp!=="undefined"&&currentApp==="messages")?"msg"
+:contactChannel(contactId);
 S.messages[contactId].push(msg);
 if(from==="me"&&typeof proactiveNoteActivity==="function") proactiveNoteActivity();
 var readingMsg = (currentApp==="messages" && typeof openContactId!=="undefined" && openContactId===contactId);
@@ -5194,8 +5213,8 @@ var reading = readingMsg || readingWx;
 if(from==="them"){
   if(!S.unread) S.unread={};
   if(!S.unreadWx) S.unreadWx={};
-  if(!readingMsg) S.unread[contactId]=(S.unread[contactId]||0)+1;
-  if(!readingWx) S.unreadWx[contactId]=(S.unreadWx[contactId]||0)+1;
+  if(msg.channel==="msg"&&!readingMsg) S.unread[contactId]=(S.unread[contactId]||0)+1;
+  if(msg.channel==="wx"&&!readingWx) S.unreadWx[contactId]=(S.unreadWx[contactId]||0)+1;
 }
 /* every incoming message lands here: chat replies, proactive
    messages, script messages, a character card's first message.
@@ -5660,6 +5679,9 @@ function contactRelationInfo(c){
   return {stage:stage,label:label,aff:aff,known:known,exchanged:exchanged||known,canProactive:known,relationText:rel};
 }
 function contactKnown(c){ return contactRelationInfo(c).known; }
+/* 還不認識的人不進通訊錄：未交換聯絡方式的角色隱藏在
+   通訊/微信列表外（資料與好感保留），劇情認識/交換後才出現。 */
+function visibleContacts(){ return allContacts().filter(contactKnown); }
 function contactLockChipHTML(c){ return contactRelationInfo(c).known?"":'<span class="aff-chip locked">未交換聯絡方式</span>'; }
 function markContactExchanged(c){
   if(!c||isAssistantContact(c)) return;
@@ -5856,6 +5878,8 @@ function npcProfileHTML(c){
     +'<div class="npc-rel-strip"><span>'+esc(affText)+'</span>'
     +'<span>關係階段：'+esc(info.label)+'</span>'
     +(info.known?"":'<span>未交換聯絡方式</span>')+'</div>'
+    +(info.known?"":'<p class="muted" style="margin:8px 0 0">還不認識，所以他不在通訊錄裡。劇情裡已經交換聯絡方式的話，點這裡確認，他就會出現（好感保留）。</p>'
+      +'<p><button type="button" class="small-btn" data-npc-unlock="'+esc(c.id)+'">劇情裡已交換聯絡方式</button></p>')
     +'<div class="npc-grid">'
     +field("名字",'<input type="text" data-npc="name" maxlength="40" value="'+esc(st.name)+'" aria-label="NPC 名字">')
     +field("在故事裡的位置",'<select data-npc="role" aria-label="NPC 身分" style="width:100%;border:1.5px solid #e2d2f2;border-radius:14px;padding:12px 14px;font-size:15px;color:#3d2c46">'
@@ -5968,6 +5992,10 @@ function bindContactDetail(body,c,opts){
   bindAvatarInputs(body,opts.rerender);
   var npcSave=$("[data-npc-save]",body);
   if(npcSave) npcSave.addEventListener("click",function(){ saveNpcProfile(body,c,opts.rerender); });
+  var npcUnlock=$("[data-npc-unlock]",body);
+  if(npcUnlock) npcUnlock.addEventListener("click",function(){
+    markContactExchanged(c); toast("已解鎖和"+c.name+"的聯絡方式，他進通訊錄了");
+    if(opts.rerender) opts.rerender(); });
   var mark=$("[data-detail-mark]",body);
   if(mark) mark.addEventListener("click", function(){
     var on=!isRomanceTarget(c);
@@ -6031,7 +6059,63 @@ function migrateAssistantRename(){
   if(S.wechat) renameAuthor(S.wechat.moments);
   if(S.weibo) renameAuthor(S.weibo.posts);
 }
+/* 刪掉的角色，聯絡人也要跟著消失：墓碑（deletedCharacters）
+   以前只擋重新建立，舊存檔已存在的聯絡人還留在通訊錄/微信。
+   載入、開局、編輯存檔、刪角色當下都清一遍。保護：同名角色
+   若在其他劇本/角色卡還活著，不誤刪。 */
+function purgeDeletedContacts(extraNames, excludeIdx){
+try{
+var alive={}, deleted={};
+var extraSet=deletedCharacterSet(extraNames);
+function markAlive(sc, excluded){
+if(!sc) return;
+var del=deletedCharacterSet(sc.deletedCharacters);
+function ok(n){ return n&&!del[n]&&!(excluded&&extraSet[n]); }
+normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets)
+.forEach(function(c){ if(ok(c.name)) alive[c.name]=1; });
+(sc.characters||[]).concat(sc.targets||[]).forEach(function(n){
+n=String(n||"").trim(); if(ok(n)) alive[n]=1; });
+}
+if(typeof BUILTIN_SCRIPTS!=="undefined") BUILTIN_SCRIPTS.forEach(markAlive);
+(S.imported||[]).forEach(function(sc,idx){
+markAlive(sc, idx===excludeIdx);
+normalizeDeletedCharacters(sc&&sc.deletedCharacters)
+.forEach(function(n){ deleted[n]=1; });
+});
+(S.characterCards||[]).forEach(function(c){ if(c&&c.name) alive[c.name]=1; });
+normalizeDeletedCharacters(extraNames).forEach(function(n){ deleted[n]=1; });
+var victims=(S.extraContacts||[]).filter(function(c){
+return c&&deleted[c.name]&&!alive[c.name]&&!isAssistantContact(c);});
+if(S.npcProfiles) Object.keys(S.npcProfiles).forEach(function(n){
+if(deleted[n]&&!alive[n]) delete S.npcProfiles[n];});
+if(!victims.length) return 0;
+var ids={};
+victims.forEach(function(c){ ids[c.id]=1; });
+S.extraContacts=S.extraContacts.filter(function(c){ return !ids[c.id]; });
+victims.forEach(function(c){
+if(S.messages) delete S.messages[c.id];
+if(S.unread) delete S.unread[c.id];
+if(S.unreadWx) delete S.unreadWx[c.id];
+if(S.affection) delete S.affection[c.id];
+if(S.phoneCache) delete S.phoneCache[c.id];
+if(S.romanceMarks) delete S.romanceMarks[c.id];
+if(S.customAvatars) delete S.customAvatars[c.id];
+});
+if(S.wechat&&Array.isArray(S.wechat.groups)){
+S.wechat.groups.forEach(function(g){
+if(Array.isArray(g.memberIds))
+g.memberIds=g.memberIds.filter(function(id){ return !ids[id]; });
+});
+S.wechat.groups=S.wechat.groups.filter(function(g){
+return (g.memberIds||[]).length>0;});
+}
+if(typeof save==="function") save();
+if(typeof refreshBadges==="function") refreshBadges();
+return victims.length;
+}catch(e){ return 0; }
+}
 migrateAssistantRename();
+purgeDeletedContacts();
 seedAllAffection();
 
 /* ---------- 朋友圈 / 微博 shared bits (script actions land here) ---------- */
@@ -8269,6 +8353,7 @@ script.deletedCharacters=script.deletedCharacters.filter(function(n){
 return !script.characterSettings.some(function(c){return c.name===n;});});
 script.characters=script.characterSettings.map(function(c){return c.name;});
 script.targets=script.characterSettings.filter(function(c){return c.role==="攻略對象";}).map(function(c){return c.name;});
+purgeDeletedContacts(script.deletedCharacters);
 script.characterSettings.forEach(function(c){ if(c.role!=="主角") ensureContact(c.name, script.title); });
 save();
 rememberEvent("imported:"+idx, script.title, "把自己的故事《"+script.title+"》收進了寶盒", "", script.variables||{});
@@ -8544,6 +8629,7 @@ var found=findScript(key); if(!found) return;
 var sc=found.script;
 if(!opts||!opts.walletConfirmed){ beginWalletSetup(key); return; }
 nodeTurnSeq++; nodeBusy=false; nodeNotice=""; nodeDraft="";
+purgeDeletedContacts(sc.deletedCharacters);
 (sc.characters||[]).forEach(function(name){
 if(!deletedCharacterSet(sc.deletedCharacters)[name]) ensureContact(name, sc.title);});
 var setup=opts.walletSetup||inferStartingWallet(sc);
@@ -10201,6 +10287,10 @@ return '<option value="'+r+'"'+(cur===r?" selected":"")+'>'+r+'</option>';
 +'<textarea class="cs-desc" rows="3" placeholder="其他設定：身分、說話方式、禁忌、背景……" aria-label="其他角色設定">'+esc(c.description||"")+'</textarea></div>';
 }
 function charCardHTML(c,i,many,open,listLen){
+var _ct=(c.name||"").trim()?contactByName(c.name.trim()):null;
+var unlockRow=(_ct&&!contactKnown(_ct))
+?'<div class="row" style="margin-bottom:9px;flex-wrap:wrap"><span class="muted">還沒交換聯絡方式，不在通訊錄裡</span>'
++'<button type="button" class="small-btn" data-char-unlock="'+esc(_ct.id)+'">劇情裡已交換聯絡方式</button></div>':"";
 var summary=esc(c.name||"（還沒填名字）")+"（"+esc(c.role||"常駐NPC")+"）"
 +(c.personality?' <span class="muted">'+esc(c.personality.slice(0,36))+'</span>':"");
 var top='<div class="row" style="justify-content:space-between;margin-bottom:9px;flex-wrap:wrap">'
@@ -10209,7 +10299,8 @@ var top='<div class="row" style="justify-content:space-between;margin-bottom:9px
 +'<span class="row">'
 +(many?'<button type="button" class="small-btn" data-char-toggle="'+i+'">'+(open?"摺疊":"展開編輯")+'</button>':"")
 +(listLen>1?'<button type="button" class="small-btn danger" data-char-del="'+i+'">刪掉</button>':"")
-+'</span></div>';
++'</span></div>'
++unlockRow;
 return '<div class="scene-editor char-setting-editor" data-char-index="'+i+'">'+top
 +(open?charFieldsHTML(c):"")+'</div>';
 }
@@ -10413,6 +10504,11 @@ var t=card.querySelector("[data-char-toggle]");
 if(t) t.addEventListener("click",function(){ toggleCharCard(card); });
 var d=card.querySelector("[data-char-del]");
 if(d) d.addEventListener("click",function(){ deleteCharCard(card); });
+var u=card.querySelector("[data-char-unlock]");
+if(u) u.addEventListener("click",function(){
+var c=contactById(u.getAttribute("data-char-unlock"));
+if(c){ markContactExchanged(c); toast("已解鎖和"+c.name+"的聯絡方式，他進通訊錄了"); u.parentNode.remove(); }
+});
 var box=card.querySelector("[data-char-check]");
 if(box) box.addEventListener("change",function(){
 createDraft.charChecked[box.getAttribute("data-char-check")]=box.checked; });
@@ -10446,9 +10542,11 @@ function deleteCharCard(card){
 collectDraft(body);
 var i=Number(card.getAttribute("data-char-index"));
 var removedChar=createDraft.characterSettings.splice(i,1)[0];
-if(removedChar&&(removedChar.name||"").trim())
+if(removedChar&&(removedChar.name||"").trim()){
 createDraft.deletedCharacters=normalizeDeletedCharacters(
 (createDraft.deletedCharacters||[]).concat([removedChar.name.trim()]));
+if(editingIndex!==null) purgeDeletedContacts([removedChar.name.trim()],editingIndex);
+}
 /* charOpen/charChecked 索引跟著往前移 */
 [createDraft.charOpen,createDraft.charChecked].forEach(function(map){
 var next={};
@@ -10546,6 +10644,7 @@ return createDraft.charChecked[i]&&(c.name||"").trim();})
 createDraft.characterSettings=createDraft.characterSettings.filter(function(c,i){
 return !createDraft.charChecked[i]; });
 createDraft.charChecked={}; createDraft.charOpen={};
+if(editingIndex!==null) purgeDeletedContacts(createDraft.deletedCharacters,editingIndex);
 if(!createDraft.characterSettings.length)
 createDraft.characterSettings=[{name:"",role:"主角",description:""}];
 rerenderChars(); });
@@ -10560,6 +10659,7 @@ return c.role!=="主角"&&c.role!=="攻略對象"&&(c.name||"").trim();})
 createDraft.characterSettings=createDraft.characterSettings.filter(function(c){
 return c.role==="主角"||c.role==="攻略對象"||!(c.name||"").trim(); });
 createDraft.charChecked={}; createDraft.charOpen={};
+if(editingIndex!==null) purgeDeletedContacts(createDraft.deletedCharacters,editingIndex);
 rerenderChars(); });
 var csCollapse=$("#cs-collapse-all",body);
 if(csCollapse) csCollapse.addEventListener("click", function(){
@@ -11679,6 +11779,10 @@ function replyToContact(c, userText, after, opts){
      its own history and delivery: {history, deliver, typingKey,
      contextLine}. No opts = 通訊/微信 behaviour, unchanged. */
   opts=opts||{};
+  var replyChannel=(opts.channel==="wx"||opts.channel==="msg")?opts.channel
+    :(typeof currentApp!=="undefined"&&currentApp==="wechat")?"wx"
+    :(typeof currentApp!=="undefined"&&currentApp==="messages")?"msg"
+    :contactChannel(c.id);
   var histSrc=Array.isArray(opts.history)?opts.history:(S.messages[c.id]||[]);
   var typingKey=opts.typingKey||c.id;
   var card=null;
@@ -11692,7 +11796,7 @@ function replyToContact(c, userText, after, opts){
     hideChatTyping(typingKey);
     try{
       if(opts.deliver) opts.deliver(text);
-      else pushMessage(c.id,"them",text);
+      else pushMessage(c.id,"them",text,null,{channel:replyChannel});
     }catch(e){}
     if(after){ try{ after(); }catch(e){} }
   }
@@ -11821,7 +11925,7 @@ RENDERERS.messages=function(){
   }
   if(openContactId){
     var c=contactById(openContactId);
-    var msgs=S.messages[openContactId]||[];
+    var msgs=channelMsgs(openContactId,"msg");
     body.innerHTML='<div class="row msg-head" style="margin-bottom:8px;flex-wrap:wrap"><button type="button" class="small-btn" data-msg-back>‹ 所有對話</button>'
       +'<b style="font-size:16px">'+esc(c.name)+'</b>'+(contactKnown(c)?'<span class="online-tag">在線</span>':'')+affectionChipHTML(c)+romanceChipHTML(c)+contactLockChipHTML(c)
       +'<button type="button" class="small-btn" data-chat-bg style="margin-left:auto">背景</button>'
@@ -11862,12 +11966,12 @@ RENDERERS.messages=function(){
   }
   foot.innerHTML="";
   body.innerHTML='<p class="muted" style="margin-top:0">劇本裡發生的事會傳訊息到這裡；劇情中認識的新角色會自動加入通訊錄。點名字聊天，進到聊天裡點「詳情」可以把他標記為攻略對象、換他的頭像。</p>'
-    +allContacts().slice().sort(function(a,b){
-      var ma=S.messages[a.id]||[], mb=S.messages[b.id]||[];
+    +visibleContacts().slice().sort(function(a,b){
+      var ma=channelMsgs(a.id,"msg"), mb=channelMsgs(b.id,"msg");
       var ta=ma.length?ma[ma.length-1].ts:0, tb=mb.length?mb[mb.length-1].ts:0;
       return tb-ta;
     }).map(function(c){
-      var msgs=S.messages[c.id]||[];
+      var msgs=channelMsgs(c.id,"msg");
       var last=msgs[msgs.length-1];
       var unread=S.unread[c.id]||0;
       var draft=(msgDrafts[c.id]||"").trim();
@@ -12495,7 +12599,7 @@ RENDERERS.wechat=function(){
   if(wechatView==="chat"&&wechatChatId){
     var c=contactById(wechatChatId);
     if(!c){ wechatView="chats"; RENDERERS.wechat(); return; }
-    var msgs=S.messages[c.id]||[];
+    var msgs=channelMsgs(c.id,"wx");
     body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-back>‹ 微信</button>'
       +'<b>'+esc(c.name)+'</b>'+affectionChipHTML(c)+contactLockChipHTML(c)
       +'<span class="row" style="gap:2px"><button type="button" class="wx-head-act" data-chat-bg>背景</button>'
@@ -12547,7 +12651,7 @@ RENDERERS.wechat=function(){
     var invite=wechatView==="groupInvite";
     var ig=invite?groupById(wechatGroupId):null;
     if(invite&&!ig){ wechatView="chats"; RENDERERS.wechat(); return; }
-    var pickList=allContacts().filter(function(c){
+    var pickList=visibleContacts().filter(function(c){
       return !invite||ig.memberIds.indexOf(c.id)<0;
     });
     var selCount=Object.keys(groupPickSel).filter(function(id){
@@ -13055,7 +13159,7 @@ RENDERERS.wechat=function(){
   }
 
   if(wechatView==="contacts"){
-    body.innerHTML='<div class="wx-head"><b>通訊錄</b><span class="muted">'+allContacts().length+' 位好友</span></div>'
+    body.innerHTML='<div class="wx-head"><b>通訊錄</b><span class="muted">'+visibleContacts().length+' 位好友</span></div>'
       +'<div class="wx-list" style="margin-top:12px">'
       +'<button type="button" class="wx-cell" data-wx-group-create>'
       +'<span class="wx-cell-ic" style="background:linear-gradient(145deg,#7fd8a4,#07c160)">'+icon("user",18)+'</span>發起群聊'
@@ -13063,7 +13167,7 @@ RENDERERS.wechat=function(){
       +wxGroups().map(groupRowHTML).join("")
       +'</div>'
       +'<p class="muted" style="margin:12px 0 4px">微信好友與通訊錄連動：劇情中認識的新角色會自動加好友。點名字聊天，進到聊天裡點「詳情」可以標記攻略對象、換頭像。群聊成員固定，不會有人被默默拉進來。</p>'
-      +'<div class="wx-list">'+allContacts().map(function(c){
+      +'<div class="wx-list">'+visibleContacts().map(function(c){
           return '<div class="wx-row">'
             +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
             +'<button type="button" class="cr-main row-main-btn" data-wx-contact="'+c.id+'">'
@@ -13101,8 +13205,8 @@ RENDERERS.wechat=function(){
       +'<span class="wx-cell-val"><span class="wx-arrow">›</span></span></button>'
       +'</div>';
   }else{
-    var chats=allContacts().slice().sort(function(a,b){
-      var ma=S.messages[a.id]||[], mb=S.messages[b.id]||[];
+    var chats=visibleContacts().slice().sort(function(a,b){
+      var ma=channelMsgs(a.id,"wx"), mb=channelMsgs(b.id,"wx");
       var ta=ma.length?ma[ma.length-1].ts:0, tb=mb.length?mb[mb.length-1].ts:0;
       return tb-ta;
     }).filter(function(c){
@@ -13116,18 +13220,18 @@ RENDERERS.wechat=function(){
     });
     /* one merged list, newest conversation first */
     var merged=chats.map(function(c){
-        var msgs=S.messages[c.id]||[];
+        var msgs=channelMsgs(c.id,"wx");
         return {ts:msgs.length?msgs[msgs.length-1].ts:0, contact:c};
       }).concat(groupChats.map(function(g){
         return {ts:g.lastAt||0, group:g};
       })).sort(function(a,b){ return b.ts-a.ts; });
-    body.innerHTML='<div class="wx-head"><b>微信</b><span class="muted">'+allContacts().length+' 位好友</span>'
+    body.innerHTML='<div class="wx-head"><b>微信</b><span class="muted">'+visibleContacts().length+' 位好友</span>'
       +'<button type="button" class="wx-head-act" data-wx-group-create aria-label="發起群聊" style="font-size:22px;line-height:1">＋</button></div>'
       +'<div class="row" style="margin:12px 0"><input type="text" id="wx-search" placeholder="搜尋好友或群組" value="'+esc(wxSearch)+'" aria-label="搜尋好友或群組" style="border-radius:10px;padding:10px 14px;text-align:center"></div>'
       +'<div class="wx-list">'+merged.map(function(item){
           if(item.group) return groupRowHTML(item.group);
           var c=item.contact;
-          var msgs=S.messages[c.id]||[];
+          var msgs=channelMsgs(c.id,"wx");
           var last=msgs[msgs.length-1];
           var unread=(S.unreadWx&&S.unreadWx[c.id])||0;
           return '<button type="button" class="wx-row" data-wx-contact="'+c.id+'">'
@@ -20687,15 +20791,15 @@ var reading=group
 :viaDm
 ?(currentApp==="weibo"&&typeof weiboView!=="undefined"&&weiboView==="dm"
   &&typeof wbDmId!=="undefined"&&wbDmId===contact.id)
-:(currentApp==="messages"&&typeof openContactId!=="undefined"&&openContactId===contact.id)
-||(currentApp==="wechat"&&typeof wechatChatId!=="undefined"&&wechatChatId===contact.id);
+:(contactChannel(contact.id)==="msg"&&currentApp==="messages"&&typeof openContactId!=="undefined"&&openContactId===contact.id)
+||(contactChannel(contact.id)==="wx"&&currentApp==="wechat"&&typeof wechatChatId!=="undefined"&&wechatChatId===contact.id);
 if(!ctx.catchup&&!reading){
 if(group) banner(groupDisplayName(group),contact.name+"："+text,"wechat");
 else if(viaDm){
 if(currentApp!=="weibo"){ weiboView="dm"; wbDmId=contact.id;}
 banner(contact.name+" 私信你",text,"weibo");
 }
-else banner(contact.name,text,"messages");
+else banner(contact.name,text,contactChannel(contact.id)==="wx"?"wechat":"messages");
 }
 if(currentApp==="messages"&&RENDERERS.messages) RENDERERS.messages();
 if(currentApp==="wechat"&&RENDERERS.wechat) RENDERERS.wechat();
@@ -21229,7 +21333,7 @@ if(data.storyStates===undefined) S.storyStates={};
         if(data.apiUse===undefined) S.apiUse={story:null,chat:null};
         preferYueqiDefault();
         normalizeApiUse();
-        normalizeThemeState(); normalizeExtraState(); migrateAssistantRename(); seedAllAffection();
+        normalizeThemeState(); normalizeExtraState(); migrateAssistantRename(); purgeDeletedContacts(); seedAllAffection();
         wbEditingBookId=null; wbEntryDraft=null; wbMsg=null; cardViewingId=null; checkSelectedId=null;
         save(); applyTheme(); renderHome();
         loadCustomFontFromStorage();
