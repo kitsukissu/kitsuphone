@@ -2221,7 +2221,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-deleted-kb-scroll";
+var APP_BUILD = "2026.12.18-expand-date-sync";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -4463,20 +4463,35 @@ var st=lastCharInjectStats;
 if(!st) return "";
 return "角色注入：完整 "+st.full+" 人＋簡列 "+st.brief+" 人，約 "+st.chars+" 字";
 }
+function parseFlexibleDate(v){
+var t=String(v==null?"":v).trim();
+var m=t.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日號号]?/)
+  ||t.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+if(!m) return "";
+var y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);
+var dt=new Date(y,mo-1,d);
+if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d) return "";
+return y+"-"+(mo<10?"0":"")+mo+"-"+(d<10?"0":"")+d;
+}
 function normalizeOpening(o){
   if(typeof o==="string") o={text:o};
   if(!isRecord(o)) return undefined;
   var scene=String(o.scene||o.place||o["場景"]||o["開場場景"]||"").trim().slice(0,120);
   var theme=String(o.theme||o.chapter||o["主題"]||o["開局主題"]||o["主題章節"]||"").trim().slice(0,200);
   var text=String(o.text||o.openingText||o["第一幕"]||o["開局文字"]||"").trim().slice(0,20000);
+  /* 開局日期：欄位優先，沒填就自動辨識第一幕文字裡的
+     {2026/4/8}、2026/4/8、2026年4月8日 這類日期 */
+  var date=parseFlexibleDate(o.date||o.openingDate||o["開局日期"]||o["日期"]||"")
+    ||parseFlexibleDate(text.slice(0,400));
   var choices=[];
   var rawChoices=o.choices||o["選項"];
   if(typeof rawChoices==="string") rawChoices=rawChoices.split(/\n+/);
   if(Array.isArray(rawChoices)) choices=rawChoices.map(function(c){
     return String(isRecord(c)?(c.text||""):c||"").replace(/^[▸\-*\d.、\s]+/,"").trim().slice(0,200);
   }).filter(Boolean).slice(0,6);
-  if(!scene&&!theme&&!text&&!choices.length) return undefined;
+  if(!scene&&!theme&&!text&&!choices.length&&!date) return undefined;
   var out={}; if(scene)out.scene=scene; if(theme)out.theme=theme;
+  if(date)out.date=date;
   if(text)out.text=text; if(choices.length)out.choices=choices;
   return out;
 }
@@ -4485,6 +4500,7 @@ function openingPromptLine(sc){
   var parts=[];
   if(o.theme) parts.push("開局主題章節："+o.theme);
   if(o.scene) parts.push("開場場景："+o.scene);
+  if(o.date) parts.push("開局日期："+(typeof storyDateLabel==="function"?storyDateLabel(o.date):o.date));
   if(!parts.length) return "";
   return "【預設開局】"+parts.join("；")
     +"。開場敘事必須從這個場景／主題開始，不要換地方、不要跳過。";
@@ -7250,7 +7266,14 @@ b.scrollTop=top;
 }
 restore();
 requestAnimationFrame(restore);
-setTimeout(restore,60);
+/* iOS 鍵盤收起約 300ms，期間 visualViewport 變化會再丟一次
+   捲動位置；還原要撐過這段，使用者一碰就停手不搶捲動。 */
+var cancelled=false;
+var cancel=function(){ cancelled=true; };
+if(body){ body.addEventListener("touchstart",cancel,{passive:true,once:true});
+body.addEventListener("wheel",cancel,{passive:true,once:true}); }
+[60,180,350,600].forEach(function(ms){
+setTimeout(function(){ if(!cancelled) restore(); },ms); });
 }
 function scrollPanelTo(el,center){
 if(!el) return;
@@ -8050,7 +8073,7 @@ writeTitle:"", writeIdea:"", writeGenerated:"",
 jsonText:"", textTitle:"", textBody:"", formTitle:"", formDesc:"",
 characterSettings:[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}],
 charSearch:"", charOpen:{}, charChecked:{}, charParsedFor:"", charParseMsg:"", deletedCharacters:[],
-openingScene:"", openingTheme:"", openingText:"", openingChoices:""};
+openingScene:"", openingTheme:"", openingDate:"", openingText:"", openingChoices:""};
 var formScenes=null;
 function defaultFormScenes(){
 return [
@@ -8138,6 +8161,7 @@ createDraft.charSearch=""; createDraft.charOpen={}; createDraft.charChecked={};
 createDraft.charParsedFor=""; createDraft.charParseMsg="";
 var _op=normalizeOpening(sc.opening)||{};
 createDraft.openingScene=_op.scene||""; createDraft.openingTheme=_op.theme||"";
+createDraft.openingDate=_op.date||"";
 createDraft.openingText=_op.text||""; createDraft.openingChoices=(_op.choices||[]).join("\n"); }
 if(sc&&sc.kind==="prompt"){
 createMode=(sc.sourceType==="write")?"write":"paste";
@@ -8163,7 +8187,7 @@ createDraft.jsonText=JSON.stringify(copy,null,2);
 createMode=mode;
 createDraft.characterSettings=[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}];
 createDraft.charSearch=""; createDraft.charOpen={}; createDraft.charChecked={}; createDraft.charParsedFor=""; createDraft.charParseMsg=""; createDraft.deletedCharacters=[];
-createDraft.openingScene=""; createDraft.openingTheme=""; createDraft.openingText=""; createDraft.openingChoices="";
+createDraft.openingScene=""; createDraft.openingTheme=""; createDraft.openingDate=""; createDraft.openingText=""; createDraft.openingChoices="";
 }
 mainlineView="create";
 if(currentApp!=="mainline") openApp("mainline");
@@ -8191,7 +8215,8 @@ description:cv(".cs-desc",old.description)};
 });
 }
 if($("#op-scene",body)){ createDraft.openingScene=val("#op-scene");
-createDraft.openingTheme=val("#op-theme"); createDraft.openingText=val("#op-text");
+createDraft.openingTheme=val("#op-theme"); createDraft.openingDate=val("#op-date");
+createDraft.openingText=val("#op-text");
 createDraft.openingChoices=val("#op-choices");}
 var csSearchEl=$("#cs-search",body);
 if(csSearchEl) createDraft.charSearch=csSearchEl.value;
@@ -8527,6 +8552,7 @@ if(_opening.text) first.text=_opening.text;
 if(_opening.scene) first.place=_opening.scene;
 }
 resetStoryState(key,sc.title);
+applyOpeningDate(key,sc);
 S.progress={scriptKey:key, title:sc.title, node:sc.start, vars:vars, round:1,
 place:first.place||"", ended:!!first.ending,
 log:[{text:first.text||"", choice:""}]};
@@ -9538,8 +9564,22 @@ var entry={who:"story", text:r.text};
 if(r.think) entry.think=r.think;
 return entry;
 }
+/* 開局日期同步：故事時鐘/同步狀態表/行事曆/劇本天氣
+   全部對齊開局那天，之後敘事推進日期再跟著走。 */
+function applyOpeningDate(key, sc){
+var o=normalizeOpening(sc&&sc.opening);
+if(!o||!o.date||typeof updateStoryClock!=="function") return;
+var part=typeof parseStoryPart==="function"?parseStoryPart((o.text||"").slice(0,160)):"";
+var place=typeof scanKnownCity==="function"?scanKnownCity((o.scene||"")+" "+(o.text||"").slice(0,200)):"";
+updateStoryClock({date:o.date,part:part,place:place},key,true);
+var st=ensureStoryState(key,sc.title);
+ssSet(st,"time",ssClockText(key),true);
+if(o.scene) ssSet(st,"scene",o.scene,true);
+save();
+}
 function startPromptScript(key, sc){
 resetStoryState(key,sc.title);
+applyOpeningDate(key,sc);
 S.progress={scriptKey:key, title:sc.title, kind:"prompt", node:"", vars:{}, round:1,
 place:(normalizeOpening(sc.opening)||{}).scene||"", ended:false, log:[], choices:[]};
 promptNotice=""; promptReroll=null; takeDmNotes(key);
@@ -10010,6 +10050,36 @@ createDraft.charParseMsg="已從文字拆出 "+parsed.characters.length+" 位角
 +"。預設標成背景NPC，NPC 槽位標常駐NPC；把攻略對象改標出來就好。";
 return parsed.characters.length;
 }
+/* 角色卡欄位 HTML：整頁渲染與原地展開共用同一份。
+   原地展開不重繪整頁，iOS 才不會把捲動位置丟掉彈回頂部。 */
+function charFieldsHTML(c){
+return '<div class="cs-fields"><div class="row"><input type="text" class="cs-name" placeholder="角色名字" value="'+esc(c.name||"")+'" aria-label="角色名字" style="flex:1">'
++'<select class="cs-role" aria-label="角色身分" style="flex:0 0 128px">'
++["主角","攻略對象","常駐NPC","背景NPC","其他"].map(function(r){
+var cur=(c.role==="NPC")?"常駐NPC":(c.role||"常駐NPC");
+return '<option value="'+r+'"'+(cur===r?" selected":"")+'>'+r+'</option>';
+}).join("")+'</select></div>'
++'<div class="row"><input type="text" class="cs-gender" placeholder="性別（可空）" value="'+esc(c.gender||"")+'" aria-label="性別" style="flex:1">'
++'<input type="text" class="cs-age" placeholder="年齡（可空）" value="'+esc(c.age||"")+'" aria-label="年齡" style="flex:1"></div>'
++'<input type="text" class="cs-personality" placeholder="性格／定位（例：嘴硬心軟、舞台ACE）" value="'+esc(c.personality||"")+'" aria-label="性格">'
++'<textarea class="cs-intro" rows="2" placeholder="簡介：她是誰、正在經歷什麼（可空）" aria-label="簡介">'+esc(c.intro||"")+'</textarea>'
++'<input type="text" class="cs-appearance" placeholder="外貌（例：長黑髮、總穿風衣）" value="'+esc(c.appearance||"")+'" aria-label="外貌">'
++'<input type="text" class="cs-relationship" placeholder="關係（例：主角的青梅竹馬／攻略對象）" value="'+esc(c.relationship||"")+'" aria-label="關係">'
++'<textarea class="cs-desc" rows="3" placeholder="其他設定：身分、說話方式、禁忌、背景……" aria-label="其他角色設定">'+esc(c.description||"")+'</textarea></div>';
+}
+function charCardHTML(c,i,many,open,listLen){
+var summary=esc(c.name||"（還沒填名字）")+"（"+esc(c.role||"常駐NPC")+"）"
++(c.personality?' <span class="muted">'+esc(c.personality.slice(0,36))+'</span>':"");
+var top='<div class="row" style="justify-content:space-between;margin-bottom:9px;flex-wrap:wrap">'
++'<label class="row" style="gap:7px"><input type="checkbox" data-char-check="'+i+'" '
++(createDraft.charChecked[i]?"checked":"")+' aria-label="勾選角色"><b>'+summary+'</b></label>'
++'<span class="row">'
++(many?'<button type="button" class="small-btn" data-char-toggle="'+i+'">'+(open?"摺疊":"展開編輯")+'</button>':"")
++(listLen>1?'<button type="button" class="small-btn danger" data-char-del="'+i+'">刪掉</button>':"")
++'</span></div>';
+return '<div class="scene-editor char-setting-editor" data-char-index="'+i+'">'+top
++(open?charFieldsHTML(c):"")+'</div>';
+}
 function characterSettingsHTML(){
 var list=(createDraft.characterSettings&&createDraft.characterSettings.length)
 ?createDraft.characterSettings:[{name:"",role:"主角",description:""}];
@@ -10043,31 +10113,7 @@ var rows=list.map(function(c,i){
 var hay=((c.name||"")+" "+(c.role||"")+" "+(c.personality||"")).toLowerCase();
 if(q&&hay.indexOf(q.toLowerCase())<0) return "";
 var open=!many||!!createDraft.charOpen[i]||!(c.name||"").trim();
-var summary=esc(c.name||"（還沒填名字）")+"（"+esc(c.role||"常駐NPC")+"）"
-+(c.personality?' <span class="muted">'+esc(c.personality.slice(0,36))+'</span>':"");
-var top='<div class="row" style="justify-content:space-between;margin-bottom:9px;flex-wrap:wrap">'
-+'<label class="row" style="gap:7px"><input type="checkbox" data-char-check="'+i+'" '
-+(createDraft.charChecked[i]?"checked":"")+' aria-label="勾選角色"><b>'+summary+'</b></label>'
-+'<span class="row">'
-+(many?'<button type="button" class="small-btn" data-char-toggle="'+i+'">'+(open?"摺疊":"展開編輯")+'</button>':"")
-+(list.length>1?'<button type="button" class="small-btn danger" data-char-del="'+i+'">刪掉</button>':"")
-+'</span></div>';
-if(!open) return '<div class="scene-editor char-setting-editor" data-char-index="'+i+'">'+top+'</div>';
-return '<div class="scene-editor char-setting-editor" data-char-index="'+i+'">'+top
-+'<div class="row"><input type="text" class="cs-name" placeholder="角色名字" value="'+esc(c.name||"")+'" aria-label="角色名字" style="flex:1">'
-+'<select class="cs-role" aria-label="角色身分" style="flex:0 0 128px">'
-+["主角","攻略對象","常駐NPC","背景NPC","其他"].map(function(r){
-var cur=(c.role==="NPC")?"常駐NPC":(c.role||"常駐NPC");
-return '<option value="'+r+'"'+(cur===r?" selected":"")+'>'+r+'</option>';
-}).join("")+'</select></div>'
-+'<div class="row"><input type="text" class="cs-gender" placeholder="性別（可空）" value="'+esc(c.gender||"")+'" aria-label="性別" style="flex:1">'
-+'<input type="text" class="cs-age" placeholder="年齡（可空）" value="'+esc(c.age||"")+'" aria-label="年齡" style="flex:1"></div>'
-+'<input type="text" class="cs-personality" placeholder="性格／定位（例：嘴硬心軟、舞台ACE）" value="'+esc(c.personality||"")+'" aria-label="性格">'
-+'<textarea class="cs-intro" rows="2" placeholder="簡介：她是誰、正在經歷什麼（可空）" aria-label="簡介">'+esc(c.intro||"")+'</textarea>'
-+'<input type="text" class="cs-appearance" placeholder="外貌（例：長黑髮、總穿風衣）" value="'+esc(c.appearance||"")+'" aria-label="外貌">'
-+'<input type="text" class="cs-relationship" placeholder="關係（例：主角的青梅竹馬／攻略對象）" value="'+esc(c.relationship||"")+'" aria-label="關係">'
-+'<textarea class="cs-desc" rows="3" placeholder="其他設定：身分、說話方式、禁忌、背景……" aria-label="其他角色設定">'+esc(c.description||"")+'</textarea>'
-+'</div>';
+return charCardHTML(c,i,many,open,list.length);
 }).join("");
 return head+rows
 +'<button type="button" class="btn soft block" id="cs-add">＋ 再加一個角色</button></div>';
@@ -10079,6 +10125,8 @@ return '<div class="creator-step" id="opening-settings"><i>4</i>預設開局劇�
 +'<input type="text" id="op-scene" placeholder="例：初舞台後台化妝間" value="'+esc(createDraft.openingScene)+'" aria-label="開場場景">'
 +'<div class="field-label">開局主題章節<span class="muted">例：練習室鏡面／淘汰夜告別</span></div>'
 +'<input type="text" id="op-theme" placeholder="例：練習室鏡面" value="'+esc(createDraft.openingTheme)+'" aria-label="開局主題章節">'
++'<div class="field-label">開局日期<span class="muted">故事從這天開始，行事曆／天氣／星期跟著走；第一幕文字裡寫了 {2026/4/8} 也會自動辨識</span></div>'
++'<input type="date" id="op-date" value="'+esc(createDraft.openingDate||"")+'" aria-label="開局日期">'
 +'<div class="field-label">第一幕文字<span class="muted">填了就直接當第一回合顯示</span></div>'
 +'<textarea id="op-text" rows="7" placeholder="把你寫好的開場放進來：傍晚六點四十三分，長沙的雨剛停……" aria-label="第一幕文字">'+esc(createDraft.openingText)+'</textarea>'
 +'<div class="field-label">開局選項<span class="muted">一行一個，可空著</span></div>'
@@ -10222,29 +10270,83 @@ createDraft.orientation=(createDraft.orientation===o)?"":o;
 RENDERERS.mainline();
 });
 });
+/* 原地操作（展開/收合/刪除/新增）不整頁重繪：
+   iOS Safari/主畫面全螢幕在 innerHTML 重繪後會丟失
+   .app-body 的捲動位置，事後 scrollTop 還原常被鍵盤
+   收起的 visualViewport 變化蓋掉，畫面彈回頂部。
+   只動該張卡的 DOM，捲動位置天然不變。 */
+function bindCharCard(card){
+var t=card.querySelector("[data-char-toggle]");
+if(t) t.addEventListener("click",function(){ toggleCharCard(card); });
+var d=card.querySelector("[data-char-del]");
+if(d) d.addEventListener("click",function(){ deleteCharCard(card); });
+var box=card.querySelector("[data-char-check]");
+if(box) box.addEventListener("change",function(){
+createDraft.charChecked[box.getAttribute("data-char-check")]=box.checked; });
+}
+function toggleCharCard(card){
+collectDraft(body);
+var i=Number(card.getAttribute("data-char-index"));
+var open=!createDraft.charOpen[i];
+createDraft.charOpen[i]=open;
+var fields=card.querySelector(".cs-fields");
+if(open&&!fields){
+var tmp=document.createElement("div");
+tmp.innerHTML=charFieldsHTML(createDraft.characterSettings[i]||{});
+card.appendChild(tmp.firstChild);
+}else if(!open&&fields){
+fields.remove();
+}
+var btn=card.querySelector("[data-char-toggle]");
+if(btn) btn.textContent=open?"摺疊":"展開編輯";
+}
+function reindexCharCards(){
+$$(".char-setting-editor",body).forEach(function(card,idx){
+card.setAttribute("data-char-index",idx);
+["data-char-toggle","data-char-del","data-char-check"].forEach(function(attr){
+var el=card.querySelector("["+attr+"]");
+if(el) el.setAttribute(attr,idx);
+});
+});
+}
+function deleteCharCard(card){
+collectDraft(body);
+var i=Number(card.getAttribute("data-char-index"));
+var removedChar=createDraft.characterSettings.splice(i,1)[0];
+if(removedChar&&(removedChar.name||"").trim())
+createDraft.deletedCharacters=normalizeDeletedCharacters(
+(createDraft.deletedCharacters||[]).concat([removedChar.name.trim()]));
+/* charOpen/charChecked 索引跟著往前移 */
+[createDraft.charOpen,createDraft.charChecked].forEach(function(map){
+var next={};
+Object.keys(map).forEach(function(k){
+var n=Number(k); if(n<i) next[n]=map[k]; else if(n>i) next[n-1]=map[k]; });
+Object.keys(map).forEach(function(k){ delete map[k]; });
+Object.keys(next).forEach(function(k){ map[k]=next[k]; });
+});
+if(!createDraft.characterSettings.length){
+createDraft.characterSettings=[{name:"",role:"主角",description:""}];
+rerenderChars(); return;
+}
+card.remove();
+reindexCharCards();
+}
 var csAdd=$("#cs-add",body);
 if(csAdd) csAdd.addEventListener("click", function(){
 collectDraft(body);
 createDraft.characterSettings.push({name:"",role:"常駐NPC",description:""});
-createDraft.charOpen[createDraft.characterSettings.length-1]=true;
 var newIdx=createDraft.characterSettings.length-1;
-rerenderKeepingScroll("mainline",function(){ RENDERERS.mainline(); });
-setTimeout(function(){
-var el=document.querySelector('.char-setting-editor[data-char-index="'+newIdx+'"]');
-if(el) scrollPanelTo(el);},80);
+createDraft.charOpen[newIdx]=true;
+var many=createDraft.characterSettings.length>8;
+var tmp=document.createElement("div");
+tmp.innerHTML=charCardHTML(createDraft.characterSettings[newIdx],newIdx,many,true,
+createDraft.characterSettings.length);
+var card=tmp.firstChild;
+csAdd.parentNode.insertBefore(card,csAdd);
+bindCharCard(card);
+scrollPanelTo(card);
 });
-$$("[data-char-del]",body).forEach(function(btn){
-btn.addEventListener("click", function(){
-collectDraft(body);
-var removedChar=createDraft.characterSettings.splice(Number(btn.getAttribute("data-char-del")),1)[0];
-if(removedChar&&(removedChar.name||"").trim())
-createDraft.deletedCharacters=normalizeDeletedCharacters(
-(createDraft.deletedCharacters||[]).concat([removedChar.name.trim()]));
-if(!createDraft.characterSettings.length)
-createDraft.characterSettings=[{name:"",role:"主角",description:""}];
-rerenderKeepingScroll("mainline",function(){ RENDERERS.mainline(); });
-});
-});
+$$(".char-setting-editor",body).forEach(bindCharCard);
 function rerenderChars(anchorIdx){
 rerenderKeepingScroll("mainline",function(){ RENDERERS.mainline(); },
 (anchorIdx===undefined||anchorIdx===null)?null
@@ -10300,15 +10402,6 @@ if(currentApp==="mainline") rerenderChars();
 var csSearch=$("#cs-search",body);
 if(csSearch) csSearch.addEventListener("change", function(){
 collectDraft(body); rerenderChars(); });
-$$("[data-char-toggle]",body).forEach(function(btn){
-btn.addEventListener("click", function(){
-collectDraft(body);
-var i=btn.getAttribute("data-char-toggle");
-createDraft.charOpen[i]=!createDraft.charOpen[i];
-rerenderChars(Number(i)); }); });
-$$("[data-char-check]",body).forEach(function(box){
-box.addEventListener("change", function(){
-createDraft.charChecked[box.getAttribute("data-char-check")]=box.checked; }); });
 var csDelChecked=$("#cs-del-checked",body);
 if(csDelChecked) csDelChecked.addEventListener("click", function(){
 collectDraft(body);
@@ -10562,7 +10655,7 @@ script.characterSettings=mergeParsedCharacters(
 script.characterSettings||[],bp.characters,script.deletedCharacters);
 }
 script.opening=normalizeOpening({scene:createDraft.openingScene,
-theme:createDraft.openingTheme,text:createDraft.openingText,
+theme:createDraft.openingTheme,date:createDraft.openingDate,text:createDraft.openingText,
 choices:createDraft.openingChoices});
 script.deletedCharacters=normalizeDeletedCharacters(
 (createDraft.deletedCharacters||[]).concat(script.deletedCharacters||[]));
@@ -15609,7 +15702,7 @@ return S.storyClock;
 function storyDateLabel(date){
 var d=parseDateStr(date);
 if(!d) return String(date||"");
-return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 星期"+"日一二三四五六"[d.getDay()];
 }
 function parseStoryPart(t){
 t=String(t||"");
@@ -15649,7 +15742,7 @@ if(Object.keys(storyScanSeen).length>200) storyScanSeen={};
 storyScanSeen[id]=true;
 var head=t.slice(0,400);
 var date="", m=head.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/)
-  ||head.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  ||head.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
 if(m) date=m[1]+"-"+pad2(Number(m[2]))+"-"+pad2(Number(m[3]));
 else{
   var m2=head.match(/(?:^|[，。、\s「『（(])(\d{1,2})\s*月\s*(\d{1,2})\s*[日號号]/);
@@ -15692,7 +15785,14 @@ if(info.date&&parseDateStr(info.date)&&info.date!==clock.date){
   }
 }
 save();
-if(dateChanged) onStoryDateChanged(key);
+if(dateChanged){
+  /* 行事曆跟著劇情日期走：打開就停在故事那天 */
+  try{ var _d=parseDateStr(clock.date);
+    if(_d){ calCursor={y:_d.getFullYear(),m:_d.getMonth()}; calSelected=clock.date; }
+  }catch(e){}
+  if(typeof refreshWeatherWidget==="function") refreshWeatherWidget();
+  onStoryDateChanged(key);
+}
 else if(currentApp==="weather") RENDERERS.weather();
 }
 function storyLocalWeather(date){
@@ -15918,8 +16018,9 @@ return item;
 }
 function calendarContextLine(){
 var lines=[];
+var base=(S.storyClock&&S.storyClock.date)?S.storyClock.date:todayStr();
 for(var i=0;i<3;i++){
-var ds=addDaysStr(todayStr(),i);
+var ds=addDaysStr(base,i);
 calendarEventsOn(ds).forEach(function(e){
 lines.push(dateLabel(ds)+(e.time?" "+e.time:"")+" "+e.title+(e.note?"（"+e.note+"）":""));
 });
@@ -15964,16 +16065,18 @@ if(extra) extra.textContent="風速 "+w.wind+" km/h，"+meta.line+"。";
 }
 var calIc=$("#ww-cal-icon");
 if(calIc) calIc.innerHTML=icon("calendar",24);
-var events=calendarEventsOn(todayStr());
+var storyDay=(S.storyClock&&S.storyClock.date&&parseDateStr(S.storyClock.date))?S.storyClock.date:"";
+var calBase=storyDay||todayStr();
+var events=calendarEventsOn(calBase);
 var title=$("#ww-cal-title"), sub=$("#ww-cal-sub");
 var calDate=$("#ww-cal-date"), calExtra=$("#ww-cal-extra");
-if(calDate){ var nowD=new Date(); calDate.textContent=(nowD.getMonth()+1)+"/"+nowD.getDate()+" 星期"+"日一二三四五六"[nowD.getDay()]; }
-if(title) title.textContent=events.length?"今天 "+events.length+" 個行程":"今天沒有行程";
+if(calDate){ var nowD=parseDateStr(calBase)||new Date(); calDate.textContent=(nowD.getMonth()+1)+"/"+nowD.getDate()+" 星期"+"日一二三四五六"[nowD.getDay()]+(storyDay?" · 劇情":""); }
+if(title) title.textContent=events.length?(storyDay?"劇情這天 ":"今天 ")+events.length+" 個行程":(storyDay?"劇情這天沒有行程":"今天沒有行程");
 if(sub) sub.textContent=events.length
 ? ((events[0].time?events[0].time+" ":"")+events[0].title)
 : "點我新增行程";
 if(calExtra){
-var tmr=calendarEventsOn(addDaysStr(todayStr(),1));
+var tmr=calendarEventsOn(addDaysStr(calBase,1));
 calExtra.textContent=events.length>1
 ? "接著 "+(events[1].time?events[1].time+" ":"")+events[1].title
 : events.length
@@ -15987,8 +16090,9 @@ var w=currentWeather(), meta=WEATHER_CONDS[w.cond];
 var sourceLabel=w.source==="script"?"劇情指定的天氣"
 :w.source==="manual"?"你手動設定的天氣":"今日自動生成的世界天氣";
 var forecast=[];
-for(var i=0;i<7;i++) forecast.push(weatherForDate(addDaysStr(todayStr(),i)));
-var todayEvents=calendarEventsOn(todayStr());
+var wxBase=(S.storyClock&&S.storyClock.date)?S.storyClock.date:todayStr();
+for(var i=0;i<7;i++) forecast.push(weatherForDate(addDaysStr(wxBase,i)));
+var todayEvents=calendarEventsOn(wxBase);
 var clock=storyClock();
 var lastPush=S.weatherPush&&S.weatherPush.lastPush;
 body.innerHTML=realWeatherCardHTML()
