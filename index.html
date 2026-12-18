@@ -2079,7 +2079,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.17-rain-fadeout";
+var APP_BUILD = "2026.12.18-character-settings";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -4069,25 +4069,71 @@ function characterEntryIsTarget(c){
   })) return true;
   return false;
 }
+function normalizeCharacterSettings(list, characters, targets){
+var out=[], seen={};
+function roleOf(c,isTarget){
+var r=isRecord(c)?String(c.role||c.type||c.kind||"").trim():"";
+if(/主角|玩家|protagonist|player/i.test(r)) return "主角";
+if(isTarget||/攻略|target|romance/i.test(r)) return "攻略對象";
+if(/NPC|配角|其他/i.test(r)) return r.indexOf("其他")>=0?"其他":"NPC";
+return r?r.slice(0,20):"NPC";
+}
+function add(c,isTarget){
+var name=String(isRecord(c)?(c.name||""):c==null?"":c).trim().slice(0,40);
+if(!name) return;
+var desc=isRecord(c)?String(c.description||c.desc||c.setting||c.settings||c.persona||c.profile||c["設定"]||c["角色設定"]||"").trim().slice(0,4000):"";
+if(seen[name]!==undefined){
+var ex=out[seen[name]];
+if(desc&&!ex.description) ex.description=desc;
+if(isTarget) ex.role="攻略對象";
+return;
+}
+seen[name]=out.length;
+out.push({name:name, role:roleOf(c,isTarget), description:desc});
+}
+if(Array.isArray(list)) list.forEach(function(c){ add(c, isRecord(c)&&characterEntryIsTarget(c));});
+(characters||[]).forEach(function(n){ add(n,(targets||[]).indexOf(n)>=0);});
+(targets||[]).forEach(function(n){ add(n,true);});
+return out.slice(0,60);
+}
+function characterSettingsPrompt(sc){
+var list=normalizeCharacterSettings(sc&&sc.characterSettings, sc&&sc.characters, sc&&sc.targets);
+if(!list.length) return "";
+return "\u3010\u89d2\u8272\u8a2d\u5b9a\u3011\n"+list.map(function(c){ return "\u30fb"+c.name+"\uff08"+c.role+"\uff09"+(c.description?"\uff1a"+c.description:""); }).join("\n")+"\n\u8acb\u4f9d\u7167\u4ee5\u4e0a\u89d2\u8272\u8a2d\u5b9a\u6f14\u7e79\uff0c\u4e0d\u8981\u64c5\u81ea\u66f4\u6539\u59d3\u540d\u3001\u8eab\u5206\u3001\u6027\u683c\u8207\u95dc\u4fc2\uff1b\u4e3b\u89d2\u7531\u73a9\u5bb6\u6c7a\u5b9a\u884c\u52d5\uff0c\u4e0d\u8981\u66ff\u4e3b\u89d2\u505a\u6c7a\u5b9a\u3002";
+}
 function parseScriptCharacters(data){
-  var characters=[], targets=[];
-  function addChar(name,isTarget){
-    name=String(name==null?"":name).trim().slice(0,40);
-    if(!name) return;
-    if(characters.indexOf(name)<0) characters.push(name);
-    if(isTarget&&targets.indexOf(name)<0) targets.push(name);
-  }
-  if(Array.isArray(data.characters)) data.characters.forEach(function(c){
-    if(typeof c==="string") addChar(c,false);
-    else if(isRecord(c)) addChar(c.name, characterEntryIsTarget(c));
-  });
-  [data.targets,data.romanceTargets,data.loveInterests,data["攻略對象"],data["攻略"]].forEach(function(list){
-    if(typeof list==="string") addChar(list,true);
-    else if(Array.isArray(list)) list.forEach(function(c){
-      addChar(typeof c==="string"?c:(isRecord(c)?c.name:""), true);
-    });
-  });
-  return {characters:characters, targets:targets};
+var characters=[], targets=[], rawSettings=[];
+function addChar(name,isTarget,entry){
+name=String(name==null?"":name).trim().slice(0,40);
+if(!name) return;
+if(characters.indexOf(name)<0) characters.push(name);
+if(isTarget&&targets.indexOf(name)<0) targets.push(name);
+if(isRecord(entry)) rawSettings.push(entry);
+else rawSettings.push({name:name, role:isTarget?"攻略對象":"NPC"});
+}
+[data.characterSettings,data.character_settings,data["角色設定"],data.cast].forEach(function(list){
+if(Array.isArray(list)) list.forEach(function(c){
+if(typeof c==="string") addChar(c,false);
+else if(isRecord(c)) addChar(c.name, characterEntryIsTarget(c), c);
+});
+});
+if(Array.isArray(data.characters)) data.characters.forEach(function(c){
+if(typeof c==="string") addChar(c,false);
+else if(isRecord(c)) addChar(c.name, characterEntryIsTarget(c), c);
+});
+[data.targets,data.romanceTargets,data.loveInterests,data["攻略對象"],data["攻略"]].forEach(function(list){
+if(typeof list==="string") addChar(list,true);
+else if(Array.isArray(list)) list.forEach(function(c){
+addChar(typeof c==="string"?c:(isRecord(c)?c.name:""), true, isRecord(c)?c:null);
+});
+});
+/* speakers in node scripts are characters too */
+if(isRecord(data.nodes)) Object.keys(data.nodes).forEach(function(k){
+var n=data.nodes[k];
+if(isRecord(n)&&typeof n.speaker==="string"&&n.speaker.trim()) addChar(n.speaker,false);
+});
+return {characters:characters, targets:targets,
+characterSettings:normalizeCharacterSettings(rawSettings,characters,targets)};
 }
 function parseMoneyAmount(v){
   if(typeof v==="number"&&isFinite(v)) return Math.round(v);
@@ -4151,7 +4197,7 @@ function parseScript(raw){
     return {script:{title:title, description:typeof data.description==="string"?data.description:"",
       icon:typeof data.icon==="string"?data.icon:"sparkles", kind:"prompt", prompt:promptText,
       orientation:typeof data.orientation==="string"?data.orientation:"",
-      idea:typeof data.idea==="string"?data.idea:"", variables:{}, characters:pparsed.characters, targets:pparsed.targets,
+      idea:typeof data.idea==="string"?data.idea:"", variables:{}, characters:pparsed.characters, targets:pparsed.targets, characterSettings:pparsed.characterSettings,
       weather:typeof data.weather==="string"?data.weather:typeof data["天氣"]==="string"?data["天氣"]:undefined,
       startMoney:declaredStartMoney(data), currency:declaredCurrency(data),
       hotsearch:(Array.isArray(data.hotsearch)||isRecord(data.hotsearch))?data.hotsearch:undefined}, errors:[]};
@@ -4216,7 +4262,7 @@ function parseScript(raw){
   var parsedChars=parseScriptCharacters(data);
   return {script:{title:title, description:typeof data.description==="string"?data.description:"",
     icon:typeof data.icon==="string"?data.icon:"book", variables:variables, start:start, nodes:nodes,
-    characters:parsedChars.characters, targets:parsedChars.targets,
+    characters:parsedChars.characters, targets:parsedChars.targets, characterSettings:parsedChars.characterSettings,
     weather:typeof data.weather==="string"?data.weather:typeof data["天氣"]==="string"?data["天氣"]:undefined,
     startMoney:declaredStartMoney(data), currency:declaredCurrency(data),
     hotsearch:(Array.isArray(data.hotsearch)||isRecord(data.hotsearch))?data.hotsearch:
@@ -7403,7 +7449,8 @@ var createMode="paste"; /* paste | write | json | text | form */
 var editingIndex=null, createMsg=null, createBusy=false;
 var createDraft={ pasteTitle:"", pastePrompt:"", orientation:"",
 writeTitle:"", writeIdea:"", writeGenerated:"",
-jsonText:"", textTitle:"", textBody:"", formTitle:"", formDesc:""};
+jsonText:"", textTitle:"", textBody:"", formTitle:"", formDesc:"",
+characterSettings:[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}]};
 var formScenes=null;
 function defaultFormScenes(){
 return [
@@ -7483,7 +7530,8 @@ createMsg=null;
 if(editingIndex!==null){
 var sc=S.imported[editingIndex];
 if(!sc){ editingIndex=null;}
-else if(sc.kind==="prompt"){
+else createDraft.characterSettings=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets);
+if(sc&&sc.kind==="prompt"){
 createMode=(sc.sourceType==="write")?"write":"paste";
 createDraft.pasteTitle=sc.title; createDraft.pastePrompt=sc.prompt||"";
 createDraft.writeTitle=sc.title; createDraft.writeIdea=sc.idea||"";
@@ -7505,6 +7553,7 @@ createDraft.jsonText=JSON.stringify(copy,null,2);
 }
 }else if(mode){
 createMode=mode;
+createDraft.characterSettings=[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}];
 }
 mainlineView="create";
 if(currentApp!=="mainline") openApp("mainline");
@@ -7517,6 +7566,13 @@ if($("#cw-title",body)){ createDraft.writeTitle=val("#cw-title"); createDraft.wr
 if($("#cj-text",body)) createDraft.jsonText=val("#cj-text");
 if($("#ct-title",body)){ createDraft.textTitle=val("#ct-title"); createDraft.textBody=val("#ct-body");}
 if($("#cf-title",body)){ createDraft.formTitle=val("#cf-title"); createDraft.formDesc=val("#cf-desc"); collectForm(body);}
+var charRows=$$(".char-setting-editor",body);
+if(charRows.length){
+createDraft.characterSettings=charRows.map(function(el){
+function cv(sel){ var x=$(sel,el); return x?x.value:"";}
+return {name:cv(".cs-name"), role:cv(".cs-role")||"NPC", description:cv(".cs-desc")};
+});
+}
 }
 function collectForm(body){
 var scenes=[];
@@ -7540,11 +7596,16 @@ if((!script.targets||!script.targets.length)&&S.imported[idx].targets) script.ta
 if(!script.weather&&S.imported[idx].weather) script.weather=S.imported[idx].weather;
 if(script.startMoney===undefined&&S.imported[idx].startMoney!==undefined) script.startMoney=S.imported[idx].startMoney;
 if(!script.currency&&S.imported[idx].currency) script.currency=S.imported[idx].currency;
+if((!script.characterSettings||!script.characterSettings.length)&&S.imported[idx].characterSettings)
+script.characterSettings=S.imported[idx].characterSettings;
 S.imported[idx]=script;
 }
 else{ S.imported.push(script); idx=S.imported.length-1;}
 editingIndex=null;
-(script.targets||[]).forEach(function(name){ ensureContact(name, script.title); });
+script.characterSettings=normalizeCharacterSettings(script.characterSettings,script.characters,script.targets);
+script.characters=script.characterSettings.map(function(c){return c.name;});
+script.targets=script.characterSettings.filter(function(c){return c.role==="攻略對象";}).map(function(c){return c.name;});
+script.characterSettings.forEach(function(c){ if(c.role!=="主角") ensureContact(c.name, script.title); });
 save();
 rememberEvent("imported:"+idx, script.title, "把自己的故事《"+script.title+"》收進了寶盒", "", script.variables||{});
 toast("已收進寶盒《"+script.title+"》");
@@ -7963,6 +8024,7 @@ wbSegNode.after_memory].filter(Boolean).join("\n\n");
 var anchor="你是文字遊戲《"+sc.title+"》的敘事者。"
 +(sc.description?"\n劇本簡介："+sc.description:"")
 +((sc.characters&&sc.characters.length)?"\n主要角色："+sc.characters.join("、"):"")
++(characterSettingsPrompt(sc)?"\n"+characterSettingsPrompt(sc):"")
 +"\n這原本是固定節點劇本，玩家剛剛沒有照劇本選項走，而是自由輸入了自己的行動。"
 +"請順著目前場景與玩家行動往下續寫，不要推翻已經發生的劇情與人物關係；"
 +"可以自然地讓故事慢慢靠回劇本主線，但不要強迫玩家、不要替玩家做決定。"
@@ -8785,6 +8847,8 @@ if(wbSeg.before_char) parts.push(wbSeg.before_char);
 parts.push(sc.prompt||"");
 var ol=orientationLine(sc.orientation);
 if(ol) parts.push(ol);
+var charSettings=characterSettingsPrompt(sc);
+if(charSettings) parts.push(charSettings);
 if(wbSeg.after_char) parts.push(wbSeg.after_char);
 var chParts=characterContextParts(scanText||"", sc.characters||[]);
 if(chParts.main) parts.push(chParts.main);
@@ -9171,12 +9235,16 @@ return '<div class="card script-card">'
 +((S.wallets&&S.wallets[it.key])
 ? '<span class="chip" style="margin-top:7px">錢包 '+esc(formatMoney(S.wallets[it.key].balance,S.wallets[it.key].currency))+'</span>'
 : '<span class="chip" style="margin-top:7px">錢包：開局時依主角身分設定</span>')
++((sc.characterSettings&&sc.characterSettings.length)||(sc.characters&&sc.characters.length)
+? '<span class="chip" style="margin-top:7px">角色：'+esc(normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets).map(function(c){return c.name+"（"+c.role+"）";}).join("、"))+'</span>'
+: (!it.builtin?'<span class="chip" style="margin-top:7px">角色設定：尚未填寫</span>':""))
 +'<span class="row" style="margin-top:11px;flex-wrap:wrap">'
 +(isCurrent
 ? '<button type="button" class="btn" data-ml-continue>繼續玩</button><button type="button" class="btn ghost" data-ml-start="'+esc(it.key)+'">重新開始</button>'
 : '<button type="button" class="btn" data-ml-start="'+esc(it.key)+'">開始</button>')
 +(!it.builtin
 ? '<button type="button" class="btn soft" data-ml-edit="'+it.index+'">編輯</button>'
++'<button type="button" class="btn soft" data-ml-characters="'+it.index+'">角色設定</button>'
 +'<button type="button" class="btn soft" data-ml-export-json="'+it.index+'">匯出 JSON</button>'
 +((sc.kind==="prompt"||sc.sourceType==="text")
 ? '<button type="button" class="btn soft" data-ml-export-txt="'+it.index+'">匯出文字檔</button>' : "")
@@ -9209,6 +9277,12 @@ if(cont) cont.addEventListener("click", function(){ mainlineView="play"; RENDERE
 $$("[data-ml-edit]",body).forEach(function(btn){
 btn.addEventListener("click", function(){ openCreator(null, Number(btn.getAttribute("data-ml-edit")));});
 });
+$$("[data-ml-characters]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+openCreator(null, Number(btn.getAttribute("data-ml-characters")));
+setTimeout(function(){ var el=document.querySelector("#character-settings"); if(el) el.scrollIntoView({block:"start"});},80);
+});
+});
 $$("[data-ml-del]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
 deleteImported(Number(btn.getAttribute("data-ml-del")));
@@ -9233,6 +9307,27 @@ return '<div class="field-label">感情線走向<span class="muted">不選，就
 +'<div class="orient-row">'+["GL","BL","全性向"].map(function(o){
 return '<button type="button" class="orient-btn'+(createDraft.orientation===o?" on":"")+'" data-orient="'+o+'"><i></i>'+o+'</button>';
 }).join("")+'</div>';
+}
+function characterSettingsHTML(){
+var list=(createDraft.characterSettings&&createDraft.characterSettings.length)
+?createDraft.characterSettings:[{name:"",role:"主角",description:""}];
+return '<div class="creator-step" id="character-settings"><i>3</i>角色設定<span>主角、攻略對象、NPC 都寫在這裡</span></div>'
++'<div class="creator-sheet"><p class="creator-sheet-note">創建後也能在主線列表點「角色設定」回來改。填好的設定會存進這條主線，每回合主線敘事都會帶入，不用再重複交代。</p>'
++list.map(function(c,i){
+return '<div class="scene-editor char-setting-editor">'
++'<div class="row" style="justify-content:space-between;margin-bottom:9px"><b>角色 '+(i+1)+'</b>'
++(list.length>1?'<button type="button" class="small-btn danger" data-char-del="'+i+'">刪掉這個角色</button>':"")+'</div>'
++'<div class="row"><input type="text" class="cs-name" placeholder="角色名字" value="'+esc(c.name||"")+'" aria-label="角色名字" style="flex:1">'
++'<select class="cs-role" aria-label="角色身分" style="flex:0 0 128px">'
++["主角","攻略對象","NPC","其他"].map(function(r){
+return '<option value="'+r+'"'+((c.role||"NPC")===r?" selected":"")+'>'+r+'</option>';
+}).join("")+'</select></div>'
++'<textarea class="cs-desc" rows="3" placeholder="性格、外貌、身分、和主角的關係、說話方式、禁忌……" aria-label="角色設定內容">'+esc(c.description||"")+'</textarea>'
++'</div>';
+}).join("")
++'<button type="button" class="btn soft block" id="cs-add">＋ 再加一個角色</button>'
++'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
++'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div></div>';
 }
 function renderCreator(body){
 var modes=[
@@ -9347,7 +9442,7 @@ return '<div class="choice-editor"><div class="ce-main">'
 +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
 +'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div>';
 }
-html+='</div>';
+html+='</div>'+characterSettingsHTML();
 body.innerHTML=html;
 
 $("#create-back",body).addEventListener("click", function(){
@@ -9367,6 +9462,22 @@ btn.addEventListener("click", function(){
 collectDraft(body);
 var o=btn.getAttribute("data-orient");
 createDraft.orientation=(createDraft.orientation===o)?"":o;
+RENDERERS.mainline();
+});
+});
+var csAdd=$("#cs-add",body);
+if(csAdd) csAdd.addEventListener("click", function(){
+collectDraft(body);
+createDraft.characterSettings.push({name:"",role:"NPC",description:""});
+RENDERERS.mainline();
+setTimeout(function(){ var el=document.querySelector("#character-settings"); if(el) el.scrollIntoView({block:"start"});},60);
+});
+$$("[data-char-del]",body).forEach(function(btn){
+btn.addEventListener("click", function(){
+collectDraft(body);
+createDraft.characterSettings.splice(Number(btn.getAttribute("data-char-del")),1);
+if(!createDraft.characterSettings.length)
+createDraft.characterSettings=[{name:"",role:"主角",description:""}];
 RENDERERS.mainline();
 });
 });
@@ -9582,6 +9693,10 @@ script.formData={title:createDraft.formTitle, desc:createDraft.formDesc,
 scenes:JSON.parse(JSON.stringify(formScenes))};
 }
 createMsg=null;
+var draftSettings=normalizeCharacterSettings(createDraft.characterSettings,[],[]);
+script.characterSettings=normalizeCharacterSettings(
+draftSettings.concat(script.characterSettings||[]),
+script.characters, script.targets);
 saveImportedScript(script, startNow);
 }
 
@@ -18288,12 +18403,12 @@ function exportScriptData(sc){
   if(sc.kind==="prompt"){
     return { title:sc.title, description:sc.description||"", icon:sc.icon||"sparkles",
       kind:"prompt", prompt:sc.prompt||"", orientation:sc.orientation||"",
-      idea:sc.idea||"", characters:sc.characters||[], targets:sc.targets||[],
+      idea:sc.idea||"", characters:sc.characters||[], targets:sc.targets||[], characterSettings:sc.characterSettings||[],
       weather:sc.weather, startMoney:sc.startMoney, currency:sc.currency, hotsearch:sc.hotsearch };
   }
   return { title:sc.title, description:sc.description||"", icon:sc.icon||"book",
     variables:sc.variables||{}, start:sc.start, nodes:sc.nodes,
-    characters:sc.characters||[], targets:sc.targets||[],
+    characters:sc.characters||[], targets:sc.targets||[], characterSettings:sc.characterSettings||[],
     weather:sc.weather, startMoney:sc.startMoney, currency:sc.currency, hotsearch:sc.hotsearch };
 }
 function exportImportedScript(i, format){
@@ -18338,8 +18453,9 @@ function importScriptText(raw, filename){
   if(errors){
     toolboxMsg={ok:false, text:"導入失敗：\n· "+errors.join("\n· ")};
   }else{
-    S.imported.push(script);
-    (script.targets||[]).forEach(function(name){ ensureContact(name, script.title); });
+     script.characterSettings=normalizeCharacterSettings(script.characterSettings,script.characters,script.targets);
+S.imported.push(script);
+script.characterSettings.forEach(function(c){ if(c.role!=="主角") ensureContact(c.name, script.title); });
     save();
     toolboxMsg={ok:true, text:"已導入《"+script.title+"》，去「主線」就能開始玩。"};
     rememberEvent("imported:"+(S.imported.length-1), script.title, "導入了自己的劇本《"+script.title+"》", "", script.variables);
