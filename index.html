@@ -1014,6 +1014,10 @@ body.has-device-status #banner{top:max(calc(var(--sat) + 8px),66px)}
 #banner span{font-size:13px;color:#6d5a7d;line-height:1.5;display:block}
 #toast{position:absolute;left:50%;bottom:calc(118px + var(--sab-eff));transform:translate(-50%,20px);z-index:71;background:rgba(56,41,74,.94);color:#f6efff;font-size:13.5px;font-weight:600;border-radius:999px;padding:11px 19px;opacity:0;pointer-events:none;transition:all .35s;max-width:88%;text-align:center;line-height:1.5}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#attr-floats{position:absolute;right:14px;top:calc(96px + var(--sat-eff,0px));z-index:72;display:flex;flex-direction:column;gap:6px;pointer-events:none;align-items:flex-end}
+.attr-float{background:rgba(56,41,74,.92);color:#ffe9f4;font-size:12.5px;font-weight:700;border-radius:999px;padding:6px 12px;opacity:0;transform:translateY(8px);transition:all .35s;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.attr-float.show{opacity:1;transform:translateY(0)}
+.attr-float.down{color:#cfe4ff}
 
 /* dock: normal app-style bottom bar on the home screen */
 #dock{min-height:92px;align-items:center}
@@ -2230,7 +2234,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-restart-opening";
+var APP_BUILD = "2026.12.18-opening-expand";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -4500,8 +4504,11 @@ function normalizeOpening(o){
   if(Array.isArray(rawChoices)) choices=rawChoices.map(function(c){
     return String(isRecord(c)?(c.text||""):c||"").replace(/^[▸\-*\d.、\s]+/,"").trim().slice(0,200);
   }).filter(Boolean).slice(0,6);
+  var expandRaw=(o.expand!==undefined?o.expand:(o["擴寫"]!==undefined?o["擴寫"]:o["扩写"]));
+  var expand=!(expandRaw===false||expandRaw==="false"||expandRaw==="原文"||expandRaw==="verbatim");
   if(!scene&&!theme&&!text&&!choices.length&&!date) return undefined;
   var out={}; if(scene)out.scene=scene; if(theme)out.theme=theme;
+  out.expand=expand;
   if(date)out.date=date;
   if(text)out.text=text; if(choices.length)out.choices=choices;
   return out;
@@ -6741,6 +6748,38 @@ return out.slice(0,limit||5);
 
 /* ---------- toast & banner ---------- */
 var toastTimer=null, bannerTimer=null, bannerTarget=null;
+function parseAttrValues(text){
+var out={}, head=String(text||"").split(/\n\s*\n/)[0]||"";
+head.split(/[｜|]/).forEach(function(seg){
+var m=seg.trim().match(/^([^：:\d]{2,10})[：:]\s*(-?\d+(?:\.\d+)?)$/);
+if(m) out[m[1].trim()]=Number(m[2]);
+});
+return out;
+}
+function showAttrFloats(prevText,newText){
+try{
+var prev=parseAttrValues(prevText), now=parseAttrValues(newText), diffs=[];
+Object.keys(now).forEach(function(k){
+if(prev[k]!==undefined&&now[k]!==prev[k])
+diffs.push({name:k,delta:now[k]-prev[k]});
+});
+if(!diffs.length) return;
+var host=document.getElementById("phone")||document.body;
+var box=document.getElementById("attr-floats");
+if(!box){ box=document.createElement("div"); box.id="attr-floats"; host.appendChild(box); }
+diffs.slice(0,6).forEach(function(d,i){
+setTimeout(function(){
+var el=document.createElement("div");
+el.className="attr-float"+(d.delta<0?" down":"");
+el.textContent=d.name+" "+(d.delta>0?"+":"")+d.delta;
+box.appendChild(el);
+requestAnimationFrame(function(){ el.classList.add("show"); });
+setTimeout(function(){ el.classList.remove("show");
+setTimeout(function(){ el.remove(); },400); },2400);
+},i*450);
+});
+}catch(e){}
+}
 function toast(msg){
 var t=$("#toast"); t.textContent=msg; t.classList.add("show");
 clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove("show");},2600);
@@ -8167,7 +8206,7 @@ writeTitle:"", writeIdea:"", writeGenerated:"",
 jsonText:"", textTitle:"", textBody:"", formTitle:"", formDesc:"",
 characterSettings:[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}],
 charSearch:"", charOpen:{}, charChecked:{}, charParsedFor:"", charParseMsg:"", deletedCharacters:[],
-openingScene:"", openingTheme:"", openingDate:"", openingText:"", openingChoices:""};
+openingScene:"", openingTheme:"", openingDate:"", openingText:"", openingChoices:"", openingExpand:true};
 var formScenes=null;
 function defaultFormScenes(){
 return [
@@ -8256,7 +8295,7 @@ createDraft.charParsedFor=""; createDraft.charParseMsg="";
 var _op=normalizeOpening(sc.opening)||{};
 createDraft.openingScene=_op.scene||""; createDraft.openingTheme=_op.theme||"";
 createDraft.openingDate=_op.date||"";
-createDraft.openingText=_op.text||""; createDraft.openingChoices=(_op.choices||[]).join("\n"); }
+createDraft.openingText=_op.text||""; createDraft.openingChoices=(_op.choices||[]).join("\n"); createDraft.openingExpand=_op.expand!==false; }
 if(sc&&sc.kind==="prompt"){
 createMode=(sc.sourceType==="write")?"write":"paste";
 createDraft.pasteTitle=sc.title; createDraft.pastePrompt=sc.prompt||"";
@@ -8281,7 +8320,7 @@ createDraft.jsonText=JSON.stringify(copy,null,2);
 createMode=mode;
 createDraft.characterSettings=[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}];
 createDraft.charSearch=""; createDraft.charOpen={}; createDraft.charChecked={}; createDraft.charParsedFor=""; createDraft.charParseMsg=""; createDraft.deletedCharacters=[];
-createDraft.openingScene=""; createDraft.openingTheme=""; createDraft.openingDate=""; createDraft.openingText=""; createDraft.openingChoices="";
+createDraft.openingScene=""; createDraft.openingTheme=""; createDraft.openingDate=""; createDraft.openingText=""; createDraft.openingChoices=""; createDraft.openingExpand=true;
 }
 mainlineView="create";
 if(currentApp!=="mainline") openApp("mainline");
@@ -8311,7 +8350,9 @@ description:cv(".cs-desc",old.description)};
 if($("#op-scene",body)){ createDraft.openingScene=val("#op-scene");
 createDraft.openingTheme=val("#op-theme"); createDraft.openingDate=val("#op-date");
 createDraft.openingText=val("#op-text");
-createDraft.openingChoices=val("#op-choices");}
+createDraft.openingChoices=val("#op-choices");
+var _opExpandEl=$("#op-expand",body);
+if(_opExpandEl) createDraft.openingExpand=_opExpandEl.value!=="verbatim";}
 var csSearchEl=$("#cs-search",body);
 if(csSearchEl) createDraft.charSearch=csSearchEl.value;
 }
@@ -8682,17 +8723,21 @@ if(!wants) return raw;
 var labeled={}, plain=[];
 raw.forEach(function(c){
 var m=String(c).match(/^([ABCD])\s*[.、．:：)]\s*(.+)$/);
-if(m&&!/自由行動|自由行动/.test(m[2])) labeled[m[1]]=m[2].trim();
+if(m&&!/自由行動|自由行动/.test(m[2])) labeled[m[1]]=stripChoiceAttrNote(m[2].trim());
 else if(!/自由行動|自由行动/.test(c)) plain.push(String(c).trim());
 });
 ["A","B","C"].forEach(function(k){ if(!labeled[k]&&plain.length) labeled[k]=plain.shift(); });
-var pads=contextualOpeningChoices(sc,preset);
-return ["A","B","C"].map(function(k,i){ return k+". "+(labeled[k]||pads[i]); })
-.concat(["D. 自由行動"]);
+var got=["A","B","C"].filter(function(k){return labeled[k];})
+.map(function(k){ return k+". "+labeled[k]; });
+return got.concat([freeActionChoice()]);
 }
-var ctx=contextualOpeningChoices(sc,preset);
-if(wants) return ["A. "+ctx[0],"B. "+ctx[1],"C. "+ctx[2],"D. 自由行動"];
-return ctx;
+/* 本地兜底不套模板亂點名：沒有你寫的選項就只給自由行動，
+   具體選項交給 AI 擴寫時一起生成、緊扣正文。 */
+if(wants) return [freeActionChoice()];
+return [];
+}
+function freeActionChoice(){
+return (S&&S.uiLang==="zh-Hans")?"D. 自由行动":"D. 自由行動";
 }
 function contextualOpeningChoices(sc, preset){
 var text=(preset&&preset.text)||"";
@@ -9825,13 +9870,16 @@ if(tplLine) parts.push(tplLine);
 var seaLine=seasonLine(sc);
 if(seaLine) parts.push(seaLine);
 if(scriptWantsABCD(sc)){
-parts.push("【選項格式（最高優先）】敘事結束後另起一行用「---」分隔，給出恰好四個選項，每行一個，格式固定：\nA. （具體行動）\nB. （具體行動）\nC. （具體行動）\nD. 自由行動\nA/B/C 必須是本幕真正不同的走向，各自影響至少兩項屬性（在選項後用括號註明受影響的屬性，如（人氣+、體力-））；D 永遠是「自由行動」四個字，不可省略、不可換成別的行動。事件標題/正文/可選行動等段落格式照劇本指令。");
+parts.push("【選項格式（最高優先）】敘事結束後另起一行用「---」分隔，給出恰好四個選項，每行一個，格式固定：\nA. （具體行動）\nB. （具體行動）\nC. （具體行動）\nD. 自由行動\nA/B/C 必須是本幕真正不同的走向，各自影響至少兩項屬性（屬性影響在正文與狀態裡結算，選項後面不要加任何括號註記）；D 永遠是「自由行動」四個字，不可省略、不可換成別的行動。事件標題/正文/可選行動等段落格式照劇本指令。");
 }else{
 parts.push("每回合 250-450 字。敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
 }
 parts.push(syncStateEnabled()?syncStateMarkerHelp():"");
 parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；角色在微博私信玩家（比較私下、不公開的話）寫【微博私信：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。");
 return parts.join("\n\n");
+}
+function stripChoiceAttrNote(c){
+return String(c||"").replace(/[（(][^（）()]*?(好感度|人气值|人氣值|心情值|金钱|金錢|恋情保密度|戀情保密度|公司警觉度|公司警覺度|事业压力|事業壓力|粉圈关注度|粉圈關注度|章节感应值|章節感應值|体力|體力|属性|屬性)[^（）()]*?[）)]\s*$/,"").trim();
 }
 function parsePromptReply(reply, sc, scriptKey){
 /* reply is {content, think} from callChatAPI withThink (think already
@@ -9848,15 +9896,15 @@ if(sc&&scriptWantsABCD(sc)){
 var labeled={};
 choices.forEach(function(c){
 var m=c.match(/^([ABCD])\s*[.、．:：)]\s*(.+)$/);
-if(m) labeled[m[1]]=m[2].trim();
+if(m) labeled[m[1]]=stripChoiceAttrNote(m[2].trim());
 });
-var plain=choices.filter(function(c){ return !/^[ABCD]\s*[.、．:：)]/.test(c)&&!/自由行動|自由行动/.test(c); });
+var plain=choices.filter(function(c){ return !/^[ABCD]\s*[.、．:：)]/.test(c)&&!/自由行動|自由行动/.test(c); }).map(stripChoiceAttrNote);
 ["A","B","C"].forEach(function(k){
 if(!labeled[k]&&plain.length) labeled[k]=plain.shift();
 });
-var pads=["主動上前，把話說清楚","先觀察一會兒，摸清現場氣氛","找身邊的人幫忙或打聽消息"];
-choices=["A","B","C"].map(function(k,i){ return k+". "+(labeled[k]||pads[i]); });
-choices.push("D. 自由行動");
+choices=["A","B","C"].filter(function(k){return labeled[k];})
+.map(function(k){ return k+". "+labeled[k]; });
+choices.push(freeActionChoice());
 }else{
 choices=choices.map(function(c){ return c.replace(/^[\d.、\s]+/,"").trim(); }).filter(Boolean).slice(0,4);
 if(!choices.length) choices=["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周"];
@@ -9909,14 +9957,15 @@ if(typeof proactiveStoryAdvance==="function"&&!opts.reroll)
   proactiveStoryAdvance({opening:true,text:r.text});
 }
 var presetOpening=normalizeOpening(sc.opening);
-if(presetOpening&&presetOpening.text&&!opts.reroll){
+var wantExpand=!!(presetOpening&&presetOpening.text&&presetOpening.expand!==false);
+if(presetOpening&&presetOpening.text&&!opts.reroll&&(!wantExpand||!apiConfigured("story"))){
 applyOpening({local:true,text:presetOpening.text,
 choices:openingChoicesFor(sc,presetOpening)});
 return;
 }
 if(apiConfigured("story")){
 promptBusy=true;
-promptBusyText=opts.reroll?"正在重 roll 開場，重新請你的 API 寫……":"正在請你的 API 寫開場……";
+promptBusyText=opts.reroll?"正在重 roll 開場，重新請你的 API 寫……":(wantExpand?"正在請你的 API 把開局設置擴寫成第一幕……":"正在請你的 API 寫開場……");
 RENDERERS.mainline();
 var assocOpen=assocRecall({current:sc.title+" "+(sc.description||""),
 recent:(sc.characters||[]).join(" "),
@@ -9927,7 +9976,7 @@ var openMemory=[wbSegOpen.before_memory,assocOpen,wbSegOpen.after_memory,
 wbDepthText(wbSegOpen)].filter(Boolean).join("\n\n");
 callChatAPI([
 {role:"system", content:promptSystemPrompt(sc, key, sc.title+" "+(sc.description||""), wbSegOpen)+(dmHas(dmNotes)?"\n\n"+dmPromptLine(dmNotes):"")},
-{role:"user", content:(openMemory?openMemory+"\n\n":"")+(syncStatePrompt(key,sc)?syncStatePrompt(key,sc)+"\n\n":"")+(openingPromptLine(sc)?openingPromptLine(sc)+"\n":"")+"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。"}
+{role:"user", content:(openMemory?openMemory+"\n\n":"")+(syncStatePrompt(key,sc)?syncStatePrompt(key,sc)+"\n\n":"")+(openingPromptLine(sc)?openingPromptLine(sc)+"\n":"")+((presetOpening&&presetOpening.text&&presetOpening.expand!==false)?("【開局設置（種子，必須擴寫、不要原文照貼）】\n"+presetOpening.text+"\n\n（開始遊戲）把上面的開局設置擴寫成完整的第一幕：保留裡面所有事實（日期、季節、場景、在場的人、關係階段），補上描寫、對話與氛圍，不要逐字照抄設置原文，不要替玩家做決定。嚴守劇本規則：選項格式、屬性欄模板、感情階段邊界、季節與天氣一致；已刪除的角色不得出現；還不認識的人保持陌生人邊界。選項必須由你這次一起生成、緊扣正文最後的情境（誰在場、剛發生什麼），不要套模板、不要點名正文沒出現的人；選項語言與介面語言一致。"):"（開始遊戲）請依照指令給出開場敘事，介紹世界與玩家此刻的處境，並給出下一步選項。")}
 ], {withThink:true, use:"story"}).then(function(content){
 applyOpening(parsePromptReply(content, sc, key));
 }).catch(function(err){
@@ -9937,6 +9986,12 @@ promptBusy=false;
 promptNotice="重 roll 失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已保留原本的開場。";
 refreshAfterReroll();
 if(currentApp==="mainline") RENDERERS.mainline();
+return;
+}
+if(presetOpening&&presetOpening.text){
+promptNotice="AI 擴寫開局失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），先照你的開局設置原文開場。可到「設定」檢查 API，或按重 roll 再試一次擴寫。";
+applyOpening({local:true,text:presetOpening.text,
+choices:openingChoicesFor(sc,presetOpening)});
 return;
 }
 promptNotice="你的 API 呼叫失敗（"+(err&&err.message?err.message:"網路或 CORS 錯誤")+"），已改用本機敘事開場。可到「設定」檢查 API。";
@@ -9976,7 +10031,9 @@ var snapshot=takeRerollSnapshot();
 var dmNotes=takeDmNotes(p.scriptKey);
 function applyResult(r){
 if(r.local&&typeof scanStoryClockText==="function") scanStoryClockText(r.text,p.scriptKey);
+var _prevStory=""; for(var _i=p.log.length-1;_i>=0;_i--){ if(p.log[_i].who!=="me"&&p.log[_i].who!=="dm"){ _prevStory=p.log[_i].text||""; break; } }
 p.log.push(storyLogEntry(r));
+if(_prevStory) showAttrFloats(_prevStory,r.text);
 p.choices=r.choices;
 bumpAffectionByTexts([{text:action, amount:3},{text:r.text, amount:1}]);
 if(p.log.length>80) p.log=p.log.slice(-80);
@@ -10053,7 +10110,7 @@ return '<div class="card" style="margin:9px 0"><div class="story-text" style="fo
 +thinkBlockHTML(l)
 +(canReroll?rerollBtnHTML("prompt",promptBusy):"")+'</div>';
 }).join("");
-var pchoices=(pp.choices&&pp.choices.length)?pp.choices:["和身邊的人聊聊","往前走，看看前面有什麼","仔細觀察四周"];
+var pchoices=(pp.choices&&pp.choices.length)?pp.choices:[];
 body.innerHTML=
 '<div class="row" style="justify-content:space-between;margin-bottom:12px">'
 +'<button type="button" class="small-btn" data-ml="list">‹ 劇本列表</button>'
@@ -10439,14 +10496,16 @@ return head+rows
 }
 function openingSettingsHTML(){
 return '<div class="creator-step" id="opening-settings"><i>4</i>預設開局劇情<span>可空著，空著就照指令開場</span></div>'
-+'<div class="creator-sheet"><p class="creator-sheet-note">想好第一幕從哪開始就填這裡。填了第一幕文字，開始時直接顯示它、不呼叫 API；只填場景／主題章節，會交代 API（或本機敘事）從那裡寫開場。之後在主線列表按「編輯」還能改。</p>'
++'<div class="creator-sheet"><p class="creator-sheet-note">想好第一幕從哪開始就填這裡。第一幕文字是開局設置（種子）：預設交給 AI 擴寫成完整第一幕；選「原文開局」才照你寫的原文顯示。只填場景／主題章節，也會交代 API（或本機敘事）從那裡寫開場。之後在主線列表按「編輯」還能改。</p>'
 +'<div class="field-label">開場場景<span class="muted">例：初舞台後台化妝間</span></div>'
 +'<input type="text" id="op-scene" placeholder="例：初舞台後台化妝間" value="'+esc(createDraft.openingScene)+'" aria-label="開場場景">'
 +'<div class="field-label">開局主題章節<span class="muted">例：練習室鏡面／淘汰夜告別</span></div>'
 +'<input type="text" id="op-theme" placeholder="例：練習室鏡面" value="'+esc(createDraft.openingTheme)+'" aria-label="開局主題章節">'
 +'<div class="field-label">開局日期<span class="muted">故事從這天開始，行事曆／天氣／星期跟著走；第一幕文字裡寫了 {2026/4/8} 也會自動辨識</span></div>'
 +'<input type="date" id="op-date" value="'+esc(createDraft.openingDate||"")+'" aria-label="開局日期">'
-+'<div class="field-label">第一幕文字<span class="muted">填了就直接當第一回合顯示</span></div>'
++'<div class="field-label">開局方式</div>'
++'<select id="op-expand" aria-label="開局方式"><option value="expand"'+(createDraft.openingExpand!==false?' selected':'')+'>AI 擴寫開局（用主線 API，把設置寫成第一幕）</option><option value="verbatim"'+(createDraft.openingExpand===false?' selected':'')+'>原文開局（照我寫的顯示，不呼叫 API）</option></select>'
++'<div class="field-label">第一幕文字／開局設置<span class="muted">寫種子就好，AI 會擴寫；原文開局才逐字顯示</span></div>'
 +'<textarea id="op-text" rows="7" placeholder="把你寫好的開場放進來：傍晚六點四十三分，長沙的雨剛停……" aria-label="第一幕文字">'+esc(createDraft.openingText)+'</textarea>'
 +'<div class="field-label">開局選項<span class="muted">一行一個，可空著</span></div>'
 +'<textarea id="op-choices" rows="3" placeholder="立刻離開，不給自己惹麻煩\n小聲再說一次謝謝" aria-label="開局選項">'+esc(createDraft.openingChoices)+'</textarea>'
@@ -10984,7 +11043,7 @@ script.characterSettings||[],bp.characters,script.deletedCharacters);
 }
 script.opening=normalizeOpening({scene:createDraft.openingScene,
 theme:createDraft.openingTheme,date:createDraft.openingDate,text:createDraft.openingText,
-choices:createDraft.openingChoices});
+choices:createDraft.openingChoices,expand:createDraft.openingExpand!==false});
 script.deletedCharacters=normalizeDeletedCharacters(
 (createDraft.deletedCharacters||[]).concat(script.deletedCharacters||[]));
 var draftSettings=filterDeletedCharacters(
