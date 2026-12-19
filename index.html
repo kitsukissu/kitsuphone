@@ -1939,6 +1939,21 @@ body:not([data-retro]):not([data-ui]) .creator-step span{color:var(--lz-muted)}
 body:not([data-retro]):not([data-ui]) .cal-day{background:rgba(255,253,244,.72);border:1px solid rgba(185,151,91,.25);color:var(--lz-ink)}
 body:not([data-retro]):not([data-ui]) .cal-day.today,body:not([data-retro]):not([data-ui]) .cal-day.selected{background:var(--lz-choc)!important;color:#FCF7DF!important;border-color:var(--lz-choc)}
 </style>
+
+<style id="v8-clean">
+/* v8 簡潔：說明縮小、間距收緊、次要入口收合 */
+body:not([data-retro]):not([data-ui]) .muted{font-size:12px;line-height:1.55}
+body:not([data-retro]):not([data-ui]) .app-body{padding:12px 16px calc(22px + var(--sab-eff))}
+body:not([data-retro]):not([data-ui]) .card{padding:14px;margin-bottom:10px;border-radius:16px}
+body:not([data-retro]):not([data-ui]) .sec-title{margin:16px 2px 8px}
+body:not([data-retro]):not([data-ui]) .sec-title:first-child{margin-top:2px}
+body:not([data-retro]):not([data-ui]) .choice-btn{padding:13px 15px;margin-bottom:8px}
+body:not([data-retro]):not([data-ui]) .reroll-note{font-size:11.5px}
+.more-actions{margin-top:8px}
+.more-actions summary{list-style:none;cursor:pointer;color:#8A7D6E;font-size:13px;font-weight:600;padding:8px 2px;min-height:36px}
+.more-actions summary::-webkit-details-marker{display:none}
+.more-actions .row{flex-wrap:wrap;margin-top:4px}
+</style>
 </head>
 <body data-theme="lilac">
 
@@ -2350,7 +2365,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.19-ins-luxe-v7";
+var APP_BUILD = "2026.12.19-clean-v8";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -6001,7 +6016,7 @@ function npcProfileHTML(c){
     +'<div class="npc-rel-strip"><span>'+esc(affText)+'</span>'
     +'<span>關係階段：'+esc(info.label)+'</span>'
     +(info.known?"":'<span>未交換聯絡方式</span>')+'</div>'
-    +(info.known?"":'<p class="muted" style="margin:8px 0 0">還不認識，所以他不在通訊錄裡。劇情裡已經交換聯絡方式的話，點這裡確認，他就會出現（好感保留）。</p>'
+    +(info.known?"":'<p class="muted" style="margin:8px 0 0">劇情裡已交換的話，點這裡確認。</p>'
       +'<p><button type="button" class="small-btn" data-npc-unlock="'+esc(c.id)+'">劇情裡已交換聯絡方式</button></p>')
     +'<div class="npc-grid">'
     +field("名字",'<input type="text" data-npc="name" maxlength="40" value="'+esc(st.name)+'" aria-label="NPC 名字">')
@@ -6085,9 +6100,9 @@ function contactDetailHTML(c){
     +'<div class="row" style="justify-content:center;flex-wrap:wrap">'
     +affectionChipHTML(c)+romanceChipHTML(c)+contactLockChipHTML(c)
     +(assistant?'<span class="target-chip">無門檻全開</span>':"")+'</div>'
-    +(contactKnown(c)?"":'<p class="muted" style="margin:8px 0 0">未交換聯絡方式：陌生階段不會主動傳訊息給你，劇情裡認識後解鎖。</p>')
+    +(contactKnown(c)?"":'<p class="muted" style="margin:8px 0 0">未交換聯絡方式。</p>')
     +'<p class="muted" style="margin:8px 0 0">'+esc(contactSourceLabel(c))+' · '+esc(checkStatusText(c))+'</p>'
-    +'<p class="muted" style="margin:4px 0 0">點頭像可以上傳你自己的圖片換掉他，桌面組件、通訊、微信、查手機會一起換。</p>'
+    +'<p class="muted" style="margin:4px 0 0">點頭像換圖。</p>'
     +'<div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:14px">'
     +'<label class="btn soft" style="cursor:pointer">換頭像'
     +'<input type="file" accept="image/*" data-avatar-file="'+c.id+'" style="display:none" aria-label="上傳'+esc(c.name)+'的新頭像"></label>'
@@ -9679,8 +9694,8 @@ return '<div class="reroll-row"><button type="button" class="small-btn" data-rer
 +(busy?" disabled":"")+'>↻ 重 roll 這一段</button>'
 +'<span class="muted reroll-note">'
 +(apiConfigured("story")
-?"每次重 roll 會重新呼叫一次你的 API（用你自己的額度）；被換掉那段的好感、錢包、記憶等變化會先回滾。"
-:"本機敘事重 roll 不花額度；被換掉那段的好感、錢包、記憶等變化會先回滾。")
+?"用一次 API，數值會回滾。"
+:"不花額度，數值會回滾。")
 +'</span></div>';
 }
 function rerollPrompt(){
@@ -10426,7 +10441,7 @@ return '<button type="button" class="choice-btn" data-prompt-choice="'+esc(c)+'"
 +'<div class="row" style="margin-top:16px;flex-wrap:wrap">'
 +'<button type="button" class="btn ghost" data-ml="restart">重新開始</button>'
 +'<button type="button" class="btn soft" data-open-app="memory">看故事寶盒</button></div>'
-+'<p class="muted">存檔自動存在這台手機。認識的人會進通訊和微信。</p>';
++'';
 foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button><input type="text" id="prompt-input" placeholder="輸入你的行動，或點小助手給指示" aria-label="輸入你的行動">'
 +'<button type="button" class="btn" id="prompt-send" '+(promptBusy?"disabled":"")+'>'+icon("send",18)+'送出</button></div>';
 body.scrollTop=body.scrollHeight;
@@ -10546,9 +10561,7 @@ body.innerHTML =
 +(nodeBusy?'<div class="card">'+liveThinkHTML()+liveStreamHTML()+'<span class="muted">正在請你的 API 順著目前劇情往下寫……</span></div>':"")
 +noticeHTML
 +(logHTML2?'<div class="sec-title">先前劇情</div><div class="card" style="padding-top:6px;padding-bottom:6px">'+logHTML2+'</div>':"")
-+'<p class="muted">不想照選項走就自己打字，AI 順著劇情續寫'
-+(apiConfigured("story")?"。":"（需要先接主線敘事 API）。")
-+'劇本原本的選項也會留著，隨時能回到寫好的劇情線。進度自動存，關鍵事件會進故事寶盒。</p>';
++'';
 foot.innerHTML='<div class="chat-inputbar"><button type="button" class="small-btn dm-btn" data-dm-btn aria-label="打開小助手">小助手</button>'
 +'<input type="text" id="node-input" placeholder="自己打字往下寫…" aria-label="自己打字往下寫" value="'+esc(nodeDraft)+'"'
 +(nodeBusy?" disabled":"")+'>'
@@ -10599,39 +10612,43 @@ return '<div class="card script-card">'
 +'<p>'+esc(scriptExcerpt(sc))+'</p>'
 +((S.wallets&&S.wallets[it.key])
 ? '<span class="chip" style="margin-top:7px">錢包 '+esc(formatMoney(S.wallets[it.key].balance,S.wallets[it.key].currency))+'</span>'
-: '<span class="chip" style="margin-top:7px">錢包：開局時依主角身分設定</span>')
+: '')
 +((sc.characterSettings&&sc.characterSettings.length)||(sc.characters&&sc.characters.length)
 ? '<span class="chip" style="margin-top:7px">角色：'+esc((function(){ var l=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets); var head=l.filter(function(c){return c.role==="主角"||c.role==="攻略對象"||c.role==="常駐NPC";}).slice(0,6).map(function(c){return c.name+"（"+c.role+"）";}).join("、"); return (head||l.slice(0,3).map(function(c){return c.name;}).join("、"))+(l.length>6?" 等共 "+l.length+" 位":""); })())+'</span>'
-: (!it.builtin?'<span class="chip" style="margin-top:7px">角色設定：尚未填寫</span>':""))
+: (!it.builtin?'<span class="chip" style="margin-top:7px">角色未填</span>':""))
 +'<span class="row" style="margin-top:11px;flex-wrap:wrap">'
 +(isCurrent
 ? '<button type="button" class="btn" data-ml-continue>繼續玩</button><button type="button" class="btn ghost" data-ml-restart="'+esc(it.key)+'">重新開始</button>'
 : '<button type="button" class="btn" data-ml-start="'+esc(it.key)+'">開始</button>')
 +(!it.builtin
 ? '<button type="button" class="btn soft" data-ml-edit="'+it.index+'">編輯</button>'
-+'<button type="button" class="btn soft" data-ml-characters="'+it.index+'">角色設定</button>'
++'<button type="button" class="btn soft" data-ml-characters="'+it.index+'">角色</button>'
+: "")
++'</span>'
++(!it.builtin
+? '<details class="more-actions"><summary>更多 ···</summary><span class="row">'
 +'<button type="button" class="btn soft" data-ml-export-json="'+it.index+'">匯出 JSON</button>'
 +((sc.kind==="prompt"||sc.sourceType==="text")
 ? '<button type="button" class="btn soft" data-ml-export-txt="'+it.index+'">匯出文字檔</button>' : "")
 +'<button type="button" class="btn danger" data-ml-del="'+it.index+'">刪除</button>'
++'</span></details>'
 : "")
-+'</span>'
 +'<span class="wb-pick-row" style="margin:11px 0 0"><span class="wb-pick-label">世界書</span>'
 +worldBookSelectHTML("bind",it.key)+'</span>'
 +'</span></div>';
 }).join("");
-body.innerHTML='<p class="muted" style="margin-top:0">選一條主線開始。劇情裡認識的人會進通訊和微信，大事可能上熱搜。</p>'
+body.innerHTML='<p class="muted" style="margin-top:0">選一條主線開始。</p>'
 +'<button type="button" class="create-entry" id="ml-create">'
 +'<span class="ce-ic">'+icon("book",25)+'</span>'
 +'<span><b>開一個新主線，帶來自己的也行</b>'
-+'<span>五條路都能進來：貼整段玩法、從念頭開始、搬節點劇本、寫場景筆記、一格一格拼</span></span></button>'
++'<span>貼玩法、從念頭開始、搬劇本…</span></span></button>'
 +'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px"><span class="wb-pick-label">全域世界書</span>'
 +worldBookSelectHTML("global")
 +'<button type="button" class="small-btn" data-open-app="worldbook">管理世界書</button>'
 +'<button type="button" class="small-btn" data-open-app="toolbox">角色卡</button></div>'
-+'<p class="muted" style="margin:0">AI 敘事會帶入掛載的世界書；每個劇本也能在下面綁一本，綁定的優先。聊天要不要吃世界書，去 Dock「世界書」改每本的「套用範圍」。沒有世界書也能玩。</p></div>'
++'</div>'
 +cards
-+'<button type="button" class="btn soft block" data-open-app="free">自由文遊：自己輸入行動往下寫</button>';
++'<button type="button" class="btn soft block" data-open-app="free">自由文遊</button>';
 bindWorldBookSelects(body, function(){ RENDERERS.mainline(); });
 $("#ml-create",body).addEventListener("click", function(){ openCreator("paste", null);});
 $$("[data-ml-start]",body).forEach(function(btn){
@@ -10819,7 +10836,7 @@ var pawSVG='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" 
 var html='<button type="button" class="small-btn creator-back" id="create-back">‹ 回主線列表</button>'
 +'<div class="creator-hero"><div class="creator-hero-text">'
 +'<div class="creator-title">'+(editingIndex!==null?"修一修這條主線":"開一個新主線")+'</div>'
-+'<p class="creator-sub">'+(editingIndex!==null?"改好存回去，下次打開就是新版。":"選一種方式把主線建起來，建好就能玩。下一步還能創建角色。")+'</p>'
++'<p class="creator-sub">'+(editingIndex!==null?"":"選一種方式建主線。")+'</p>'
 +'</div><span class="creator-cat cat-photo" aria-hidden="true"></span></div>'
 +'<div class="creator-step"><i>1</i>先選一條路進主線<span>五條路，通到同一個寶盒</span></div>'
 +'<div class="mode-grid">'+modes.map(function(m){
@@ -10841,7 +10858,7 @@ html+='<p class="creator-sheet-note">整段玩法直接貼進來，照它寫的�
 +'<div class="field-label">整段玩法文字<span class="muted">世界、人物、怎麼推進，全在這裡</span></div>'
 +'<textarea id="cp-prompt" rows="11" placeholder="把你拿到的整段文字放進來。世界長什麼樣、誰會出場、每一回合怎麼往下走，都寫在這一段裡。" aria-label="整段玩法文字">'+esc(createDraft.pastePrompt)+'</textarea>'
 +orientationHTML()
-+'<p class="muted">收好就能開演：用你在「設定」接的 API 照這段文字往下演，沒接 API 或呼叫失敗時退回本機敘事。劇情裡認識的人會進通訊和微信，大事可能上微博熱搜，重要片段會存進故事寶盒。</p>'
++'<p class="muted">收好就能開演。</p>'
 +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
 +'<button type="button" class="btn soft" data-create-save="only">先收進寶盒</button></div>';
 }else if(createMode==="write"){
@@ -10853,7 +10870,7 @@ html+='<p class="creator-sheet-note">先寫你想到的畫面，剩下的讓 AI 
 +orientationHTML()
 +'<button type="button" class="btn block" id="cw-ai" style="margin-top:14px" '+(createBusy?"disabled":"")+'>'
 +icon("sparkles",18)+(createBusy?"AI 正在養大中……":"讓 AI 把念頭養大")+'</button>'
-+'<p class="muted">用你在「設定」接的 API 把念頭養成完整的玩法文字；沒接 API 時退回本機簡易整理。養好之後可以在下面再修幾句。</p>'
++'<p class="muted">AI 幫你把念頭養成玩法文字。</p>'
 +'<div class="field-label">養好的完整版本</div>'
 +'<textarea id="cw-generated" rows="10" placeholder="按「讓 AI 把念頭養大」後，完整的玩法文字會出現在這裡，你也可以自己改。" aria-label="養好的完整版本">'+esc(createDraft.writeGenerated)+'</textarea>'
 +'<div class="row" style="margin-top:13px;flex-wrap:wrap"><button type="button" class="btn" data-create-save="start">收好，翻開第一頁</button>'
@@ -11547,12 +11564,12 @@ var existingFree=S.wallets&&S.wallets.free;
 var freeAmount=existingFree?existingFree.startingBalance:5000;
 body.innerHTML='<div class="card wallet-hero"><div class="wallet-ic">'+icon("wallet",38)+'</div>'
 +'<h3 style="margin:0 0 6px;font-size:20px">自由文遊的錢包</h3>'
-+'<p class="muted" style="margin:0;line-height:1.7">自由文遊有自己專屬的錢包，不會和主線劇本共用。先確認起始金額，開始前可以改；重新開局會重置這個錢包。</p></div>'
++'<p class="muted" style="margin:0;line-height:1.7">確認起始金額，重新開局會重置。</p></div>'
 +'<div class="card"><label class="muted" for="free-wallet-amount">起始金額（元）</label>'
 +'<input type="text" id="free-wallet-amount" class="wallet-setup-amount" inputmode="numeric" autocomplete="off" aria-label="起始金額" value="'
 +freeAmount+'" style="margin:6px 0 14px">'
 +'<button type="button" class="btn block" id="free-wallet-start">用這個金額開始自由文遊</button>'
-+'<p class="muted" style="margin-bottom:0">只能填整數，上限 100,000,000。劇情裡的收入與花費會記進自由文遊的收支紀錄。</p></div>';
++'<p class="muted" style="margin-bottom:0">只能填整數。</p></div>';
 foot.innerHTML="";
 $("#free-wallet-start",body).addEventListener("click", function(){
 var checked=validateStartingAmount($("#free-wallet-amount",body).value);
@@ -11911,7 +11928,7 @@ function openChatBgPicker(key, title, rerender){
       +'<div class="sec-title">自己的照片</div>'
       +'<label class="btn block" style="cursor:pointer">'+icon("upload",17)+'從相簿選圖'
       +'<input type="file" accept="image/*" data-cbg-file style="display:none" aria-label="從相簿選聊天背景圖"></label>'
-      +'<p class="muted">照片會自動壓縮，存在這台手機本機的大容量空間，不會上傳到任何地方。</p>'
+      +'<p class="muted">照片只存在這台手機。</p>'
       +'<div class="sec-title">內建背景</div>'
       +'<div class="chat-bg-grid">'+CHAT_BG_PRESETS.map(function(pr){
           var on=eff.bg&&eff.bg.type==="preset"&&eff.bg.id===pr.id;
@@ -12414,7 +12431,7 @@ RENDERERS.messages=function(){
     return;
   }
   foot.innerHTML="";
-  body.innerHTML='<p class="muted" style="margin-top:0">劇本裡發生的事會傳訊息到這裡；劇情中認識的新角色會自動加入通訊錄。點名字聊天，進到聊天裡點「詳情」可以把他標記為攻略對象、換他的頭像。</p>'
+  body.innerHTML=''
     +visibleContacts().slice().sort(function(a,b){
       var ma=channelMsgs(a.id,"msg"), mb=channelMsgs(b.id,"msg");
       var ta=ma.length?ma[ma.length-1].ts:0, tb=mb.length?mb[mb.length-1].ts:0;
@@ -12736,7 +12753,7 @@ function wxComposerHTML(inputId, placeholder, draft, allowTransfer){
       }).join("")
       +'<label class="wx-sticker-cell wx-sticker-add" aria-label="收藏自己的表情包">＋'
       +'<input type="file" accept="image/*" data-wx-sticker-file style="display:none" aria-label="上傳表情包圖片"></label>'
-      +'</div><p class="muted" style="margin:8px 2px 0">點 ＋ 可以把自己的圖收藏成表情包，存在這台手機裡。</p></div>';
+      +'</div><p class="muted" style="margin:8px 2px 0">點 ＋ 收藏自己的圖。</p></div>';
   }
   return '<div class="wx-composer"><div class="wx-composer-bar">'
     +'<button type="button" class="wx-composer-btn" data-wx-panel="sticker" aria-label="表情包">'+icon("smile",22)+'</button>'
@@ -13112,10 +13129,10 @@ RENDERERS.wechat=function(){
       +'<button type="button" class="wx-head-act" data-group-pick-done style="color:#07c160">'
       +(invite?"邀請":"建立")+(selCount?"（"+selCount+"）":"")+'</button></div>'
       +(invite
-        ? '<p class="muted" style="margin:12px 0 4px">選好要邀請的人，按右上角「邀請」。被邀請的人會出現在群組成員名單裡，群裡也會有一條系統提示。</p>'
+        ? '<p class="muted" style="margin:12px 0 4px">選好後按右上角「邀請」。</p>'
         : '<div style="margin:14px 0 4px"><input type="text" id="group-name-input" placeholder="群名（可不填，會用成員名字）" maxlength="24" value="'
           +esc(groupPickName)+'" aria-label="群名"></div>'
-          +'<p class="muted" style="margin:8px 0 4px">選至少 2 位好友組群。成員就固定是選好的這幾位加你，之後不會有人被默默拉進來；要加人或移除，去群組資訊裡操作。</p>')
+          +'<p class="muted" style="margin:8px 0 4px">選至少 2 位好友組群。</p>')
       +'<div class="wx-list">'+pickList.map(function(c){
           var on=!!groupPickSel[c.id];
           return '<button type="button" class="wx-row" data-group-pick="'+c.id+'" aria-pressed="'+on+'">'
@@ -13575,7 +13592,7 @@ RENDERERS.wechat=function(){
       +'<div class="wx-cell">個性簽名<input type="text" id="wx-p-signature" value="'+esc(pr.signature)+'" maxlength="40" placeholder="未設定" aria-label="個性簽名"><span class="wx-arrow">›</span></div>'
       +'</div>'
       +'<button type="button" class="wx-green-btn block" id="wx-profile-save" style="width:100%;margin-top:18px">保存</button>'
-      +'<p class="muted">大頭貼可以從自己相簿選圖；名字、性別、地區改完按保存，會存在這台手機裡，朋友圈和微博都會用這份資料。</p>';
+      +'<p class="muted">改完按保存。</p>';
     foot.innerHTML="";
     $("[data-wx-back]",body).addEventListener("click", function(){
       wechatView="me"; RENDERERS.wechat();
@@ -13615,7 +13632,7 @@ RENDERERS.wechat=function(){
       +'<span class="wx-cell-val"><span class="wx-arrow">›</span></span></button>'
       +wxGroups().map(groupRowHTML).join("")
       +'</div>'
-      +'<p class="muted" style="margin:12px 0 4px">微信好友與通訊錄連動：劇情中認識的新角色會自動加好友。點名字聊天，進到聊天裡點「詳情」可以標記攻略對象、換頭像。群聊成員固定，不會有人被默默拉進來。</p>'
+      +''
       +'<div class="wx-list">'+visibleContacts().map(function(c){
           return '<div class="wx-row">'
             +'<span class="avatar" style="background:'+c.color+'">'+contactAvatarHTML(c,40)+'</span>'
@@ -13634,7 +13651,7 @@ RENDERERS.wechat=function(){
       +'<span class="wx-cell-ic" style="background:linear-gradient(145deg,#ffb03d,#f2762a)">'+icon("flame",18)+'</span>看一看 · 微博熱搜'
       +'<span class="wx-cell-val"><span class="wx-arrow">›</span></span></button>'
       +'</div>'
-      +'<p class="muted">朋友圈背景可以從自己相簿更換，角色也會在那裡發動態、按讚和留言。</p>';
+      +'<p class="muted"></p>';
   }else if(wechatView==="me"){
     body.innerHTML='<button type="button" class="wx-profile-head" data-wx-go="profile" style="width:calc(100% + 36px);text-align:left">'
       +'<span class="avatar">'+wxAvatarHTML()+'</span>'
@@ -13862,7 +13879,7 @@ function wbMsgHTML(){
         +'</button>';
     }).join("")+'</div>'
     +'<div class="wb-sec">私信</div>'
-    +'<p class="muted" style="margin:0 0 8px">粉絲／路人主動私信是本機生成的，不花 API 額度；你回覆時走聊天社交 API（會花聊天額度），沒接 API 就用本機回覆、不花額度。</p>';
+    +'<p class="muted" style="margin:0 0 8px">粉絲私信本機生成；回覆走聊天 API。</p>';
   if(threadIds.length){
     html+=threadIds.map(function(id){
       var t=dms[id], c=contactById(id);
@@ -13879,7 +13896,7 @@ function wbMsgHTML(){
         +'<span class="wb-dm-side">'+timeAgo(last.ts)+'</span></button>';
     }).join("");
   }else{
-    html+='<p class="muted">還沒有私信。劇本裡的角色偶爾會自己來私信你；玩明星/偶像這類身分時，粉絲也會來私信應援。你也可以從下面找人先開口。</p>';
+    html+='<p class="muted">還沒有私信。</p>';
   }
   var ignoredIds=Object.keys(dms).filter(function(id){
     return dms[id]&&dms[id].fan&&dms[id].ignored&&dms[id].messages&&dms[id].messages.length;
@@ -14043,10 +14060,10 @@ RENDERERS.weibo=function(){
       +'<textarea id="wb-compose" rows="6" maxlength="1000" placeholder="分享新鮮事……帶上 #話題# 更容易被看見" aria-label="微博內容">'+esc(weiboDraft)+'</textarea>'
       +'<div class="row" style="margin-top:13px;justify-content:flex-end">'
       +'<button type="button" class="wb-orange-btn" id="wb-publish">發布</button></div>'
-      +'<p class="muted">發布後，角色們會來按讚留言，互動會收進底部「訊息」。</p>';
+      +'<p class="muted"></p>';
   }else if(weiboView==="hot"||weiboView==="discover"){
     body.innerHTML=searchBar
-      +'<p class="muted" style="margin:0">熱搜跟著劇情走：不同劇本、不同進度，榜單都不一樣；劇情大事會把話題推上熱搜。點話題可以看相關微博。</p>'
+      +'<p class="muted" style="margin:0">熱搜跟著劇情走。</p>'
       +hotListHTML(0);
   }else if(weiboView==="msg"){
     if(typeof wbFanMaybe==="function") wbFanMaybe({view:true});
@@ -14899,7 +14916,7 @@ function renderSlimeGame(body,mg){
     +'<span class="chip" id="slime-pokes">戳 '+sl.pokes+'</span>'
     +'<span class="chip" id="slime-stretches">拉 '+sl.stretches+'</span>'
     +'<span class="chip" id="slime-kneads">揉 '+sl.kneads+'</span></div>'
-    +'<p class="muted" style="margin:11px 0 0">點一點是戳、按住往外拉會拉長變形、來回揉會軟Q晃動，放開就果凍般回彈，戳拉揉都有吱吱噗嘰的玩泥聲。</p>'
+    +'<p class="muted" style="margin:11px 0 0">戳、拉、揉都可以。</p>'
     +miniSoundRowHTML()+'</div>'
     +'<div class="sec-title">史萊姆圖鑑 '+sl.unlocked.length+' / '+SLIME_VARIANTS.length+'</div>'
     +'<div class="card">'+collectGridHTML(SLIME_VARIANTS,sl.unlocked,sl.variant,sl.total,"data-slime-variant")+'</div>';
@@ -15069,7 +15086,7 @@ function renderSquishGame(body,mg){
     +'<span class="chip">已捏 '+sq.total+' 次</span>'
     +'<span class="chip">這款 '+(sq.byVariant[sq.variant]||0)+' 次</span>'
     +'<span class="chip">爆脆 '+sq.bursts+' 次</span></div>'
-    +'<p class="muted" style="margin:11px 0 0">按住會壓扁、放開彈回來，脆皮會慢慢裂開，裂到底就爆脆並長出新的，捏下去喀滋喀滋。</p>'
+    +'<p class="muted" style="margin:11px 0 0">按住捏，喀滋喀滋。</p>'
     +miniSoundRowHTML()+'</div>'
     +'<div class="sec-title">捏捏圖鑑 '+sq.unlocked.length+' / '+SQUISH_VARIANTS.length+'</div>'
     +'<div class="card">'+collectGridHTML(SQUISH_VARIANTS,sq.unlocked,sq.variant,sq.total,"data-squish-variant")+'</div>';
@@ -15209,7 +15226,7 @@ var PLACES=[
 var outingResult="";
 RENDERERS.outing=function(){
   var body=panelBody("outing"); panelFoot("outing").innerHTML="";
-  body.innerHTML='<p class="muted" style="margin-top:0">挑個地方去晃晃。去過的會蓋郵票，集滿六個有點成就感。</p>'
+  body.innerHTML='<p class="muted" style="margin-top:0">挑個地方去晃晃。</p>'
     +'<div class="chips" style="margin-bottom:14px"><span class="chip">心情 '+S.outing.mood+'</span><span class="chip">郵票 '+S.outing.stamps.length+' / '+PLACES.length+'</span></div>'
     +(outingResult?'<div class="card"><div class="story-text" style="font-size:15.5px">'+esc(outingResult)+'</div></div>':"")
     +'<div class="place-grid">'+PLACES.map(function(pl){
@@ -15457,13 +15474,9 @@ function checkPickerHTML(){
     return isAssistantContact(c)||isRomanceTarget(c);
   });
   var hasTarget=list.some(function(c){ return isRomanceTarget(c); });
-  return '<p class="muted" style="margin-top:0">這裡只列攻略對象的手機，外加'+esc(assistantName())
-    +'（教學助手，無門檻全開）。攻略對象好感度不到 '+affectionShowAt()
-    +' 顯示「？？？」，達到你設的門檻 '+phoneThreshold()+' 才能看他的手機。'
-    +'想查其他人，先去「通訊」或「微信」點開和他的聊天，點聊天上方「詳情」，把他標記為攻略對象。'
-    +'點列表裡的頭像，可以換成你自己的圖片。</p>'
+  return '<p class="muted" style="margin-top:0">好感達到 '+phoneThreshold()+' 才能看他的手機。</p>'
     +thresholdControlHTML()
-    +(hasTarget?"":'<p class="muted">目前還沒有攻略對象。劇本標記的攻略對象會自動出現在這裡，你也可以進到和他的聊天裡，點上方「詳情」手動標記。</p>')
+    +(hasTarget?"":'<p class="muted">目前還沒有攻略對象。</p>')
     +list.map(function(c){
       var open=phoneUnlocked(c);
       return '<div class="check-row">'
@@ -15482,7 +15495,7 @@ function checkAffectionCardHTML(c){
     return '<div class="card"><div class="row" style="justify-content:space-between"><b>好感度</b>'
       +'<span class="muted">？？？</span></div>'
       +'<div class="stat-bar"><i style="width:0%"></i></div>'
-      +'<p class="muted" style="margin:8px 0 0">還不夠熟，數字先保密。多和他聊天、在劇情中互動，好感度達到 '
+      +'<p class="muted" style="margin:8px 0 0">好感達到 '
       +affectionShowAt()+' 後就看得到了。</p></div>';
   }
   return '<div class="card"><div class="row" style="justify-content:space-between"><b>好感度</b>'
@@ -15897,7 +15910,7 @@ function renderWalletSetup(body){
     +'<span class="muted">開局錢包</span></div>'
     +'<div class="card wallet-hero"><div class="wallet-ic">'+icon("wallet",38)+'</div>'
     +'<h3 style="margin:0 0 6px;font-size:20px">《'+esc(setup.title)+'》的錢包</h3>'
-    +'<p class="muted" style="margin:0;line-height:1.7">這個劇本有自己的錢包，不會和其他劇本共用。'
+    +'<p class="muted" style="margin:0;line-height:1.7">'
     +(existing?"重新開始會把這個劇本的錢包重置為下面的起始金額，其他劇本的錢包不受影響。":"")
     +'</p></div>'
     +'<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap">'
@@ -15909,7 +15922,7 @@ function renderWalletSetup(body){
     +'<input type="text" id="wallet-setup-amount" class="wallet-setup-amount" inputmode="numeric" autocomplete="off" aria-label="起始金額" value="'
     +setup.amount+'" style="margin:6px 0 14px">'
     +'<button type="button" class="btn block" id="wallet-setup-start">用這個金額開始</button>'
-    +'<p class="muted" style="margin-bottom:0">只能填整數，上限 100,000,000。劇情裡的收入與花費會記進這個錢包的收支紀錄；錢不夠的選項會被擋下。</p></div>';
+    +'<p class="muted" style="margin-bottom:0">只能填整數。</p></div>';
   var input=$("#wallet-setup-amount",body);
   input.addEventListener("input", function(){ setup.dirty=true; });
   $("#wallet-setup-cancel",body).addEventListener("click", function(){
@@ -15966,7 +15979,7 @@ RENDERERS.wallet=function(){
           +(t.amount>0?"+":"−")+esc(formatMoney(Math.abs(t.amount),wallet.currency))+'</span></div>';
       }).join("")
     : '<p class="muted">還沒花到錢。劇情裡有進出會記在這。</p>';
-  body.innerHTML='<p class="muted" style="margin-top:0;line-height:1.7">每個劇本都有自己的錢包，餘額和收支紀錄分開存，不會跨劇本共用。'
+  body.innerHTML='<p class="muted" style="margin-top:0;line-height:1.7">每個劇本錢包分開存。'
     +'目前遊玩中的是《'+esc(walletTitleFor(currentKey))+'》；切換到其他劇本只能唯讀回顧。</p>'
     +'<div class="chips" style="margin-bottom:14px">'+entries.map(function(e){
         var w=S.wallets&&S.wallets[e.key];
@@ -16353,7 +16366,7 @@ html+='<div class="muted" style="margin:14px 0 8px">換地點（常用城市）<
 +esc(realWxSearch.q)+'">'
 +'<button type="button" class="btn soft" id="realwx-search" style="flex:0 0 auto"'
 +(realWxSearch.busy?" disabled":"")+'>'+(realWxSearch.busy?"搜尋中…":"搜尋")+'</button></div>'
-+'<p class="muted" style="margin:8px 0 0">其他城市打名字搜尋：大陸城市可打中文，台灣城市也可以打英文名。地點會存在這台手機裡。</p>';
++'<p class="muted" style="margin:8px 0 0">打城市名搜尋。</p>';
 if(realWxSearch.error)
   html+='<div class="err-box">'+esc(realWxSearch.error)+'</div>';
 if(realWxSearch.results&&realWxSearch.results.length)
@@ -16839,7 +16852,7 @@ return '<button type="button" class="tab'+(w.cond===key?" on":"")+'" data-weathe
 +m.name+'</button>';
 }).join("")
 +'<button type="button" class="tab" data-weather-auto>恢復自動生成</button></div>'
-+'<p class="muted">這是劇本裡的天氣：切換後 AI 敘事會照這個寫，主畫面小工具若選劇本天氣也會同步；上面的即時天氣是現實世界的，不影響劇情。劇情日期推進到新的一天時，會依劇情地點與日期推一則天氣預報通知（設定裡可關），你手動改的天氣會優先，推送內容也會跟著改。</p>'
++'<p class="muted">劇本天氣，AI 敘事會照這個寫。</p>'
 +'<div class="sec-title">未來七天預報</div>'
 +'<div class="card" style="padding-top:6px;padding-bottom:6px">'
 +forecast.map(function(f){
@@ -16942,7 +16955,7 @@ return '<div class="card" style="padding:13px 16px"><div class="row" style="alig
 +'<button type="button" class="btn" id="cal-save">'+(editing?"保存修改":"新增到這天")+'</button>'
 +(editing?'<button type="button" class="btn ghost" id="cal-cancel-edit">取消編輯</button>':"")
 +'</div>'
-+'<p class="muted" style="margin-bottom:0">行程存在這台手機裡，也會包含在備份匯出；劇情塞進來的行程會標「劇情行程」，今天的行程會顯示在主畫面小工具。</p>'
++'<p class="muted" style="margin-bottom:0">劇情行程會標「劇情行程」。</p>'
 +'</div>';
 $$("[data-cal-nav]",body).forEach(function(btn){
 btn.addEventListener("click", function(){
@@ -18345,7 +18358,7 @@ RENDERERS.music=function(){
         +'<span class="muted">'+esc(t.desc)+'</span></span>'
         +(isPlaying?'<span class="eq"><i></i><i></i><i></i></span>':"")+'</button>';
     }).join("")
-    +'<p class="muted">上面的歌單由手機本機即時合成，離線也能聽。劇本也能觸發播放。</p>'
+    +'<p class="muted">離線也能聽。</p>'
     +'<div class="sec-title">氛圍音樂</div>'
     +bgmPanelHTML();
   var playBtn=$("#music-play",body), stopBtn=$("#music-stop",body);
@@ -19367,7 +19380,7 @@ RENDERERS.themes=function(){
       +'<span class="mp-date" id="mini-home-date"></span><div class="mp-time" id="mini-home-time"></div>'
       +'<div class="mini-icons">'+miniIcons+'</div>'
       +'<span class="mp-label">桌面桌布 · '+esc(wallLabel(S.wallHome))+'</span></button></div>'
-      +'<p class="muted">點上面的預覽選要改哪一張，鎖屏和桌布可以完全不一樣。</p>'
+      +'<p class="muted">點預覽選要改哪一張。</p>'
       +'<div class="switch-row"><span class="sr-main"><b>同時套用到鎖屏＋桌布</b>'
       +'<div class="muted">打開後，下面選的壁紙會一次換掉兩張</div></span>'
       +'<button type="button" class="toggle'+(wallSync?" on":"")+'" id="wall-sync" aria-label="同時套用到鎖屏與桌布"><i></i></button></div>'
@@ -19393,7 +19406,7 @@ RENDERERS.themes=function(){
       +'<input type="file" id="wall-photo" accept="image/*" style="display:none"></label>'
       +(cur.type==="photo"?'<button type="button" class="btn ghost" id="wall-remove-photo">移除照片</button>':"")
       +'</div>'
-      +'<p class="muted">照片會自動裁成直式滿版並壓縮，存在這台手機本機，不會上傳到任何地方。換手機前記得在「存檔」匯出備份，照片會一起帶走。</p>'
+      +'<p class="muted">照片只存在這台手機。</p>'
 
       +'<div class="sec-title">文字遮罩濃度</div>'
       +'<input type="range" id="wall-dim" min="0" max="60" step="1" value="'+Math.round((cur.dim||0)*100)+'" aria-label="文字遮罩濃度">'
@@ -19446,7 +19459,7 @@ RENDERERS.themes=function(){
       +'<div class="grad-grid">'+ICON_GRADS.map(function(g){
           return '<button type="button" class="grad-btn'+(cfg.grad===g.id?" on":"")+'" data-icon-grad="'+g.id+'" style="background:'+g.css+'" aria-label="顏色 '+g.id+'"></button>';
         }).join("")+'</div>'
-      +'<p class="muted" style="margin-bottom:0">選圖案或顏色會移除已上傳的圖片；顏色選好後圖案會以白色顯示在上面。</p>'
+      +'<p class="muted" style="margin-bottom:0"></p>'
       +'</div>'
       +'<button type="button" class="btn ghost" id="icon-reset-all">還原全部圖標</button>';
   }else if(themeTab==="ui"){
@@ -19478,7 +19491,7 @@ RENDERERS.themes=function(){
                :'<button type="button" class="btn" data-ui-apply="retro">套用</button>')
       +'</div></div>';
     html+='<div class="sec-title" style="margin-top:0">UI專欄</div>'
-      +'<p class="muted" style="margin-top:0">整套一鍵套用的主題：套用期間桌面與鎖屏先以主題的樣子顯示。這只是蓋住顯示，不會清除或覆寫你自己換好的鎖屏、桌布、圖標和字體；幾套之間切換也不會互相破壞，換回原本主題就會原樣回來。</p>'
+      +'<p class="muted" style="margin-top:0">一鍵套用整套主題，不會覆寫你的設定。</p>'
       +(activeName
         ? '<div class="ok-box" style="margin:0 0 13px">「'+esc(activeName)
           +'」使用中。你原本的鎖屏（'+esc(wallLabel(S.wallLock))+'）和桌布（'+esc(wallLabel(S.wallHome))
@@ -19492,7 +19505,7 @@ RENDERERS.themes=function(){
           +'<div class="switch-row"><span class="sr-main"><b>桌面雨絲漣漪</b><div class="muted">落花流水・雨的桌面與鎖屏小動效：細雨絲、隨機漣漪，點桌面也會泛漣漪，預設開</div></span>'
           +'<button type="button" class="toggle'+(S.rainFx!==false?" on":"")+'" id="rain-fx-toggle" aria-label="桌面雨絲漣漪開關" aria-pressed="'+(S.rainFx!==false)+'"><i></i></button></div></div>'
         : "")
-      +'<p class="muted">如果你的鎖屏或桌布之前真的不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。</p>'
+      +'<p class="muted"></p>'
       +'<div class="sec-title">古早電腦配色</div>'
       +["window","terminal","pink"].map(function(pid){
         var pp=RETRO_PRESETS[pid], c=retroResolved(pid), on=retroOn===pid;
@@ -19511,7 +19524,7 @@ RENDERERS.themes=function(){
       var rc=retroResolved(retroOn);
       var lowContrast=retroContrast(rc.ink,rc.panel)<3||retroContrast(rc.ink,rc.bg)<2.2;
       html+='<div class="sec-title">自訂顏色（'+esc(RETRO_PRESETS[retroOn].name)+'）</div>'
-        +'<p class="muted" style="margin-top:0">點色票、選顏色或輸入色碼，整支手機即時變色並自動保存；三種配色各自記自己的顏色。</p>'
+        +'<p class="muted" style="margin-top:0">點色票即時變色，自動保存。</p>'
         +RETRO_COLOR_KEYS.map(function(kk){
           var key=kk[0];
           return '<div class="retro-color-row"><span class="rc-name">'+kk[1]+'</span>'
@@ -19525,7 +19538,7 @@ RENDERERS.themes=function(){
         +'<div id="retro-contrast" class="err-box" style="margin-top:12px;'+(lowContrast?"":"display:none")+'">提醒：現在文字色和背景的對比有點低，字可能會看不太清楚。想保留這個配色也可以，不會強制改掉。</div>'
         +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn soft" id="retro-reset-colors">回復預設配色</button></div>';
     }else{
-      html+='<p class="muted">套用古早電腦之後，這一頁還能自己改主色、背景色、面板色和文字色。</p>';
+      html+='<p class="muted"></p>';
     }
   }else{
     var previewChoice=fontPreview?fontPreview.choice:S.fontChoice;
@@ -19561,7 +19574,7 @@ RENDERERS.themes=function(){
       +'<div class="muted" style="margin-top:8px">主線 · 通訊 · 微信 · 查手機</div></div>'
       +(fontMsg?'<div class="'+(fontMsg.ok?"ok-box":"err-box")+'" style="margin:0 0 13px">'+esc(fontMsg.text)+'</div>':"")
       +'<div class="sec-title" style="margin-top:0">中文與系統字體</div>'
-      +'<p class="muted" style="margin-top:0;line-height:1.7">整支手機的中文用這個；英文與數字在下面另外選，沒另外選就跟著這個走。</p>'
+      +'<p class="muted" style="margin-top:0;line-height:1.7">中文用這個字體。</p>'
       +BUILTIN_FONTS.map(function(f){
         return '<button type="button" class="font-option'+(previewChoice===f.id?" on":"")+'" data-font-choice="'+f.id+'">'
           +'<span class="fo-name">'+esc(f.name)
@@ -19596,7 +19609,7 @@ RENDERERS.themes=function(){
       +(S.customFont?'<button type="button" class="btn danger" id="font-delete-custom">刪除自傳字體</button>':"")
       +'</div>'
       +'<div class="sec-title">英文與數字字體</div>'
-      +'<p class="muted" style="margin-top:0;line-height:1.7">只換英文和數字（時鐘、日期、溫度、金額、英文標籤），中文維持上面選的字體。跟中文分開設定、分開保存。</p>'
+      +'<p class="muted" style="margin-top:0;line-height:1.7">只換英文和數字。</p>'
       +(latinFontMsg?'<div class="'+(latinFontMsg.ok?"ok-box":"err-box")+'" style="margin:0 0 13px">'+esc(latinFontMsg.text)+'</div>':"")
       +LATIN_FONTS.map(function(f){
         return '<button type="button" class="font-option'+(latinPreviewChoice===f.id?" on":"")+'" data-latin-font-choice="'+f.id+'">'
@@ -19646,7 +19659,7 @@ RENDERERS.themes=function(){
     +'</div>'
     +'<div class="row"><input type="text" id="char-name-input" value="'+esc(assistantName())+'" maxlength="12" aria-label="答疑助手的名字" style="flex:1">'
     +'<button type="button" class="btn" id="char-name-save">儲存</button></div>'
-    +'<p class="muted">可以自由取名，桌面小組件和通訊裡會顯示這個名字。</p>';
+    +'<p class="muted"></p>';
   body.innerHTML=html;
 
   var d=new Date();
@@ -20330,7 +20343,7 @@ function worldBookManagerHTML(){
               +'<button type="button" class="small-btn" data-wb-entry-edit="'+b.id+':'+e.id+'">編輯</button>'
               +'<button type="button" class="small-btn danger" data-wb-entry-del="'+b.id+':'+e.id+'">刪除</button>'
               +'</div></div>';
-          }).join(""):'<p class="muted">還沒有條目，按下面「新增條目」寫第一條。</p>');
+          }).join(""):'<p class="muted">還沒有條目。</p>');
       if(wbEntryDraft&&wbEntryDraft.bookId===b.id){
         html+='<div class="wb-entry" style="background:#faf6ff">'
           +'<b>'+(wbEntryDraft.entryId?"編輯條目":"新增條目")+'</b>'
@@ -20376,10 +20389,10 @@ function worldBookManagerHTML(){
       html+='</div>';
     }
     return html+'</div>';
-  }).join(""):'<p class="muted">還沒有世界書。新建一本自己寫，或導入你存好的世界書 JSON。</p>';
+  }).join(""):'<p class="muted">還沒有世界書。</p>';
   return '<div class="card"><div class="wb-pick-row" style="margin-bottom:6px">'
     +'<span class="wb-pick-label">全域掛載</span>'+worldBookSelectHTML("global")+'</div>'
-    +'<p class="muted" style="margin:0 0 12px">有世界書時全域一定會掛一本（在上面選要掛哪本）；玩 AI 模式（自由文遊、指令劇本）時，常駐條目永遠帶入，關鍵字條目在劇情提到關鍵字時帶入。每個劇本可在「主線」各自綁一本，綁定的優先於全域。每本書下面有「套用範圍」：預設「只影響主線敘事」；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊與角色主動訊息的 API 也會帶入目前掛載的那本（常駐＋關鍵字觸發，跟主線同一套規則）。每本書右上角有 ON/OFF 開關鍵：切到 OFF 時掛載、套用範圍與條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 立刻恢復。每條條目還可以選「插入位置」（編輯條目時選：角色設定前／後、示例對話前／後、記憶前／後、聊天深度），同位置用「順序」排先後；從酒館搬書過來，位置、深度、順序會照原設定帶入。</p>'
+    +'<p class="muted" style="margin:0 0 12px">選一本全域掛載。</p>'
     +'<div class="row"><input type="text" id="wb-new-name" placeholder="新世界書名稱" aria-label="新世界書名稱" style="flex:1">'
     +'<button type="button" class="btn soft" id="wb-new-btn">新建世界書</button></div>'
     +'<textarea id="wb-paste" rows="4" placeholder="把世界書 JSON 貼在這裡（酒館 world info 格式）……" aria-label="世界書 JSON" style="margin-top:12px"></textarea>'
@@ -20768,9 +20781,9 @@ function characterCardManagerHTML(){
         +(c.firstMes?"\n\n開場白："+fillPlaceholders(c.firstMes,c.name):""))+'</div>';
     }
     return html+'</div>';
-  }).join(""):'<p class="muted">還沒有角色卡。導入後角色會直接出現在通訊錄與微信好友裡。</p>';
+  }).join(""):'<p class="muted">還沒有角色卡。</p>';
   return '<div class="sec-title">角色卡</div>'
-    +'<div class="card"><p class="muted" style="margin:0 0 12px">支援酒館 V1/V2 角色卡 JSON 與 PNG 角色卡（圖片本身當頭像）。導入後角色會加入通訊與微信，聊天回覆會帶角色設定；在自由文遊與指令劇本裡提到他，設定也會餵給 AI 敘事。</p>'
+    +'<div class="card"><p class="muted" style="margin:0 0 12px">支援酒館 V1/V2 JSON 與 PNG 角色卡。</p>'
     +'<div class="row" style="flex-wrap:wrap">'
     +'<label class="btn" style="cursor:pointer">'+icon("upload",17)+'選角色卡檔案（JSON／PNG）'
     +'<input type="file" id="card-file" accept=".json,.png,application/json,image/png" style="display:none"></label></div>'
@@ -20847,19 +20860,19 @@ RENDERERS.toolbox=function(){
             ? '<button type="button" class="small-btn" data-tool-export-txt="'+i+'">匯出文字檔</button>' : "")
           +'<button type="button" class="small-btn danger" data-tool-del="'+i+'">刪除</button></div>';
       }).join("")
-    : '<p class="muted">這裡還空著。上面「開一個新主線」，把你的故事放進來。</p>';
+    : '<p class="muted">還沒有劇本。</p>';
   body.innerHTML='<button type="button" class="create-entry" id="tool-create">'
     +'<span class="ce-ic">'+icon("book",25)+'</span>'
     +'<span><b>開一個新主線，帶來自己的也行</b>'
-    +'<span>五條路都能進來：貼整段玩法、從念頭開始、搬節點劇本、寫場景筆記、一格一格拼</span></span></button>'
-    +'<p class="muted" style="margin-top:0">也可以在這裡直接導入節點式劇本 JSON，之後在「主線」就能跑。劇本存在這台手機本機。</p>'
+    +'<span>貼玩法、從念頭開始、搬劇本…</span></span></button>'
+    +''
     +(toolboxMsg?'<div class="'+(toolboxMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(toolboxMsg.text)+'</div>':"")
     +'<div class="sec-title">我的劇本</div>'+importedHTML
     +'<div class="sec-title">世界書</div>'
     +'<button type="button" class="card" data-open-app="worldbook" style="width:100%;text-align:left;display:flex;gap:13px;align-items:center;cursor:pointer">'
     +'<span class="tile-preview" style="'+iconTileStyle("worldbook")+'">'+iconTileInner("worldbook",27)+'</span>'
-    +'<span style="flex:1;min-width:0"><b style="font-size:16px">世界書已獨立成 app</b>'
-    +'<div class="muted">掛載、套用範圍、導入與編輯條目都在底部 Dock「世界書」app 裡，點這裡直接過去。</div></span>'
+    +'<span style="flex:1;min-width:0"><b style="font-size:16px">世界書</b>'
+    +'<div class="muted">點這裡過去管理。</div></span>'
     +'<span aria-hidden="true" style="font-size:22px;color:#b388e8">›</span></button>'
     +characterCardManagerHTML()
     +'<div class="sec-title">導入新劇本</div>'
@@ -20867,7 +20880,7 @@ RENDERERS.toolbox=function(){
     +'<div class="row" style="margin-top:11px;flex-wrap:wrap">'
     +'<button type="button" class="btn" id="tool-import-paste">'+icon("upload",17)+'導入貼上的劇本</button>'
     +'<label class="btn soft" style="cursor:pointer">選檔案導入<input type="file" id="tool-file" accept=".json,.txt,application/json,text/plain" style="display:none"></label></div>'
-    +'<div class="sec-title">格式小抄</div>'
+    +'<details class="more-actions"><summary>格式小抄 ···</summary>'
     +'<div class="card"><p class="muted" style="margin:0;line-height:1.85">'
     +'<b>title</b> 劇本名、<b>variables</b> 初始數值、<b>start</b> 起始場景、<b>nodes</b> 場景表。<br>'
     +'每個場景有 <b>text</b>（敘事）、可選 <b>speaker</b>（說話者）、<b>place</b>（地點）、<b>choices</b>（選項）或 <b>ending:true</b>（結局）。<br>'
@@ -20877,7 +20890,7 @@ RENDERERS.toolbox=function(){
     +'actions 類型：<b>message</b>（傳訊息）、<b>contact</b>（新角色加入通訊錄）、<b>moment</b>（發朋友圈）、<b>weibo</b>（發微博）、<b>weiboDm</b>（微博私信）、<b>hot</b>（推上熱搜）、<b>weather</b>（改天氣）、<b>calendar</b>（加行程）、<b>money</b>（錢包收支）、<b>notice</b>（發通知）、<b>music</b>（放音樂）、<b>openApp</b>（打開 App）。</p></div>'
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn soft" id="tool-copy-template">'+icon("copy",17)+'複製範本</button>'
     +'<button type="button" class="btn soft" id="tool-dl-template">'+icon("download",17)+'下載範本 JSON</button></div>'
-    +'<pre class="code">'+esc(SCRIPT_TEMPLATE)+'</pre>';
+    +'<pre class="code">'+esc(SCRIPT_TEMPLATE)+'</pre></details>';
   $("#tool-import-paste",body).addEventListener("click", function(){
     var v=$("#tool-paste",body).value;
     if(!v.trim()){ toolboxMsg={ok:false,text:"先把劇本 JSON 或文字檔內容貼進上面的框框。"}; RENDERERS.toolbox(); return; }
@@ -20953,8 +20966,8 @@ RENDERERS.memory=function(){
       }).join("")
       :'<p class="muted" style="margin:0;line-height:1.75">'
         +(assocEnabled()
-          ?"聯想記憶開著：主線或聊天聊到相關的人、地點或舊事時，相關條目會自己浮上來被帶進上下文，被想起的紀錄會顯示在這裡。"
-          :"聯想記憶已關閉，舊記憶不會依話題浮上來。到「設定」的「一般」區打開「聯想記憶」就會恢復；關閉期間主線改回整包帶入最近記憶，聊天不帶舊記憶。")
+          ?"聯想記憶開著，相關條目會自己浮上來。"
+          :"聯想記憶已關閉，去「設定」打開。")
         +'</p>')
     +'</div>';
   var keys=Object.keys(S.memory.scripts).sort(function(a,b){
@@ -21015,7 +21028,7 @@ var ssHTML='<div class="sec-title">同步狀態表（防 OOC）</div><div class=
 +(ss.recent.length?'<div class="muted" style="line-height:1.75;margin-bottom:10px">最近關鍵變化：'+esc(ss.recent.slice(-4).join("；"))+'</div>':"")
 +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="ss-save">儲存狀態表</button>'
 +'<button type="button" class="btn ghost" id="ss-reset">清空重建</button></div></div>';
-body.innerHTML='<p class="muted" style="margin-top:0">劇本進行時，關鍵事件、選擇和重要數值會自動寫進這裡。接上自己的 API 後，聯想記憶會在主線敘事與聊天（通訊／微信／群聊／主動訊息）組 prompt 前，依當前話題的人名、地點與關鍵字，從這裡挑出相關的舊記憶帶進上下文——聊過的事會自己浮上來。比對在手機本機做，不另外呼叫 API；開關在「設定」的「一般」區。</p>'
+body.innerHTML='<p class="muted" style="margin-top:0">關鍵事件會自動記在這裡。</p>'
     +recallHTML+ssHTML
     +'<div class="sec-title">劇情記憶</div>'+scriptsHTML
     +'<div class="sec-title">我的記憶筆記</div>'+notesHTML
@@ -21612,14 +21625,14 @@ var desc=mode==="off"?"已關閉：角色不會主動傳訊息給你。"
 :"一般：劇情有進展、隔一陣子沒理他等時機，角色會主動找你。";
 return '<div class="sec-title">角色主動訊息</div>'
 +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">'
-+'已經認識、交換過聯絡方式的劇本角色才會主動傳訊息給你（陌生階段不會亂傳）——劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時，都可能收到，進通訊與微信並跳通知；有群組時也可能在群裡說話，偶爾也會改用微博私信找你，同一套頻率上限，不會因為管道變多而變吵。同劇本角色偶爾也會自己組一個微信群把你拉進去（成員固定，不會亂加人）。有頻率上限，不會洗版；只限當下劇本的角色。</p>'
++'認識的角色才會主動傳訊息。</p>'
 +'<div class="tabs" style="margin-bottom:8px">'
 +[["off","關閉"],["low","低"],["normal","一般"]].map(function(o){
 return '<button type="button" class="tab'+(mode===o[0]?" on":"")+'" data-proactive-mode="'+o[0]+'">'+o[1]+'</button>';
 }).join("")
 +'</div>'
 +'<p class="muted" style="margin:0 0 8px">'+desc+'</p>'
-+'<p class="muted" style="margin:0;line-height:1.75">小手機開著時（你在別的 app 裡也一樣）訊息會跳通知進來；小手機關閉期間不會真的運行，但下次打開時，可能會補送一則像是離開期間傳來的訊息。接了自己的 API 時，主動訊息會用你的 API 生成（用你的額度），沒接就用本機生成。</p>'
++'<p class="muted" style="margin:0;line-height:1.75">關閉期間不會運行，開啟時可能補送。</p>'
 +'</div>';
 }
 function bindProactiveSettings(body,rerender){
@@ -22149,9 +22162,9 @@ function apiFallbackHTML(){
   }).join("");
   return '<b>多路備援</b>'
     +'<div class="switch-row"><span class="sr-main"><b>失敗自動切備用</b>'
-    +'<div class="muted">開（預設）：主線／聊天指派的那組失敗時（逾時、5xx、連線失敗），依下面順序自動切到其他已填完整的配置；429 限流先等 3 秒重試一次再切。切換成功會跳提示，全部失敗才顯示錯誤並列出試過哪些。失敗的回合不會落劇情狀態或扣錢包。</div></span>'
+    +'<div class="muted">失敗時自動切到下一組；429 先等 3 秒。</div></span>'
     +'<button type="button" class="toggle'+(on?" on":"")+'" id="api-fallback-toggle" aria-label="多路備援開關" aria-pressed="'+on+'"><i></i></button></div>'
-    +(on?'<p class="muted" style="margin:6px 0 4px;line-height:1.7">備用順序（主線／聊天各自先用上面指派的那組，再照這個順序往下試）：</p>'+rows:"")
+    +(on?'<p class="muted" style="margin:6px 0 4px;line-height:1.7">備用順序：</p>'+rows:"")
     +'<div style="height:14px"></div>';
 }
 RENDERERS.settings=function(){
@@ -22175,24 +22188,24 @@ RENDERERS.settings=function(){
   var storyApi=apiForUse("story"), chatApi=apiForUse("chat");
   body.innerHTML=
     '<div class="sec-title">語言</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">介面文字繁體／簡體切換，你自己的劇本、角色設定與聊天內容不會被改動。選擇會存進存檔。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">只換介面文字，劇本原文不動。</p>'
     +'<div class="tabs" style="margin-bottom:2px">'
     +'<button type="button" class="tab'+(S.uiLang!=="zh-Hans"?" on":"")+'" data-ui-lang="zh-Hant" aria-pressed="'+(S.uiLang!=="zh-Hans")+'">繁體中文</button>'
     +'<button type="button" class="tab'+(S.uiLang==="zh-Hans"?" on":"")+'" data-ui-lang="zh-Hans" aria-pressed="'+(S.uiLang==="zh-Hans")+'">简体中文</button>'
     +'</div></div>'
     +'<div class="sec-title">接自己的 API</div>'
-    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">可以存多組 API，主線和聊天各指派一組（選同一組也可以）。三家中轉站位址已預填，Key 和模型自己填，模型可按「取得模型清單」拉清單選。Key 只存在這台手機，不會進備份。指派的那組沒填好或呼叫失敗，會退回本機敘事／回覆。</p>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">Key 只存在這台手機，不進備份。</p>'
     +'<b>用途指派</b>'
-    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">例如主線用寫得好的模型，聊天用便宜快速的。</p>'
+    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7"></p>'
     +'<label class="muted" for="api-use-story">主線敘事使用</label>'
     +'<select class="wb-select" id="api-use-story" aria-label="主線敘事使用的 API 配置" style="margin:6px 0 4px">'+apiUseOptions("story")+'</select>'
-    +'<p class="muted" style="margin:0 0 10px">自由文遊、整段玩法劇本、「讓 AI 把念頭養大」用這組。</p>'
+    +'<p class="muted" style="margin:0 0 10px"></p>'
     +'<label class="muted" for="api-use-chat">聊天社交使用</label>'
     +'<select class="wb-select" id="api-use-chat" aria-label="聊天社交使用的 API 配置" style="margin:6px 0 4px">'+apiUseOptions("chat")+'</select>'
-    +'<p class="muted" style="margin:0 0 14px">通訊、微信、群聊、微博私信、查手機、主動訊息用這組。朋友圈和微博按讚留言是本機的，不花 API。</p>'
+    +'<p class="muted" style="margin:0 0 14px">朋友圈、微博互動是本機的，不花 API。</p>'
     +apiFallbackHTML()
     +'<b>編輯配置</b>'
-    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">點分頁切換要編輯的那組。</p>'
+    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7"></p>'
     +'<div class="tabs" style="margin-bottom:6px">'+profileTabs
     +'<button type="button" class="tab" id="api-add">＋ 新增一組</button></div>'
     +'<label class="muted" for="api-name">配置名稱</label>'
@@ -22219,7 +22232,7 @@ RENDERERS.settings=function(){
         +'<p class="muted" style="margin:0 0 12px">清單已跟著這組配置保存'
         +(cur.modelsAt?("（"+esc(new Date(cur.modelsAt).toLocaleString())+" 拉取）"):"")
         +'，下次打開不用重拉；也可以隨時按上面重新取得。上面欄位仍可手動打字。</p>'
-      : '<p class="muted" style="margin:0 0 12px">填好位址和 Key 後按「取得模型清單」，就能從下拉選單選模型，不用手打；拉不到也可以直接在上面打字。</p>')
+      : '<p class="muted" style="margin:0 0 12px">拉不到清單也可以手打模型名。</p>')
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="api-save">儲存這組設定</button>'
     +'<button type="button" class="btn soft" id="api-test"'+((apiModelsBusy||apiTestBusy)?" disabled":"")+'>'+(apiTestBusy?"測試中……":"測試連接")+'</button>'
     +'<button type="button" class="btn danger" id="api-delete">刪除這組</button></div>'
@@ -22239,37 +22252,37 @@ RENDERERS.settings=function(){
     +proactiveSettingsHTML()
     +'<div class="sec-title">一般</div>'
     +'<div class="card" style="padding-top:6px;padding-bottom:6px">'
-    +'<div class="switch-row"><span class="sr-main"><b>音樂聲音</b><div class="muted">聽歌的本機合成曲與劇本觸發的音樂（氛圍音樂有自己的開關，在下面）</div></span>'
+    +'<div class="switch-row"><span class="sr-main"><b>音樂聲音</b><div class="muted">本機合成曲與劇本音樂</div></span>'
     +'<button type="button" class="toggle'+(S.sound?" on":"")+'" id="set-sound" aria-label="音樂聲音開關"><i></i></button></div>'
-    +'<div class="switch-row"><span class="sr-main"><b>消息提示音</b><div class="muted">新訊息與通知進來時輕輕響一聲，正在看該聊天室時會更小聲</div></span>'
+    +'<div class="switch-row"><span class="sr-main"><b>消息提示音</b><div class="muted">新訊息時響一聲</div></span>'
     +'<button type="button" class="toggle'+(S.notifySound!==false?" on":"")+'" id="set-notify-sound" aria-label="消息提示音開關" aria-pressed="'+(S.notifySound!==false)+'"><i></i></button></div>'
-    +'<div class="switch-row"><span class="sr-main"><b>遊戲音效</b><div class="muted">遊戲大廳史萊姆的吱吱噗嘰聲與脆皮捏捏的喀滋脆響，預設開；跟消息提示音、音樂聲音分開，關掉消息提示音不影響它，史萊姆與捏捏頁面上也能直接開關</div></span>'
+    +'<div class="switch-row"><span class="sr-main"><b>遊戲音效</b><div class="muted">史萊姆與捏捏的聲音</div></span>'
     +'<button type="button" class="toggle'+(miniSoundEnabled()?" on":"")+'" id="set-mini-sound" aria-label="遊戲音效開關" aria-pressed="'+miniSoundEnabled()+'"><i></i></button></div>'
-    +'<div class="switch-row"><span class="sr-main"><b>開屏雨聲</b><div class="muted">開屏落花流水的淅瀝瀝小雨聲，開屏時就輕輕落下（iPhone 需要先碰一下畫面才會出聲）、進桌面後慢慢淡出，預設開；跟隨 iPhone 靜音鍵，氛圍音樂開著時不會疊聲</div></span>'
+    +'<div class="switch-row"><span class="sr-main"><b>開屏雨聲</b><div class="muted">開屏小雨聲，進桌面後淡出</div></span>'
     +'<button type="button" class="toggle'+(S.splashRain!==false?" on":"")+'" id="set-splash-rain" aria-label="開屏雨聲開關" aria-pressed="'+(S.splashRain!==false)+'"><i></i></button></div>'
-    +'<div class="switch-row"><span class="sr-main"><b>打字音效</b><div class="muted">聊天、主線自由輸入、答疑助手打字時的按鍵聲，預設是踩雪聲，刪除鍵比較低沉；跟氛圍音樂、消息提示音分開，預設關閉</div></span>'
+    +'<div class="switch-row"><span class="sr-main"><b>打字音效</b><div class="muted">打字按鍵聲，預設踩雪</div></span>'
     +'<button type="button" class="toggle'+(S.typingSound?" on":"")+'" id="set-typing-sound" aria-label="打字音效開關" aria-pressed="'+(!!S.typingSound)+'"><i></i></button></div>'
     +(S.typingSound
       ? '<div class="tabs" style="margin:10px 0 4px">'
         +[["snow","踩雪"],["apple","Apple 鍵盤"],["mechkey","經典鍵盤"],["soft","柔和"],["mech","機械鍵盤"],["typewriter","打字機"]].map(function(o){
             return '<button type="button" class="tab'+(typingStyle()===o[0]?" on":"")+'" data-typing-style="'+o[0]+'" aria-pressed="'+(typingStyle()===o[0])+'">'+o[1]+'</button>';
           }).join("")
-        +'</div><p class="muted" style="margin:0 2px 10px">點風格會先試聽兩下按鍵、一聲刪除鍵。</p>'
+        +'</div><p class="muted" style="margin:0 2px 10px">點了會試聽。</p>'
         +'<div class="switch-row" style="border-bottom:0;padding-top:2px"><span class="sr-main"><b>打字音效音量</b>'
-        +'<div class="muted">跟氛圍音樂音量分開調整，放開滑桿會試聽一聲</div></span>'
+        +'<div class="muted">放開滑桿試聽</div></span>'
         +'<span class="chip" id="typing-vol-label">'+Math.round(typingVolume()*100)+'%</span></div>'
         +'<input type="range" id="set-typing-volume" min="0" max="100" step="1" value="'+Math.round(typingVolume()*100)+'" aria-label="打字音效音量" style="margin:0 2px 10px;width:calc(100% - 4px)">'
       : "")
-    +'<p class="muted" style="margin:2px 2px 10px">若聽不到聲音，請確認 iPhone 靜音開關已關閉。</p>'
-    +'<div class="switch-row"><span class="sr-main"><b>主線桌寵</b><div class="muted">遊玩時貓咪浮在角落，點她打開小助手，可以拖動換位置</div></span>'
+    +'<p class="muted" style="margin:2px 2px 10px">聽不到先查靜音開關。</p>'
+    +'<div class="switch-row"><span class="sr-main"><b>主線桌寵</b><div class="muted">點貓咪開小助手，可拖動</div></span>'
     +'<button type="button" class="toggle'+(S.petEnabled!==false?" on":"")+'" id="set-story-pet" aria-label="主線桌寵開關" aria-pressed="'+(S.petEnabled!==false)+'"><i></i></button></div>'
-    +'<div class="switch-row"><span class="sr-main"><b>顯示思考鏈</b><div class="muted">主線與自由文遊的敘事旁顯示模型回傳的思考過程（模型有回傳才會出現，本機敘事沒有）；關閉就完全不顯示。遊玩畫面上的「思考鏈」小標籤也能快速切換</div></span>'
+    +'<div class="switch-row"><span class="sr-main"><b>顯示思考鏈</b><div class="muted">顯示模型回傳的思考過程</div></span>'
     +'<button type="button" class="toggle'+(S.showThink!==false?" on":"")+'" id="set-show-think" aria-label="顯示思考鏈開關" aria-pressed="'+(S.showThink!==false)+'"><i></i></button></div>'
-    +'<div class="switch-row"><span class="sr-main"><b>思考鏈預設展開</b><div class="muted">開：每段思考過程直接展開；關：先摺疊起來，點「思考過程」再展開看全文</div></span>'
+    +'<div class="switch-row"><span class="sr-main"><b>思考鏈預設展開</b><div class="muted">開：直接展開；關：先摺疊</div></span>'
     +'<button type="button" class="toggle'+(S.thinkOpen?" on":"")+'" id="set-think-open" aria-label="思考鏈預設展開開關" aria-pressed="'+(!!S.thinkOpen)+'"><i></i></button></div>'
-    +'<div class="switch-row"><span class="sr-main"><b>聯想記憶</b><div class="muted">開（預設）：主線敘事與聊天社交（通訊／微信／群聊／主動訊息）組 prompt 前，依當前輸入與最近對話的人名、地點、事件關鍵字，從故事寶盒挑相關舊記憶帶進上下文，聊過的事會自己浮上來；比對在手機本機做，不另外呼叫 API，被想起的條目會在故事寶盒顯示次數。關：主線改回整包帶入最近記憶，聊天不帶舊記憶</div></span>'
+    +'<div class="switch-row"><span class="sr-main"><b>聯想記憶</b><div class="muted">聊到相關舊事時自動想起，不花 API</div></span>'
     +'<button type="button" class="toggle'+(S.assocMemory!==false?" on":"")+'" id="set-assoc-memory" aria-label="聯想記憶開關" aria-pressed="'+(S.assocMemory!==false)+'"><i></i></button></div>'
- +'<div class="switch-row"><span class="sr-main"><b>同步狀態表（防 OOC）</b><div class="muted">開（預設）：每個劇本一張狀態表（場景／劇情時間／在場人物／關係好感／玩家狀態／物品／未解事件），主線每回合送出前重新注入、優先級最高，敘事不得與它矛盾；回合後自動更新，不另外呼叫 API。在「故事寶盒」可以查看與手動編輯，手動改過的欄位不會被自動覆寫。關：不注入、也不自動更新</div></span>'
+ +'<div class="switch-row"><span class="sr-main"><b>同步狀態表（防 OOC）</b><div class="muted">每回合重讀狀態表防 OOC，不花 API</div></span>'
 +'<button type="button" class="toggle'+(S.syncState!==false?" on":"")+'" id="set-sync-state" aria-label="同步狀態表開關" aria-pressed="'+(S.syncState!==false)+'"><i></i></button></div>'
     +'<div class="switch-row" style="border-bottom:0"><span class="sr-main"><b>主題（鎖屏／桌布／圖標／字體）</b><div class="muted">'
     +(S.uiTheme&&UI_THEMES[S.uiTheme]?'UI專欄「'+esc(UI_THEMES[S.uiTheme].name)+'」使用中，原設定保存中 · '
@@ -22281,11 +22294,11 @@ RENDERERS.settings=function(){
     +spotifySettingsHTML()
     +'<div class="sec-title">天氣</div>'
     +'<div class="card"><b>桌面天氣小組件顯示</b>'
-    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">劇本天氣是故事世界裡的天氣，會餵給 AI 敘事；即時天氣是現實世界「'+esc(realWxPlace().name)+'」的天氣（Open-Meteo，免金鑰），兩者分開、互不影響。即時天氣的地點在天氣 app 裡改，預設基隆。</p>'
+    +'<p class="muted" style="margin:6px 0 10px;line-height:1.7">劇本天氣餵給敘事；即時天氣是現實的。</p>'
     +'<div class="tabs" style="margin-bottom:2px">'
     +'<button type="button" class="tab'+(S.realWeather.widget!=="real"?" on":"")+'" data-realwx-widget="story" aria-pressed="'+(S.realWeather.widget!=="real")+'">劇本天氣</button>'
     +'<button type="button" class="tab'+(S.realWeather.widget==="real"?" on":"")+'" data-realwx-widget="real" aria-pressed="'+(S.realWeather.widget==="real")+'">即時天氣</button></div>'
-    +'<div class="switch-row" style="border-bottom:0;padding-bottom:2px"><span class="sr-main"><b>劇情天氣預報推送</b><div class="muted">主線劇情日期推進到新的一天（例如劇情跑到隔天早上）時，依劇情地點與那天的日期推一則當日天氣預報通知，同一劇情日期只推一次，點通知進天氣 app。推送的天氣跟劇本天氣是同一份，你手動改過就以你改的為準。</div></span>'
+    +'<div class="switch-row" style="border-bottom:0;padding-bottom:2px"><span class="sr-main"><b>劇情天氣預報推送</b><div class="muted">劇情到新的一天時推天氣預報。</div></span>'
     +'<button type="button" class="toggle'+(S.weatherPush.enabled!==false?" on":"")+'" id="set-weather-push" aria-label="劇情天氣預報推送開關" aria-pressed="'+(S.weatherPush.enabled!==false)+'"><i></i></button></div></div>'
     +'<div class="sec-title">下載與備份</div>'
     +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">下載成一個 HTML 檔，離線也能開。進度存在開啟它的瀏覽器裡。</p>'
