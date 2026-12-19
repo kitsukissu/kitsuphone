@@ -1823,6 +1823,122 @@ body[data-ui="rain"] .folder-mini .rain-ic{width:72%;height:72%}
   filter:drop-shadow(0 1px 2px rgba(10,24,36,.35))}
 .rain-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </style>
+<style id="v7-ins-luxe">
+/* ===== v7 內頁：蓝藻奶巧柔和漸變 + 貴氣細節（預設風格；UI專欄/雨/古早主題不覆蓋） ===== */
+body:not([data-retro]):not([data-ui]){--lz-cream:#FCF7DF;--lz-mist:#C7D3DB;--lz-taupe:#A79A8A;--lz-choc:#3E3630;--lz-gold:#B9975B;--lz-ink:#3E3630;--lz-muted:#8A7D6E;--lz-line:rgba(185,151,91,.38);--lz-serif:Georgia,"Times New Roman","Songti TC","Songti SC",serif}
+body:not([data-retro]):not([data-ui]) .app-panel{background:linear-gradient(180deg,#FCF7DF 0%,#F6F0DC 26%,#E9E9DD 48%,#D8DFDC 66%,#C7D3DB 84%,#C4BBA9 100%);color:var(--lz-ink)}
+body:not([data-retro]):not([data-ui]) .app-head{background:linear-gradient(180deg,rgba(252,247,223,.96),rgba(252,247,223,.72));border-bottom:1px solid var(--lz-line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body:not([data-retro]):not([data-ui]) .app-head h2{font-size:21px;font-weight:800;letter-spacing:.14em;color:var(--lz-choc)}
+body:not([data-retro]):not([data-ui]) .app-head h2::before{content:"KITSUKISS";display:block;font-family:var(--lz-serif);font-size:9px;font-weight:400;letter-spacing:.42em;color:var(--lz-taupe);margin-bottom:2px}
+body:not([data-retro]):not([data-ui]) .app-head .back{color:var(--lz-choc);font-weight:600}
+body:not([data-retro]):not([data-ui]) .app-head .head-act{background:transparent;border:1px solid var(--lz-line);color:var(--lz-choc);font-weight:600;letter-spacing:.06em}
+body:not([data-retro]):not([data-ui]) .card{background:rgba(255,253,244,.72);border:1px solid var(--lz-line);border-radius:18px;box-shadow:0 10px 26px rgba(62,54,48,.07)}
+body:not([data-retro]):not([data-ui]) .btn{background:var(--lz-choc);color:#FCF7DF;box-shadow:0 8px 18px rgba(62,54,48,.22);letter-spacing:.08em;font-weight:600}
+body:not([data-retro]):not([data-ui]) .btn.soft{background:rgba(255,253,244,.65);border:1px solid var(--lz-line);color:var(--lz-choc);box-shadow:none}
+body:not([data-retro]):not([data-ui]) .btn.ghost{background:transparent;border:1px solid var(--lz-line);color:var(--lz-choc)}
+body:not([data-retro]):not([data-ui]) .btn.danger{background:rgba(255,253,244,.7);border:1px solid rgba(176,96,80,.45);color:#9C4A3C;box-shadow:none}
+body:not([data-retro]):not([data-ui]) .small-btn{background:rgba(255,253,244,.7);border:1px solid var(--lz-line);color:var(--lz-choc)}
+body:not([data-retro]):not([data-ui]) .muted{color:var(--lz-muted)}
+body:not([data-retro]):not([data-ui]) .sec-title{letter-spacing:.18em;color:var(--lz-choc);font-size:14px}
+body:not([data-retro]):not([data-ui]) textarea,body:not([data-retro]):not([data-ui]) input[type=text],body:not([data-retro]):not([data-ui]) input[type=number],body:not([data-retro]):not([data-ui]) select{background:rgba(255,253,244,.82);border:1px solid var(--lz-line);color:var(--lz-ink);border-radius:14px}
+body:not([data-retro]):not([data-ui]) textarea:focus,body:not([data-retro]):not([data-ui]) input:focus{border-color:var(--lz-gold)}
+body:not([data-retro]):not([data-ui]) .chip{background:transparent;border:1px solid var(--lz-line);color:#8A6D3B;font-weight:600}
+body:not([data-retro]):not([data-ui]) .choice-btn{background:rgba(255,253,244,.68);border:1px solid var(--lz-line);border-radius:16px;color:var(--lz-ink);box-shadow:none}
+body:not([data-retro]):not([data-ui]) .choice-btn:active{background:rgba(252,247,223,.95);border-color:var(--lz-gold)}
+body:not([data-retro]):not([data-ui]) .story-text{color:var(--lz-ink)}
+body:not([data-retro]):not([data-ui]) .story-place{color:#8A6D3B;font-family:var(--lz-serif);letter-spacing:.3em}
+body:not([data-retro]):not([data-ui]) .story-speaker{color:var(--lz-choc)}
+body:not([data-retro]):not([data-ui]) .contact-row{border-bottom:1px solid rgba(185,151,91,.25)}
+body:not([data-retro]):not([data-ui]) .contact-row .avatar{border-radius:50%;box-shadow:0 0 0 1.5px rgba(185,151,91,.75),0 0 0 4px rgba(255,253,244,.65)}
+body:not([data-retro]):not([data-ui]) .cr-last{color:var(--lz-muted)!important}
+body:not([data-retro]):not([data-ui]) .bubble{background:rgba(255,253,244,.88);border:1px solid rgba(185,151,91,.3);color:var(--lz-ink)}
+body:not([data-retro]):not([data-ui]) .bubble-row.me .bubble{background:var(--lz-choc);color:#FCF7DF;border:0}
+body:not([data-retro]):not([data-ui]) .chat-inputbar{background:rgba(252,247,223,.78);border-top:1px solid var(--lz-line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body:not([data-retro]):not([data-ui]) .app-tabbar{background:rgba(252,247,223,.85);border-top:1px solid var(--lz-line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body:not([data-retro]):not([data-ui]) .app-tabbar button{color:var(--lz-muted)}
+body:not([data-retro]):not([data-ui]) .app-tabbar button.on{color:var(--lz-choc);font-weight:700}
+body:not([data-retro]):not([data-ui]) .creator-hero{background:rgba(255,253,244,.66);border:1px solid var(--lz-line);border-radius:20px}
+body:not([data-retro]):not([data-ui]) .creator-title{color:var(--lz-choc);letter-spacing:.06em}
+body:not([data-retro]):not([data-ui]) .creator-sub{color:var(--lz-muted)}
+body:not([data-retro]):not([data-ui]) .creator-step{color:var(--lz-choc);letter-spacing:.1em}
+body:not([data-retro]):not([data-ui]) .creator-step i{background:var(--lz-choc);color:#FCF7DF;box-shadow:none;font-family:var(--lz-serif)}
+body:not([data-retro]):not([data-ui]) .mode-card{background:rgba(255,253,244,.74);border:1px solid var(--lz-line);border-radius:18px;color:var(--lz-ink);box-shadow:none}
+body:not([data-retro]):not([data-ui]) .mode-card .mode-ic{background:transparent;color:#8A6D3B;box-shadow:0 0 0 1px var(--lz-line)}
+body:not([data-retro]):not([data-ui]) .mode-card.on{border-color:var(--lz-gold);background:rgba(252,247,223,.92);box-shadow:0 10px 24px rgba(62,54,48,.1)}
+body:not([data-retro]):not([data-ui]) .mode-card.on .mode-ic{background:var(--lz-choc);color:#FCF7DF}
+body:not([data-retro]):not([data-ui]) .script-card .sc-ic{border-radius:50%;box-shadow:0 0 0 1.5px rgba(185,151,91,.7)}
+body:not([data-retro]):not([data-ui]) .ending-tag{background:transparent;border:1px solid var(--lz-gold);color:#8A6D3B}
+body:not([data-retro]):not([data-ui]) .log-item{border-bottom:1px solid rgba(185,151,91,.25);color:#6B5D4F}
+body:not([data-retro]):not([data-ui]) .dm-sheet{background:linear-gradient(180deg,#FCF7DF,#E4E7DC);color:var(--lz-ink);border-top:1px solid var(--lz-line)}
+body:not([data-retro]):not([data-ui]) #toast{background:rgba(62,54,48,.92);color:#FCF7DF;border:1px solid rgba(185,151,91,.6)}
+/* 微信保留微信感，只收斂配色 */
+body:not([data-retro]):not([data-ui]) .wx-bubble-me{background:#95EC69!important;color:#17210F!important}
+/* ===== 微博：白底真微博（獨立，不跟主題/漸變走） ===== */
+#panel-weibo{background:#fff!important;color:#111}
+#panel-weibo .app-head{background:#fff;border-bottom:1px solid #f0f0f0;backdrop-filter:none;-webkit-backdrop-filter:none}
+#panel-weibo .app-head h2::before{content:none}
+#panel-weibo .app-head h2{letter-spacing:0}
+#panel-weibo .app-body{background:#fff;padding-left:16px;padding-right:16px}
+#panel-weibo .app-tabbar{background:#fff;border-top:1px solid #eee;backdrop-filter:none;-webkit-backdrop-filter:none}
+#panel-weibo .app-tabbar button{color:#333}
+#panel-weibo .app-tabbar button.on{color:#111;font-weight:800}
+.wb-topbar{display:flex;align-items:center;gap:26px;padding:2px 2px 10px;border-bottom:1px solid #f0f0f0}
+.wb-topbar .wb-chaohua{font-size:20px;font-weight:900;color:#ff8200;position:relative;min-height:44px}
+.wb-topbar .wb-chaohua::after{content:"";position:absolute;top:6px;right:-9px;width:8px;height:8px;border-radius:50%;background:#ff2e2e}
+.wb-topbar .wb-top-tab{font-size:18px;color:#888;min-height:44px;position:relative;padding:0 2px}
+.wb-topbar .wb-top-tab.on{color:#111;font-weight:800}
+.wb-topbar .wb-top-tab.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:2px;width:34px;height:4px;border-radius:99px;background:#ffb03d}
+.wb-top-plus{margin-left:auto;width:42px;height:42px;border-radius:50%;background:#ff8200;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.wb-stories{display:flex;gap:16px;overflow-x:auto;padding:14px 2px 12px;border-bottom:1px solid #f0f0f0;scrollbar-width:none}
+.wb-stories::-webkit-scrollbar{display:none}
+.wb-story{flex:0 0 auto;width:64px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0}
+.wb-story .wb-story-ring{position:relative;width:60px;height:60px;border-radius:50%;padding:2.5px;border:2.5px solid #ff8200}
+.wb-story .avatar{width:100%;height:100%;border-radius:50%;font-size:20px}
+.wb-story .wb-story-tag{position:absolute;left:50%;transform:translateX(-50%);bottom:-7px;white-space:nowrap;background:#ff6a00;color:#fff;font-size:10px;font-weight:700;border-radius:99px;padding:1.5px 7px;line-height:1.3}
+.wb-story .wb-story-name{font-size:12.5px;color:#333;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+#panel-weibo .wb-searchbar{margin:12px 0 4px}
+#panel-weibo .wb-search{border:0;background:#f5f5f5;border-radius:999px}
+#panel-weibo .wb-search-btn{display:none}
+#panel-weibo .wb-post{border-bottom:8px solid #f5f5f5;padding:16px 0 10px}
+#panel-weibo .wb-post-name{color:#ff8200;font-size:16px}
+.wb-v{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#ffb03d;color:#fff;font-size:10px;font-weight:900;font-style:italic;margin-left:5px;vertical-align:1px}
+#panel-weibo .wb-post-sub{color:#999}
+#panel-weibo .wb-post-text{color:#1a1a1a;font-size:16px;line-height:1.65}
+#panel-weibo .wb-topic{color:#507daf}
+.wb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}
+.wb-grid img,.wb-grid .wb-grid-cell{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#e8e2d4;display:block}
+.wb-grid .wb-grid-more{position:relative}
+.wb-grid .wb-grid-more::after{content:attr(data-more);position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:8px;color:#fff;font-size:22px;font-weight:800;background:rgba(0,0,0,.25);border-radius:6px}
+.wb-hot-capsule{display:inline-flex;align-items:center;gap:7px;margin-top:12px;border:1px solid #eee;border-radius:999px;padding:6px 14px 6px 6px;font-size:13px;color:#666;background:#fff;min-height:38px}
+.wb-hot-capsule b{background:#ff8200;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px}
+#panel-weibo .wb-post-acts button{color:#555;font-size:14px}
+#panel-weibo .wb-comments{background:#fafafa}
+#panel-weibo .wb-repost-box{background:#f7f7f7}
+#panel-weibo .wb-msg-tiles{background:#fff;border:0;border-bottom:8px solid #f5f5f5;border-radius:0}
+#panel-weibo .card{background:#fff;border:1px solid #f0f0f0;box-shadow:none}
+#panel-weibo .btn{background:#ff8200;color:#fff;box-shadow:none}
+#panel-weibo .btn.soft{background:#fff4ec;color:#e8760a;border:0}
+#panel-weibo textarea,#panel-weibo input[type=text]{background:#fff;border:1px solid #eee}
+
+body:not([data-retro]):not([data-ui]) .create-entry{background:rgba(255,253,244,.72)!important;border:1px solid var(--lz-line)!important;border-radius:18px;color:var(--lz-ink)!important;box-shadow:none!important}
+body:not([data-retro]):not([data-ui]) .create-entry .ce-ic{background:var(--lz-choc)!important;color:#FCF7DF!important;border-radius:50%}
+body:not([data-retro]):not([data-ui]) .create-entry b{color:var(--lz-choc)}
+body:not([data-retro]):not([data-ui]) .create-entry span span{color:var(--lz-muted)}
+body:not([data-retro]):not([data-ui]) .aff-chip,body:not([data-retro]):not([data-ui]) .target-chip{background:transparent!important;border:1px solid var(--lz-line);color:#8A6D3B!important;font-weight:600}
+body:not([data-retro]):not([data-ui]) .script-card .sc-ic{background:linear-gradient(150deg,#A79A8A,#8A7D6E)!important}
+body:not([data-retro]):not([data-ui]) .wb-pick-label{color:var(--lz-choc)!important}
+body:not([data-retro]):not([data-ui]) .tab.on{background:var(--lz-choc)!important;color:#FCF7DF!important}
+body:not([data-retro]):not([data-ui]) .toggle.on{background:var(--lz-choc)!important}
+
+body:not([data-retro]):not([data-ui]) .tab{background:rgba(255,253,244,.65);border:1px solid var(--lz-line);color:var(--lz-choc);font-weight:600}
+body:not([data-retro]):not([data-ui]) .toggle{background:rgba(167,154,138,.4)}
+
+body:not([data-retro]):not([data-ui]) .mode-card .mode-tag{background:transparent;border:1px solid var(--lz-line);color:#8A6D3B}
+body:not([data-retro]):not([data-ui]) .mode-card .mode-desc{color:var(--lz-muted)}
+body:not([data-retro]):not([data-ui]) .creator-step span{color:var(--lz-muted)}
+body:not([data-retro]):not([data-ui]) .cal-day{background:rgba(255,253,244,.72);border:1px solid rgba(185,151,91,.25);color:var(--lz-ink)}
+body:not([data-retro]):not([data-ui]) .cal-day.today,body:not([data-retro]):not([data-ui]) .cal-day.selected{background:var(--lz-choc)!important;color:#FCF7DF!important;border-color:var(--lz-choc)}
+</style>
 </head>
 <body data-theme="lilac">
 
@@ -2234,7 +2350,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.18-think-stream";
+var APP_BUILD = "2026.12.19-ins-luxe-v7";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -13641,6 +13757,41 @@ function hotListHTML(limit){
         +'</button>';
     }).join("");
 }
+function wbGridHTML(m){
+  var imgs=(m&&Array.isArray(m.images))?m.images.filter(function(x){return typeof x==="string"&&x;}):[];
+  if(!imgs.length) return "";
+  var show=imgs.slice(0,9);
+  return '<div class="wb-grid">'+show.map(function(src,i){
+    var more=(i===8&&imgs.length>9)?' data-more="+'+(imgs.length-9)+'"':"";
+    return '<span class="wb-grid-cell'+(more?" wb-grid-more":"")+'"'+more+'><img src="'+esc(src)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;display:block"></span>';
+  }).join("")+'</div>';
+}
+function wbHotCapsuleHTML(m){
+  var mm=String(m.text||"").match(/#([^#\s]+)#/);
+  if(!mm) return "";
+  return '<button type="button" class="wb-hot-capsule" data-hot-topic="'+esc(mm[1])+'"><b>熱搜</b>'+esc(mm[1])+' · 新討論</button>';
+}
+function wbStoriesHTML(){
+  var seen={}, names=[];
+  (S.weibo.posts||[]).forEach(function(m){ if(m.name&&!m.mine&&!seen[m.name]){seen[m.name]=1;names.push(m.name);} });
+  allContacts().forEach(function(c){ if(c.name&&!seen[c.name]){seen[c.name]=1;names.push(c.name);} });
+  names=names.slice(0,12);
+  if(!names.length) return "";
+  var tags=["你的關注","好友看過","回放","回放","直播中"];
+  return '<div class="wb-stories">'+names.map(function(name,i){
+    return '<button type="button" class="wb-story" data-wb-profile="'+esc(name)+'" aria-label="看 '+esc(name)+' 的主頁">'
+      +'<span class="wb-story-ring"><span class="avatar" style="'+authorAvatarStyle(name)+'">'+authorAvatarHTML(name)+'</span>'
+      +'<span class="wb-story-tag">'+tags[i%tags.length]+'</span></span>'
+      +'<span class="wb-story-name">'+esc(name)+'</span></button>';
+  }).join("")+'</div>';
+}
+function wbTopbarHTML(){
+  return '<div class="wb-topbar">'
+    +'<button type="button" class="wb-chaohua" data-wb-view="hot">超话</button>'
+    +'<button type="button" class="wb-top-tab" data-wb-view="hot">推薦</button>'
+    +'<button type="button" class="wb-top-tab on" data-wb-view="feed">關注▾</button>'
+    +'<button type="button" class="wb-top-plus" data-wb-view="compose" aria-label="發微博">'+icon("plus",22)+'</button></div>';
+}
 function wbPostHTML(m){
   var pr=wxProfile();
   var liked=m.likes.indexOf(pr.name)>=0;
@@ -13650,11 +13801,13 @@ function wbPostHTML(m){
   return '<article class="wb-post"><div class="wb-post-head">'
     +'<button type="button" class="wb-author" data-wb-profile="'+esc(m.name)+'" aria-label="看 '+esc(m.name)+' 的主頁">'
     +'<span class="avatar" style="'+authorAvatarStyle(m.name)+'">'+authorAvatarHTML(m.name)+'</span>'
-    +'<span style="flex:1;min-width:0"><span class="wb-post-name">'+esc(m.name)+'</span>'
-    +'<span class="wb-post-sub" style="display:block">'+timeAgo(m.ts)+' · 小手機微博</span></span></button>'
+    +'<span style="flex:1;min-width:0"><span class="wb-post-name">'+esc(m.name)+'</span>'+(m.mine?"":'<span class="wb-v">v</span>')
+    +'<span class="wb-post-sub" style="display:block">'+timeAgo(m.ts)+'　來自 iPhone 客戶端</span></span></button>'
     +(m.mine?'<button type="button" class="small-btn danger" data-wb-del="'+m.id+'">刪除</button>':"")
     +'</div>'
     +'<div class="wb-post-text">'+wbTopicHTML(m.text)+'</div>'
+    +wbGridHTML(m)
+    +wbHotCapsuleHTML(m)
     +(m.repostOf
       ? '<div class="wb-repost-box"><b>@'+esc(m.repostOf.name)+'</b>：'+wbTopicHTML(m.repostOf.text)+'</div>'
       : "")
@@ -13664,9 +13817,9 @@ function wbPostHTML(m){
         }).join("")+'</div>'
       : "")
     +'<div class="wb-post-acts">'
-    +'<button type="button" class="'+(reposted?"reposted":"")+'" data-wb-repost="'+m.id+'" aria-label="'+(reposted?"取消轉發":"轉發")+'">'+icon("repost",18)+(reposted?"已轉發":"轉發")+' '+(repostCount||"")+'</button>'
-    +'<button type="button" data-wb-comment="'+m.id+'">'+icon("message",18)+'評論 '+(m.comments.length||"")+'</button>'
-    +'<button type="button" class="'+(liked?"liked":"")+'" data-wb-like="'+m.id+'">'+icon("heart",18)+'讚 '+(likeCount||"")+'</button>'
+    +'<button type="button" class="'+(reposted?"reposted":"")+'" data-wb-repost="'+m.id+'" aria-label="'+(reposted?"取消轉發":"轉發")+'">'+icon("repost",19)+(repostCount||"轉發")+'</button>'
+    +'<button type="button" data-wb-comment="'+m.id+'" aria-label="評論">'+icon("message",19)+(m.comments.length||"評論")+'</button>'
+    +'<button type="button" class="'+(liked?"liked":"")+'" data-wb-like="'+m.id+'" aria-label="讚">'+icon("heart",19)+(likeCount||"讚")+'</button>'
     +'</div>'
     +(weiboRepostId===m.id
       ? '<div class="row" style="margin-top:4px"><input type="text" id="wb-repost-input" maxlength="1000" placeholder="加一句轉發語（可不填）" aria-label="轉發語" style="flex:1;border-radius:999px">'
@@ -13679,13 +13832,10 @@ function wbPostHTML(m){
     +'</article>';
 }
 function wbNavHTML(){
-  var tabs=[["feed","首頁","home"],["hot","熱搜","flame"],["compose","","plus"],["msg","訊息","mail"],["me","我","user"]];
+  var tabs=[["feed","首頁","home"],["hot","視頻","play"],["discover","發現","find"],["msg","消息","mail"],["me","我","user"]];
   var unread=wbUnreadTotal();
   return '<nav class="app-tabbar wb" style="grid-template-columns:repeat(5,1fr)" aria-label="微博底部導覽">'
     +tabs.map(function(t){
-      if(t[0]==="compose"){
-        return '<button type="button" data-wb-view="compose" aria-label="發微博"><span class="wb-plus">'+icon("plus",22)+'</span></button>';
-      }
       var on=weiboView===t[0]
         ||(t[0]==="msg"&&(weiboView==="notif"||weiboView==="dm"))
         ||(t[0]==="feed"&&weiboView==="profile");
@@ -13894,7 +14044,7 @@ RENDERERS.weibo=function(){
       +'<div class="row" style="margin-top:13px;justify-content:flex-end">'
       +'<button type="button" class="wb-orange-btn" id="wb-publish">發布</button></div>'
       +'<p class="muted">發布後，角色們會來按讚留言，互動會收進底部「訊息」。</p>';
-  }else if(weiboView==="hot"){
+  }else if(weiboView==="hot"||weiboView==="discover"){
     body.innerHTML=searchBar
       +'<p class="muted" style="margin:0">熱搜跟著劇情走：不同劇本、不同進度，榜單都不一樣；劇情大事會把話題推上熱搜。點話題可以看相關微博。</p>'
       +hotListHTML(0);
@@ -13925,9 +14075,7 @@ RENDERERS.weibo=function(){
       if(!weiboQuery) return true;
       return m.text.indexOf(weiboQuery)>=0||m.name.indexOf(weiboQuery)>=0;
     });
-    body.innerHTML=searchBar
-      +'<div class="wb-tabs"><button type="button" class="on">推薦</button>'
-      +'<button type="button" data-wb-view="hot">熱搜</button></div>'
+    body.innerHTML=wbTopbarHTML()+wbStoriesHTML()+searchBar
       +(wbFocusPostId
         ? '<div class="row" style="margin:10px 0;justify-content:space-between"><span class="chip">正在看原帖</span>'
           +'<button type="button" class="small-btn" id="wb-clear-focus">‹ 回訊息</button></div>'
