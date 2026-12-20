@@ -2365,7 +2365,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.21-ios26-save-import";
+var APP_BUILD = "2026.12.21-ios26-all-imports";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -11188,7 +11188,8 @@ createMsg={ok:true,text:"整段玩法已讀進來，確認後按「收好，翻�
 }
 }else{
 createDraft.jsonText=text;
-createMsg={ok:true,text:"檔案搬進來了，按「搬進來，翻開第一頁」或「只搬進來收好」就完成。"};
+var is26=text.indexOf("ios26-phone-save")>=0;
+createMsg={ok:true,text:is26?"偵測到別支小手機存檔，按「搬進來，翻開第一頁」就會還原角色與進度。":"檔案搬進來了，按「搬進來，翻開第一頁」或「只搬進來收好」就完成。"};
 }
 RENDERERS.mainline();
 };
@@ -11273,6 +11274,23 @@ RENDERERS.mainline();
 }
 function saveCreator(startNow){
 var script=null;
+/* ios26 存檔：任何建立方式貼進來都先偵測，走存檔匯入而非劇本格式檢查 */
+var ios26Texts=[createDraft.jsonText,createDraft.pastePrompt,createDraft.writeGenerated,createDraft.textBody];
+for(var ti=0;ti<ios26Texts.length;ti++){
+var t26=String(ios26Texts[ti]||"").trim();
+if(t26.charAt(0)!=="{") continue;
+var d26=null; try{ d26=JSON.parse(t26); }catch(e){}
+var parsed26=d26?parseIos26PhoneSave(d26):null;
+if(parsed26){
+createMsg=null;
+var key26=saveImportedScript(parsed26.script,false);
+restoreIos26Save(key26,parsed26.script,parsed26.restore);
+toast("已導入存檔《"+parsed26.script.title+"》，還原第 "+parsed26.restore.round+" 回合");
+if(startNow){ mainlineView="play"; RENDERERS.mainline(); }
+refreshProgressWidget();
+return;
+}
+}
 if(createMode==="paste"){
 if(!createDraft.pasteTitle.trim()||!createDraft.pastePrompt.trim()){
 createMsg={ok:false,text:"這條主線的名字和整段玩法都要有，放好再收進寶盒。"};
