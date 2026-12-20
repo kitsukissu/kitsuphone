@@ -2365,7 +2365,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.19-clean-v8";
+var APP_BUILD = "2026.12.21-ios26-save-import";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -20157,11 +20157,146 @@ function exportImportedScript(i, format){
   }
   toast("已匯出《"+sc.title+"》，檔案可以再導入回來玩");
 }
+
+/* ----- ios26-phone-save（別支小手機存檔）匯入相容 -----
+   格式：{type:"ios26-phone-save",scriptName,save:{history,session,world,...}}
+   拆角色：world.characters（romance=true 為攻略對象）＋ characterProfile 主角；
+   劇本指令取 session.scriptOverride.systemPrompt；歷史尾段還原成進度 log，
+   數值面板解析好感/金錢/場景/階段，摘要切塊進故事寶盒聯想記憶。 */
+function parseIos26PhoneSave(data){
+  if(!isRecord(data)||data.type!=="ios26-phone-save"||!isRecord(data.save)) return null;
+  var sv=data.save, sess=isRecord(sv.session)?sv.session:{};
+  var override=isRecord(sess.scriptOverride)?sess.scriptOverride:{};
+  var promptText=typeof override.systemPrompt==="string"?override.systemPrompt:"";
+  if(!promptText.trim()) return null;
+  var title=String(data.scriptName||sv.scriptName||override.name||"匯入的存檔").trim().slice(0,60)||"匯入的存檔";
+  var history=Array.isArray(sv.history)?sv.history:(Array.isArray(sess.history)?sess.history:[]);
+  var lastPanel="";
+  for(var i=history.length-1;i>=0;i--){
+    var ht=history[i]&&history[i].sender==="narrator"?String(history[i].text||""):"";
+    if(/当前攻略对象[:：]/.test(ht.slice(0,400))){ lastPanel=ht.slice(0,400); break; }
+  }
+  function panelVal(label){
+    var m=lastPanel.match(new RegExp(label+"[:：]\\s*([^|\\n]+)"));
+    return m?m[1].trim():"";
+  }
+  var targetName=panelVal("当前攻略对象");
+  var settings=[];
+  var profile=isRecord(sv.characterProfile)?sv.characterProfile:(isRecord(sess.characterProfile)?sess.characterProfile:null);
+  if(profile&&profile.name){
+    settings.push({name:String(profile.name).trim().slice(0,40),role:"主角",
+      gender:String(profile.gender||"").slice(0,30),age:String(profile.age||"").slice(0,30),
+      personality:String(profile.personality||"").slice(0,1000),appearance:"",
+      relationship:String(profile.identity||"").slice(0,1000),intro:"",
+      description:String(profile.__extra||"").slice(0,4000)});
+  }
+  var world=isRecord(sv.world)?sv.world:{};
+  (Array.isArray(world.characters)?world.characters:[]).forEach(function(c){
+    if(!isRecord(c)||!c.name) return;
+    var nm=String(c.name).trim().slice(0,40);
+    settings.push({name:nm,
+      role:(c.romance===true||nm===targetName)?"攻略對象":"常駐NPC",
+      gender:String(c.gender||"").slice(0,30),age:String(c.age||"").slice(0,30),
+      personality:String(c.personality||"").slice(0,1000),
+      appearance:String(c.appearance||"").slice(0,1000),
+      relationship:String(c.relationNow||c.relation||"").slice(0,1000),
+      intro:String(c.role||"").slice(0,2000),
+      description:String(c.bio||"").slice(0,4000)});
+  });
+  /* 指令文字裡的編號人設段也拆，補齊 world 沒登記的人（NPC 槽位等） */
+  var bulk=parseCharactersFromText(promptText);
+  settings=mergeParsedCharacters(settings,bulk.characters,[]);
+  var money=parseMoneyAmount(panelVal("金钱")||panelVal("金錢"));
+  var affection=parseMoneyAmount(panelVal("好感度"));
+  var dmNotes=(Array.isArray(sess.dmOverrides)?sess.dmOverrides:[])
+    .map(function(x){return String(x||"").trim();}).filter(Boolean).slice(-20);
+  var prompt=promptText+(dmNotes.length?"\n\n【玩家長期導演要求（匯入存檔帶入）】\n"+dmNotes.map(function(x){return "- "+x;}).join("\n"):"");
+  var log=[];
+  history.slice(-80).forEach(function(h){
+    if(!isRecord(h)||typeof h.text!=="string"||!h.text.trim()) return;
+    if(h.sender==="player") log.push({who:"me",text:h.text.slice(0,4000)});
+    else if(h.sender==="narrator") log.push({who:"story",text:h.text.slice(0,12000)});
+  });
+  var choices=(Array.isArray(sess.options)?sess.options:[]).map(function(o){
+    if(!isRecord(o)) return "";
+    var t=String(o.title||o.text||"").trim(), dsc=String(o.desc||"").trim();
+    var key=String(o.key||"").trim();
+    return t?((key?key+". ":"")+t+(dsc?"（"+dsc+"）":"")):"";
+  }).filter(Boolean).slice(0,6);
+  var summary=typeof sess.summary==="string"?sess.summary:"";
+  var summaryChunks=[];
+  if(summary){
+    var blocks=summary.split(/\n(?=【第)/).map(function(x){return x.trim();}).filter(Boolean);
+    blocks.slice(-24).forEach(function(b){ summaryChunks.push(b.slice(0,1500)); });
+  }
+  return {
+    script:{title:title,description:"由別支小手機存檔匯入（第 "+(sess.round||history.length)+" 回合）",
+      icon:"sparkles",kind:"prompt",prompt:prompt,
+      promptCore:stripParsedCharacterBlocks(promptText,bulk)||undefined,
+      orientation:"",idea:"",variables:{},
+      characters:settings.map(function(c){return c.name;}),
+      targets:settings.filter(function(c){return c.role==="攻略對象";}).map(function(c){return c.name;}),
+      characterSettings:settings,deletedCharacters:[],
+      startMoney:(money!==undefined&&money>=0)?money:undefined,currency:"元",
+      sourceType:"ios26-save"},
+    restore:{log:log,choices:choices,round:typeof sess.round==="number"?sess.round:328,
+      place:String(sv.gameLocation||sess.gameLocation||panelVal("当前场景")||"").slice(0,160),
+      time:String(sv.gameTime||sess.gameTime||"").slice(0,80),
+      scene:panelVal("当前场景"),stage:panelVal("当前关系阶段"),
+      theme:panelVal("当前主题章节"),target:targetName,
+      affection:(affection!==undefined&&affection>=0)?affection:undefined,
+      money:(money!==undefined&&money>=0)?money:undefined,
+      panel:lastPanel.split("\n").slice(0,5).join("\n"),
+      summaryChunks:summaryChunks,totalHistory:history.length}
+  };
+}
+function restoreIos26Save(key,script,restore){
+  if(!restore) return;
+  resetStoryState(key,script.title);
+  S.progress={scriptKey:key,title:script.title,kind:"prompt",node:"",vars:{},
+    round:restore.round||1,place:restore.place||"",ended:false,
+    log:restore.log||[],choices:restore.choices||[]};
+  var st=ensureStoryState(key,script.title);
+  if(restore.scene) ssSet(st,"scene",restore.scene,true);
+  if(restore.time) ssSet(st,"time",restore.time,true);
+  if(restore.target&&restore.stage) st.relations[restore.target]=restore.stage;
+  if(restore.panel) ssPush(st.recent,"匯入存檔數值面板："+restore.panel.replace(/\n/g," / "),6);
+  if(restore.theme) ssPush(st.open,"當前主題章節："+restore.theme,12);
+  st.round=restore.round||st.round; st.updated=Date.now();
+  if(restore.money!==undefined){
+    var w=ensureWallet(key,script);
+    if(w){ w.balance=restore.money; w.updatedAt=Date.now(); }
+    S.activeWalletKey=key;
+  }
+  if(restore.target){
+    var c=ensureContact(restore.target,script.title);
+    if(c){
+      markContactExchanged(c);
+      if(restore.affection!==undefined) S.affection[c.id]=Math.max(0,Math.min(100,restore.affection));
+      if(!S.romanceMarks||typeof S.romanceMarks!=="object") S.romanceMarks={};
+      S.romanceMarks[c.id]=true;
+    }
+  }
+  if(restore.summaryChunks&&restore.summaryChunks.length){
+    var m=memFor(key,script.title);
+    m.events=restore.summaryChunks.slice(-40);
+    m.updated=Date.now();
+  }
+  save();
+}
+
 function importScriptText(raw, filename){
   var text=String(raw||""), script=null, errors=null;
+  var ios26Restore=null;
   if(text.trim().charAt(0)==="{"){
+    var ios26Data=null;
+    try{ ios26Data=JSON.parse(text); }catch(e){}
+    var ios26=ios26Data?parseIos26PhoneSave(ios26Data):null;
+    if(ios26){ script=ios26.script; ios26Restore=ios26.restore; }
+    else{
     var result=parseScript(text);
     if(result.errors.length) errors=result.errors; else script=result.script;
+    }
   }else{
     var parsed=parsePromptTextFile(text, String(filename||"").replace(/\.txt$/i,""));
     if(parsed.body.indexOf("#場景")>=0){
@@ -20197,8 +20332,11 @@ script.characters=script.characterSettings.map(function(c){return c.name;});
 script.targets=script.characterSettings.filter(function(c){return c.role==="攻略對象";}).map(function(c){return c.name;});
 S.imported.push(script);
 script.characterSettings.forEach(function(c){ if(c.role!=="主角") ensureContact(c.name, script.title); });
+    if(ios26Restore) restoreIos26Save("imported:"+(S.imported.length-1), script, ios26Restore);
     save();
-    toolboxMsg={ok:true, text:"已導入《"+script.title+"》，去「主線」就能開始玩。"};
+    toolboxMsg={ok:true, text:ios26Restore
+      ? "已導入存檔《"+script.title+"》：拆出 "+script.characterSettings.length+" 位角色，還原第 "+ios26Restore.round+" 回合進度（歷史 "+ios26Restore.totalHistory+" 條帶入尾段），去「主線」就能接著玩。"
+      : "已導入《"+script.title+"》，去「主線」就能開始玩。"};
     rememberEvent("imported:"+(S.imported.length-1), script.title, "導入了自己的劇本《"+script.title+"》", "", script.variables);
     toast("已導入《"+script.title+"》");
   }
