@@ -2490,7 +2490,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.24-bg-palettes-social";
+var APP_BUILD = "2026.12.24-alive-genimg-multi";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -2975,6 +2975,7 @@ function normalizeExtraState(){
         .map(function(c){ return {name:cleanStr(c.name,40)||"朋友", text:cleanStr(c.text,300), ts:typeof c.ts==="number"?c.ts:Date.now()}; }).slice(0,40):[],
       reposts:Array.isArray(m.reposts)?m.reposts.filter(function(x){ return typeof x==="string"; }).slice(0,60):[],
       repostBase:typeof m.repostBase==="number"?Math.max(0,Math.floor(m.repostBase)):0,
+      images:Array.isArray(m.images)?m.images.filter(function(x){ return typeof x==="string"&&x.indexOf("data:image/")===0; }).slice(0,9):[],
       repostOf:(m.repostOf&&typeof m.repostOf==="object"&&cleanStr(m.repostOf.text,1000))
         ?{id:cleanStr(m.repostOf.id,40),name:cleanStr(m.repostOf.name,40)||"朋友",text:cleanStr(m.repostOf.text,1000)}:null };
   }).slice(0,1600);
@@ -23529,6 +23530,338 @@ function boot(){ apply(); mo.observe(document.body,{childList:true,subtree:true,
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
 else boot();
 window.KitsuLang={apply:apply,lang:lang,toSimp:toSimp};
+})();
+</script>
+
+<!-- 2026.12.24 活人感內建 + 生圖發微博 + 選項雙選 -->
+<style>
+.kitsu-multi-sel{outline:2px solid #C98A5E!important;outline-offset:2px;background:rgba(201,138,94,.16)!important}
+#kitsu-multi-bar{position:fixed;left:12px;right:12px;bottom:86px;z-index:9997;display:none;align-items:center;gap:8px;background:rgba(255,251,246,.92);backdrop-filter:blur(12px);border:1px solid rgba(201,138,94,.45);border-radius:16px;padding:10px 12px;box-shadow:0 12px 32px rgba(62,54,48,.22);color:#3E3630;font-size:13px}
+#kitsu-multi-bar.on{display:flex}
+#kitsu-multi-bar .km-text{flex:1;min-width:0;line-height:1.45}
+#kitsu-multi-bar button{border:0;border-radius:999px;padding:8px 13px;font-size:13px;background:#3E3630;color:#FCF7DF;white-space:nowrap}
+#kitsu-multi-bar button.ghost{background:rgba(255,255,255,.75);color:#3E3630;border:1px solid rgba(62,54,48,.2)}
+#kitsu-genimg-btn{margin-right:8px;border:1px solid rgba(255,129,0,.55);background:#fff7ef;color:#E66A00;border-radius:999px;padding:8px 14px;font-size:14px}
+#genimg-sheet[hidden]{display:none!important}
+#genimg-sheet{position:fixed;inset:auto 10px 10px 10px;z-index:10000;background:rgba(255,252,247,.94);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.85);border-radius:22px;padding:16px;color:#3E3630;box-shadow:0 24px 60px rgba(62,54,48,.28);max-height:86vh;overflow:auto}
+#genimg-sheet h3{margin:0 0 4px;font-size:18px}#genimg-sheet p{margin:0 0 8px;font-size:12px;opacity:.75;line-height:1.55}
+#genimg-sheet label{display:block;font-size:12px;margin:10px 0 4px;opacity:.85}
+#genimg-sheet input,#genimg-sheet textarea,#genimg-sheet select{width:100%;box-sizing:border-box;border:1px solid rgba(62,54,48,.18);border-radius:12px;padding:10px;background:rgba(255,255,255,.8);font-size:14px}
+#genimg-sheet .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#genimg-sheet button{border:0;border-radius:999px;padding:10px 15px;background:#E66A00;color:#fff;font-size:14px}
+#genimg-sheet button.ghost{background:rgba(255,255,255,.75);color:#3E3630;border:1px solid rgba(62,54,48,.2)}
+#genimg-sheet button:disabled{opacity:.55}
+#genimg-status{font-size:12px;margin-top:10px;opacity:.85;white-space:pre-wrap;line-height:1.55}
+#genimg-result{margin-top:12px}#genimg-result img{width:100%;border-radius:16px;display:block}
+</style>
+<div id="kitsu-multi-bar"><span class="km-text"></span><button type="button" id="km-go">就這個</button><button type="button" class="ghost" id="km-cancel">取消</button></div>
+<div id="genimg-sheet" hidden>
+<h3>✦ 生圖發微博</h3>
+<p>用你自己的生圖 API（BYOK），Key 只存這台手機、不進備份。生一張扣你那家一次，先想好再按；同一句話生過會用快取，不重扣。生成後直接帶圖發微博。</p>
+<label>API 位址（OpenAI 相容，例如 https://你的中轉站/v1）</label>
+<input id="gi-base" placeholder="https://…/v1" autocomplete="off">
+<label>API Key</label>
+<input id="gi-key" type="password" placeholder="sk-…" autocomplete="off">
+<label>生圖模型</label>
+<input id="gi-model" placeholder="例如 gpt-image-1 / 你的生圖模型名">
+<label>固定外貌（同一張臉，每次自動帶上）</label>
+<textarea id="gi-appearance" rows="2" placeholder="例如：22歲女生，鵝蛋臉，淺棕長捲髮，左眼下小痣，奶油色針織衫"></textarea>
+<label>尺寸</label>
+<select id="gi-size"><option value="1024x1024" selected>1024x1024（預設）</option><option value="1024x1536">1024x1536 直式</option><option value="1536x1024">1536x1024 橫式</option></select>
+<label>這一張的場景</label>
+<textarea id="gi-prompt" rows="3" placeholder="例如：雨夜書店門口，暖黃燈光，電影感"></textarea>
+<label>微博文案（留空就用場景）</label>
+<textarea id="gi-caption" rows="2" placeholder="發出去的文字"></textarea>
+<div class="row">
+<button id="gi-go" type="button">生圖並發微博</button>
+<button id="gi-save" type="button" class="ghost">儲存設定</button>
+<button id="gi-close" type="button" class="ghost">關閉</button>
+</div>
+<div id="genimg-status"></div>
+<div id="genimg-result"></div>
+</div>
+<script>
+(function(){
+"use strict";
+/* ============ 活人感（內建，永遠開啟，無開關無面板） ============ */
+function S_(){ return window.S||{}; }
+function save_(){ try{ if(typeof window.save==="function") window.save(); }catch(e){} }
+function state(){
+  var S=S_(); if(!S.alive||typeof S.alive!=="object") S.alive={chars:{}};
+  if(!S.alive.chars) S.alive.chars={};
+  return S.alive;
+}
+var MOODS=["平靜","有點累","心情不錯","想找人說話","悶悶的","專注","放鬆","有點煩躁"];
+function hash(str){var h=0;str=String(str||"");for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h;}
+function charState(contact){
+  var st=state(), name=(contact&&contact.name)||"角色";
+  if(!st.chars[name]) st.chars[name]={moodSeed:hash(name)%MOODS.length,energy:55+hash(name+"e")%40,memories:[],offline:[],unreplied:0,catchphrase:""};
+  return st.chars[name];
+}
+function moodOf(contact){
+  var cs=charState(contact), h=new Date().getHours();
+  var recent=""; try{ recent=(typeof recentStoryTexts==="function"?recentStoryTexts(2).join(""):""); }catch(e){}
+  if(/哭|難過|吵架|生氣|失望|受傷/.test(recent)) return "悶悶的";
+  if(/笑|開心|成功|贏|喜歡|約定/.test(recent)) return "心情不錯";
+  if(h>=23||h<6) return "有點累";
+  if(h>=7&&h<10) return "專注";
+  return MOODS[(cs.moodSeed+new Date().getDate())%MOODS.length];
+}
+function catchphraseOf(contact){
+  var cs=charState(contact); if(cs.catchphrase) return cs.catchphrase;
+  var persona=""; try{ persona=(typeof proactivePersonaLine==="function"?proactivePersonaLine(contact):"")||""; }catch(e){}
+  var m=persona.match(/[「『]([^」』]{2,10})[」』]/);
+  cs.catchphrase=m?m[1]:(/元氣|愛笑|熱情/.test(persona)?"欸欸":/安靜|話少|克制/.test(persona)?"嗯。":/神秘/.test(persona)?"……":"欸");
+  return cs.catchphrase;
+}
+function harvestMemories(contact){
+  var cs=charState(contact), S=S_();
+  var msgs=(S.messages&&contact&&S.messages[contact.id])||[];
+  msgs.slice(-40).forEach(function(m){
+    if(m.from!=="me") return;
+    var t=String(m.text||"");
+    if(/喜歡|討厭|不吃|過敏|明天|下次|記得|約|生日|考試|上班|上課/.test(t)&&t.length>=4&&t.length<=60){
+      if(cs.memories.indexOf(t)<0) cs.memories.push(t);
+    }
+  });
+  cs.memories=cs.memories.slice(-12);
+  return cs.memories;
+}
+var OFFLINE={
+ morning:["剛吃完早餐，差點遲到","晨跑回來，腦子還沒開機","買了咖啡，排隊排超久"],
+ day:["剛忙完一段，喘口氣","午餐吃太飽，下午想睡","路上看到一隻貓，停下來看了一下"],
+ evening:["剛洗完澡，頭髮還沒吹","晚餐自己煮，差點燒焦","散步回來，風很舒服"],
+ night:["還沒睡，在滑手機","剛躺下，腦子還在轉","夜深了，突然很安靜"]
+};
+function offlineLife(contact){
+  var h=new Date().getHours(), slot=h<11?"morning":h<17?"day":h<22?"evening":"night";
+  var pool=OFFLINE[slot];
+  return pool[hash(((contact&&contact.name)||"")+new Date().getDate()+slot)%pool.length];
+}
+function rhythmGate(contact){
+  var cs=charState(contact), h=new Date().getHours();
+  var info={stage:"familiar"}; try{ info=contactRelationInfo(contact); }catch(e){}
+  if(info.stage==="stranger") return {ok:false,why:"陌生人不主動"};
+  if(cs.unreplied>=2) return {ok:false,why:"連傳兩則沒回，先收住不洗版"};
+  if((h>=1&&h<7)&&info.stage!=="close") return {ok:false,why:"深夜不打擾"};
+  return {ok:true,why:""};
+}
+function promptLine(contact){
+  var cs=charState(contact), mem=harvestMemories(contact);
+  var info={label:"熟悉",stage:"familiar"}; try{ info=contactRelationInfo(contact); }catch(e){}
+  var lines=[
+   "【活人感】你現在情緒是「"+moodOf(contact)+"」，精力約"+cs.energy+"/100，說話長短和熱情要跟著情緒走，不要每句都滿格熱情。",
+   "你剛才的生活："+offlineLife(contact)+"。可以自然帶到一句，不要像報告行程。",
+   "你的口頭禪/語氣詞是「"+catchphraseOf(contact)+"」，偶爾自然出現就好，不要每句都加。",
+   "像真人打字：多數時候短句、可以分兩則、偶爾打錯再補一句、偶爾只回「嗯」「好」；不要每則都完整段落加總結。",
+   mem.length?("你記得玩家的小事："+mem.slice(-3).join("；")+"。話題對得上時自然回call一句，證明你有在聽，不要硬塞。"):"",
+   "關係分寸：目前「"+info.label+"」。剛認識只就事論事；熟悉可以日常閒聊；曖昧/親近才有拉扯感。絕不跳級、不無故表白、不假裝舊識。",
+   "主動節奏：你有自己的生活，不會秒回洗版；玩家沒回時你會收住，隔一段時間才可能再找，不連環追問。"
+  ].filter(Boolean);
+  return "\n"+lines.join("\n");
+}
+/* DM 讀世界書：掛載中的世界書一律 scope=all，DM/群聊/主動訊息都吃得到 */
+function ensureDmWorldBook(){
+  var S=S_(), n=0;
+  (S.worldBooks||[]).forEach(function(b){ if(b.enabled!==false&&b.scope!=="all"){ b.scope="all"; n++; } });
+  if(n) save_();
+  return n;
+}
+function socialPost(contact){
+  var recent=""; try{ recent=(typeof recentStoryTexts==="function"?recentStoryTexts(1).join(""):""); }catch(e){}
+  var mood=moodOf(contact), off=offlineLife(contact);
+  if(/雨/.test(recent)) return "雨還沒停。"+off+"，鞋子又濕了。";
+  if(mood==="心情不錯") return off+"。今天好像什麼都順順的。";
+  if(mood==="悶悶的") return "不太想說話。"+off+"。";
+  return off+"。就這樣，記錄一下。";
+}
+if(typeof window.relationStagePromptLine==="function"&&!window.relationStagePromptLine._alive){
+  var origRel=window.relationStagePromptLine;
+  var wrapped=function(c){ return origRel(c)+promptLine(c); };
+  wrapped._alive=true; window.relationStagePromptLine=wrapped;
+}
+if(typeof window.worldBookChatSegments==="function"&&!window.worldBookChatSegments._alive){
+  var origWb=window.worldBookChatSegments;
+  var wrappedWb=function(k,t){ ensureDmWorldBook(); return origWb(k,t); };
+  wrappedWb._alive=true; window.worldBookChatSegments=wrappedWb;
+}
+if(typeof window.localProactiveText==="function"&&!window.localProactiveText._alive){
+  var origLocal=window.localProactiveText;
+  var wrappedLocal=function(ctx,contact,script){
+    if(!rhythmGate(contact).ok) return "";
+    var base=origLocal(ctx,contact,script);
+    if(!base) return base;
+    var cs=charState(contact); cs.unreplied=(cs.unreplied||0)+1;
+    if(Math.random()<0.45) return offlineLife(contact)+"。"+base;
+    return base;
+  };
+  wrappedLocal._alive=true; window.localProactiveText=wrappedLocal;
+}
+window.KitsuAlive={state:state,moodOf:moodOf,catchphraseOf:catchphraseOf,harvestMemories:harvestMemories,offlineLife:offlineLife,rhythmGate:rhythmGate,promptLine:promptLine,ensureDmWorldBook:ensureDmWorldBook,socialPost:socialPost};
+ensureDmWorldBook();
+
+/* ============ 選項同時選兩個 ============ */
+var multiSel=null; /* {btn,text,kind} */
+var bar=document.getElementById("kitsu-multi-bar");
+function kindOf(btn){
+  if(btn.hasAttribute("data-prompt-choice")) return {kind:"prompt",text:btn.getAttribute("data-prompt-choice")||"",input:"#prompt-input",act:function(t){window.promptAct(t);}};
+  if(btn.hasAttribute("data-free-choice")) return {kind:"free",text:btn.getAttribute("data-free-choice")||"",input:"#free-input",act:function(t){window.freeAct(t);}};
+  return {kind:"node",text:btn.getAttribute("data-node-ai-choice")||"",input:"#node-input",act:function(t){window.nodeFreeAct(t);}};
+}
+function isFreeChoice(t){ return /^[A-D]\s*[.、．]\s*(自由行動|自由行动)/.test(t)||/^(自由行動|自由行动)/.test(t); }
+function clearMulti(){
+  if(multiSel&&multiSel.btn) multiSel.btn.classList.remove("kitsu-multi-sel");
+  multiSel=null; bar.classList.remove("on");
+}
+function showBar(){
+  bar.querySelector(".km-text").textContent="已選："+multiSel.text+" — 再點另一個選項，就同時做兩件事；或按「就這個」。";
+  bar.classList.add("on");
+}
+document.getElementById("km-cancel").addEventListener("click",clearMulti);
+document.getElementById("km-go").addEventListener("click",function(){
+  if(!multiSel) return;
+  var sel=multiSel; clearMulti(); sel.act(sel.text);
+});
+document.addEventListener("click",function(e){
+  var btn=e.target&&e.target.closest?e.target.closest("[data-prompt-choice],[data-free-choice],[data-node-ai-choice]"):null;
+  if(!btn||btn.disabled) return;
+  var info=kindOf(btn);
+  e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  if(isFreeChoice(info.text)){
+    var inps=document.querySelectorAll(info.input), inp=null;
+    for(var ii=0;ii<inps.length;ii++){ if(inps[ii].offsetParent!==null){ inp=inps[ii]; break; } }
+    if(!inp) inp=inps[inps.length-1];
+    if(multiSel){
+      var first=multiSel; clearMulti();
+      if(inp){ inp.value="同時做兩件事："+first.text+"；以及，"; inp.focus();
+        inp.placeholder="自由行動：打下第二件事"; }
+    }else if(inp){ inp.focus(); inp.placeholder="自由行動：打下你想做的事"; }
+    return;
+  }
+  if(!multiSel){
+    multiSel={btn:btn,text:info.text,kind:info.kind,act:info.act};
+    btn.classList.add("kitsu-multi-sel"); showBar();
+    return;
+  }
+  if(multiSel.btn===btn){ var sel=multiSel; clearMulti(); sel.act(sel.text); return; }
+  var first=multiSel; clearMulti();
+  info.act("同時做兩件事："+first.text+"；以及，"+info.text);
+},true);
+/* 換頁/重繪後選中按鈕消失就收起提示條 */
+new MutationObserver(function(){
+  if(multiSel&&!document.contains(multiSel.btn)) clearMulti();
+}).observe(document.body,{childList:true,subtree:true});
+
+/* ============ 生圖發微博（BYOK） ============ */
+var $=function(id){return document.getElementById(id);};
+var cfg={}; try{cfg=JSON.parse(localStorage.getItem("kitsu-genimg-cfg")||"{}");}catch(e){}
+function loadCfgToForm(){
+  $("gi-base").value=cfg.base||"";$("gi-key").value=cfg.key||"";$("gi-model").value=cfg.model||"";
+  $("gi-appearance").value=cfg.appearance||"";
+  $("gi-size").value=cfg.size||"1024x1024";
+}
+function saveCfg(){
+  cfg={base:$("gi-base").value.trim(),key:$("gi-key").value.trim(),model:$("gi-model").value.trim(),
+       appearance:$("gi-appearance").value.trim(),size:$("gi-size").value||"1024x1024"};
+  try{localStorage.setItem("kitsu-genimg-cfg",JSON.stringify(cfg));}catch(e){}
+}
+function status(t){$("genimg-status").textContent=t;}
+loadCfgToForm();
+$("gi-save").addEventListener("click",function(){saveCfg();status("設定存好了，Key 只在這台手機。");});
+$("gi-close").addEventListener("click",function(){$("genimg-sheet").hidden=true;});
+/* 入口注入微博發文頁：#wb-publish 旁 */
+function injectGenimgBtn(){
+  var pub=document.getElementById("wb-publish");
+  if(!pub||document.getElementById("kitsu-genimg-btn")) return;
+  var b=document.createElement("button");
+  b.type="button"; b.id="kitsu-genimg-btn"; b.textContent="✦ 生圖發微博";
+  b.addEventListener("click",function(){
+    var compose=document.getElementById("wb-compose");
+    if(compose&&compose.value.trim()&&!$("gi-caption").value) $("gi-caption").value=compose.value.trim();
+    loadCfgToForm();
+    $("genimg-sheet").hidden=false;
+  });
+  pub.parentNode.insertBefore(b,pub);
+}
+new MutationObserver(injectGenimgBtn).observe(document.body,{childList:true,subtree:true});
+injectGenimgBtn();
+/* 快取：同 prompt 不重扣 */
+function cacheGet(k){ try{var c=JSON.parse(localStorage.getItem("kitsu-genimg-cache")||"{}");return c[k]||null;}catch(e){return null;} }
+function cachePut(k,v){
+  try{
+    var c=JSON.parse(localStorage.getItem("kitsu-genimg-cache")||"{}");
+    c[k]={v:v,at:Date.now()};
+    var keys=Object.keys(c).sort(function(a,b){return c[a].at-c[b].at;});
+    while(keys.length>6){ delete c[keys.shift()]; }
+    localStorage.setItem("kitsu-genimg-cache",JSON.stringify(c));
+  }catch(e){}
+}
+function cacheKey(fullPrompt){ return "g"+hash(fullPrompt+"|"+cfg.model+"|"+cfg.size); }
+/* 壓縮成 jpeg dataUrl（最長邊 1024）再存，避免塞爆存檔 */
+function compressToJpeg(srcUrl){
+  return new Promise(function(resolve,reject){
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var scale=Math.min(1,1024/Math.max(img.width,img.height));
+        var cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round(img.width*scale));
+        cv.height=Math.max(1,Math.round(img.height*scale));
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+        resolve(cv.toDataURL("image/jpeg",0.82));
+      }catch(err){ reject(err); }
+    };
+    img.onerror=function(){reject(new Error("圖片讀取失敗"));};
+    img.src=srcUrl;
+  });
+}
+function postWithImage(dataUrl,caption){
+  var name="我"; try{ name=(window.wxProfile&&window.wxProfile().name)||name; }catch(e){}
+  var post=window.postWeibo(name,caption,true);
+  post.images=[dataUrl];
+  save_();
+  $("genimg-result").innerHTML='<img src="'+dataUrl+'" alt="">';
+  status("生好了，已帶圖發微博。");
+  setTimeout(function(){
+    $("genimg-sheet").hidden=true;
+    try{ window.weiboDraft=""; window.weiboView="feed"; }catch(e){}
+    if(window.RENDERERS&&window.RENDERERS.weibo) window.RENDERERS.weibo();
+    if(typeof window.toast==="function") window.toast("微博已發布（帶圖）");
+  },600);
+  return post;
+}
+var giBusy=false;
+$("gi-go").addEventListener("click",function(){
+  if(giBusy) return;
+  saveCfg();
+  if(!cfg.base||!cfg.key||!cfg.model){status("先把位址、Key、模型填好。");return;}
+  var scene=$("gi-prompt").value.trim();
+  if(!scene){status("先寫這一張的場景。");return;}
+  var caption=$("gi-caption").value.trim()||scene;
+  var fullPrompt=(cfg.appearance?("固定外貌（每次都是同一張臉、同一人）："+cfg.appearance+"。"):"")+"場景："+scene;
+  var key=cacheKey(fullPrompt), cached=cacheGet(key);
+  if(cached){ status("這句生過了，用快取的圖發，不重扣。"); postWithImage(cached.v||cached,caption); return; }
+  giBusy=true; $("gi-go").disabled=true;
+  status("生圖中…這會扣你那家一次的錢。失敗不會自動重刷。");
+  var url=cfg.base.replace(/\/$/,"")+"/images/generations";
+  fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key},
+    body:JSON.stringify({model:cfg.model,prompt:fullPrompt,size:cfg.size||"1024x1024",n:1,response_format:"b64_json"})})
+  .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+  .then(function(j){
+    var d=j.data&&j.data[0]; if(!d) throw new Error("回應裡沒有圖");
+    if(d.b64_json) return compressToJpeg("data:image/png;base64,"+d.b64_json);
+    if(d.url) return fetch(d.url).then(function(r){return r.blob();}).then(function(blob){
+      return new Promise(function(res,rej){
+        var fr=new FileReader(); fr.onload=function(){res(fr.result);}; fr.onerror=rej; fr.readAsDataURL(blob);
+      }).then(compressToJpeg);
+    });
+    throw new Error("回應格式不認得");
+  })
+  .then(function(dataUrl){ cachePut(key,dataUrl); postWithImage(dataUrl,caption); })
+  .catch(function(e){ status("生圖失敗："+e.message+"。沒有自動重刷，不會多扣；檢查位址/Key/模型後再自己按一次。"); })
+  .then(function(){ giBusy=false; $("gi-go").disabled=false; });
+});
+window.KitsuGenimg={postWithImage:postWithImage,cacheGet:cacheGet};
 })();
 </script>
 </body>
