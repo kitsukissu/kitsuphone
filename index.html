@@ -2490,7 +2490,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.24-alive-genimg-multi";
+var APP_BUILD = "2026.12.25-starpop";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -2797,13 +2797,13 @@ function cleanChatBg(v){
    get re-appended if an old layout somehow lost them. */
 var DOCK_APP_IDS=["worldbook","themes","saves","settings"];
 var DESKTOP_APP_IDS=["mainline","messages","wechat","weibo","phone","games","music","homeapp",
-"free","outing","checkphone","memory","weather","calendar","wallet","toolbox","devlab"];
+"free","outing","checkphone","memory","weather","calendar","wallet","toolbox","devlab","starpop"];
 var HOME_PAGE_CAPS=[8,16];
 function defaultHomeLayout(){
   function items(ids){ return ids.map(function(id){ return {t:"app",id:id}; }); }
   return {pages:[
     items(["mainline","messages","wechat","weibo","phone","games","music","homeapp"]),
-    items(["free","outing","checkphone","memory","weather","calendar","wallet","toolbox","devlab"])
+    items(["free","outing","checkphone","memory","weather","calendar","wallet","toolbox","devlab","starpop"])
   ]};
 }
 function normalizeHomeLayout(){
@@ -7091,6 +7091,7 @@ weather:{name:"天氣", icon:"cloud", grad:"linear-gradient(145deg,#8fd0f5,#4a90
 calendar:{name:"行事曆", icon:"calendar", grad:"linear-gradient(145deg,#ff9ec7,#c86dd7)"},
 wallet:{name:"錢包", icon:"wallet", grad:"linear-gradient(145deg,#f6c453,#e08a4a)"},
 devlab:{name:"自由開發", icon:"code", grad:"linear-gradient(145deg,#8b6bb8,#4a3a6e)"},
+starpop:{name:"StarPop", icon:"sparkles", grad:"linear-gradient(145deg,#c9b8f5,#6a4a9e)"},
 devstatus:{name:"開發者狀態", icon:"activity", grad:"linear-gradient(145deg,#4a3a5e,#241a2e)"}
 };
 var DOCK = DOCK_APP_IDS.slice();
@@ -10202,6 +10203,22 @@ applyResult(localPromptNarrate(action, sc, p.scriptKey, opts.discardedText, dmNo
 }
 
 /* ----- mainline renderer ----- */
+
+RENDERERS.starpop=function(){
+ var b=panelBody("starpop"); if(!b) return;
+ b.innerHTML='<div style="background:linear-gradient(160deg,#2a2140,#1c162e);color:#f5eefc;border-radius:18px;padding:14px;font-size:12px;line-height:1.5">'
+ +'<div style="font-family:Georgia,serif;letter-spacing:.12em;font-size:11px;color:#e8d5a8">StarPop DM · artist mode</div>'
+ +'<div style="font-size:10px;opacity:.75;margin:4px 0 10px">內建聯網搜索 · 自動開啟</div>'
+ +'<div style="background:#f5eefc;color:#3a2a5e;border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center"><span style="width:28px;height:28px;border-radius:50%;background:#f5b8d9;display:grid;place-items:center">桃</span><span><b>甜桃 🍑</b><br><span style="opacity:.7">FROM FAN · 又只發一句？一句也夠我循環看十遍。</span></span></div>'
+ +'<div style="margin:12px 0;text-align:right"><span style="background:#d9c8f5;color:#2a2140;border-radius:14px;padding:8px 10px;display:inline-block">練習結束了，今天也辛苦了 💜</span></div>'
+ +'<div style="display:flex;gap:8px;align-items:center"><span style="width:24px;height:24px;border-radius:50%;background:#a8c8f5;display:grid;place-items:center">月</span><span><b style="font-size:11px">月亮郵差</b> <span style="background:#4a3a6e;border-radius:12px;padding:5px 8px">💜🥺✨</span></span></div>'
+ +'<div style="margin:12px 0;text-align:right"><span style="background:#d9c8f5;color:#2a2140;border-radius:14px;padding:8px 10px;display:inline-block">我今天吃飯了，心情非常好</span></div>'
+ +'<div style="display:flex;gap:6px;margin-top:14px"><input id="sp-input" placeholder="Write a bubble update..." style="flex:1;border-radius:999px;border:1px solid #6a5a8e;background:#241a3e;color:#fff;padding:9px 12px;font-size:12px"><button id="sp-send" style="border:0;border-radius:999px;background:#8b6bb8;color:#fff;padding:9px 14px">送出</button></div>'
+ +'<div id="sp-log" style="margin-top:10px"></div></div>';
+ var btn=b.querySelector("#sp-send"), inp=b.querySelector("#sp-input"), log=b.querySelector("#sp-log");
+ btn.onclick=function(){ if(!inp.value.trim())return; log.innerHTML+='<div style="text-align:right;margin:6px 0"><span style="background:#d9c8f5;color:#2a2140;border-radius:14px;padding:8px 10px;display:inline-block">'+inp.value.replace(/</g,"&lt;")+'</span></div>'; inp.value=""; };
+};
+
 RENDERERS.mainline=function(){
 var body=panelBody("mainline"), foot=panelFoot("mainline");
 if(mainlineView!=="play"){ body.classList.remove("mainline-bg-on"); body.style.backgroundImage="";
