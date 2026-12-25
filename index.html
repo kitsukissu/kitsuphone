@@ -1288,6 +1288,26 @@ body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn{
  background:linear-gradient(150deg,rgba(255,255,255,.78),rgba(255,255,255,.52));border:1px solid rgba(255,255,255,.9);
  box-shadow:0 12px 30px rgba(90,70,140,.10),inset 0 1px 0 #fff}
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn{border-left:2px solid #C9B48A}
+/* lilac atelier2: breathing room, soft glass, one gold accent */
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .card,
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn{
+ backdrop-filter:blur(10px) saturate(1.08);-webkit-backdrop-filter:blur(10px) saturate(1.08);
+ border-color:rgba(201,180,138,.38);border-radius:20px}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn{
+ padding:16px 18px;line-height:1.65;letter-spacing:.01em;
+ transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn:active{
+ transform:scale(.992);box-shadow:0 6px 18px rgba(90,70,140,.12)}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn:focus-visible,
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) button:focus-visible{
+ outline:2px solid rgba(201,180,138,.85);outline-offset:2px}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .app-head{
+ background:rgba(251,248,253,.82);backdrop-filter:blur(12px) saturate(1.08);
+ -webkit-backdrop-filter:blur(12px) saturate(1.08);border-bottom:1px solid rgba(201,180,138,.35)}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .app-head h2{letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){
+ body[data-palette="lilacmist"] .choice-btn{transition:none}
+ body[data-palette="lilacmist"] .choice-btn:active{transform:none}}
 body[data-palette]:not([data-retro]):not([data-ui]){--lz-cream:var(--pal-base);--lz-mist:var(--pal-mid);--lz-taupe:var(--pal-accent);
  --lz-choc:var(--pal-ink);--lz-gold:var(--pal-accent);--lz-ink:var(--pal-ink);--lz-muted:var(--pal-muted);
  --lz-line:color-mix(in srgb,var(--pal-accent) 42%,transparent)}
@@ -2574,7 +2594,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.26-lilac-atelier";
+var APP_BUILD = "2026.12.26-lilac-atelier2";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
