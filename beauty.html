@@ -416,8 +416,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .palette-chip i{display:block;height:34px;border-radius:11px;border:1px solid var(--line);margin-bottom:4px}
 .palette-status{display:none;font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin:9px 2px 0}
 .palette-status.show{display:block}
-#fontSeg{grid-template-columns:repeat(3,1fr)}
-@media(max-width:420px){#fontSeg{grid-template-columns:repeat(2,1fr)}}
+.font-group{margin-top:14px}
+.font-group:first-child{margin-top:2px}
+.font-group h3{font-size:13px;letter-spacing:.14em;margin:0 0 8px;color:var(--ink-soft);font-weight:600}
+.font-group h3 small{letter-spacing:0;font-weight:400;opacity:.75;margin-left:6px}
+.font-seg{grid-template-columns:repeat(3,1fr)}
+@media(max-width:420px){.font-seg{grid-template-columns:repeat(2,1fr)}}
 .css-import-box{width:100%;min-height:118px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(43,33,64,.94);color:#e9e1f8;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.6}
 .css-import-box::placeholder{color:#a294ba}
 .css-import-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-top:10px}
@@ -522,8 +526,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
       <section class="ctl">
         <h2>字體</h2>
-        <p class="hint">中文、英文、數字都有；英文／數字字體的中文會自動用思源補上。</p>
-        <div class="seg" id="fontSeg"></div>
+        <p class="hint">中文、英文、數字各選各的，互不影響。</p>
+        <div id="fontGroups"></div>
       </section>
 
       <section class="ctl">
@@ -675,6 +679,56 @@ var FONTS = {
   grotesk:{label:'數字・Space', sample:'12:30', stack:'"Space Grotesk","Noto Sans TC",sans-serif'},
   numserif:{label:'數字・襯線', sample:'12:30', stack:'"Playfair Display","Noto Serif TC",serif'}
 };
+var FONT_GROUPS = [
+  {key:'zh', label:'中文', desc:'標題與正文', keys:['serif','sans','round','maru','kai','mincho','kaisei']},
+  {key:'en', label:'英文', desc:'Kitsu／StarPop 等', keys:['playfair','cormorant','dmserif','italiana','quicksand','nunito','dancing','vibes']},
+  {key:'num', label:'數字', desc:'時鐘／好感度等', keys:['mono','grotesk','playfair','cormorant','italiana','quicksand','nunito']}
+];
+var NUM_GOOGLE = {
+  mono:'JetBrains+Mono:wght@400;500;700', grotesk:'Space+Grotesk:wght@400;500;600;700',
+  playfair:'Playfair+Display:wght@400;500;600;700', cormorant:'Cormorant+Garamond:wght@400;500;600;700',
+  italiana:'Italiana', quicksand:'Quicksand:wght@400;500;600;700', nunito:'Nunito:wght@400;600;700'
+};
+function fontFamily(key){ var m=FONTS[key].stack.match(/"([^"]+)"/); return m?m[1]:FONTS[key].stack; }
+function defaultFonts(legacy){
+  if(FONT_GROUPS[0].keys.indexOf(legacy)>=0)
+    return {zh:legacy, en:(legacy==='sans'||legacy==='round'||legacy==='maru')?'quicksand':'playfair',
+            num:(legacy==='sans'||legacy==='round'||legacy==='maru')?'grotesk':'playfair'};
+  if(FONT_GROUPS[1].keys.indexOf(legacy)>=0) return {zh:'serif', en:legacy, num:'playfair'};
+  if(legacy==='mono'||legacy==='grotesk') return {zh:'sans', en:'quicksand', num:legacy};
+  return {zh:'serif', en:'playfair', num:'playfair'};
+}
+function ensureFonts(st){
+  var d=defaultFonts(st.font), f=(st.fonts&&typeof st.fonts==='object')?st.fonts:{};
+  st.fonts={};
+  FONT_GROUPS.forEach(function(g){
+    st.fonts[g.key]=g.keys.indexOf(f[g.key])>=0?f[g.key]:d[g.key];
+  });
+  st.font=st.fonts.zh;
+  return st;
+}
+function fontStack(st){
+  ensureFonts(st);
+  return '"KitsuNum","'+fontFamily(st.fonts.en)+'","'+fontFamily(st.fonts.zh)+'",'+
+    (st.fonts.zh==='sans'||st.fonts.zh==='round'||st.fonts.zh==='maru'?'sans-serif':'serif');
+}
+/* digits-only subset font, renamed KitsuNum so it never steals Latin letters */
+var numFontCss='', numFontCssFor=null, numFontLoading=null;
+var numFontStyleEl=document.createElement('style'); numFontStyleEl.id='kitsuNumFont';
+document.head.appendChild(numFontStyleEl);
+function ensureNumFont(){
+  var key=state.fonts&&state.fonts.num;
+  if(!key||numFontCssFor===key||numFontLoading===key||!NUM_GOOGLE[key]||!window.fetch) return;
+  numFontLoading=key;
+  fetch('https://fonts.googleapis.com/css2?family='+NUM_GOOGLE[key]+'&text=0123456789%3A%2C.%25&display=swap')
+    .then(function(r){ return r.ok?r.text():Promise.reject(new Error(r.status)); })
+    .then(function(css){
+      numFontCss=css.replace(/font-family:\s*'[^']+'/g,"font-family:'KitsuNum'");
+      numFontCssFor=key; numFontLoading=null;
+      numFontStyleEl.textContent=numFontCss;
+      apply(false);
+    }).catch(function(){ numFontLoading=null; });
+}
 var ICON_STYLES = {
   line:{label:'細線'}, glass:{label:'玻璃'}, pastel:{label:'粉彩'}, inverse:{label:'反白'}
 };
@@ -722,7 +776,7 @@ var LS_KEY = 'kitsu-meihua-theme-v1';
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function presetState(p){
-  var s = clone(p); delete s.id; return s;
+  var s = clone(p); delete s.id; return ensureFonts(s);
 }
 var state = presetState(PRESETS[0]);
 var activePreset = 'lilac';
@@ -751,6 +805,8 @@ function normalize(s){
     if(isFinite(v)) out[sl.key] = Math.min(sl.max, Math.max(sl.min, v));
   });
   if(FONTS[s.font]) out.font = s.font;
+  if(s.fonts) out.fonts = s.fonts;
+  ensureFonts(out);
   if(ICON_STYLES[s.iconStyle]) out.iconStyle = s.iconStyle;
   if(typeof s.bgImage==='string' && s.bgImage.indexOf('data:image/')===0) out.bgImage=s.bgImage;
   if(typeof s.customCss==='string' && s.customCss.length<=200000 && s.customCss.indexOf('</style')<0) out.customCss=s.customCss;
@@ -905,13 +961,22 @@ sliderRowsEl.addEventListener('input', function(e){
   activePreset = null; apply();
 });
 
-var fontSeg = document.getElementById('fontSeg');
-fontSeg.innerHTML = Object.keys(FONTS).map(function(k){
-  return '<button type="button" data-font="'+k+'"><span class="sample" style="font-family:'+FONTS[k].stack.replace(/"/g,'&quot;')+'">'+(FONTS[k].sample||'永字')+'</span>'+FONTS[k].label+'</button>';
+var fontGroupsEl = document.getElementById('fontGroups');
+fontGroupsEl.innerHTML = FONT_GROUPS.map(function(g){
+  var sample = g.key==='zh'?'永字':(g.key==='en'?'Kitsu':'12:30');
+  return '<div class="font-group"><h3>'+g.label+'<small>'+g.desc+'</small></h3><div class="seg font-seg">'
+    + g.keys.map(function(k){
+        var name = FONTS[k].label.split('・').pop();
+        return '<button type="button" data-fontgroup="'+g.key+'" data-font="'+k+'"><span class="sample" style="font-family:&quot;'+fontFamily(k)+'&quot;">'+sample+'</span>'+name+'</button>';
+      }).join('')
+    + '</div></div>';
 }).join('');
-fontSeg.addEventListener('click', function(e){
+fontGroupsEl.addEventListener('click', function(e){
   var b = e.target.closest('[data-font]'); if(!b) return;
-  state.font = b.getAttribute('data-font'); activePreset = null; apply();
+  ensureFonts(state);
+  state.fonts[b.getAttribute('data-fontgroup')] = b.getAttribute('data-font');
+  state.font = state.fonts.zh;
+  activePreset = null; apply();
 });
 
 var iconSeg = document.getElementById('iconSeg');
@@ -1000,35 +1065,57 @@ function extractPalette(img){
   var dark=(lumSum/n)<.42;
   function regionAvg(reg,fallback){
     if(!reg[3])return fallback;
-    var hsl=rgbHsl(reg[0]/reg[3],reg[1]/reg[3],reg[2]/reg[3]);
-    return hsl;
+    return rgbHsl(reg[0]/reg[3],reg[1]/reg[3],reg[2]/reg[3]);
+  }
+  function hueDist(a,b){var d=Math.abs(((a-b)%360+360)%360);return d>180?360-d:d;}
+  function hueBlend(a,b,w){ /* circular blend, w = weight of b */
+    var d=((b-a+540)%360)-180; return ((a+d*w)%360+360)%360;
   }
   var dom=clusters[0];
   var topHsl=regionAvg(top,[dom.h,dom.s,dom.l]);
   var botHsl=regionAvg(bot,[dom.h,dom.s,dom.l]);
-  function softBg(hsl,light){
-    return hslHex(hsl[0],Math.min(hsl[1]*.55,.32),light);
+  /* one hue family for the whole palette: dominant colour leads,
+     top/bottom only tint it, so the gradient never turns muddy */
+  var colourfulness=clusters.reduce(function(acc,c){return acc+c.s*c.n;},0)/n;
+  var baseHue=dom.s>.12?dom.h:hueBlend(topHsl[0],botHsl[0],.5);
+  var bgHueTop=hueBlend(baseHue,topHsl[0],.2);
+  var bgHueBot=hueBlend(baseHue,botHsl[0],.2);
+  function bgSat(hsl,cap){
+    /* keep a whisper of colour even from grey photos; never neon */
+    return Math.max(colourfulness>.14?.16:.04, Math.min(hsl[1]*.55,cap));
   }
-  var bgTop=dark?softBg(topHsl,.16):softBg(topHsl,.90);
-  var bgBottom=dark?softBg(botHsl,.10):softBg(botHsl,.80);
-  /* primary: most saturated cluster with real presence, softened */
-  var cand=clusters.filter(function(c){return c.n>n*.012&&c.s>.18&&c.l>.18&&c.l<.85;})
-    .sort(function(a,b){return (b.s*Math.sqrt(b.n))-(a.s*Math.sqrt(a.n));});
-  var prim=cand[0]||dom;
-  var primary=hslHex(prim.h,Math.min(Math.max(prim.s,.28),.58),dark?.72:.48);
-  /* gold/accent: warm cluster if any, else derived muted gold near primary */
-  var warm=clusters.filter(function(c){return c.n>n*.008&&c.h>=18&&c.h<=58&&c.s>.22&&c.l>.25&&c.l<.85;})
+  var bgTop=dark?hslHex(bgHueTop,bgSat(topHsl,.30),.17)
+                :hslHex(bgHueTop,bgSat(topHsl,.28),.92);
+  var bgBottom=dark?hslHex(bgHueBot,bgSat(botHsl,.36),.11)
+                   :hslHex(bgHueBot,bgSat(botHsl,.36),.82);
+  /* icon/button colour: present + saturated, but harmonised with the
+     background family; a clashing hue only wins if it truly dominates */
+  var cand=clusters.filter(function(c){return c.n>n*.012&&c.s>.16&&c.l>.16&&c.l<.88;})
+    .map(function(c){
+      var dist=hueDist(c.h,baseHue);
+      var harmony=dist<45?1:(dist<95?.72:(dist>150&&dist<210?.8:.45));
+      return {c:c,score:c.s*Math.sqrt(c.n/n)*harmony};
+    }).sort(function(a,b){return b.score-a.score;});
+  var prim=cand.length?cand[0].c:dom;
+  var primHue=hueDist(prim.h,baseHue)>95&&prim.n<n*.08?hueBlend(prim.h,baseHue,.35):prim.h;
+  var primSat=colourfulness<.08?.12:(dark?Math.min(Math.max(prim.s*.8,.28),.42)
+                                          :Math.min(Math.max(prim.s*.65,.22),.32));
+  var primary=hslHex(primHue,primSat,dark?.74:.44);
+  /* border/gold: champagne derived from the icon hue, warmed toward
+     gold, instead of a random mustard that fights the palette */
+  var warm=clusters.filter(function(c){return c.n>n*.01&&c.h>=20&&c.h<=56&&c.s>.2&&c.l>.3&&c.l<.85&&hueDist(c.h,primHue)<85;})
     .sort(function(a,b){return b.n-a.n;})[0];
-  var gold=warm?hslHex(warm.h,Math.min(Math.max(warm.s,.32),.55),dark?.68:.58)
-               :hslHex(42,.38,dark?.68:.60);
-  var text=dark?hslHex(topHsl[0],Math.min(topHsl[1]*.4,.25),.92)
-               :hslHex(botHsl[0],Math.min(botHsl[1]*.45,.30),.20);
+  var goldHue=warm?warm.h:hueBlend(42,primHue,.07);
+  var gold=dark?hslHex(goldHue,.30,.68):hslHex(goldHue,.26,.58);
+  /* text: same family, deep enough to read on the glass */
+  var textHue=hueBlend(baseHue,primHue,.4);
+  var text=dark?hslHex(textHue,colourfulness<.08?.10:.20,.93):hslHex(textHue,colourfulness<.08?.10:.28,.19);
   return {colors:{bgTop:bgTop,bgBottom:bgBottom,primary:primary,gold:gold,text:text},
           swatches:[bgTop,bgBottom,primary,gold,text],dark:dark};
 }
 
 function buildCSS(s){
-  var c = effColors(s), font = FONTS[s.font].stack;
+  var c = effColors(s), font = fontStack(s);
   var iconRule = '';
   if(s.iconStyle === 'line'){
     iconRule = '#home button{background:transparent!important;border:1px solid color-mix(in srgb,var(--kitsu-gold) 62%,transparent);color:var(--kitsu-primary)}';
@@ -1043,7 +1130,8 @@ function buildCSS(s){
   }else{
     iconRule = '#home button{background:linear-gradient(150deg,color-mix(in srgb,var(--kitsu-primary) 82%,#fff),var(--kitsu-primary));border:1px solid color-mix(in srgb,var(--kitsu-gold) 55%,transparent);color:#fff}';
   }
-  return '/* Kitsu 美化工坊 · ' + s.name + ' */\n'
+  return (numFontCssFor===s.fonts.num&&numFontCss?'/* 數字字體（只管數字） */\n'+numFontCss.trim()+'\n':'')
+    + '/* Kitsu 美化工坊 · ' + s.name + ' */\n'
     + '/* 覆蓋層：只改視覺，不碰功能與存檔。貼在小手機 <style> 最後面即可。 */\n'
     + ':root{\n'
     + '  --kitsu-bg-top:' + c.bgTop + '; /* 背景上半 */\n'
@@ -1056,6 +1144,9 @@ function buildCSS(s){
     + '  --kitsu-glass:' + s.glass + '%;\n'
     + '  --kitsu-spacing:' + s.spacing + 'px;\n'
     + '  --kitsu-font-size:' + s.fontSize + 'px;\n'
+    + '  --kitsu-font-zh:"' + fontFamily(s.fonts.zh) + '"; /* 中文 */\n'
+    + '  --kitsu-font-en:"' + fontFamily(s.fonts.en) + '"; /* 英文 */\n'
+    + '  --kitsu-font-num:"' + fontFamily(s.fonts.num) + '"; /* 數字 */\n'
     + '  --kitsu-font:' + font + ';\n'
     + '}\n'
     + '#home,#panel-mainline{\n'
@@ -1216,10 +1307,12 @@ function extractKitsuVars(css){
   });
   var font = grab('font');
   if(font){
-    if(/WenKai|Kaiti|楷/.test(font)) state.font = 'kai';
-    else if(/Rounded|圓/.test(font)) state.font = 'round';
-    else if(/Sans|PingFang/.test(font) && !/Serif/.test(font)) state.font = 'sans';
-    else if(/Serif|Songti/.test(font)) state.font = 'serif';
+    ensureFonts(state);
+    if(/WenKai|Kaiti|楷/.test(font)) state.fonts.zh = 'kai';
+    else if(/Rounded|圓/.test(font)) state.fonts.zh = 'round';
+    else if(/Sans|PingFang/.test(font) && !/Serif/.test(font)) state.fonts.zh = 'sans';
+    else if(/Serif|Songti/.test(font)) state.fonts.zh = 'serif';
+    state.font = state.fonts.zh;
     found = true;
   }
   /* clamp sliders to workshop ranges */
@@ -1247,6 +1340,7 @@ function cssDisplayName(css, fallback){
 }
 
 function apply(sync){
+  ensureFonts(state); ensureNumFont();
   var c = effColors(state);
   phones.forEach(function(ph){
     var u = (ph.clientWidth || 300) / 300;
@@ -1261,7 +1355,7 @@ function apply(sync){
     ph.style.setProperty('--p-glass', state.glass);
     ph.style.setProperty('--p-space', state.spacing);
     ph.style.setProperty('--p-font', (state.fontSize * u) + 'px');
-    ph.style.setProperty('--p-font-family', FONTS[state.font].stack);
+    ph.style.setProperty('--p-font-family', fontStack(state));
     ph.setAttribute('data-icon', state.iconStyle);
   });
   document.querySelectorAll('.screen').forEach(function(sc){
@@ -1312,8 +1406,9 @@ function syncControls(){
     var out=document.getElementById('adjout-'+f.key);
     if(out)out.textContent=(v>0?'+':'')+v+f.unit;
   });
-  fontSeg.querySelectorAll('[data-font]').forEach(function(b){
-    b.classList.toggle('active', b.getAttribute('data-font') === state.font);
+  ensureFonts(state);
+  fontGroupsEl.querySelectorAll('[data-font]').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-font') === state.fonts[b.getAttribute('data-fontgroup')]);
   });
   iconSeg.querySelectorAll('[data-iconstyle]').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-iconstyle') === state.iconStyle);
@@ -1404,7 +1499,8 @@ importFile.addEventListener('change', function(){
 document.getElementById('btnRandom').addEventListener('click', function(){
   var pool = RANDOM_POOL.concat(PRESETS.map(function(p){ return {name:p.name, colors:p.colors}; }));
   var pick = pool[Math.floor(Math.random() * pool.length)];
-  var fonts = Object.keys(FONTS), icons = Object.keys(ICON_STYLES);
+  var icons = Object.keys(ICON_STYLES);
+  function pickFont(g){ return g.keys[Math.floor(Math.random()*g.keys.length)]; }
   var dark = pick.name === '夜櫻' || pick.name === '午夜墨藍' || pick.name === '深紫夜空';
   state = {
     name:'隨機・' + pick.name,
@@ -1414,7 +1510,7 @@ document.getElementById('btnRandom').addEventListener('click', function(){
     glass:dark ? 22 + Math.round(Math.random() * 16) : 42 + Math.round(Math.random() * 28),
     spacing:12 + Math.round(Math.random() * 6),
     fontSize:14.5 + Math.round(Math.random() * 4) * .5,
-    font:fonts[Math.floor(Math.random() * fonts.length)],
+    fonts:{zh:pickFont(FONT_GROUPS[0]), en:pickFont(FONT_GROUPS[1]), num:pickFont(FONT_GROUPS[2])},
     iconStyle:icons[Math.floor(Math.random() * icons.length)]
   };
   activePreset = null; apply();
