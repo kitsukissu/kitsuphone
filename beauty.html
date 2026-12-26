@@ -108,8 +108,9 @@ section.ctl:last-child{border-bottom:none}
 }
 @media (prefers-color-scheme: dark){.name-row input{background:rgba(255,255,255,.07)}}
 
-.color-row{display:grid;grid-template-columns:86px 46px 1fr;align-items:center;gap:12px;padding:7px 0}
-.color-row label{font-size:13.5px;letter-spacing:.06em;color:var(--ink-soft)}
+.color-row{display:grid;grid-template-columns:124px 46px 1fr;align-items:center;gap:10px;padding:7px 0}
+.color-row label{font-size:13.5px;letter-spacing:.04em;color:var(--ink-soft);line-height:1.35}
+.color-row label small{display:block;font-size:11px;letter-spacing:0;opacity:.72;margin-top:1px}
 .swatch{position:relative;width:46px;height:38px;border-radius:12px;overflow:hidden;border:1px solid var(--gold-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 3px 8px rgba(84,62,122,.16)}
 .swatch input[type=color]{position:absolute;inset:0;width:100%;height:100%;border:none;padding:0;cursor:pointer;background:none;-webkit-appearance:none;appearance:none}
 .swatch input[type=color]::-webkit-color-swatch-wrapper{padding:0}
@@ -502,7 +503,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
       <section class="ctl">
         <h2>調色</h2>
-        <p class="hint">點色塊選色，或直接打 hex。低飽和、帶一點灰，會比較耐看。</p>
+        <p class="hint">每格下面寫了它實際改哪裡，照那個挑就好。點色塊選色，或直接打 hex。</p>
         <div id="colorRows"></div>
       </section>
 
@@ -704,8 +705,11 @@ var RANDOM_POOL = [
   {name:'丁香薄霧', colors:{bgTop:'#f5f0fa',bgBottom:'#e2d5f0',primary:'#9a82c4',gold:'#c6a76f',text:'#4a3d63'}}
 ];
 var COLOR_FIELDS = [
-  {key:'bgTop', label:'背景・上'}, {key:'bgBottom', label:'背景・下'},
-  {key:'primary', label:'主色'}, {key:'gold', label:'金線'}, {key:'text', label:'文字'}
+  {key:'bgTop', label:'背景・上半', desc:'桌面／主線漸層上面'},
+  {key:'bgBottom', label:'背景・下半', desc:'桌面／主線漸層下面'},
+  {key:'primary', label:'圖標／按鈕', desc:'圖標線條、送出鈕、選中項'},
+  {key:'gold', label:'邊框／金線', desc:'卡片邊框、裝飾線、進度點'},
+  {key:'text', label:'文字', desc:'標題與正文'}
 ];
 var SLIDERS = [
   {key:'radius', label:'圓角', min:4, max:36, step:1, unit:'px'},
@@ -862,7 +866,7 @@ nameInput.addEventListener('input', function(){
 
 var colorRowsEl = document.getElementById('colorRows');
 colorRowsEl.innerHTML = COLOR_FIELDS.map(function(f){
-  return '<div class="color-row"><label for="hex-'+f.key+'">'+f.label+'</label>'
+  return '<div class="color-row"><label for="hex-'+f.key+'">'+f.label+'<small>'+f.desc+'</small></label>'
     + '<span class="swatch"><input type="color" id="pick-'+f.key+'" data-color="'+f.key+'" aria-label="'+f.label+'選色"></span>'
     + '<input class="hex" id="hex-'+f.key+'" data-hex="'+f.key+'" maxlength="7" spellcheck="false" autocomplete="off" aria-label="'+f.label+' hex"></div>';
 }).join('');
@@ -1042,11 +1046,11 @@ function buildCSS(s){
   return '/* Kitsu 美化工坊 · ' + s.name + ' */\n'
     + '/* 覆蓋層：只改視覺，不碰功能與存檔。貼在小手機 <style> 最後面即可。 */\n'
     + ':root{\n'
-    + '  --kitsu-bg-top:' + c.bgTop + ';\n'
-    + '  --kitsu-bg-bottom:' + c.bgBottom + ';\n'
-    + '  --kitsu-primary:' + c.primary + ';\n'
-    + '  --kitsu-gold:' + c.gold + ';\n'
-    + '  --kitsu-text:' + c.text + ';\n'
+    + '  --kitsu-bg-top:' + c.bgTop + '; /* 背景上半 */\n'
+    + '  --kitsu-bg-bottom:' + c.bgBottom + '; /* 背景下半 */\n'
+    + '  --kitsu-primary:' + c.primary + '; /* 圖標線條／按鈕／選中項 */\n'
+    + '  --kitsu-gold:' + c.gold + '; /* 邊框／金線／裝飾 */\n'
+    + '  --kitsu-text:' + c.text + '; /* 文字 */\n'
     + '  --kitsu-radius:' + s.radius + 'px;\n'
     + '  --kitsu-blur:' + s.blur + 'px;\n'
     + '  --kitsu-glass:' + s.glass + '%;\n'
@@ -1269,7 +1273,7 @@ function apply(sync){
   if(pr&&ps){
     var pal=state.extractedPalette;
     if(pal&&pal.length){
-      var labels=['背景上','背景下','主色','金線','文字'];
+      var labels=COLOR_FIELDS.map(function(f){return f.label;});
       pr.innerHTML=pal.map(function(hex,i){
         var shown=adjustHex(hex,state.adjust);
         return '<span class="palette-chip"><i style="background:'+shown+'"></i>'+labels[i]+'<br>'+shown.toUpperCase()+'</span>';
