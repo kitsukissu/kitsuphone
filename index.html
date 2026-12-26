@@ -2705,7 +2705,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.26-liquid-glass";
+var APP_BUILD = "2026.12.26-palette-bg2";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -12129,26 +12129,29 @@ function applyPaletteTheme(){
   S.paletteTheme=paletteThemeId(S.paletteTheme);
   document.body.setAttribute("data-palette",S.paletteTheme);
 }
+function paintPaletteBg(){
+  if(!S.paletteBgOn) return;
+  var t=PALETTE_THEMES.filter(function(x){return x.id===S.paletteTheme;})[0]; if(!t) return;
+  document.body.removeAttribute("data-ui"); document.body.removeAttribute("data-retro");
+  $$(".app-panel:not(#panel-weibo)").forEach(function(p){ p.style.background=t.css; });
+  var wh=$("#wall-home"); if(wh){ wh.style.backgroundImage=t.css; wh.classList.remove("has-photo"); }
+  var mlBody=panelBody("mainline");
+  if(mlBody && !S.mainlineBg){ mlBody.classList.remove("mainline-bg-on"); mlBody.style.backgroundImage=""; mlBody.style.background="transparent"; }
+  var mlPanel=$("#panel-mainline"); if(mlPanel && !S.mainlineBg) mlPanel.classList.remove("ml-bg-on");
+}
 function setPaletteTheme(id){
-  var prev={paletteTheme:S.paletteTheme,mainlineBg:S.mainlineBg,uiTheme:S.uiTheme,retroTheme:S.retroTheme};
   S.paletteTheme=paletteThemeId(id);
-  /* 最新選擇優先：舊主線照片/內建背景與 UI/復古覆蓋層會蓋住配色背景，換配色時一併退場，背景才跳得出來 */
-  S.mainlineBg=null; S.uiTheme=""; S.retroTheme="";
-  if(!save()){
-    S.paletteTheme=prev.paletteTheme; S.mainlineBg=prev.mainlineBg;
-    S.uiTheme=prev.uiTheme; S.retroTheme=prev.retroTheme;
-    toast("手機儲存空間不足，存不進去"); return false;
-  }
+  /* 最新選擇優先：舊主線照片/UI/復古覆蓋層退場，配色背景才跳得出來 */
+  S.mainlineBg=null; S.uiTheme=""; S.retroTheme=""; S.paletteBgOn=true;
+  var saved=save();
   applyPaletteTheme();
   if(typeof applyTheme==="function") applyTheme();
-  var mlBody=panelBody("mainline");
-  if(mlBody){ mlBody.classList.remove("mainline-bg-on"); mlBody.style.backgroundImage=""; }
-  var mlPanel=$("#panel-mainline"); if(mlPanel) mlPanel.classList.remove("ml-bg-on");
+  paintPaletteBg();
   var t=PALETTE_THEMES.filter(function(x){return x.id===S.paletteTheme;})[0];
-  toast("已換成「"+(t?t.name:"藍藻奶巧")+"」配色");
+  /* 存檔滿了也先套用（跟 UI 主題一致），不要整組退回害背景沒跳出來 */
+  toast(saved?("已換成「"+(t?t.name:"藍藻奶巧")+"」配色"):("已換成「"+(t?t.name:"藍藻奶巧")+"」，但儲存空間不足，重新打開可能回到原本樣子"));
   return true;
-}
-applyPaletteTheme();
+} applyPaletteTheme();if(typeof paintPaletteBg==="function") paintPaletteBg();
 /* ---------- 主線閱讀頁背景 ---------- */
 function applyMainlineBg(body){
   if(!body) return;
@@ -19231,7 +19234,7 @@ function applyTheme(){
   document.body.setAttribute("data-theme", S.wallHome.preset||"lilac");
   document.body.setAttribute("data-icon-shape", S.iconShape||"squircle");
   applyFont();
-  if(typeof syncBackdrop==="function") syncBackdrop();
+  if(typeof syncBackdrop==="function") syncBackdrop(); if(typeof paintPaletteBg==="function") paintPaletteBg();
 }
 
 /* ---------- 字體 (builtin stacks + uploaded font file) ----------
@@ -19606,7 +19609,7 @@ var wallSync=false;         /* apply wallpaper changes to both surfaces */
 var wallFocus=0.5;          /* photo crop focus: 0 top, .5 center, 1 bottom */
 var iconEditApp="mainline";
 function wallOf(target){ return target==="lock"?S.wallLock:S.wallHome; }
-function setWall(cfg,msg){
+function setWall(cfg,msg){ S.paletteBgOn=false;
   var prevLock=JSON.parse(JSON.stringify(S.wallLock));
   var prevHome=JSON.parse(JSON.stringify(S.wallHome));
   if(wallTarget==="lock"||wallSync) S.wallLock=JSON.parse(JSON.stringify(cfg));
