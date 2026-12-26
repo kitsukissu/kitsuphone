@@ -2286,6 +2286,37 @@ body[data-palette]:not([data-retro]):not([data-ui]) #panel-mainline .app-body:no
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),0 8px 22px rgba(62,54,48,.10)!important}
 #panel-mainline .app-foot{background:linear-gradient(0deg,rgba(255,255,255,.26),rgba(255,255,255,.08))!important}
 #panel-mainline .ml-toolbar{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* 桌面圖標跟主題一致：細線玻璃（工坊預覽那樣），不要舊圖標包紫色實心磚 */
+body[data-palette]:not([data-ui]):not([data-retro]) #home .app-icon .tile,
+body[data-palette]:not([data-ui]):not([data-retro]) #dock .app-icon .tile,
+body[data-palette]:not([data-ui]):not([data-retro]) #folder-grid .app-icon .tile{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--pal-base) 58%,transparent),color-mix(in srgb,var(--pal-mid) 30%,transparent))!important;
+  backdrop-filter:blur(12px) saturate(1.35);-webkit-backdrop-filter:blur(12px) saturate(1.35);
+  border:1px solid color-mix(in srgb,var(--pal-accent) 48%,rgba(255,255,255,.65));
+  color:var(--pal-deep)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -8px 16px color-mix(in srgb,var(--pal-mid) 22%,transparent),0 8px 20px rgba(60,44,40,.14)}
+body[data-palette]:not([data-ui]):not([data-retro]) #home .app-icon .tile svg{stroke-width:1.55}
+body[data-palette]:not([data-ui]):not([data-retro]) #home .app-icon,
+body[data-palette]:not([data-ui]):not([data-retro]) #dock .app-icon{color:var(--pal-ink);text-shadow:0 1px 8px color-mix(in srgb,var(--pal-base) 75%,transparent)}
+body[data-palette]:not([data-ui]):not([data-retro]) #dock{background:color-mix(in srgb,var(--pal-base) 34%,transparent);border-color:color-mix(in srgb,var(--pal-accent) 38%,rgba(255,255,255,.6))}
+body[data-palette]:not([data-ui]):not([data-retro]) .folder-mini{background:color-mix(in srgb,var(--pal-base) 55%,transparent)!important;color:var(--pal-deep)!important}
+/* 底下兩個組件做大一點 */
+.xhs-strip{gap:14px;margin-top:16px}
+.xhs-card{min-height:152px;padding:14px;border-radius:24px}
+.xhs-photo{height:88px;font-size:30px;border-radius:16px}
+.xhs-polaroid small{font-size:12px;margin-top:10px}
+.xhs-unread h4{font-size:15px;margin-bottom:10px}
+.xhs-fan{font-size:12px;margin:9px 0;gap:10px}
+.xhs-fan i{width:34px;height:34px;flex-basis:34px;font-size:14px}
+.xhs-fan b{font-size:12.5px}
+@media (max-height:760px){
+  .xhs-strip{margin-top:12px;gap:12px}
+  .xhs-card{min-height:128px;padding:12px}
+  .xhs-photo{height:68px;font-size:24px}
+  .xhs-fan{margin:6px 0}
+  .xhs-fan i{width:28px;height:28px;flex-basis:28px}
+}
 </style>
 </head>
 <body data-theme="lilac">
@@ -2705,7 +2736,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.26-palette-bg2";
+var APP_BUILD = "2026.12.26-icon-glass-bigcards";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
