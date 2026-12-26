@@ -15,7 +15,7 @@
 <title>Kitsu 美化工坊</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=M+PLUS+Rounded+1c:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Great+Vibes&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=M+PLUS+Rounded+1c:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Great+Vibes&family=JetBrains+Mono:wght@400;500&family=Zen+Maru+Gothic:wght@400;500;700&family=Kaisei+Decol:wght@400;500;700&family=Shippori+Mincho:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&family=Quicksand:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=Dancing+Script:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Italiana&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme: light dark;
@@ -209,6 +209,20 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   --p-radius:24;--p-blur:20px;--p-glass:55;--p-space:14;--p-font:15px;
   --p-font-family:"Noto Serif TC",serif;
   --glass-bg:color-mix(in srgb,#fff calc(var(--p-glass)*1%),transparent);
+  /* Apple-style liquid glass: much clearer, specular sheen, bright rim */
+  --liquid-bg:
+    linear-gradient(135deg,rgba(255,255,255,.50),rgba(255,255,255,.10) 38%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.28)),
+    linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 46%),
+    color-mix(in srgb,#fff calc(var(--p-glass)*.42%),transparent);
+  --liquid-filter:blur(calc(var(--p-blur)*.62)) saturate(1.85) brightness(1.09) contrast(1.04);
+  --liquid-edge:rgba(255,255,255,.62);
+  --liquid-shadow:
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 1px 0 0 rgba(255,255,255,.35),
+    inset -1px 0 0 rgba(255,255,255,.22),
+    inset 0 -1px 0 rgba(255,255,255,.38),
+    inset 0 0 18px rgba(255,255,255,.18),
+    0 12px 32px rgba(60,44,96,.16);
   --glass-edge:color-mix(in srgb,var(--p-gold) 46%,transparent);
   --muted:color-mix(in srgb,var(--p-text) 62%,transparent);
   --faint:color-mix(in srgb,var(--p-text) 42%,transparent);
@@ -244,11 +258,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .status svg{height:calc(11*var(--u));width:auto;display:block}
 
 .glass{
-  background:var(--glass-bg);
-  -webkit-backdrop-filter:blur(var(--p-blur)) saturate(1.3);backdrop-filter:blur(var(--p-blur)) saturate(1.3);
-  border:1px solid var(--glass-edge);
+  background:var(--liquid-bg);
+  -webkit-backdrop-filter:var(--liquid-filter);backdrop-filter:var(--liquid-filter);
+  border:1px solid var(--liquid-edge);
   border-radius:calc(var(--p-radius)*var(--u));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 26px rgba(60,44,96,.13);
+  box-shadow:var(--liquid-shadow);
   transition:border-radius .2s ease,background .25s ease;
 }
 
@@ -301,9 +315,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 /* icon styles */
 .phone[data-icon="line"] .tile{background:transparent;border:1px solid color-mix(in srgb,var(--p-gold) 62%,transparent);color:var(--p-primary)}
 .phone[data-icon="glass"] .tile{
-  background:var(--glass-bg);border:1px solid var(--glass-edge);color:var(--p-primary);
-  -webkit-backdrop-filter:blur(var(--p-blur)) saturate(1.3);backdrop-filter:blur(var(--p-blur)) saturate(1.3);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 7px 16px rgba(60,44,96,.12);
+  background:var(--liquid-bg);border:1px solid var(--liquid-edge);color:var(--p-primary);
+  -webkit-backdrop-filter:var(--liquid-filter);backdrop-filter:var(--liquid-filter);
+  box-shadow:var(--liquid-shadow);
 }
 .phone[data-icon="pastel"] .tile{border:1px solid rgba(255,255,255,.7);color:#5d4a63;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 7px 16px rgba(60,44,96,.12)}
 .phone[data-icon="pastel"] .app:nth-child(4n+1) .tile{background:linear-gradient(150deg,#f6dfe9,#ecc9da)}
@@ -316,8 +330,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .ml-head{display:flex;align-items:center;gap:calc(8*var(--u));margin-top:calc(17*var(--u));position:relative;z-index:1}
 .ml-head .icon-btn{
   width:calc(34*var(--u));height:calc(34*var(--u));border-radius:50%;display:grid;place-items:center;flex:none;
-  background:var(--glass-bg);border:1px solid var(--glass-edge);color:var(--p-text);min-height:0;padding:0;
-  -webkit-backdrop-filter:blur(var(--p-blur));backdrop-filter:blur(var(--p-blur));
+  background:var(--liquid-bg);border:1px solid var(--liquid-edge);color:var(--p-text);min-height:0;padding:0;
+  -webkit-backdrop-filter:var(--liquid-filter);backdrop-filter:var(--liquid-filter);box-shadow:var(--liquid-shadow);
 }
 .ml-head .icon-btn svg{width:calc(16*var(--u));height:calc(16*var(--u))}
 .ml-head .t{flex:1;text-align:center;min-width:0}
@@ -326,8 +340,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .chips{display:flex;gap:calc(5*var(--u));justify-content:center;margin-top:calc(10*var(--u));position:relative;z-index:1;flex-wrap:nowrap;white-space:nowrap}
 .chip{
   font-size:calc(10.5*var(--u));letter-spacing:.06em;padding:calc(4*var(--u)) calc(9*var(--u));border-radius:99px;
-  background:var(--glass-bg);border:1px solid var(--glass-edge);color:var(--muted);
-  -webkit-backdrop-filter:blur(var(--p-blur));backdrop-filter:blur(var(--p-blur));
+  background:var(--liquid-bg);border:1px solid var(--liquid-edge);color:var(--muted);
+  -webkit-backdrop-filter:var(--liquid-filter);backdrop-filter:var(--liquid-filter);box-shadow:var(--liquid-shadow);
 }
 .chip b{color:color-mix(in srgb,var(--p-primary) 85%,var(--p-text));font-weight:600}
 .story{
@@ -350,10 +364,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   display:flex;align-items:center;gap:calc(11*var(--u));text-align:left;width:100%;
   padding:calc(9*var(--u)) calc(13*var(--u));font-family:inherit;min-height:0;
   font-size:calc(var(--p-font) - 1.5*var(--u));line-height:1.5;color:var(--p-text);
-  background:var(--glass-bg);border:1px solid var(--glass-edge);
+  background:var(--liquid-bg);border:1px solid var(--liquid-edge);
   border-radius:calc(var(--p-radius)*.72*var(--u));
-  -webkit-backdrop-filter:blur(var(--p-blur)) saturate(1.25);backdrop-filter:blur(var(--p-blur)) saturate(1.25);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+  -webkit-backdrop-filter:var(--liquid-filter);backdrop-filter:var(--liquid-filter);
+  box-shadow:var(--liquid-shadow);
   transition:border-color .18s ease,background .18s ease,transform .15s ease;
 }
 .opt:active{transform:scale(.985)}
@@ -395,6 +409,14 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .upload-big{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:22px 16px;border:2px dashed var(--gold,#c2a164);border-radius:18px;background:rgba(255,255,255,.55);cursor:pointer;text-align:center;font-size:17px;font-weight:700;color:inherit}
 .upload-big small{font-size:13px;font-weight:400;opacity:.75}
 .upload-big:active{transform:scale(.99)}
+.palette-row{display:none;gap:8px;margin-top:12px}
+.palette-row.show{display:flex}
+.palette-chip{flex:1;min-width:0;text-align:center;font-size:10.5px;color:var(--ink-soft)}
+.palette-chip i{display:block;height:34px;border-radius:11px;border:1px solid var(--line);margin-bottom:4px}
+.palette-status{display:none;font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin:9px 2px 0}
+.palette-status.show{display:block}
+#fontSeg{grid-template-columns:repeat(3,1fr)}
+@media(max-width:420px){#fontSeg{grid-template-columns:repeat(2,1fr)}}
 .css-import-box{width:100%;min-height:118px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(43,33,64,.94);color:#e9e1f8;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.6}
 .css-import-box::placeholder{color:#a294ba}
 .css-import-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-top:10px}
@@ -449,10 +471,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <div class="panel" id="controls">
       <section class="ctl">
         <h2>我的圖片</h2>
-        <label class="upload-big" for="bgFile">＋ 上傳圖片當背景<small>點這裡從相簿選圖，桌面＋主線預覽立刻換上</small></label>
+        <label class="upload-big" for="bgFile">＋ 上傳圖片，系統取配色<small>點這裡從相簿選圖，自動抓顏色套到預覽，圖片也當背景</small></label>
         <input type="file" id="bgFile" accept="image/*" hidden>
         <img id="bgThumb" alt="已上傳的背景圖">
-        <button class="btn" id="btnRemoveBg" type="button">移除背景圖</button>
+        <div class="palette-row" id="paletteRow"></div>
+        <p class="palette-status" id="paletteStatus"></p>
+        <button class="btn" id="btnRemoveBg" type="button">移除背景圖（保留配色）</button>
       </section>
       <section class="ctl">
         <h2>匯入 CSS</h2>
@@ -483,13 +507,21 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       </section>
 
       <section class="ctl">
+        <h2>色調調整</h2>
+        <p class="hint">整組配色一起轉：色調換色系、色溫偏暖偏冷、飽和度濃淡。匯出會用調整後的顏色。</p>
+        <div id="adjustRows"></div>
+        <button class="btn" id="btnResetAdjust" type="button" style="width:100%;margin-top:8px;padding:10px">色調歸零</button>
+      </section>
+
+      <section class="ctl">
         <h2>形狀與玻璃</h2>
-        <p class="hint">玻璃濃度是卡片的白，模糊是透過去的霧感，兩個一起調最有感。</p>
+        <p class="hint">液態玻璃：透、亮邊、背景顏色會透上來。濃度調白的程度，模糊調霧感。</p>
         <div id="sliderRows"></div>
       </section>
 
       <section class="ctl">
         <h2>字體</h2>
+        <p class="hint">中文、英文、數字都有；英文／數字字體的中文會自動用思源補上。</p>
         <div class="seg" id="fontSeg"></div>
       </section>
 
@@ -623,10 +655,24 @@ function icon(name, sw){
 
 /* ================= theme data ================= */
 var FONTS = {
-  serif:{label:'襯線', stack:'"Noto Serif TC","Songti TC",serif', cls:'f-serif'},
-  sans:{label:'無襯線', stack:'"Noto Sans TC","PingFang TC",sans-serif', cls:'f-sans'},
-  round:{label:'圓體', stack:'"M PLUS Rounded 1c","Noto Sans TC",sans-serif', cls:'f-round'},
-  kai:{label:'楷體', stack:'"LXGW WenKai TC","Kaiti TC","Noto Serif TC",serif', cls:'f-kai'}
+  serif:{label:'中文・襯線', sample:'永字', stack:'"Noto Serif TC","Songti TC",serif'},
+  sans:{label:'中文・無襯線', sample:'永字', stack:'"Noto Sans TC","PingFang TC",sans-serif'},
+  round:{label:'中文・圓體', sample:'永字', stack:'"M PLUS Rounded 1c","Noto Sans TC",sans-serif'},
+  maru:{label:'中文・丸ゴ', sample:'永字', stack:'"Zen Maru Gothic","M PLUS Rounded 1c","Noto Sans TC",sans-serif'},
+  kai:{label:'中文・楷體', sample:'永字', stack:'"LXGW WenKai TC","Kaiti TC","Noto Serif TC",serif'},
+  mincho:{label:'中文・明朝', sample:'永字', stack:'"Shippori Mincho","Noto Serif TC","Songti TC",serif'},
+  kaisei:{label:'中文・裝飾明朝', sample:'永字', stack:'"Kaisei Decol","Noto Serif TC",serif'},
+  playfair:{label:'英文・Playfair', sample:'Kitsu', stack:'"Playfair Display","Noto Serif TC",serif'},
+  cormorant:{label:'英文・Cormorant', sample:'Kitsu', stack:'"Cormorant Garamond","Noto Serif TC",serif'},
+  dmserif:{label:'英文・DM Serif', sample:'Kitsu', stack:'"DM Serif Display","Noto Serif TC",serif'},
+  italiana:{label:'英文・Italiana', sample:'Kitsu', stack:'"Italiana","Noto Serif TC",serif'},
+  quicksand:{label:'英文・Quicksand', sample:'Kitsu', stack:'"Quicksand","Noto Sans TC",sans-serif'},
+  nunito:{label:'英文・Nunito', sample:'Kitsu', stack:'"Nunito","Noto Sans TC",sans-serif'},
+  dancing:{label:'英文・手寫', sample:'Kitsu', stack:'"Dancing Script","LXGW WenKai TC",cursive'},
+  vibes:{label:'英文・花體', sample:'Kitsu', stack:'"Great Vibes","LXGW WenKai TC",cursive'},
+  mono:{label:'數字・等寬', sample:'12:30', stack:'"JetBrains Mono","Noto Sans TC",monospace'},
+  grotesk:{label:'數字・Space', sample:'12:30', stack:'"Space Grotesk","Noto Sans TC",sans-serif'},
+  numserif:{label:'數字・襯線', sample:'12:30', stack:'"Playfair Display","Noto Serif TC",serif'}
 };
 var ICON_STYLES = {
   line:{label:'細線'}, glass:{label:'玻璃'}, pastel:{label:'粉彩'}, inverse:{label:'反白'}
@@ -705,6 +751,15 @@ function normalize(s){
   if(typeof s.bgImage==='string' && s.bgImage.indexOf('data:image/')===0) out.bgImage=s.bgImage;
   if(typeof s.customCss==='string' && s.customCss.length<=200000 && s.customCss.indexOf('</style')<0) out.customCss=s.customCss;
   if(typeof s.customCssName==='string' && s.customCssName.trim()) out.customCssName=s.customCssName.trim().slice(0,40);
+  if(s.adjust && typeof s.adjust==='object'){
+    out.adjust={hue:Math.max(-180,Math.min(180,Number(s.adjust.hue)||0)),
+      temp:Math.max(-50,Math.min(50,Number(s.adjust.temp)||0)),
+      sat:Math.max(-80,Math.min(100,Number(s.adjust.sat)||0))};
+  }
+  if(Array.isArray(s.extractedPalette)){
+    var pal=s.extractedPalette.filter(function(v){return typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v);}).slice(0,5);
+    if(pal.length) out.extractedPalette=pal;
+  }
   return out;
 }
 
@@ -848,7 +903,7 @@ sliderRowsEl.addEventListener('input', function(e){
 
 var fontSeg = document.getElementById('fontSeg');
 fontSeg.innerHTML = Object.keys(FONTS).map(function(k){
-  return '<button type="button" data-font="'+k+'"><span class="sample '+FONTS[k].cls+'">永字</span>'+FONTS[k].label+'</button>';
+  return '<button type="button" data-font="'+k+'"><span class="sample" style="font-family:'+FONTS[k].stack.replace(/"/g,'&quot;')+'">'+(FONTS[k].sample||'永字')+'</span>'+FONTS[k].label+'</button>';
 }).join('');
 fontSeg.addEventListener('click', function(e){
   var b = e.target.closest('[data-font]'); if(!b) return;
@@ -869,15 +924,112 @@ iconSeg.addEventListener('click', function(e){
   state.iconStyle = b.getAttribute('data-iconstyle'); activePreset = null; apply();
 });
 
+/* ================= hue / temp / saturation sliders ================= */
+var ADJUST_FIELDS=[
+  {key:'hue',label:'色調',min:-180,max:180,step:1,unit:'°'},
+  {key:'temp',label:'色溫（冷 ↔ 暖）',min:-50,max:50,step:1,unit:''},
+  {key:'sat',label:'飽和度',min:-80,max:100,step:1,unit:'%'}
+];
+var adjustRowsEl=document.getElementById('adjustRows');
+adjustRowsEl.innerHTML=ADJUST_FIELDS.map(function(f){
+  return '<div class="slider-row"><label for="adj-'+f.key+'">'+f.label+'</label>'
+    +'<input type="range" id="adj-'+f.key+'" data-adjust="'+f.key+'" min="'+f.min+'" max="'+f.max+'" step="'+f.step+'">'
+    +'<output id="adjout-'+f.key+'"></output></div>';
+}).join('');
+adjustRowsEl.addEventListener('input',function(e){
+  var s=e.target.closest('[data-adjust]');if(!s)return;
+  if(!state.adjust)state.adjust={hue:0,temp:0,sat:0};
+  state.adjust[s.getAttribute('data-adjust')]=Number(s.value);
+  activePreset=null;apply();
+});
+document.getElementById('btnResetAdjust').addEventListener('click',function(){
+  state.adjust={hue:0,temp:0,sat:0};apply();toast('色調歸零了');
+});
+
 /* ================= apply + CSS generation ================= */
 var phones = [document.getElementById('phoneHome'), document.getElementById('phoneMainline')];
+/* ===== color helpers: palette extraction + hue/temp/sat adjust ===== */
+function hexRgb(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
+function rgbHex(r,g,b){function h(v){v=Math.max(0,Math.min(255,Math.round(v)));return ('0'+v.toString(16)).slice(-2);}return '#'+h(r)+h(g)+h(b);}
+function rgbHsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn,h=0,s=0;
+  if(d){s=l>.5?d/(2-mx-mn):d/(mx+mn);
+    if(mx===r)h=((g-b)/d+(g<b?6:0));else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;}
+  return [h,s,l];}
+function hslHex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));
+  var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,r=0,g=0,b=0;
+  if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}
+  else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+  return rgbHex((r+m)*255,(g+m)*255,(b+m)*255);}
+function adjustHex(hex,adj){
+  if(!adj||(!adj.hue&&!adj.temp&&!adj.sat))return hex;
+  var rgb=hexRgb(hex),hsl=rgbHsl(rgb[0],rgb[1],rgb[2]);
+  var out=hslHex(hsl[0]+(adj.hue||0),hsl[1]*(1+(adj.sat||0)/100),hsl[2]);
+  var o=hexRgb(out),t=(adj.temp||0)*1.6;
+  return rgbHex(o[0]+t,o[1]+t*.25,o[2]-t);
+}
+function effColors(s){
+  var out={},adj=s.adjust;
+  COLOR_FIELDS.forEach(function(f){out[f.key]=adjustHex(s.colors[f.key],adj);});
+  return out;
+}
+function extractPalette(img){
+  var W=120,H=Math.max(1,Math.round(120*img.height/img.width));
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var ctx=cv.getContext&&cv.getContext('2d');if(!ctx)return null;ctx.drawImage(img,0,0,W,H);
+  var data;try{data=ctx.getImageData(0,0,W,H).data;}catch(e){return null;}
+  var buckets={},top=[0,0,0,0],bot=[0,0,0,0],lumSum=0,n=0;
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+    var i=(y*W+x)*4,r=data[i],g=data[i+1],b=data[i+2],a=data[i+3];
+    if(a<200)continue;
+    n++;lumSum+=(.2126*r+.7152*g+.0722*b)/255;
+    var reg=y<H*.35?top:(y>H*.65?bot:null);
+    if(reg){reg[0]+=r;reg[1]+=g;reg[2]+=b;reg[3]++;}
+    var key=(r>>5)+','+(g>>5)+','+(b>>5);
+    var bk=buckets[key]||(buckets[key]={r:0,g:0,b:0,n:0});
+    bk.r+=r;bk.g+=g;bk.b+=b;bk.n++;
+  }
+  if(!n)return null;
+  var clusters=Object.keys(buckets).map(function(k){var bk=buckets[k];
+    var r=bk.r/bk.n,g=bk.g/bk.n,b=bk.b/bk.n,hsl=rgbHsl(r,g,b);
+    return {r:r,g:g,b:b,n:bk.n,h:hsl[0],s:hsl[1],l:hsl[2],hex:rgbHex(r,g,b)};})
+    .sort(function(a,b){return b.n-a.n;});
+  var dark=(lumSum/n)<.42;
+  function regionAvg(reg,fallback){
+    if(!reg[3])return fallback;
+    var hsl=rgbHsl(reg[0]/reg[3],reg[1]/reg[3],reg[2]/reg[3]);
+    return hsl;
+  }
+  var dom=clusters[0];
+  var topHsl=regionAvg(top,[dom.h,dom.s,dom.l]);
+  var botHsl=regionAvg(bot,[dom.h,dom.s,dom.l]);
+  function softBg(hsl,light){
+    return hslHex(hsl[0],Math.min(hsl[1]*.55,.32),light);
+  }
+  var bgTop=dark?softBg(topHsl,.16):softBg(topHsl,.90);
+  var bgBottom=dark?softBg(botHsl,.10):softBg(botHsl,.80);
+  /* primary: most saturated cluster with real presence, softened */
+  var cand=clusters.filter(function(c){return c.n>n*.012&&c.s>.18&&c.l>.18&&c.l<.85;})
+    .sort(function(a,b){return (b.s*Math.sqrt(b.n))-(a.s*Math.sqrt(a.n));});
+  var prim=cand[0]||dom;
+  var primary=hslHex(prim.h,Math.min(Math.max(prim.s,.28),.58),dark?.72:.48);
+  /* gold/accent: warm cluster if any, else derived muted gold near primary */
+  var warm=clusters.filter(function(c){return c.n>n*.008&&c.h>=18&&c.h<=58&&c.s>.22&&c.l>.25&&c.l<.85;})
+    .sort(function(a,b){return b.n-a.n;})[0];
+  var gold=warm?hslHex(warm.h,Math.min(Math.max(warm.s,.32),.55),dark?.68:.58)
+               :hslHex(42,.38,dark?.68:.60);
+  var text=dark?hslHex(topHsl[0],Math.min(topHsl[1]*.4,.25),.92)
+               :hslHex(botHsl[0],Math.min(botHsl[1]*.45,.30),.20);
+  return {colors:{bgTop:bgTop,bgBottom:bgBottom,primary:primary,gold:gold,text:text},
+          swatches:[bgTop,bgBottom,primary,gold,text],dark:dark};
+}
+
 function buildCSS(s){
-  var c = s.colors, font = FONTS[s.font].stack;
+  var c = effColors(s), font = FONTS[s.font].stack;
   var iconRule = '';
   if(s.iconStyle === 'line'){
     iconRule = '#home button{background:transparent!important;border:1px solid color-mix(in srgb,var(--kitsu-gold) 62%,transparent);color:var(--kitsu-primary)}';
   }else if(s.iconStyle === 'glass'){
-    iconRule = '#home button{background:color-mix(in srgb,#fff ' + s.glass + '%,transparent);border:1px solid color-mix(in srgb,var(--kitsu-gold) 46%,transparent);color:var(--kitsu-primary);backdrop-filter:blur(' + s.blur + 'px) saturate(1.3);-webkit-backdrop-filter:blur(' + s.blur + 'px) saturate(1.3)}';
+    iconRule = '#home button{background:linear-gradient(135deg,rgba(255,255,255,.50),rgba(255,255,255,.08) 45%,rgba(255,255,255,.26)),color-mix(in srgb,#fff ' + Math.round(s.glass*.42) + '%,transparent);border:1px solid rgba(255,255,255,.62);color:var(--kitsu-primary);backdrop-filter:blur(' + Math.round(s.blur*.62) + 'px) saturate(1.85) brightness(1.09);-webkit-backdrop-filter:blur(' + Math.round(s.blur*.62) + 'px) saturate(1.85) brightness(1.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.38),0 8px 20px rgba(60,44,96,.14)}';
   }else if(s.iconStyle === 'pastel'){
     iconRule = '#home button{border:1px solid rgba(255,255,255,.7);color:#5d4a63}\n'
       + '#home button:nth-child(4n+1){background:linear-gradient(150deg,#f6dfe9,#ecc9da)}\n'
@@ -912,12 +1064,12 @@ function buildCSS(s){
     + '  font-size:var(--kitsu-font-size);\n'
     + '}\n'
     + '#home .card,#home .widget,#panel-mainline .card,#panel-mainline .story{\n'
-    + '  background:color-mix(in srgb,#fff var(--kitsu-glass),transparent);\n'
-    + '  backdrop-filter:blur(var(--kitsu-blur)) saturate(1.3);\n'
-    + '  -webkit-backdrop-filter:blur(var(--kitsu-blur)) saturate(1.3);\n'
-    + '  border:1px solid color-mix(in srgb,var(--kitsu-gold) 46%,transparent);\n'
+    + '  background:linear-gradient(135deg,rgba(255,255,255,.50),rgba(255,255,255,.10) 38%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.28)),linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 46%),color-mix(in srgb,#fff calc(var(--kitsu-glass)*.42),transparent);\n'
+    + '  backdrop-filter:blur(calc(var(--kitsu-blur)*.62)) saturate(1.85) brightness(1.09) contrast(1.04);\n'
+    + '  -webkit-backdrop-filter:blur(calc(var(--kitsu-blur)*.62)) saturate(1.85) brightness(1.09) contrast(1.04);\n'
+    + '  border:1px solid rgba(255,255,255,.62);\n'
     + '  border-radius:var(--kitsu-radius);\n'
-    + '  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 26px rgba(60,44,96,.13);\n'
+    + '  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 1px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.38),inset 0 0 18px rgba(255,255,255,.18),0 12px 32px rgba(60,44,96,.16);\n'
     + '}\n'
     + '#home button,#panel-mainline button{border-radius:calc(var(--kitsu-radius)*.72);font-family:var(--kitsu-font)}\n'
     + iconRule + '\n'
@@ -1091,7 +1243,7 @@ function cssDisplayName(css, fallback){
 }
 
 function apply(sync){
-  var c = state.colors;
+  var c = effColors(state);
   phones.forEach(function(ph){
     var u = (ph.clientWidth || 300) / 300;
     ph.style.setProperty('--u', u + 'px');
@@ -1113,6 +1265,19 @@ function apply(sync){
     sc.style.backgroundSize = state.bgImage ? 'cover' : '';
     sc.style.backgroundPosition = state.bgImage ? 'center' : '';
   });
+  var pr=document.getElementById('paletteRow'), ps=document.getElementById('paletteStatus');
+  if(pr&&ps){
+    var pal=state.extractedPalette;
+    if(pal&&pal.length){
+      var labels=['背景上','背景下','主色','金線','文字'];
+      pr.innerHTML=pal.map(function(hex,i){
+        var shown=adjustHex(hex,state.adjust);
+        return '<span class="palette-chip"><i style="background:'+shown+'"></i>'+labels[i]+'<br>'+shown.toUpperCase()+'</span>';
+      }).join('');
+      pr.classList.add('show');ps.classList.add('show');
+      ps.textContent='已從圖片取配色套到預覽，調色區可以再微調；移除背景圖也會保留這組顏色。';
+    }else{pr.classList.remove('show');ps.classList.remove('show');pr.innerHTML='';}
+  }
   var th=document.getElementById('bgThumb'), rm=document.getElementById('btnRemoveBg');
   if(th){ th.src=state.bgImage||''; th.style.display=state.bgImage?'block':'none'; }
   if(rm) rm.style.display=state.bgImage?'block':'none';
@@ -1135,6 +1300,13 @@ function syncControls(){
     var pct = (state[sl.key] - sl.min) / (sl.max - sl.min) * 100;
     input.style.setProperty('--fill', pct + '%');
     document.getElementById('out-' + sl.key).textContent = state[sl.key] + sl.unit;
+  });
+  ADJUST_FIELDS.forEach(function(f){
+    var v=(state.adjust&&Number(state.adjust[f.key]))||0;
+    var input=document.getElementById('adj-'+f.key);
+    if(input){input.value=v;input.style.setProperty('--fill',((v-f.min)/(f.max-f.min)*100)+'%');}
+    var out=document.getElementById('adjout-'+f.key);
+    if(out)out.textContent=(v>0?'+':'')+v+f.unit;
   });
   fontSeg.querySelectorAll('[data-font]').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-font') === state.font);
@@ -1258,9 +1430,20 @@ document.getElementById('bgFile').addEventListener('change', function(){
     var scale=Math.min(1,900/img.width), cv=document.createElement('canvas');
     cv.width=Math.round(img.width*scale); cv.height=Math.round(img.height*scale);
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    var pal=extractPalette(img);
     URL.revokeObjectURL(url);
-    state.bgImage=cv.toDataURL('image/jpeg',.82); activePreset=null; apply();
-    toast('背景圖換上了，往上滑看預覽');
+    state.bgImage=cv.toDataURL('image/jpeg',.82); activePreset=null;
+    if(pal){
+      state.colors=pal.colors;
+      state.extractedPalette=pal.swatches;
+      state.adjust={hue:0,temp:0,sat:0};
+      state.name='圖片取色';
+      apply();
+      toast('取好配色了，桌面＋主線都換上，往上滑看');
+    }else{
+      apply();
+      toast('背景圖換上了（這張取不到色），往上滑看預覽');
+    }
   };
   img.onerror=function(){ URL.revokeObjectURL(url); toast('這張圖讀不進來，換一張試試'); };
   img.src=url;
