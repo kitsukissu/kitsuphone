@@ -395,6 +395,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .upload-big{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:22px 16px;border:2px dashed var(--gold,#c2a164);border-radius:18px;background:rgba(255,255,255,.55);cursor:pointer;text-align:center;font-size:17px;font-weight:700;color:inherit}
 .upload-big small{font-size:13px;font-weight:400;opacity:.75}
 .upload-big:active{transform:scale(.99)}
+.css-import-box{width:100%;min-height:118px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(43,33,64,.94);color:#e9e1f8;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.6}
+.css-import-box::placeholder{color:#a294ba}
+.css-import-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-top:10px}
+.css-import-grid .btn{padding:10px 6px;font-size:13.5px}
+.css-import-status{font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin:9px 2px 2px}
 #bgThumb{width:100%;max-height:140px;object-fit:cover;border-radius:14px;margin-top:10px;display:none}
 #btnRemoveBg{margin-top:8px;width:100%;padding:10px;border-radius:12px;display:none}
 .toast{
@@ -448,6 +453,18 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <input type="file" id="bgFile" accept="image/*" hidden>
         <img id="bgThumb" alt="已上傳的背景圖">
         <button class="btn" id="btnRemoveBg" type="button">移除背景圖</button>
+      </section>
+      <section class="ctl">
+        <h2>匯入 CSS</h2>
+        <p class="hint">別人給你的美化 CSS，整段貼進來或上傳 .css 檔，按套用就會換到上面兩支預覽手機。只套預覽，不會弄壞工坊。</p>
+        <textarea class="css-import-box" id="cssImportText" spellcheck="false" placeholder="把 CSS 貼在這裡…&#10;例如巴黎午夜那整段"></textarea>
+        <div class="css-import-grid">
+          <button class="btn primary" id="btnApplyCssImport" type="button">套用到預覽</button>
+          <button class="btn gold" id="btnUploadCss" type="button">上傳 .css</button>
+          <button class="btn" id="btnClearCssImport" type="button">清除</button>
+        </div>
+        <input type="file" id="cssImportFile" accept=".css,.txt,text/css,text/plain" hidden>
+        <p class="css-import-status" id="cssImportStatus">還沒匯入 CSS。</p>
       </section>
       <section class="ctl">
         <h2>預設主題</h2>
@@ -686,6 +703,8 @@ function normalize(s){
   if(FONTS[s.font]) out.font = s.font;
   if(ICON_STYLES[s.iconStyle]) out.iconStyle = s.iconStyle;
   if(typeof s.bgImage==='string' && s.bgImage.indexOf('data:image/')===0) out.bgImage=s.bgImage;
+  if(typeof s.customCss==='string' && s.customCss.length<=200000 && s.customCss.indexOf('</style')<0) out.customCss=s.customCss;
+  if(typeof s.customCssName==='string' && s.customCssName.trim()) out.customCssName=s.customCssName.trim().slice(0,40);
   return out;
 }
 
@@ -903,7 +922,172 @@ function buildCSS(s){
     + '#home button,#panel-mainline button{border-radius:calc(var(--kitsu-radius)*.72);font-family:var(--kitsu-font)}\n'
     + iconRule + '\n'
     + '#panel-mainline{line-height:1.9;letter-spacing:.02em}\n'
-    + '#panel-mainline a{color:var(--kitsu-primary)}\n';
+    + '#panel-mainline a{color:var(--kitsu-primary)}\n'
+    + (s.customCss ? '\n/* ===== 匯入的 CSS' + (s.customCssName ? '：' + s.customCssName : '') + ' ===== */\n' + s.customCss.trim() + '\n' : '');
+}
+
+/* ================= import CSS -> preview scope ================= */
+var importedStyleEl = document.createElement('style');
+importedStyleEl.id = 'importedCssStyle';
+document.head.appendChild(importedStyleEl);
+var _cssCache = {src:null, out:'', count:0};
+
+function splitSelectors(list){
+  var out=[], cur='', depth=0, bracket=0, quote=null;
+  for(var i=0;i<list.length;i++){
+    var ch=list[i];
+    if(quote){ cur+=ch; if(ch===quote && list[i-1]!=='\\') quote=null; continue; }
+    if(ch==='"' || ch==="'"){ quote=ch; cur+=ch; continue; }
+    if(ch==='(') depth++; if(ch===')') depth=Math.max(0,depth-1);
+    if(ch==='[') bracket++; if(ch===']') bracket=Math.max(0,bracket-1);
+    if(ch===',' && depth===0 && bracket===0){ out.push(cur.trim()); cur=''; continue; }
+    cur+=ch;
+  }
+  if(cur.trim()) out.push(cur.trim());
+  return out.filter(Boolean);
+}
+
+function mapSelector(sel){
+  var s = ' ' + sel.trim() + ' ';
+  /* whole-phone / page level */
+  if(/^\s*(:root|html|body)(\[[^\]]*\])?\s*$/.test(sel)){
+    return ['#phoneHome .screen', '#phoneMainline .screen'];
+  }
+  s = s.replace(/body(\[[^\]]*\])?/g, '.phone');
+  s = s.replace(/:root/g, '.phone .screen');
+  s = s.replace(/#panel-mainline\b/g, '#phoneMainline .screen');
+  s = s.replace(/#home\b/g, '#phoneHome .screen');
+  s = s.replace(/#wall-home\b|#wall-lock\b/g, '.screen');
+  s = s.replace(/#lock\b/g, '#phoneHome .screen');
+  s = s.replace(/\.lock-date\b/g, '.clock .date');
+  s = s.replace(/\.lock-time\b/g, '.clock .time');
+  s = s.replace(/\.lock-notice\b/g, '.widget');
+  s = s.replace(/\.wall\b/g, '.screen');
+  s = s.replace(/\.home-clock\b/g, '.clock .time');
+  s = s.replace(/\.home-date\b/g, '.clock .date');
+  s = s.replace(/\.greet\b/g, '.clock .tag');
+  s = s.replace(/#statusbar\b/g, '.status');
+  s = s.replace(/#dock\b/g, '.dock');
+  s = s.replace(/#dots\s+button\.on\s+i\b/g, '.dots i.on');
+  s = s.replace(/#dots\b/g, '.dots');
+  s = s.replace(/\.app-icon\b/g, '.app');
+  s = s.replace(/\.app-label\b/g, '.lb');
+  s = s.replace(/\.app-head\s+h2\b/g, '.ml-head .big');
+  s = s.replace(/\.app-head\s+\.back\b/g, '.ml-head .icon-btn');
+  s = s.replace(/\.app-head\s+\.head-act\b/g, '.ml-head .icon-btn');
+  s = s.replace(/\.app-head\b/g, '.ml-head');
+  s = s.replace(/\.app-panel\b|\.app-body\b/g, '#phoneMainline .screen');
+  s = s.replace(/\.cw-name\b|\.pw-title\b|\.ww-label\b/g, '.w-label');
+  s = s.replace(/\.cw-status\b|\.cw-hint\b|\.pw-meta\b|\.ww-extra\b|\.ww-cal-title\b|\.ww-cal-sub\b/g, '.w-sub');
+  s = s.replace(/\.cw-go\b|\.pw-go\b/g, '.w-btn');
+  s = s.replace(/\.cw-deco\b|\.pw-deco\b/g, '.widget');
+  s = s.replace(/\.sec-title\b|\.story-place\b/g, '.scene');
+  s = s.replace(/\.story-text\b/g, '.story p');
+  s = s.replace(/\.choice-btn\b/g, '.opt');
+  s = s.trim();
+  /* expand generic pieces to their preview equivalents */
+  if(s === '.card') return ['.phone .widget', '.phone .story', '.phone .opt'];
+  if(s === '.btn' || s === '.btn.soft' || s === '.btn.ghost') return ['.phone .w-btn', '.phone .opt', '.phone .send'];
+  if(s === '.muted') return ['.phone .w-sub', '.phone .clock .date', '.phone .chip'];
+  if(/^textarea\b/.test(s) || /^input(\[[^\]]*\])?$/.test(s)) return ['.phone .inputbar input'];
+  if(s.indexOf('.phone') === 0 || s.indexOf('#phoneHome') === 0 || s.indexOf('#phoneMainline') === 0) return [s];
+  if(s.indexOf('::selection') === 0) return ['.phone ' + s];
+  return ['.phone ' + s];
+}
+
+function transformCSS(css){
+  if(_cssCache.src === css) return _cssCache;
+  var src = String(css || '')
+    .replace(/@import[^;]+;/gi, '')
+    .replace(/expression\s*\([^)]*\)/gi, '')
+    .replace(/url\(\s*['"]?\s*javascript:[^)]*\)/gi, 'none')
+    .replace(/-moz-binding\s*:[^;]+;?/gi, '')
+    .replace(/behavior\s*:[^;]+;?/gi, '');
+  var count = 0;
+  function walk(text){
+    var out = '', i = 0;
+    text = text.replace(/\/\*[\s\S]*?\*\//g, '');
+    while(i < text.length){
+      var open = text.indexOf('{', i);
+      if(open < 0) break;
+      var prelude = text.slice(i, open).trim();
+      var depth = 1, j = open + 1;
+      while(j < text.length && depth > 0){
+        if(text[j] === '{') depth++;
+        else if(text[j] === '}') depth--;
+        j++;
+      }
+      var body = text.slice(open + 1, j - 1);
+      i = j;
+      if(!prelude) continue;
+      if(/^@(media|supports)\b/i.test(prelude)){
+        out += prelude + '{' + walk(body) + '}\n';
+      }else if(/^@(-webkit-)?keyframes\b/i.test(prelude)){
+        out += prelude + '{' + body + '}\n'; count++;
+      }else if(prelude[0] === '@'){
+        continue; /* @font-face etc: skip in preview */
+      }else{
+        var sels = [];
+        splitSelectors(prelude).forEach(function(sel){
+          mapSelector(sel).forEach(function(m){ sels.push(m); });
+        });
+        if(sels.length && body.trim()){
+          out += sels.join(',\n') + '{' + body.trim() + '}\n';
+          count++;
+        }
+      }
+    }
+    return out;
+  }
+  var result = {src:css, out:walk(src), count:count};
+  _cssCache = result;
+  return result;
+}
+
+function extractKitsuVars(css){
+  var found = false;
+  function grab(name){
+    var m = css.match(new RegExp('--kitsu-' + name + '\\s*:\\s*([^;]+);'));
+    return m ? m[1].trim() : null;
+  }
+  [['bg-top','bgTop'],['bg-bottom','bgBottom'],['primary','primary'],['gold','gold'],['text','text']].forEach(function(pair){
+    var v = grab(pair[0]);
+    if(v && /^#[0-9a-fA-F]{6}$/.test(v)){ state.colors[pair[1]] = v.toLowerCase(); found = true; }
+  });
+  [['radius','radius'],['blur','blur'],['glass','glass'],['spacing','spacing'],['font-size','fontSize']].forEach(function(pair){
+    var v = grab(pair[0]);
+    if(v){ var n = parseFloat(v); if(isFinite(n)){ state[pair[1]] = n; found = true; } }
+  });
+  var font = grab('font');
+  if(font){
+    if(/WenKai|Kaiti|楷/.test(font)) state.font = 'kai';
+    else if(/Rounded|圓/.test(font)) state.font = 'round';
+    else if(/Sans|PingFang/.test(font) && !/Serif/.test(font)) state.font = 'sans';
+    else if(/Serif|Songti/.test(font)) state.font = 'serif';
+    found = true;
+  }
+  /* clamp sliders to workshop ranges */
+  SLIDERS.forEach(function(sl){
+    state[sl.key] = Math.min(sl.max, Math.max(sl.min, Number(state[sl.key]) || sl.min));
+  });
+  return found;
+}
+
+function cssDisplayName(css, fallback){
+  var m = String(css).match(/\/\*([\s\S]*?)\*\//);
+  if(m){
+    var lines = m[1].split('\n').map(function(x){ return x.replace(/^[\s*=\-]+|[\s*=\-]+$/g,'').trim(); }).filter(Boolean);
+    for(var i=0;i<lines.length;i++){
+      if(/美化工坊/.test(lines[i]) && lines[i].indexOf('·') >= 0){
+        return lines[i].split('·').pop().trim().slice(0,40) || fallback;
+      }
+    }
+    for(var j=0;j<lines.length;j++){
+      if(/[｜|]/.test(lines[j]) && lines[j].length <= 40) return lines[j];
+    }
+    if(lines.length && /KITSUKISS/i.test(lines[0]) && lines[1]) return lines[1].slice(0,40);
+  }
+  return fallback || '匯入的 CSS';
 }
 
 function apply(sync){
@@ -932,6 +1116,7 @@ function apply(sync){
   var th=document.getElementById('bgThumb'), rm=document.getElementById('btnRemoveBg');
   if(th){ th.src=state.bgImage||''; th.style.display=state.bgImage?'block':'none'; }
   if(rm) rm.style.display=state.bgImage?'block':'none';
+  importedStyleEl.textContent = state.customCss ? transformCSS(state.customCss).out : '';
   document.getElementById('cssPreview').textContent = buildCSS(state);
   if(sync !== false) syncControls();
   try{ localStorage.setItem(LS_KEY, JSON.stringify({state:state, activePreset:activePreset})); }catch(e){}
@@ -960,6 +1145,16 @@ function syncControls(){
   presetsEl.querySelectorAll('[data-preset]').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-preset') === activePreset);
   });
+  var importText = document.getElementById('cssImportText');
+  var importStatus = document.getElementById('cssImportStatus');
+  if(importText && document.activeElement !== importText){
+    importText.value = state.customCss || '';
+  }
+  if(importStatus){
+    importStatus.textContent = state.customCss
+      ? '已套用「' + (state.customCssName || '匯入的 CSS') + '」· ' + transformCSS(state.customCss).count + ' 條規則，預覽上面那兩支。匯出 CSS / JSON 會一起帶著它。'
+      : '還沒匯入 CSS。';
+  }
 }
 
 /* ================= export actions ================= */
@@ -1072,6 +1267,50 @@ document.getElementById('bgFile').addEventListener('change', function(){
 });
 document.getElementById('btnRemoveBg').addEventListener('click', function(){
   delete state.bgImage; apply(); toast('背景圖移除了');
+});
+
+/* import CSS: paste / upload .css -> preview */
+function applyImportedCSS(css, fallbackName){
+  css = String(css || '').trim();
+  if(!css){ toast('先把 CSS 貼進來，或上傳 .css 檔'); return false; }
+  if(css.length > 200000){ toast('這段 CSS 太大了，換小一點的'); return false; }
+  if(css.indexOf('{') < 0 || css.indexOf('}') < 0){ toast('這看起來不像 CSS，確認有貼完整'); return false; }
+  if(css.indexOf('</style') >= 0){ toast('這段裡面有奇怪的東西，不敢套'); return false; }
+  var name = cssDisplayName(css, fallbackName);
+  state.customCss = css;
+  state.customCssName = name;
+  extractKitsuVars(css);
+  if(name && name !== '匯入的 CSS' && name.length <= 24) state.name = name;
+  activePreset = null;
+  apply();
+  var n = transformCSS(css).count;
+  toast('套上「' + name + '」了，' + n + ' 條規則，看預覽');
+  var stage = document.getElementById('stage');
+  if(stage && window.innerWidth <= 860) stage.scrollIntoView({behavior:'smooth', block:'start'});
+  return true;
+}
+document.getElementById('btnApplyCssImport').addEventListener('click', function(){
+  applyImportedCSS(document.getElementById('cssImportText').value);
+});
+var cssImportFile = document.getElementById('cssImportFile');
+document.getElementById('btnUploadCss').addEventListener('click', function(){ cssImportFile.click(); });
+cssImportFile.addEventListener('change', function(){
+  var file = cssImportFile.files && cssImportFile.files[0];
+  cssImportFile.value = '';
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var text = String(reader.result || '');
+    document.getElementById('cssImportText').value = text;
+    applyImportedCSS(text, file.name.replace(/\.(css|txt)$/i,''));
+  };
+  reader.onerror = function(){ toast('檔案讀取失敗，再試一次'); };
+  reader.readAsText(file);
+});
+document.getElementById('btnClearCssImport').addEventListener('click', function(){
+  delete state.customCss; delete state.customCssName;
+  document.getElementById('cssImportText').value = '';
+  apply(); toast('匯入的 CSS 清除了，回到工坊調的樣子');
 });
 apply();
 var resizeTimer = null;
