@@ -2412,6 +2412,11 @@ body[data-palette="paris"] #panel-mainline .ml-bg-entry span{color:rgba(36,28,20
 /* 配色色票文字在深色底上要淺色 */
 body[data-palette="paris"] .palette-swatch{color:#F1EDEA}
 body[data-palette="paris"] .palette-swatch.on{border-color:#D9BCA1}
+
+/* 自訂桌布要顯示、配色不影響已設桌布（她 2026-12-27）：
+   桌面沒跳配色時 #home 透明，底下的自訂桌布才露得出來 */
+body[data-palette-bg-home="off"] #home{background:transparent!important}
+body[data-palette-bg-lock="off"] #lock{background:transparent!important}
 </style>
 </head>
 <body data-theme="lilac">
@@ -2831,7 +2836,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.27-paris-midnight";
+var APP_BUILD = "2026.12.27-wall-fix";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -12252,16 +12257,27 @@ var PALETTE_THEMES=[
   {id:"greypink",name:"灰粉",sub:"霧粉・灰玻璃",css:"linear-gradient(150deg,#EFE4E9,#E8C4CF 55%,#A2A1A4)"},
   {id:"paris",name:"午夜巴黎",sub:"深棕・奶金明朝",css:"linear-gradient(150deg,#382B1E,#5A4632 55%,#241C14)"}];
 function paletteThemeId(id){ return (id==="garden"||id==="greypink"||id==="paris")?id:"lilacmist"; }
+function paletteBgFlag(which){
+  var v=(which==="lock")?S.paletteBgLock:S.paletteBgHome;
+  return (typeof v==="boolean")?v:!!S.paletteBgOn;
+}
 function applyPaletteTheme(){
   S.paletteTheme=paletteThemeId(S.paletteTheme);
   document.body.setAttribute("data-palette",S.paletteTheme);
 }
 function paintPaletteBg(){
-  if(!S.paletteBgOn) return;
   var t=PALETTE_THEMES.filter(function(x){return x.id===S.paletteTheme;})[0]; if(!t) return;
   document.body.removeAttribute("data-ui"); document.body.removeAttribute("data-retro");
   $$(".app-panel:not(#panel-weibo)").forEach(function(p){ p.style.background=t.css; });
-  var wh=$("#wall-home"); if(wh){ wh.style.backgroundImage=t.css; wh.classList.remove("has-photo"); }
+  /* 配色不影響已設桌布：自訂照片/漸層的那面原樣保留 */
+  [["home","#wall-home",S.wallHome],["lock","#wall-lock",S.wallLock]].forEach(function(cfg){
+    var el=$(cfg[1]); if(!el) return;
+    var custom=typeof hasCustomWall==="function"&&hasCustomWall(cfg[2]);
+    var showPalette=!custom&&paletteBgFlag(cfg[0]);
+    document.body.setAttribute("data-palette-bg-"+cfg[0],showPalette?"on":"off");
+    if(showPalette){ el.style.backgroundImage=t.css; el.classList.remove("has-photo"); }
+    else if(typeof applyWall==="function") applyWall(el,cfg[2]);
+  });
   var mlBody=panelBody("mainline");
   if(mlBody && !S.mainlineBg){ mlBody.classList.remove("mainline-bg-on"); mlBody.style.backgroundImage=""; mlBody.style.background="transparent"; }
   var mlPanel=$("#panel-mainline"); if(mlPanel && !S.mainlineBg) mlPanel.classList.remove("ml-bg-on");
@@ -12269,7 +12285,7 @@ function paintPaletteBg(){
 function setPaletteTheme(id){
   S.paletteTheme=paletteThemeId(id);
   /* 最新選擇優先：舊主線照片/UI/復古覆蓋層退場，配色背景才跳得出來 */
-  S.mainlineBg=null; S.uiTheme=""; S.retroTheme=""; S.paletteBgOn=true;
+  S.mainlineBg=null; S.uiTheme=""; S.retroTheme=""; S.paletteBgOn=true; S.paletteBgHome=true; S.paletteBgLock=true;
   var saved=save();
   applyPaletteTheme();
   if(typeof applyTheme==="function") applyTheme();
@@ -19736,7 +19752,7 @@ var wallSync=false;         /* apply wallpaper changes to both surfaces */
 var wallFocus=0.5;          /* photo crop focus: 0 top, .5 center, 1 bottom */
 var iconEditApp="mainline";
 function wallOf(target){ return target==="lock"?S.wallLock:S.wallHome; }
-function setWall(cfg,msg){ S.paletteBgOn=false;
+function setWall(cfg,msg){ if(wallTarget==="lock"||wallSync) S.paletteBgLock=false; if(wallTarget==="home"||wallSync) S.paletteBgHome=false; S.paletteBgOn=paletteBgFlag("home")||paletteBgFlag("lock");
   var prevLock=JSON.parse(JSON.stringify(S.wallLock));
   var prevHome=JSON.parse(JSON.stringify(S.wallHome));
   if(wallTarget==="lock"||wallSync) S.wallLock=JSON.parse(JSON.stringify(cfg));
@@ -20190,7 +20206,7 @@ RENDERERS.themes=function(){
   if(wallReset) wallReset.addEventListener("click", function(){
     S.wallLock={type:"preset",preset:"lilac",dim:0};
     S.wallHome={type:"preset",preset:"lilac",dim:0};
-    S.theme="lilac"; save(); applyTheme(); RENDERERS.themes(); toast("鎖屏＋桌布已還原為預設");
+    S.theme="lilac"; S.paletteBgOn=false; S.paletteBgHome=false; S.paletteBgLock=false; save(); applyTheme(); RENDERERS.themes(); toast("鎖屏＋桌布已還原為預設");
   });
 
   $$("[data-icon-pack]",body).forEach(function(btn){
