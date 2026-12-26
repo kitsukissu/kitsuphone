@@ -1350,6 +1350,38 @@ body[data-palette="garden"]:not([data-retro]):not([data-ui]) #panel-mainline a{c
 body[data-palette="garden"]:not([data-retro]):not([data-ui]) .app-head{
   background:color-mix(in srgb,var(--pal-base) 72%,transparent);backdrop-filter:blur(12px) saturate(1.08);
   -webkit-backdrop-filter:blur(12px) saturate(1.08);border-bottom:1px solid rgba(137,109,89,.35)}
+/* Kitsu 美化工坊 · 灰粉 覆蓋層：只改視覺（她貼的原值） */
+body[data-palette="greypink"]{--pal-base:#EFE4E9;--pal-mid:#E8C4CF;--pal-deep:#5F5F5F;--pal-ink:#5F5F5F;--pal-accent:#A2A1A4;--pal-muted:#8A878B;
+  --pal-bg:radial-gradient(120% 55% at 88% -6%,rgba(232,196,207,.32),transparent 58%),radial-gradient(110% 60% at -12% 22%,rgba(162,161,164,.34),transparent 60%),linear-gradient(168deg,#EFE4E9,#EFE4E9)}
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]){
+  --kitsu-bg-top:#efe4e9;--kitsu-bg-bottom:#efe4e9;--kitsu-primary:#a2a1a4;
+  --kitsu-gold:#e8c4cf;--kitsu-text:#5f5f5f;--kitsu-radius:18px;--kitsu-blur:18px;
+  --kitsu-glass:43%;--kitsu-spacing:14px;--kitsu-font-size:15px;
+  --kitsu-font:"Noto Serif TC","Songti TC",serif}
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #home,
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #panel-mainline{
+  background:radial-gradient(120% 55% at 88% -6%,color-mix(in srgb,var(--kitsu-gold) 32%,transparent),transparent 58%),
+    radial-gradient(110% 60% at -12% 22%,color-mix(in srgb,var(--kitsu-primary) 34%,transparent),transparent 60%),
+    linear-gradient(168deg,var(--kitsu-bg-top),var(--kitsu-bg-bottom));
+  color:var(--kitsu-text);font-family:var(--kitsu-font);font-size:var(--kitsu-font-size)}
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #home .card,
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #home .widget,
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #panel-mainline .card,
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #panel-mainline .choice-btn{
+  background:color-mix(in srgb,#fff var(--kitsu-glass),transparent);
+  backdrop-filter:blur(var(--kitsu-blur)) saturate(1.3);-webkit-backdrop-filter:blur(var(--kitsu-blur)) saturate(1.3);
+  border:1px solid color-mix(in srgb,var(--kitsu-gold) 46%,transparent);border-radius:var(--kitsu-radius);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 26px rgba(60,44,96,.13)}
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #panel-mainline .choice-btn{border-left:2px solid var(--kitsu-primary);padding:16px 18px;line-height:1.65}
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #home .btn,
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #panel-mainline button{border-radius:calc(var(--kitsu-radius)*.72);font-family:var(--kitsu-font)}
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #home .btn{
+  background:transparent!important;border:1px solid color-mix(in srgb,var(--kitsu-gold) 62%,transparent);color:var(--kitsu-primary)}
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #panel-mainline{line-height:1.9;letter-spacing:.02em}
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #panel-mainline a{color:var(--kitsu-primary)}
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) .app-head{
+  background:color-mix(in srgb,var(--pal-base) 72%,transparent);backdrop-filter:blur(12px) saturate(1.08);
+  -webkit-backdrop-filter:blur(12px) saturate(1.08);border-bottom:1px solid rgba(162,161,164,.35)}
 @media (prefers-reduced-motion:reduce){
  body[data-palette="lilacmist"] .choice-btn{transition:none}
  body[data-palette="lilacmist"] .choice-btn:active{transform:none}}
@@ -2634,7 +2666,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.26-garden-theme";
+var APP_BUILD = "2026.12.26-greypink-theme";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -3344,7 +3376,7 @@ updated:(typeof v.updated==="number"&&isFinite(v.updated))?v.updated:0};
     if(bg) S.chatBg.per[key]=bg;
   });
   /* 主線閱讀頁背景: same shape as a chat background */
-  S.paletteTheme=(S.paletteTheme==="garden")?"garden":"lilacmist";
+  S.paletteTheme=(S.paletteTheme==="garden"||S.paletteTheme==="greypink")?S.paletteTheme:"lilacmist";
   S.mainlineBg=cleanChatBg(S.mainlineBg);
   if(S.mainlineBg&&S.mainlineBg.type==="none") S.mainlineBg=null;
   /* world weather override (today only) + calendar events */
@@ -12051,8 +12083,9 @@ function bindChatBgButton(body, key, title, rerender){
 /* ---------- 美甲配色主題 ---------- */
 var PALETTE_THEMES=[
   {id:"lilacmist",name:"藍藻奶巧",sub:"預設・霧藍奶茶玻璃",css:"linear-gradient(150deg,#C7D3DB,#A79A8A 55%,#FCF7DF)"},
-  {id:"garden",name:"花園",sub:"鼠尾草・粉陶玻璃",css:"linear-gradient(150deg,#9EA98D,#C7A19B 55%,#EEE8DA)"}];
-function paletteThemeId(id){ return id==="garden"?"garden":"lilacmist"; }
+  {id:"garden",name:"花園",sub:"鼠尾草・粉陶玻璃",css:"linear-gradient(150deg,#9EA98D,#C7A19B 55%,#EEE8DA)"},
+  {id:"greypink",name:"灰粉",sub:"霧粉・灰玻璃",css:"linear-gradient(150deg,#EFE4E9,#E8C4CF 55%,#A2A1A4)"}];
+function paletteThemeId(id){ return (id==="garden"||id==="greypink")?id:"lilacmist"; }
 function applyPaletteTheme(){
   S.paletteTheme=paletteThemeId(S.paletteTheme);
   document.body.setAttribute("data-palette",S.paletteTheme);
