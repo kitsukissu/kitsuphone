@@ -1265,23 +1265,7 @@ body[data-retro] #panel-mainline .app-body.mainline-bg-on .choice-btn::before,
 body[data-retro] #panel-mainline .app-body.mainline-bg-on .choice-btn::after{content:none}
 
 /* ===== 美甲配色主題 (body[data-palette]) ===== */
-body[data-palette="blush"]{--pal-base:#FFF6F2;--pal-mid:#F6C6CF;--pal-deep:#EFA8B8;--pal-ink:#5B4048;--pal-accent:#C97E93;--pal-muted:#9A7B84;
- --pal-bg:radial-gradient(120% 70% at 50% 32%,rgba(246,198,207,.85),rgba(255,246,242,0) 62%),linear-gradient(180deg,#FFF6F2,#FDECEF 55%,#F9DCE3)}
-body[data-palette="glassbead"]{--pal-base:#FBF3EA;--pal-mid:#EAD3C2;--pal-deep:#D9BBA6;--pal-ink:#4A3B32;--pal-accent:#B9975B;--pal-muted:#96826F;
- --pal-bg:linear-gradient(115deg,#FBF3EA 0%,#F3E2D2 38%,#EFD9CE 52%,#F7EDE2 68%,#EBD6C4 100%)}
-body[data-palette="french"]{--pal-base:#FFFBF3;--pal-mid:#F3DCD2;--pal-deep:#E3C2B2;--pal-ink:#55443C;--pal-accent:#BE9478;--pal-muted:#9C8577;
- --pal-bg:linear-gradient(180deg,#FFFFFF 0%,#FFFBF3 22%,#F9EAE1 62%,#F1DCD0 100%)}
-body[data-palette="iceblue"]{--pal-base:#F2F7F9;--pal-mid:#C9DCE6;--pal-deep:#9FBCCB;--pal-ink:#3F5563;--pal-accent:#7498AC;--pal-muted:#7E96A3;
- --pal-bg:linear-gradient(160deg,#F7FBFC,#E3EEF3 45%,#C9DCE6 100%)}
-body[data-palette="peachtea"]{--pal-base:#FFF5EC;--pal-mid:#F5D7C0;--pal-deep:#E8B48F;--pal-ink:#5C4436;--pal-accent:#CE8F5F;--pal-muted:#A3826B;
- --pal-bg:linear-gradient(180deg,#FFF5EC,#FBE7D6 55%,#F3D3B8)}
-body[data-palette="rosebean"]{--pal-base:#FAF0EC;--pal-mid:#E3B7B0;--pal-deep:#C4837A;--pal-ink:#5A3A38;--pal-accent:#A9645C;--pal-muted:#9A7670;
- --pal-bg:linear-gradient(180deg,#FAF0EC,#F3DDD8 55%,#E7C4BC)}
-body[data-palette="lavcat"]{--pal-base:#F6F2FB;--pal-mid:#D8CBEA;--pal-deep:#B7A3D6;--pal-ink:#48415C;--pal-accent:#8B76B8;--pal-muted:#8A7FA3;
- --pal-bg:linear-gradient(120deg,#F6F2FB 0%,#E7DEF4 40%,#DCD0EE 55%,#F1EAF8 72%,#D3C4E6 100%)}
-body[data-palette="matcha"]{--pal-base:#F4F7F0;--pal-mid:#CFE0C8;--pal-deep:#A9C29A;--pal-ink:#3E5547;--pal-accent:#75936B;--pal-muted:#7E937F;
- --pal-bg:linear-gradient(165deg,#F8FAF4,#E6EFE0 50%,#CFE0C8)}
-body[data-palette="lilacmist"]{--pal-base:#FBF8FD;--pal-mid:#E6DCF4;--pal-deep:#CDBBE6;--pal-ink:#3D3550;--pal-accent:#7C6AAE;--pal-muted:#8A7FA3;
+body[data-palette="lilacmist"]{--pal-base:#F3EEFB;--pal-mid:#E6DCF4;--pal-deep:#DFD0F1;--pal-ink:#463A5E;--pal-accent:#8B76B8;--pal-muted:#8A7FA3;
  --pal-bg:radial-gradient(110% 60% at 50% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 55%),linear-gradient(180deg,#F7F4FB,#ECE4F5 55%,#E0D4EE)}
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .card,
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn{
@@ -1325,12 +1309,7 @@ body[data-palette]:not([data-retro]):not([data-ui]) .dm-sheet{background:linear-
 body[data-palette]:not([data-retro]):not([data-ui]) .chat-inputbar,
 body[data-palette]:not([data-retro]):not([data-ui]) .app-tabbar{background:color-mix(in srgb,var(--pal-base) 80%,transparent)}
 /* 法式微笑線: white tip line on story/choice cards */
-body[data-palette="french"]:not([data-retro]):not([data-ui]) .card,
-body[data-palette="french"]:not([data-retro]):not([data-ui]) .choice-btn{border-top:3px solid rgba(255,255,255,.95);box-shadow:0 8px 22px rgba(190,148,120,.14)}
 /* 貓眼光帶: diagonal sheen across cards */
-body[data-palette="glassbead"]:not([data-retro]):not([data-ui]) .card,
-body[data-palette="lavcat"]:not([data-retro]):not([data-ui]) .card{
- background:linear-gradient(115deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.45) 42%,rgba(255,255,255,.78) 55%,rgba(255,255,255,.55) 100%)}
 .palette-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .palette-swatch{height:82px;border-radius:16px;border:3px solid transparent;position:relative;color:var(--pal-ink,#55443C);
  font-size:13px;font-weight:800;display:flex;align-items:flex-end;padding:8px;min-height:44px;text-align:left}
@@ -2594,7 +2573,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.26-lilac-atelier2";
+var APP_BUILD = "2026.12.26-lilac-default";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -2757,7 +2736,7 @@ function defaultState(){
     wechat:{ profile:{ name:"kitsu", gender:"未設定", region:"未設定", signature:"", wxid:"kitsu_phone", avatar:null },
              momentsBg:null, moments:[], seeded:false, groups:[], stickers:[] },
     chatBg:{ global:null, per:{} },
-    mainlineBg:null, paletteTheme:"",
+    mainlineBg:null, paletteTheme:"lilacmist",
     starpop:{avatar:null, messages:[]},
     weibo:{ posts:[], pushed:[], seeded:false, dms:{}, notifs:null, notifSeen:{}, fans:null },
     musicTrack:null, charStatusIdx:0,
@@ -3304,7 +3283,7 @@ updated:(typeof v.updated==="number"&&isFinite(v.updated))?v.updated:0};
     if(bg) S.chatBg.per[key]=bg;
   });
   /* 主線閱讀頁背景: same shape as a chat background */
-  if(["blush","glassbead","french","iceblue","peachtea","rosebean","lavcat","matcha","lilacmist"].indexOf(S.paletteTheme)<0) S.paletteTheme="";
+  S.paletteTheme="lilacmist";
   S.mainlineBg=cleanChatBg(S.mainlineBg);
   if(S.mainlineBg&&S.mainlineBg.type==="none") S.mainlineBg=null;
   /* world weather override (today only) + calendar events */
@@ -12009,23 +11988,12 @@ function bindChatBgButton(body, key, title, rerender){
 
 
 /* ---------- 美甲配色主題 ---------- */
-var PALETTE_THEMES=[
-{id:"",name:"藍藻奶巧",sub:"原本的",css:"linear-gradient(160deg,#FCF7DF,#C7D3DB 70%,#A79A8A)"},
-{id:"lilacmist",name:"紫霧香豌豆",sub:"淡紫玻璃",css:"linear-gradient(150deg,#FBF8FD,#E6DCF4 55%,#CDBBE6)"},
-{id:"blush",name:"腮紅甲",sub:"暈染粉",css:"radial-gradient(90% 80% at 50% 45%,#EFA8B8,#F6C6CF 55%,#FFF6F2)"},
-{id:"glassbead",name:"玻璃珠貓眼",sub:"香檳裸光",css:"linear-gradient(115deg,#FBF3EA,#EAD3C2 45%,#FFF8F0 58%,#D9BBA6)"},
-{id:"french",name:"珍珠奶油法式",sub:"奶油白邊",css:"linear-gradient(180deg,#FFFFFF 0 26%,#F9EAE1 27%,#E3C2B2)"},
-{id:"iceblue",name:"冰透灰藍",sub:"玻璃感",css:"linear-gradient(160deg,#F7FBFC,#C9DCE6 70%,#9FBCCB)"},
-{id:"peachtea",name:"蜜桃奶茶",sub:"粉橘奶",css:"linear-gradient(160deg,#FFF5EC,#F5D7C0 60%,#E8B48F)"},
-{id:"rosebean",name:"玫瑰豆沙",sub:"溫柔紅棕",css:"linear-gradient(160deg,#FAF0EC,#E3B7B0 60%,#C4837A)"},
-{id:"lavcat",name:"冷薰衣草貓眼",sub:"紫光帶",css:"linear-gradient(115deg,#F6F2FB,#D8CBEA 45%,#FFFFFF 58%,#B7A3D6)"},
-{id:"matcha",name:"抹茶冰透",sub:"清透綠",css:"linear-gradient(160deg,#F8FAF4,#CFE0C8 65%,#A9C29A)"}];
+var PALETTE_THEMES=[{id:"lilacmist",name:"紫霧香豌豆",sub:"預設・淡紫玻璃",css:"linear-gradient(150deg,#F3EEFB,#E6DCF4 55%,#DFD0F1)"}];
 function applyPaletteTheme(){
-  if(S.paletteTheme) document.body.setAttribute("data-palette",S.paletteTheme);
-  else document.body.removeAttribute("data-palette");
+  S.paletteTheme="lilacmist"; document.body.setAttribute("data-palette","lilacmist");
 }
 function setPaletteTheme(id){
-  S.paletteTheme=id||"";
+  S.paletteTheme="lilacmist";
   if(!save()){ toast("手機儲存空間不足，存不進去"); return false; }
   applyPaletteTheme();
   var t=PALETTE_THEMES.filter(function(x){return x.id===S.paletteTheme;})[0];
@@ -19517,6 +19485,8 @@ RENDERERS.themes=function(){
     +'<button type="button" class="tab'+(themeTab==="icons"?" on":"")+'" data-theme-tab="icons">App 圖標</button>'
     +'<button type="button" class="tab'+(themeTab==="font"?" on":"")+'" data-theme-tab="font">字體</button>'
     +'<button type="button" class="tab'+(themeTab==="ui"?" on":"")+'" data-theme-tab="ui">UI專欄</button></div>';
+  html+='<div class="card" style="margin-bottom:12px"><b>我的圖片上傳</b><div class="muted">背景、圖標都可上傳自己的圖片，只存在這台手機。</div><div class="row" style="flex-wrap:wrap;margin-top:10px"><button type="button" class="btn soft" data-theme-tab="wall">上傳背景圖</button><button type="button" class="btn soft" data-theme-tab="icons">上傳圖標圖</button></div></div>';
+
 
   if(themeTab==="wall"){
     var miniIcons=S.homeLayout.pages[0].filter(function(it){ return it.t==="app"; }).slice(0,8).map(function(it){ return tilePreviewHTML(it.id,20); }).join("")||["mainline","messages","music","memory"].map(function(id){ return tilePreviewHTML(id,20); }).join("");
