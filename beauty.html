@@ -187,7 +187,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 /* ---------- preview stage ---------- */
 .stage{
   min-width:0;width:100%;
-  position:static;border-radius:30px;padding:30px 26px 26px;
+  position:sticky;top:14px;z-index:20;border-radius:30px;padding:30px 26px 26px;
   border:1px solid var(--line);box-shadow:var(--shadow);
   background:
     radial-gradient(520px 340px at 18% 0%,rgba(196,178,232,.4),transparent 65%),
@@ -285,6 +285,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .widget .w-sub{font-size:calc(12*var(--u));color:var(--muted);line-height:1.5}
 .widget .bar{height:calc(4*var(--u));border-radius:99px;background:color-mix(in srgb,var(--p-text) 13%,transparent);margin:calc(11*var(--u)) 0 calc(11*var(--u));overflow:hidden}
 .widget .bar i{display:block;height:100%;width:68%;border-radius:99px;background:linear-gradient(90deg,var(--p-primary),var(--p-gold))}
+.widget .w-cw-foot{display:flex;align-items:center;gap:calc(8*var(--u));margin-top:calc(10*var(--u))}
+.widget .w-cw-hint{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(12*var(--u));font-weight:600;color:var(--p-text);background:color-mix(in srgb,var(--p-bg-top) 58%,transparent);border:1px solid color-mix(in srgb,var(--p-gold) 42%,rgba(255,255,255,.6));border-radius:99px;padding:calc(6*var(--u)) calc(12*var(--u))}
+.widget .w-cw-go{flex:0 0 auto;font-size:calc(12.5*var(--u));font-weight:700;color:var(--p-bg-top);background:linear-gradient(135deg,color-mix(in srgb,var(--p-primary) 82%,var(--p-bg-top)),var(--p-primary));border-radius:99px;padding:calc(6*var(--u)) calc(13*var(--u));box-shadow:0 4px 10px color-mix(in srgb,var(--p-primary) 34%,transparent)}
+.clock .time{text-shadow:0 1px 3px rgba(60,44,40,.10)}
+.clock .date,.clock .tag{text-shadow:0 1px 2px rgba(60,44,40,.08)}
 .widget .w-btn{
   border:1px solid var(--glass-edge);background:var(--primary-soft);color:var(--p-text);
   border-radius:99px;padding:calc(6*var(--u)) calc(16*var(--u));
@@ -402,6 +407,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 }
 .inputbar .send svg{width:calc(16*var(--u));height:calc(16*var(--u))}
 
+.tap-hint{text-align:center;font-size:12px;color:var(--ink-soft);margin-top:10px;letter-spacing:.06em}
+.color-row.flash{outline:2px solid var(--gold);outline-offset:3px;border-radius:14px}
+.tap-flash{outline:2px dashed var(--gold)!important;outline-offset:2px}
 .stage-foot{
   margin-top:24px;text-align:center;font-size:13px;color:var(--ink-soft);line-height:1.8;position:relative;
 }
@@ -446,11 +454,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 @media (max-width:860px){
   .wrap{padding:16px 14px 48px}
   .layout{display:flex;flex-direction:column;gap:16px}
-  .stage{order:-1;position:static;padding:16px 12px 14px;border-radius:24px}
+  .stage{order:-1;position:sticky;top:8px;z-index:30;padding:12px 10px 10px;border-radius:24px}
   .stage::before{display:none}
   .phones{gap:12px}
   .phone-col{gap:0;flex:1;min-width:0}
-  .phone-wrap{width:100%;max-width:210px}
+  .phone-wrap{width:100%;max-width:min(150px,38vw)}
   .phone-cap,.stage-foot{display:none}
   .panel{padding:4px 18px 20px}
   .intro{margin-bottom:12px}
@@ -574,6 +582,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
                 <div class="w-sub">她把傘收起來，說了那句一直沒說出口的話。</div>
                 <div class="bar"><i></i></div>
                 <button class="w-btn" type="button" data-toast="預覽而已，還沒真的進主線">繼續閱讀</button>
+                <div class="w-cw-foot"><span class="w-cw-hint">找不到功能在哪，問我就行</span><span class="w-cw-go">點我聊天 ›</span></div>
               </div>
               <div class="apps" id="appGrid"></div>
               <div class="dots"><i class="on"></i><i></i></div>
@@ -617,6 +626,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
           <div class="phone-cap">主 線 <b>·</b> STORY</div>
         </div>
       </div>
+      <div class="tap-hint">點預覽哪裡，就改哪裡的顏色</div>
       <div class="stage-foot"><span class="script">atelier</span><br>選項可以點、輸入欄可以打字，預覽是活的。</div>
     </div>
   </div>
@@ -1168,6 +1178,10 @@ function buildCSS(s){
     + '}\n'
     + '#home button,#panel-mainline button{border-radius:calc(var(--kitsu-radius)*.72);font-family:var(--kitsu-font)}\n'
     + iconRule + '\n'
+    + '#home .cw-hint{color:var(--kitsu-text);background:color-mix(in srgb,var(--kitsu-bg-top) 58%,transparent);border-color:color-mix(in srgb,var(--kitsu-gold) 42%,rgba(255,255,255,.6))}\n'
+    + '#home .cw-go,#home .pw-go{background:linear-gradient(135deg,color-mix(in srgb,var(--kitsu-primary) 82%,var(--kitsu-bg-top)),var(--kitsu-primary));color:var(--kitsu-bg-top);box-shadow:0 4px 10px color-mix(in srgb,var(--kitsu-primary) 34%,transparent)}\n'
+    + '#home .home-clock,#lock .lock-time{text-shadow:0 1px 3px rgba(60,44,40,.10)}\n'
+    + '#home .greet,#home .home-date{text-shadow:0 1px 2px rgba(60,44,40,.08)}\n'
     + '#panel-mainline{line-height:1.9;letter-spacing:.02em}\n'
     + '#panel-mainline a{color:var(--kitsu-primary)}\n'
     + (s.customCss ? '\n/* ===== 匯入的 CSS' + (s.customCssName ? '：' + s.customCssName : '') + ' ===== */\n' + s.customCss.trim() + '\n' : '');
@@ -1225,7 +1239,9 @@ function mapSelector(sel){
   s = s.replace(/\.app-head\b/g, '.ml-head');
   s = s.replace(/\.app-panel\b|\.app-body\b/g, '#phoneMainline .screen');
   s = s.replace(/\.cw-name\b|\.pw-title\b|\.ww-label\b/g, '.w-label');
-  s = s.replace(/\.cw-status\b|\.cw-hint\b|\.pw-meta\b|\.ww-extra\b|\.ww-cal-title\b|\.ww-cal-sub\b/g, '.w-sub');
+  s = s.replace(/\.cw-hint\b/g, '.w-cw-hint');
+  s = s.replace(/\.cw-go\b/g, '.w-cw-go');
+  s = s.replace(/\.cw-status\b|\.pw-meta\b|\.ww-extra\b|\.ww-cal-title\b|\.ww-cal-sub\b/g, '.w-sub');
   s = s.replace(/\.cw-go\b|\.pw-go\b/g, '.w-btn');
   s = s.replace(/\.cw-deco\b|\.pw-deco\b/g, '.widget');
   s = s.replace(/\.sec-title\b|\.story-place\b/g, '.scene');
@@ -1595,6 +1611,31 @@ document.getElementById('btnClearCssImport').addEventListener('click', function(
   document.getElementById('cssImportText').value = '';
   apply(); toast('匯入的 CSS 清除了，回到工坊調的樣子');
 });
+/* tap-edit: 點哪裡改哪裡配色（她 2026-12-27 指定） */
+(function(){
+  var phones=document.querySelector('.phones'); if(!phones) return;
+  function pickKey(t,e){
+    if(t.closest('input,textarea')) return null;
+    if(t.closest('.tile,.w-cw-go,.w-btn,.send,.bar,.opt,.chip')) return 'primary';
+    if(t.closest('.clock,.w-title,.w-sub,.w-label,.lb,.scene,.story p,.heart,.ml-head .t')) return 'text';
+    if(t.closest('.w-cw-hint,.glass,.widget,.story,.dock,.inputbar,.icon-btn')) return 'gold';
+    var scr=t.closest('.screen');
+    if(scr){ var r=scr.getBoundingClientRect(); return (e.clientY-r.top)<r.height/2?'bgTop':'bgBottom'; }
+    return null;
+  }
+  phones.addEventListener('click',function(e){
+    var key=pickKey(e.target,e); if(!key) return;
+    var input=document.getElementById('pick-'+key); if(!input) return;
+    var field=COLOR_FIELDS.filter(function(f){return f.key===key})[0];
+    var row=input.closest('.color-row');
+    document.querySelectorAll('.color-row.flash').forEach(function(r){r.classList.remove('flash')});
+    if(row){ row.classList.add('flash'); setTimeout(function(){row.classList.remove('flash')},2200); }
+    var el=e.target.closest('.tile,.w-cw-go,.w-btn,.send,.opt,.chip,.widget,.story,.dock,.clock,.screen')||e.target;
+    el.classList.add('tap-flash'); setTimeout(function(){el.classList.remove('tap-flash')},900);
+    toast('改「'+(field?field.label:key)+'」的顏色');
+    input.click();
+  });
+})();
 apply();
 var resizeTimer = null;
 window.addEventListener('resize', function(){
