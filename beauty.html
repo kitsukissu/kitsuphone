@@ -186,7 +186,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 /* ---------- preview stage ---------- */
 .stage{
   min-width:0;width:100%;
-  position:sticky;top:18px;border-radius:30px;padding:30px 26px 26px;
+  position:static;border-radius:30px;padding:30px 26px 26px;
   border:1px solid var(--line);box-shadow:var(--shadow);
   background:
     radial-gradient(520px 340px at 18% 0%,rgba(196,178,232,.4),transparent 65%),
@@ -392,6 +392,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 }
 .stage-foot .script{font-family:"Great Vibes",cursive;font-size:21px;color:var(--violet-deep)}
 
+.upload-big{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:22px 16px;border:2px dashed var(--gold,#c2a164);border-radius:18px;background:rgba(255,255,255,.55);cursor:pointer;text-align:center;font-size:17px;font-weight:700;color:inherit}
+.upload-big small{font-size:13px;font-weight:400;opacity:.75}
+.upload-big:active{transform:scale(.99)}
+#bgThumb{width:100%;max-height:140px;object-fit:cover;border-radius:14px;margin-top:10px;display:none}
+#btnRemoveBg{margin-top:8px;width:100%;padding:10px;border-radius:12px;display:none}
 .toast{
   position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;
@@ -409,7 +414,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 @media (max-width:860px){
   .wrap{padding:16px 14px 48px}
   .layout{display:flex;flex-direction:column;gap:16px}
-  .stage{order:-1;position:sticky;top:8px;z-index:20;padding:16px 12px 14px;border-radius:24px}
+  .stage{order:-1;position:static;padding:16px 12px 14px;border-radius:24px}
   .stage::before{display:none}
   .phones{gap:12px}
   .phone-col{gap:0;flex:1;min-width:0}
@@ -436,7 +441,14 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
   <div class="layout">
     <!-- ===== control panel ===== -->
-    <div class="panel" id="controls">
+        <div class="panel" id="controls">
+      <section class="ctl">
+        <h2>我的圖片</h2>
+        <label class="upload-big" for="bgFile">＋ 上傳圖片當背景<small>點這裡從相簿選圖，桌面＋主線預覽立刻換上</small></label>
+        <input type="file" id="bgFile" accept="image/*" hidden>
+        <img id="bgThumb" alt="已上傳的背景圖">
+        <button class="btn" id="btnRemoveBg" type="button">移除背景圖</button>
+      </section>
       <section class="ctl">
         <h2>預設主題</h2>
         <p class="hint">先挑一版接近的，再往下微調成自己的。</p>
@@ -607,8 +619,8 @@ var PRESETS = [
    radius:24,blur:20,glass:55,spacing:14,fontSize:15,font:'serif',iconStyle:'glass'},
   {id:'french', name:'法式古董', colors:{bgTop:'#fbf6ec',bgBottom:'#efe2cb',primary:'#9a7b4f',gold:'#b08d57',text:'#4a3b2c'},
    radius:14,blur:10,glass:66,spacing:16,fontSize:15,font:'serif',iconStyle:'line'},
-  {id:'algae', name:'藍藻奶巧', colors:{bgTop:'#e9f3f0',bgBottom:'#c9ded6',primary:'#5f8a84',gold:'#b08a68',text:'#31463e'},
-   radius:22,blur:18,glass:55,spacing:14,fontSize:15,font:'sans',iconStyle:'glass'},
+  {id:'algae', name:'藍藻奶巧', colors:{bgTop:'#c7d3db',bgBottom:'#c7d3db',primary:'#a79a8a',gold:'#fcf7df',text:'#3e3630'},
+   radius:20,blur:28,glass:38,spacing:15,fontSize:14,font:'serif',iconStyle:'glass'},
   {id:'blush', name:'腮紅甲', colors:{bgTop:'#fdf0f2',bgBottom:'#f4d3da',primary:'#c4838f',gold:'#cda27a',text:'#5c3a42'},
    radius:27,blur:22,glass:50,spacing:14,fontSize:15,font:'round',iconStyle:'pastel'},
   {id:'night', name:'深紫夜空', colors:{bgTop:'#2c2244',bgBottom:'#150f24',primary:'#b7a6e3',gold:'#d3b578',text:'#efe9fb'},
@@ -673,6 +685,7 @@ function normalize(s){
   });
   if(FONTS[s.font]) out.font = s.font;
   if(ICON_STYLES[s.iconStyle]) out.iconStyle = s.iconStyle;
+  if(typeof s.bgImage==='string' && s.bgImage.indexOf('data:image/')===0) out.bgImage=s.bgImage;
   return out;
 }
 
@@ -874,7 +887,7 @@ function buildCSS(s){
     + '  background:\n'
     + '    radial-gradient(120% 55% at 88% -6%,color-mix(in srgb,var(--kitsu-gold) 32%,transparent),transparent 58%),\n'
     + '    radial-gradient(110% 60% at -12% 22%,color-mix(in srgb,var(--kitsu-primary) 34%,transparent),transparent 60%),\n'
-    + '    linear-gradient(168deg,var(--kitsu-bg-top),var(--kitsu-bg-bottom));\n'
+    + '    linear-gradient(168deg,var(--kitsu-bg-top),var(--kitsu-bg-bottom))' + (s.bgImage ? ',\n    url("'+s.bgImage+'") center/cover' : '') + ';\n'
     + '  color:var(--kitsu-text);\n'
     + '  font-family:var(--kitsu-font);\n'
     + '  font-size:var(--kitsu-font-size);\n'
@@ -911,6 +924,14 @@ function apply(sync){
     ph.style.setProperty('--p-font-family', FONTS[state.font].stack);
     ph.setAttribute('data-icon', state.iconStyle);
   });
+  document.querySelectorAll('.screen').forEach(function(sc){
+    sc.style.backgroundImage = state.bgImage ? 'linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)),url("'+state.bgImage+'")' : '';
+    sc.style.backgroundSize = state.bgImage ? 'cover' : '';
+    sc.style.backgroundPosition = state.bgImage ? 'center' : '';
+  });
+  var th=document.getElementById('bgThumb'), rm=document.getElementById('btnRemoveBg');
+  if(th){ th.src=state.bgImage||''; th.style.display=state.bgImage?'block':'none'; }
+  if(rm) rm.style.display=state.bgImage?'block':'none';
   document.getElementById('cssPreview').textContent = buildCSS(state);
   if(sync !== false) syncControls();
   try{ localStorage.setItem(LS_KEY, JSON.stringify({state:state, activePreset:activePreset})); }catch(e){}
@@ -1034,6 +1055,24 @@ document.getElementById('btnReset').addEventListener('click', function(){
   toast('回到「紫霧香豌豆」了');
 });
 
+
+document.getElementById('bgFile').addEventListener('change', function(){
+  var file=this.files&&this.files[0]; this.value=''; if(!file) return;
+  var img=new Image(), url=URL.createObjectURL(file);
+  img.onload=function(){
+    var scale=Math.min(1,900/img.width), cv=document.createElement('canvas');
+    cv.width=Math.round(img.width*scale); cv.height=Math.round(img.height*scale);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    URL.revokeObjectURL(url);
+    state.bgImage=cv.toDataURL('image/jpeg',.82); activePreset=null; apply();
+    toast('背景圖換上了，往上滑看預覽');
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); toast('這張圖讀不進來，換一張試試'); };
+  img.src=url;
+});
+document.getElementById('btnRemoveBg').addEventListener('click', function(){
+  delete state.bgImage; apply(); toast('背景圖移除了');
+});
 apply();
 var resizeTimer = null;
 window.addEventListener('resize', function(){
