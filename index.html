@@ -2350,6 +2350,68 @@ body[data-palette]:not([data-ui]):not([data-retro]) #home .home-clock,
 body[data-palette]:not([data-ui]):not([data-retro]) #lock .lock-time{text-shadow:0 1px 3px rgba(60,44,40,.10)}
 body[data-palette]:not([data-ui]):not([data-retro]) #home .greet,
 body[data-palette]:not([data-ui]):not([data-retro]) #home .home-date{text-shadow:0 1px 2px rgba(60,44,40,.08)}
+
+/* 午夜巴黎（她 2026-12-27 圖片取色 JSON：#382b1e/#241c14/#d9bca1/#c6ac95/#f1edea，
+   圓角16/模糊2/玻璃24%/間距11/字14.5，明朝+手寫+Space）深色專用覆蓋，微博維持白底 */
+body[data-palette="paris"]{--pal-base:#382B1E;--pal-mid:#241C14;--pal-deep:#D9BCA1;--pal-ink:#F1EDEA;--pal-accent:#C6AC95;--pal-muted:#C6AC95;
+  --pal-bg:radial-gradient(120% 55% at 88% -6%,rgba(198,172,149,.30),transparent 58%),radial-gradient(110% 60% at -12% 22%,rgba(217,188,161,.20),transparent 60%),linear-gradient(168deg,#382B1E,#241C14)}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]){
+  --kitsu-bg-top:#382b1e;--kitsu-bg-bottom:#241c14;--kitsu-primary:#d9bca1;
+  --kitsu-gold:#c6ac95;--kitsu-text:#f1edea;--kitsu-radius:16px;--kitsu-blur:2px;
+  --kitsu-glass:24%;--kitsu-spacing:11px;--kitsu-font-size:14.5px;
+  --kitsu-font:"Dancing Script","Shippori Mincho","Noto Serif TC","Songti TC",serif}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #home,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-mainline{
+  background:radial-gradient(120% 55% at 88% -6%,color-mix(in srgb,var(--kitsu-gold) 30%,transparent),transparent 58%),
+    radial-gradient(110% 60% at -12% 22%,color-mix(in srgb,var(--kitsu-primary) 20%,transparent),transparent 60%),
+    linear-gradient(168deg,var(--kitsu-bg-top),var(--kitsu-bg-bottom));
+  color:var(--kitsu-text);font-family:var(--kitsu-font);font-size:var(--kitsu-font-size)}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #home .home-clock,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #lock .lock-time{
+  font-family:"Space Grotesk","Noto Sans TC",sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+/* 深色玻璃卡：不要淺色主題的白卡，淺字才看得清 */
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .card,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .choice-btn,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .mode-card,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #home .widget{
+  background:linear-gradient(150deg,rgba(241,237,234,.14),rgba(241,237,234,.06));
+  backdrop-filter:blur(2px) saturate(1.15);-webkit-backdrop-filter:blur(2px) saturate(1.15);
+  border:1px solid rgba(198,172,149,.45);border-radius:16px;color:#F1EDEA;
+  box-shadow:inset 0 1px 0 rgba(241,237,234,.28),0 10px 26px rgba(0,0,0,.32)}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-mainline .choice-btn{
+  border-left:2px solid #D9BCA1;padding:16px 18px;line-height:1.65}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .muted{color:#C6AC95}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) input,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) textarea,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) select{
+  background:rgba(36,28,20,.55);color:#F1EDEA;border-color:rgba(198,172,149,.45)}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) input::placeholder,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) textarea::placeholder{color:rgba(198,172,149,.75)}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .app-head{
+  background:color-mix(in srgb,var(--pal-base) 78%,transparent);
+  backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1);
+  border-bottom:1px solid rgba(198,172,149,.40);color:#F1EDEA}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #home .btn,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-mainline button{
+  border-radius:calc(var(--kitsu-radius)*.72);font-family:var(--kitsu-font)}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #home .btn{
+  background:color-mix(in srgb,#F1EDEA 14%,transparent);
+  border:1px solid rgba(198,172,149,.55);color:#D9BCA1}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .btn.soft,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .btn.ghost,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .small-btn{color:#F1EDEA}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-mainline{line-height:1.9;letter-spacing:.02em}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-mainline a{color:#D9BCA1}
+/* 實心換背景入口：深色主題改奶金底深字，不要淺底淺字 */
+body[data-palette="paris"] #panel-mainline .ml-bg-entry,
+body[data-palette="paris"] #panel-mainline button[data-ml-bg].small-btn{
+  background:#D9BCA1!important;color:#241C14!important}
+body[data-palette="paris"] #panel-mainline .ml-bg-entry b,
+body[data-palette="paris"] #panel-mainline .ml-bg-entry>span[aria-hidden]{color:#241C14}
+body[data-palette="paris"] #panel-mainline .ml-bg-entry span{color:rgba(36,28,20,.72)}
+/* 配色色票文字在深色底上要淺色 */
+body[data-palette="paris"] .palette-swatch{color:#F1EDEA}
+body[data-palette="paris"] .palette-swatch.on{border-color:#D9BCA1}
 </style>
 </head>
 <body data-theme="lilac">
@@ -2769,7 +2831,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.27-home-fit";
+var APP_BUILD = "2026.12.27-paris-midnight";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -3006,8 +3068,8 @@ function normalizeThemeState(){
     if(c.grad!==undefined && !/^[a-z]+$/.test(c.grad||"")) delete c.grad;
   });
   if(typeof S.iconPack!=="string" || !/^[a-z]+$/.test(S.iconPack)) S.iconPack="candy";
-  if(S.retroTheme!=="window" && S.retroTheme!=="terminal" && S.retroTheme!=="pink") S.retroTheme="";
-  if(S.uiTheme!=="coquette" && S.uiTheme!=="digital" && S.uiTheme!=="rain") S.uiTheme="";
+  S.retroTheme=""; /* 本機去掉 UI專欄：古早電腦一併退場 */
+  S.uiTheme=""; /* 本機去掉 UI專欄：粉銀/藍感/落花流水覆蓋清掉 */
   S.rainFx=S.rainFx!==false;
   if(!S.retroColors || typeof S.retroColors!=="object") S.retroColors={window:{},terminal:{},pink:{}};
   ["window","terminal","pink"].forEach(function(pid){
@@ -3479,7 +3541,7 @@ updated:(typeof v.updated==="number"&&isFinite(v.updated))?v.updated:0};
     if(bg) S.chatBg.per[key]=bg;
   });
   /* 主線閱讀頁背景: same shape as a chat background */
-  S.paletteTheme=(S.paletteTheme==="garden"||S.paletteTheme==="greypink")?S.paletteTheme:"lilacmist";
+  S.paletteTheme=(S.paletteTheme==="garden"||S.paletteTheme==="greypink"||S.paletteTheme==="paris")?S.paletteTheme:"lilacmist";
   S.mainlineBg=cleanChatBg(S.mainlineBg);
   if(S.mainlineBg&&S.mainlineBg.type==="none") S.mainlineBg=null;
   /* world weather override (today only) + calendar events */
@@ -12187,8 +12249,9 @@ function bindChatBgButton(body, key, title, rerender){
 var PALETTE_THEMES=[
   {id:"lilacmist",name:"藍藻奶巧",sub:"預設・霧藍奶茶玻璃",css:"linear-gradient(150deg,#C7D3DB,#A79A8A 55%,#FCF7DF)"},
   {id:"garden",name:"花園",sub:"鼠尾草・粉陶玻璃",css:"linear-gradient(150deg,#9EA98D,#C7A19B 55%,#EEE8DA)"},
-  {id:"greypink",name:"灰粉",sub:"霧粉・灰玻璃",css:"linear-gradient(150deg,#EFE4E9,#E8C4CF 55%,#A2A1A4)"}];
-function paletteThemeId(id){ return (id==="garden"||id==="greypink")?id:"lilacmist"; }
+  {id:"greypink",name:"灰粉",sub:"霧粉・灰玻璃",css:"linear-gradient(150deg,#EFE4E9,#E8C4CF 55%,#A2A1A4)"},
+  {id:"paris",name:"午夜巴黎",sub:"深棕・奶金明朝",css:"linear-gradient(150deg,#382B1E,#5A4632 55%,#241C14)"}];
+function paletteThemeId(id){ return (id==="garden"||id==="greypink"||id==="paris")?id:"lilacmist"; }
 function applyPaletteTheme(){
   S.paletteTheme=paletteThemeId(S.paletteTheme);
   document.body.setAttribute("data-palette",S.paletteTheme);
@@ -12466,11 +12529,11 @@ var HELP_KB=[
 {keys:["新建劇本","自己寫劇本","創作劇本","寫劇本","開一個新主線","開一本新故事","貼上整段玩法","從一個念頭開始","搬進節點劇本","用筆記寫場景","一格一格慢慢拼"],a:"開新主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」（工具箱最上面也有同一個入口），有五條路：貼上整段玩法、從一個念頭開始（讓 AI 把念頭養大）、搬進節點劇本（JSON）、用筆記寫場景、一格一格慢慢拼。"},
 {keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"帶來自己的主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」：有整段玩法文字就選「貼上整段玩法」整份放進來；節點式 JSON 選「搬進節點劇本」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
 {keys:["熱搜"],a:"熱搜在「微博」底部第二個「熱搜」分頁（首頁推薦流已經不放熱搜榜了，直接看帖子）。榜單會跟著正在玩的劇本劇情變，點話題看相關微博。微信「發現」裡的「看一看 · 微博熱搜」也能跳過去。"},
-{keys:["落花流水","雨主題","線條圖標","雨絲","漣漪","ui專欄","粉銀","粉銀coquette","coquette","藍感","藍感數碼","貼紙主題","雲朵貼紙","蕾絲貼紙","雪花貼紙","皇冠圖標","白熊圖標","櫻桃圖標","資料夾貼紙","換回原本主題","原本主題"],a:"UI專欄在底部 Dock「主題工坊」→上方「UI專欄」分頁，裡面有四套一鍵主題：落花流水・雨（真實風，開屏同一片落花積水桌布、精緻白色線條圖標、玻璃水滴磚，桌面有雨絲漣漪小動效，可在同一頁關閉）、古早電腦（像素風）、粉銀 Coquette（粉灰波點、玻璃半透明圖標磚，皇冠、白熊、櫻桃、白貓、雪花和蕾絲愛心邊條貼紙，圖標也是皇冠、櫻桃、蝴蝶結這些素材圖）和藍感數碼（藍灰波點、玻璃半透明圖標磚，資料夾、游標、便條和點點愛心貼紙）。點卡片上的「套用」就整套換上，桌面壁紙、小組件邊框和鎖屏裝飾會一起變，桌面和 Dock 的每個 app 圖標都會換成對應的素材圖，貼紙都貼在螢幕邊緣和空白處，不會擋住圖標和標籤，使用中的那套會標「使用中」。主題只是先蓋住顯示，你原本的鎖屏、桌布、圖標和字體都還保存著，沒有被覆蓋；想換回原本的樣子，在 UI專欄最上方（或鎖屏與桌布／App 圖標／字體分頁的提醒框）按「換回原本主題」，就會原樣回來。三套之間可以直接切換，古早電腦選過的配色和自訂顏色也都還記著。"},
-{keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題在底部 Dock「主題工坊」→上方「UI專欄」分頁（跟粉銀 Coquette、藍感數碼並排）：一鍵套用整支手機，有「老視窗」（米白灰藍）、「終端機」（黑底綠字）和「粉紅古早」（Y2K 粉紅視窗、像素愛心）三種，套用後同一頁可以自己改主色、背景色、面板色和文字色（點色票或選色碼，即時生效），也有「回復預設配色」。主題期間只是先蓋住顯示，你自己換好的鎖屏、桌布、圖標和字體都還保存著，不會被洗掉；想換回原本的樣子，在同一頁最上方按「換回原本主題」，就會原樣回來。如果之前真的不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。"},
+{keys:["落花流水","雨主題","線條圖標","雨絲","漣漪","ui專欄","粉銀","粉銀coquette","coquette","藍感","藍感數碼","貼紙主題","雲朵貼紙","蕾絲貼紙","雪花貼紙","皇冠圖標","白熊圖標","櫻桃圖標","資料夾貼紙","換回原本主題","原本主題"],a:"整支換色在底部 Dock「主題工坊」上方「配色主題」：藍藻奶巧（預設）、花園、灰粉、午夜巴黎，點色票就整支內頁一起換（微博維持白底），主線「換背景」裡也能選。原本的 UI專欄一鍵主題（落花流水・雨、古早電腦、粉銀 Coquette、藍感數碼）已經拿掉了就整套換上，桌面壁紙、小組件邊框和鎖屏裝飾會一起變，桌面和 Dock 的每個 app 圖標都會換成對應的素材圖，貼紙都貼在螢幕邊緣和空白處，不會擋住圖標和標籤，使用中的那套會標「使用中」。主題只是先蓋住顯示，你原本的鎖屏、桌布、圖標和字體都還保存著，沒有被覆蓋；想換回原本的樣子，在 UI專欄最上方（或鎖屏與桌布／App 圖標／字體分頁的提醒框）按「換回原本主題」，就會原樣回來。三套之間可以直接切換，古早電腦選過的配色和自訂顏色也都還記著。"},
+{keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題已經跟 UI專欄一起拿掉了，現在整支換色用「主題工坊」上方「配色主題」（藍藻奶巧／花園／灰粉／午夜巴黎）。如果之前換的鎖屏、桌布、圖標和字體不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。"},
 {keys:["圖標","圖示","icon"],a:"換圖標在底部 Dock「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
 {keys:["資料夾","整理桌面","桌面太亂","長按","拖曳","移動app","排列app","桌面整理"],a:"整理桌面：長按任一桌面圖標進入整理模式（圖標會晃），按住拖曳就能調整順序；把一個 app 疊到另一個 app 上放開，就會建一個資料夾，之後拖到資料夾上放開可以加進去。拖曳時把圖標移到螢幕左／右邊緣停一下會翻頁，可以跨頁移動。點資料夾打開，點上面的名稱可以改名；整理模式下打開資料夾，把 app 拖出資料夾就能移回桌面（只剩一個 app 時資料夾會自動解散）。整理完點上方「完成」，或點桌面空白處。排版和資料夾都存在這台手機裡，也會包含在整機備份裡。底部 Dock（世界書、主題工坊、存檔、設定）是固定的，不能移動，也不會重複出現在桌面或資料夾裡。"},
-{keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"整套一鍵主題（落花流水・雨、古早電腦、粉銀 Coquette、藍感數碼）在「主題工坊」→「UI專欄」分頁套用；只換壁紙在底部 Dock「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
+{keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"整支換色在「主題工坊」上方「配色主題」點色票（藍藻奶巧／花園／灰粉／午夜巴黎）；只換壁紙在底部 Dock「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
 {keys:["字體","字型","font","ttf","woff","數字字體","英文字體","英文與數字"],a:"換字體在底部 Dock「主題工坊」→上方「字體」分頁，分兩區、各自獨立設定：上面「中文與系統字體」管中文，下面「英文與數字字體」只換英文和數字（時鐘、日期、溫度、金額、英文標籤），中文維持上面的選擇。英文與數字有圓潤、襯線、花體、手寫、像素、等寬等內建風格，預設是「跟隨中文／系統字體」。兩區都可以上傳自己的 ttf / otf / woff / woff2 字體檔，選了會先整支手機即時預覽，按各自的套用按鈕才保存；上傳的英文／數字字體就算裡面有中文，也不會蓋掉中文字體。字體檔存在手機本機的大容量空間（上限 50 MB），重開還在，也會包含在備份裡。"},
 {keys:["備份","匯出備份","導入備份","換手機"],a:"備份在底部 Dock「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆、各劇本錢包和桌面排版與資料夾都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在底部 Dock「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
@@ -19693,13 +19756,13 @@ function refreshIcons(msg){
 }
 
 RENDERERS.themes=function(){
+  if(themeTab==="ui") themeTab="wall"; /* 本機去掉 UI專欄 */
   var body=panelBody("themes"); panelFoot("themes").innerHTML="";
   var cur=wallOf(wallTarget);
   var html='<div class="tabs">'
     +'<button type="button" class="tab'+(themeTab==="wall"?" on":"")+'" data-theme-tab="wall">鎖屏與桌布</button>'
     +'<button type="button" class="tab'+(themeTab==="icons"?" on":"")+'" data-theme-tab="icons">App 圖標</button>'
-    +'<button type="button" class="tab'+(themeTab==="font"?" on":"")+'" data-theme-tab="font">字體</button>'
-    +'<button type="button" class="tab'+(themeTab==="ui"?" on":"")+'" data-theme-tab="ui">UI專欄</button></div>';
+    +'<button type="button" class="tab'+(themeTab==="font"?" on":"")+'" data-theme-tab="font">字體</button></div>';
   html+='<div class="card" style="margin-bottom:12px"><b>我的圖片上傳</b><div class="muted">背景、圖標都可上傳自己的圖片，只存在這台手機。</div><div class="row" style="flex-wrap:wrap;margin-top:10px"><button type="button" class="btn soft" data-theme-tab="wall">上傳背景圖</button><button type="button" class="btn soft" data-theme-tab="icons">上傳圖標圖</button></div></div>';
   html+='<div class="card" style="margin-bottom:12px"><b>配色主題</b><div class="muted">整支內頁一起換，微博維持白底。</div><div class="palette-grid" style="margin-top:10px">'
     +PALETTE_THEMES.map(function(t){
