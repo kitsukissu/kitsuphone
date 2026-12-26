@@ -1265,30 +1265,58 @@ body[data-retro] #panel-mainline .app-body.mainline-bg-on .choice-btn::before,
 body[data-retro] #panel-mainline .app-body.mainline-bg-on .choice-btn::after{content:none}
 
 /* ===== 美甲配色主題 (body[data-palette]) ===== */
-body[data-palette="lilacmist"]{--pal-base:#F3EEFB;--pal-mid:#E6DCF4;--pal-deep:#DFD0F1;--pal-ink:#463A5E;--pal-accent:#8B76B8;--pal-muted:#8A7FA3;
- --pal-bg:radial-gradient(110% 60% at 50% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 55%),linear-gradient(180deg,#F7F4FB,#ECE4F5 55%,#E0D4EE)}
+body[data-palette="lilacmist"]{--pal-base:#FCF7DF;--pal-mid:#C7D3DB;--pal-deep:#A79A8A;--pal-ink:#3E3630;--pal-accent:#A79A8A;--pal-muted:#8A7D6E;
+ --pal-bg:radial-gradient(120% 55% at 88% -6%,rgba(252,247,223,.32),transparent 58%),radial-gradient(110% 60% at -12% 22%,rgba(167,154,138,.34),transparent 60%),linear-gradient(168deg,#C7D3DB,#C7D3DB)}
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .card,
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn{
  background:linear-gradient(150deg,rgba(255,255,255,.78),rgba(255,255,255,.52));border:1px solid rgba(255,255,255,.9);
- box-shadow:0 12px 30px rgba(90,70,140,.10),inset 0 1px 0 #fff}
-body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn{border-left:2px solid #C9B48A}
+ box-shadow:0 12px 30px rgba(62,54,48,.10),inset 0 1px 0 #fff}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn{border-left:2px solid #A79A8A}
 /* lilac atelier2: breathing room, soft glass, one gold accent */
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .card,
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn{
  backdrop-filter:blur(10px) saturate(1.08);-webkit-backdrop-filter:blur(10px) saturate(1.08);
- border-color:rgba(201,180,138,.38);border-radius:20px}
+ border-color:rgba(167,154,138,.38);border-radius:20px}
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn{
  padding:16px 18px;line-height:1.65;letter-spacing:.01em;
  transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn:active{
- transform:scale(.992);box-shadow:0 6px 18px rgba(90,70,140,.12)}
+ transform:scale(.992);box-shadow:0 6px 18px rgba(62,54,48,.12)}
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .choice-btn:focus-visible,
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) button:focus-visible{
- outline:2px solid rgba(201,180,138,.85);outline-offset:2px}
+ outline:2px solid rgba(167,154,138,.85);outline-offset:2px}
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .app-head{
  background:rgba(251,248,253,.82);backdrop-filter:blur(12px) saturate(1.08);
- -webkit-backdrop-filter:blur(12px) saturate(1.08);border-bottom:1px solid rgba(201,180,138,.35)}
+ -webkit-backdrop-filter:blur(12px) saturate(1.08);border-bottom:1px solid rgba(167,154,138,.35)}
 body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) .app-head h2{letter-spacing:.04em}
+
+/* Kitsu 美化工坊 · 藍藻奶巧（原 1111）覆蓋層：只改視覺 */
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]){
+  --kitsu-bg-top:#c7d3db;--kitsu-bg-bottom:#c7d3db;--kitsu-primary:#a79a8a;
+  --kitsu-gold:#fcf7df;--kitsu-text:#3e3630;--kitsu-radius:20px;--kitsu-blur:28px;
+  --kitsu-glass:38%;--kitsu-spacing:15px;--kitsu-font-size:14px;
+  --kitsu-font:"Noto Serif TC","Songti TC",serif}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #home,
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #panel-mainline{
+  background:radial-gradient(120% 55% at 88% -6%,color-mix(in srgb,var(--kitsu-gold) 32%,transparent),transparent 58%),
+    radial-gradient(110% 60% at -12% 22%,color-mix(in srgb,var(--kitsu-primary) 34%,transparent),transparent 60%),
+    linear-gradient(168deg,var(--kitsu-bg-top),var(--kitsu-bg-bottom));
+  color:var(--kitsu-text);font-family:var(--kitsu-font);font-size:var(--kitsu-font-size)}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #home .card,
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #home .widget,
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #panel-mainline .card,
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #panel-mainline .choice-btn{
+  background:color-mix(in srgb,#fff var(--kitsu-glass),transparent);
+  backdrop-filter:blur(var(--kitsu-blur)) saturate(1.3);-webkit-backdrop-filter:blur(var(--kitsu-blur)) saturate(1.3);
+  border:1px solid color-mix(in srgb,var(--kitsu-gold) 46%,transparent);border-radius:var(--kitsu-radius);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 26px rgba(60,44,96,.13)}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #home .btn,
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #panel-mainline button{border-radius:calc(var(--kitsu-radius)*.72);font-family:var(--kitsu-font)}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #home .btn{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--kitsu-primary) 82%,#fff),var(--kitsu-primary));
+  border:1px solid color-mix(in srgb,var(--kitsu-gold) 55%,transparent);color:#fff}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #panel-mainline{line-height:1.9;letter-spacing:.02em}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #panel-mainline a{color:var(--kitsu-primary)}
 @media (prefers-reduced-motion:reduce){
  body[data-palette="lilacmist"] .choice-btn{transition:none}
  body[data-palette="lilacmist"] .choice-btn:active{transform:none}}
@@ -2573,7 +2601,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.26-lilac-default";
+var APP_BUILD = "2026.12.26-lanzhao-default";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -11988,7 +12016,7 @@ function bindChatBgButton(body, key, title, rerender){
 
 
 /* ---------- 美甲配色主題 ---------- */
-var PALETTE_THEMES=[{id:"lilacmist",name:"紫霧香豌豆",sub:"預設・淡紫玻璃",css:"linear-gradient(150deg,#F3EEFB,#E6DCF4 55%,#DFD0F1)"}];
+var PALETTE_THEMES=[{id:"lilacmist",name:"藍藻奶巧",sub:"預設・霧藍奶茶玻璃",css:"linear-gradient(150deg,#C7D3DB,#A79A8A 55%,#FCF7DF)"}];
 function applyPaletteTheme(){
   S.paletteTheme="lilacmist"; document.body.setAttribute("data-palette","lilacmist");
 }
