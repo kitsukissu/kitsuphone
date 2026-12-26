@@ -2257,6 +2257,35 @@ body[data-palette] .ml-toolbar{background:transparent}
 #panel-mainline button[data-ml-bg].small-btn{background:var(--pal-ink,#3e3630)!important;color:#fcf7df!important;border:0!important;
   padding:0 16px;font-weight:800;letter-spacing:.05em;box-shadow:0 5px 14px rgba(62,54,48,.30);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #panel-mainline button[data-ml-bg].small-btn:active{filter:brightness(1.18)}
+/* 換配色後背景要跳出來：配色背景壓過舊內頁底色（微博白底除外） */
+body[data-palette]:not([data-retro]):not([data-ui]) #home,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo),
+body[data-palette]:not([data-retro]):not([data-ui]) #panel-mainline{background:var(--pal-bg)!important}
+body[data-palette]:not([data-retro]):not([data-ui]) #panel-mainline .app-body:not(.mainline-bg-on){background:transparent}
+/* 主線液態玻璃：透一點，不要磨砂（她 2026-12-26 指定）白霧大幅降低、背景透上來、亮邊+斜向高光 */
+#panel-mainline .card,#panel-mainline .choice-btn{
+  background:linear-gradient(135deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.14) 100%)!important;
+  -webkit-backdrop-filter:blur(9px) saturate(1.4) brightness(1.06) contrast(1.02)!important;
+  backdrop-filter:blur(9px) saturate(1.4) brightness(1.06) contrast(1.02)!important;
+  border:1px solid rgba(255,255,255,.55)!important;
+  box-shadow:0 14px 34px rgba(62,54,48,.14),inset 0 1.5px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(255,255,255,.35),inset 1.5px 0 0 rgba(255,255,255,.45),
+    inset -1.5px 0 0 rgba(255,255,255,.22),inset 0 0 22px rgba(255,255,255,.14)!important}
+#panel-mainline .choice-btn:active{
+  background:linear-gradient(135deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.22) 100%)!important}
+#panel-mainline .chip,#panel-mainline .small-btn:not([data-ml-bg]){
+  background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.08))!important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.35) brightness(1.05)!important;
+  backdrop-filter:blur(8px) saturate(1.35) brightness(1.05)!important;
+  border:1px solid rgba(255,255,255,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 16px rgba(62,54,48,.10)!important}
+#panel-mainline .app-head,#panel-mainline .app-foot{
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08))!important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.35) brightness(1.05)!important;
+  backdrop-filter:blur(10px) saturate(1.35) brightness(1.05)!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),0 8px 22px rgba(62,54,48,.10)!important}
+#panel-mainline .app-foot{background:linear-gradient(0deg,rgba(255,255,255,.26),rgba(255,255,255,.08))!important}
+#panel-mainline .ml-toolbar{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style>
 </head>
 <body data-theme="lilac">
@@ -2676,7 +2705,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.26-mlbg-solid";
+var APP_BUILD = "2026.12.26-liquid-glass";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -12101,9 +12130,20 @@ function applyPaletteTheme(){
   document.body.setAttribute("data-palette",S.paletteTheme);
 }
 function setPaletteTheme(id){
+  var prev={paletteTheme:S.paletteTheme,mainlineBg:S.mainlineBg,uiTheme:S.uiTheme,retroTheme:S.retroTheme};
   S.paletteTheme=paletteThemeId(id);
-  if(!save()){ toast("手機儲存空間不足，存不進去"); return false; }
+  /* 最新選擇優先：舊主線照片/內建背景與 UI/復古覆蓋層會蓋住配色背景，換配色時一併退場，背景才跳得出來 */
+  S.mainlineBg=null; S.uiTheme=""; S.retroTheme="";
+  if(!save()){
+    S.paletteTheme=prev.paletteTheme; S.mainlineBg=prev.mainlineBg;
+    S.uiTheme=prev.uiTheme; S.retroTheme=prev.retroTheme;
+    toast("手機儲存空間不足，存不進去"); return false;
+  }
   applyPaletteTheme();
+  if(typeof applyTheme==="function") applyTheme();
+  var mlBody=panelBody("mainline");
+  if(mlBody){ mlBody.classList.remove("mainline-bg-on"); mlBody.style.backgroundImage=""; }
+  var mlPanel=$("#panel-mainline"); if(mlPanel) mlPanel.classList.remove("ml-bg-on");
   var t=PALETTE_THEMES.filter(function(x){return x.id===S.paletteTheme;})[0];
   toast("已換成「"+(t?t.name:"藍藻奶巧")+"」配色");
   return true;
