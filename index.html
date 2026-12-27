@@ -2841,7 +2841,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.27-era-mode";
+var APP_BUILD = "2026.12.27-usmodern";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -7457,6 +7457,8 @@ devstatus:{name:"開發者狀態", icon:"activity", grad:"linear-gradient(145deg
    script.era 手動選優先；auto 依標題/指令關鍵字辨識；無劇本=現代。 */
 var ERA_MODES={
 modern:{name:"現代",apps:{},words:{}},
+usmodern:{name:"現代美國",apps:{messages:"iMessage",wechat:"Instagram",weibo:"X",phone:"FaceTime",wallet:"Apple Pay",weather:"Weather",calendar:"Calendar",homeapp:"Home",checkphone:"Find My"},
+ words:{"朋友圈":"Stories","熱搜":"Trending","私信":"DM","發微博":"發 Post","微博":"X","微信":"Instagram","通訊錄":"Contacts","通訊":"iMessage","好友":"Friends","群聊":"Group Chat","轉帳":"Apple Cash","錢包":"Apple Pay","在線":"Online"}},
 magic:{name:"魔法學院",apps:{messages:"貓頭鷹郵件",wechat:"貓頭鷹郵局",weibo:"預言家日報",phone:"壁爐通話",wallet:"古靈閣",weather:"天文塔天氣",calendar:"課程表",music:"魔法電台",homeapp:"公共休息室",checkphone:"活點地圖"},
  words:{"朋友圈":"學院公告欄","熱搜":"日報頭條","私信":"貓頭鷹私信","發微博":"投稿日報","微博":"預言家日報","微信":"貓頭鷹郵局","通訊錄":"同學名冊","通訊":"貓頭鷹郵件","好友":"同學","群聊":"學院群信","轉帳":"貓頭鷹匯款","錢包":"古靈閣","在線":"在校"}},
 ancient:{name:"古風宮廷",apps:{messages:"書信",wechat:"飛鴿傳書",weibo:"宮中邸報",phone:"傳話",wallet:"銀兩錢袋",weather:"觀天象",calendar:"黃曆",music:"樂坊",homeapp:"府邸",checkphone:"探聽消息"},
@@ -7469,6 +7471,7 @@ future:{name:"未來星際",apps:{messages:"星際訊息",wechat:"全息通訊",
  words:{"朋友圈":"星網近況","熱搜":"星網熱議","私信":"加密訊息","發微博":"發星網動態","微博":"星網動態","微信":"全息通訊","通訊錄":"聯絡名單","通訊":"星際訊息","好友":"聯絡人","群聊":"全息群組","轉帳":"信用點轉帳","錢包":"信用點","在線":"在線"}}
 };
 var ERA_KEYWORDS=[
+["usmodern",/波西傑克森|Percy Jackson|混血營|Camp Half-Blood|現代美國|美國校園/],
 ["magic",/哈利波特|霍格華茲|霍格沃茨|魔法學院|巫師|麻瓜|貓頭鷹|魁地奇|魔杖|分院/],
 ["ancient",/古風|宮廷|后宮|皇帝|皇后|貴妃|太子|王爺|丞相|朝堂|深宮|嫡女|庶女/],
 ["jianghu",/江湖|武俠|門派|掌門|劍客|俠客|武林|客棧|鏢局/],
@@ -11135,7 +11138,7 @@ return '<div class="creator-step" id="opening-settings"><i>4</i>預設開局劇�
 +'<input type="date" id="op-date" value="'+esc(createDraft.openingDate||"")+'" aria-label="開局日期">'
 +'<div class="field-label">時代模式<span class="muted">app 跟著時代改名：哈利波特→貓頭鷹郵件／預言家日報，古風→飛鴿傳書／邸報；自動會看標題和指令猜</span></div>'
 +'<select id="op-era" aria-label="時代模式">'
-+[["auto","自動辨識"],["modern","現代（微信／微博）"],["magic","魔法學院（貓頭鷹郵件／預言家日報）"],["ancient","古風宮廷（飛鴿傳書／宮中邸報）"],["jianghu","江湖武俠（飛鴿傳書／江湖邸報）"],["republic","民國（電報／申報）"],["future","未來星際（全息通訊／星網動態）"]].map(function(o){return '<option value="'+o[0]+'"'+((createDraft.era||"auto")===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join("")
++[["auto","自動辨識"],["modern","現代（微信／微博）"],["usmodern","現代美國（iMessage／Instagram／X）"],["magic","魔法學院（貓頭鷹郵件／預言家日報）"],["ancient","古風宮廷（飛鴿傳書／宮中邸報）"],["jianghu","江湖武俠（飛鴿傳書／江湖邸報）"],["republic","民國（電報／申報）"],["future","未來星際（全息通訊／星網動態）"]].map(function(o){return '<option value="'+o[0]+'"'+((createDraft.era||"auto")===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join("")
 +'</select>'
 +'<div class="field-label">開局方式</div>'
 +'<select id="op-expand" aria-label="開局方式"><option value="expand"'+(createDraft.openingExpand!==false?' selected':'')+'>接著寫下去（用主線 API，原文保留、AI 從結尾續寫）</option><option value="verbatim"'+(createDraft.openingExpand===false?' selected':'')+'>原文開局（照我寫的顯示，不呼叫 API）</option></select>'
@@ -12635,7 +12638,7 @@ function localCardReply(card, userText){
 var HELP_KB=[
 {keys:["沒回覆","不回覆","沒反應","連不上api","api連不上","傳了沒下文"],a:"傳訊息後對方名字旁邊會先出現「輸入中」，那就是正在等 API 回覆；等太久或連不上時，對話裡會直接跳出一句提醒（答疑助手會先用本機回你，角色會說連不上 API），不會沒下文。常連不上的話，到底部 Dock「設定」最上面的「接自己的 API」按「測試連接」檢查位址、Key 和模型，聊天用的是「用途指派」裡「聊天社交使用」那一組。"},
 {keys:["開發者狀態","開發者面板","伺服器","實時狀態","即時狀態","診斷報告","事件日誌","報修","除錯","bug"],a:"開發者狀態在底部 Dock「設定」往下滑的「開發者」區，點「開啟開發者狀態」：像伺服器儀表板一樣即時顯示目前劇本、天氣、錢包、每個角色的好感度與查手機解鎖狀態、API 連線狀態，還有即時滾動的事件日誌（訊息、主動訊息、劇情推進、錢包變動、錯誤都會記下來）。出問題時按最上面的「複製診斷報告」，貼給開發者就能報修，報告不含你的 API Key 和聊天內容。"},
-{keys:["時代模式","哈利波特","貓頭鷹","古風微信","app改名","時代"],a:"時代模式在開一個新主線→預設開局劇情那一步選（編輯舊主線也在那裡改）：自動辨識會看標題和指令猜，哈利波特/霍格華茲→魔法學院，微信變貓頭鷹郵局、通訊變貓頭鷹郵件、微博變預言家日報；古風宮廷→飛鴿傳書/宮中邸報，江湖→飛鴿傳書/江湖邸報，民國→電報/申報，未來星際→全息通訊/星網動態。功能完全不變，只換名字和文案，敘事也會避開現代社交用語。玩哪條主線就跟哪條的時代走，回現代劇本自動變回微信微博。"},
+{keys:["時代模式","哈利波特","貓頭鷹","古風微信","app改名","時代"],a:"時代模式在開一個新主線→預設開局劇情那一步選（編輯舊主線也在那裡改）：自動辨識會看標題和指令猜，哈利波特/霍格華茲→魔法學院，微信變貓頭鷹郵局、通訊變貓頭鷹郵件、微博變預言家日報；古風宮廷→飛鴿傳書/宮中邸報，江湖→飛鴿傳書/江湖邸報，民國→電報/申報，未來星際→全息通訊/星網動態，波西傑克森等現代美國→iMessage/Instagram/X。功能完全不變，只換名字和文案，敘事也會避開現代社交用語。玩哪條主線就跟哪條的時代走，回現代劇本自動變回微信微博。"},
 {keys:["群聊","群組","建群","拉群","發起群聊","邀請成員","退出群組","解散群組","群名","群頭像"],a:"微信群聊在「微信」裡：聊天列表右上角的 ＋（或通訊錄最上面的「發起群聊」）可以自己拉人建群，選至少 2 位好友、取個群名（不填就用成員名字）。同劇本裡互相認識的角色偶爾也會自己組群把你拉進去，會跳通知告訴你。成員名單是固定的：建群時是誰就是誰，不會有人被默默拉進來；要加人或移除，點進群聊右上角「⋯」的群組資訊裡操作，群裡會有系統提示。群名和群頭像也在那裡改，退出或解散群組也在那一頁最下面。在群裡點某人的頭像可以 @ 他，被 @ 的人會優先回你。"},
 {keys:["聊天背景","聊天室背景","微信背景","背景圖","一鍵更新全部","更新全部聊天室","跟隨全部","清除個別背景"],a:"聊天背景在聊天室裡換：打開「微信」任一聊天室（群聊也一樣）或「通訊」的對話，點上方「背景」按鈕（聯絡人詳情、群組資訊裡也有入口）。可以從相簿選圖（會自動壓縮存在本機），或選內建純色／漸層，也可以恢復預設。換的時候先選範圍：「只更新當前聊天室」只換這一個；「一鍵更新全部聊天室」會設為所有聊天室（含群聊）的預設背景。已經單獨設定背景的聊天室會保留自己的，不被全部更新蓋掉；想讓它跟隨全部，在那個聊天室的背景面板按「清除個別背景、跟隨全部」。通訊和微信是同一個聯絡人的話，背景會一起換。"},
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
