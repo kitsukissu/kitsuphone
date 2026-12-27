@@ -2841,7 +2841,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.27-usmodern";
+var APP_BUILD = "2026.12.28-retry429";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -9038,6 +9038,7 @@ var lines=buf.split(/\n/); buf=lines.pop(); lines.forEach(handleLine);
 return pump();
 }).catch(function(err){
 if(contentRaw.trim()) return {content:contentRaw, think:thinkRaw, firstAt:firstAt};
+if(err&&(contentRaw||thinkRaw||firstAt)) err.streamStarted=true;
 throw err;
 });}
 return pump();
@@ -9049,6 +9050,8 @@ var primary=apiForUse(use);
 var chain=apiChainForUse(use);
 var tried=[];
 function shortReason(err){
+if(err&&err.quota) return "額度／餘額不足（不是暫時限流，不會自動重試；請到中轉站充值或換一組配置）";
+if(err&&err.streamStarted) return "串流已開始後中斷（為免重播整回合，不自動重試）";
 if(err&&err.status===429) return "HTTP 429 限流（請求太頻繁）";
 if(err&&err.status===503) return "HTTP 503 對方服務暫時不可用（中轉站／上游的問題，不是你的 Key 或設定錯）";
 if(err&&err.status>=500) return "HTTP "+err.status+" 對方伺服器錯誤（不是你的設定錯）";
@@ -9117,12 +9120,21 @@ if(!res.ok&&(res.status===400||res.status===404||res.status===422)&&level<2){
 done(); return attempt(api,level+1).then(function(v){ return {__done:v};});
 }
 if(!res.ok){
-var httpErr=new Error("API 回應錯誤（HTTP "+res.status
+return (res.text?res.text():Promise.resolve("")).catch(function(){return "";}).then(function(bodyText){
+var bt=String(bodyText||"").slice(0,2000);
+var quota=/insufficient[_ ]?quota|quota[_ ]?(exceeded|exhausted)|exceeded your current quota|billing|insufficient (balance|credit|funds)|balance (is )?insufficient|out of credits|餘額不足|余额不足|額度不足|额度不足|額度已用完|额度已用完|欠費|欠费|請充值|请充值|預扣費.*失敗|预扣费.*失败/i.test(bt);
+var httpErr=new Error(quota
+?"API 額度／餘額不足（HTTP "+res.status+"）：這不是暫時限流，不會自動重試。請到中轉站充值，或換一組還有額度的配置再送；你剛打的內容還在，不用重打。"
+:"API 回應錯誤（HTTP "+res.status
 +(res.status===429?"，請求太頻繁／限流"
 :res.status===503?"，對方服務暫時不可用，是中轉站／上游的問題，不是你的 Key 或設定錯，稍後再試或換備用配置"
 :res.status>=500?"，對方伺服器錯誤，不是你的設定錯":"")+"）");
-httpErr.status=res.status;
+httpErr.status=res.status; httpErr.quota=quota;
+try{ var ra=res.headers&&res.headers.get?res.headers.get("retry-after"):null;
+if(ra){ var sec=Number(ra); if(isFinite(sec)&&sec>=0) httpErr.retryAfterMs=Math.min(30000,sec*1000);
+else { var when=Date.parse(ra); if(isFinite(when)) httpErr.retryAfterMs=Math.max(0,Math.min(30000,when-Date.now())); } } }catch(e){}
 throw httpErr;
+});
 }
 var ctype=(res.headers&&res.headers.get)?(res.headers.get("content-type")||""):"";
 if(wantStream&&res.body&&res.body.getReader&&!/application\/json/.test(ctype)){
@@ -9137,7 +9149,7 @@ var msg=data && data.choices && data.choices[0] && data.choices[0].message;
 var split=extractThink(msg&&msg.content, thinkFieldOf(msg)||thinkFieldOf(data&&data.choices&&data.choices[0])||thinkFieldOf(data));
 if(!split.text){
 var emptyErr=new Error("API 回應裡沒有內容");
-emptyErr.empty=true;
+emptyErr.empty=true; if(data&&data.__stream) emptyErr.streamStarted=true;
 throw emptyErr;
 }
 var _fields=msg?Object.keys(msg).join(","):"(無 message)";
@@ -9159,32 +9171,40 @@ throw err;
 }).then(function(v){ done(); return v; },
         function(e){ done(); throw e; });
 }
-function run(idx){
-var api=chain[idx];
+function attemptWithRetry(api, retryCount){
 return attempt(api).catch(function(err){
-/* 429 限流：先排隊等幾秒、同一組重試一次，還不行才切備用 */
-if(err&&err.status===429&&apiFallbackEnabled()){
-devLog("API","「"+(api.name||"未命名")+"」限流（429），等 3 秒重試一次");
-return new Promise(function(resolve){ setTimeout(resolve,3000); })
-.then(function(){ return attempt(api); });
+/* 暫時性 429 自動重試（不等於排隊功能）：等 3 秒、8 秒各重送一次，
+   有 Retry-After 就照它（上限 30 秒）。額度不足／串流已開始不重試。 */
+if(err&&err.status===429&&!err.quota&&!err.streamStarted&&retryCount<2){
+var waitMs=(typeof err.retryAfterMs==="number")?err.retryAfterMs:(retryCount===0?3000:8000);
+devLog("API","「"+(api.name||"未命名")+"」暫時限流（429），等 "+Math.round(waitMs/1000)+" 秒自動重試（"+(retryCount+1)+"/2）");
+try{ toast(useLabel+"遇到暫時限流，等 "+Math.max(1,Math.round(waitMs/1000))+" 秒自動重試（"+(retryCount+1)+"/2）"); }catch(e){}
+return new Promise(function(resolve){ setTimeout(resolve,waitMs); })
+.then(function(){ return attemptWithRetry(api,retryCount+1); });
 }
 throw err;
-}).then(function(v){
+});
+}
+function run(idx){
+var api=chain[idx];
+return attemptWithRetry(api,0).then(function(v){
 if(api.id!==primary.id)
 toast(useLabel+" API 已自動切換備用「"+(api.name||"備用配置")+"」"
 +(api.model?"（"+api.model+"）":""));
 return v;
 },function(err){
 tried.push((api.name||"未命名")+"（"+shortReason(err)+"）");
-if(idx+1<chain.length){
+if(idx+1<chain.length&&!(err&&err.streamStarted)){
 devLog("API","「"+(api.name||"未命名")+"」失敗，改試備用「"
 +(chain[idx+1].name||"未命名")+"」");
 return run(idx+1);
 }
 var finalErr=err;
-if(chain.length>1)
+if(chain.length>1&&!(err&&err.quota)&&!(err&&err.streamStarted))
 finalErr=new Error("API 全部失敗，已試："+tried.join(" → ")
-+"。可到「設定」檢查各組的位址、Key 與模型，或稍後再試。");
++"。可到「設定」檢查各組的位址、Key 與模型，或稍後再試。你剛打的內容還在，不用重打。");
+else if(err&&err.status===429&&!err.quota)
+finalErr=new Error("API 暫時限流（HTTP 429），已自動重試 2 次還是不行。你剛打的內容還在，不用重打；等一會兒再送，或換一組配置。");
 devApiResult(false,(finalErr&&finalErr.message)||"網路錯誤",use);
 throw finalErr;
 });
@@ -12645,7 +12665,7 @@ var HELP_KB=[
 {keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成 app 了，在手機底部 Dock「世界書」：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在底部 Dock「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
-{keys:["多路備援","備用api","備用模型","模型死了","模型掛了","429","限流","請求太頻繁","自動切換","切備用"],a:"有「多路備援」：在底部 Dock「設定」最上面「接自己的 API」的「用途指派」下面。主線和聊天各自先用指派的那組；那組失敗時（逾時、5xx、連線失敗、模型掛了），會依你排的備用順序自動切到其他已填完整的配置，用 ↑↓ 調順序，沒填完整的會自動跳過。遇到 429 限流會先等 3 秒、同一組重試一次，還不行才切備用；切換成功會跳小提示告訴你用了哪組，全部都失敗才會顯示錯誤並列出試過哪些。失敗的回合不會落劇情狀態或扣錢包，不用怕重複。預設開，想關掉在同一區把開關切掉就好。"},
+{keys:["多路備援","備用api","備用模型","模型死了","模型掛了","429","限流","請求太頻繁","自動切換","切備用"],a:"有「多路備援」：在底部 Dock「設定」最上面「接自己的 API」的「用途指派」下面。主線和聊天各自先用指派的那組；那組失敗時（逾時、5xx、連線失敗、模型掛了），會依你排的備用順序自動切到其他已填完整的配置，用 ↑↓ 調順序，沒填完整的會自動跳過。遇到暫時性 429 限流會等 3 秒、8 秒自動重試 2 次（中轉站有給 Retry-After 就照它等），還不行才切備用；如果是額度／餘額不足，會直接告訴你、不會一直重試；串流已經開始後中斷也不會重播整回合；切換成功會跳小提示告訴你用了哪組，全部都失敗才會顯示錯誤並列出試過哪些。失敗的回合不會落劇情狀態或扣錢包，不用怕重複。預設開，想關掉在同一區把開關切掉就好。"},
 {keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在底部 Dock「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事、節點劇本的自由打字續寫和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、微博私信回覆、查手機內容和角色主動訊息（朋友圈與微博貼文互動是本機生成，不花 API）。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
 {keys:["匯出劇本","導出劇本","分享劇本"],a:"匯出劇本在「主線」列表或桌面第二頁「工具箱」的「我的劇本」：每個自己做的劇本都有「匯出 JSON」，指令劇本和文字劇本還能「匯出文字檔」。匯出的檔案之後貼回導入就能再玩。"},
 {keys:["新建劇本","自己寫劇本","創作劇本","寫劇本","開一個新主線","開一本新故事","貼上整段玩法","從一個念頭開始","搬進節點劇本","用筆記寫場景","一格一格慢慢拼"],a:"開新主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」（工具箱最上面也有同一個入口），有五條路：貼上整段玩法、從一個念頭開始（讓 AI 把念頭養大）、搬進節點劇本（JSON）、用筆記寫場景、一格一格慢慢拼。"},
@@ -22941,7 +22961,7 @@ function apiFallbackHTML(){
   }).join("");
   return '<b>多路備援</b>'
     +'<div class="switch-row"><span class="sr-main"><b>失敗自動切備用</b>'
-    +'<div class="muted">失敗時自動切到下一組；429 先等 3 秒。</div></span>'
+    +'<div class="muted">失敗時自動切到下一組；暫時性 429 會等幾秒自動重試 2 次，額度不足不重試。</div></span>'
     +'<button type="button" class="toggle'+(on?" on":"")+'" id="api-fallback-toggle" aria-label="多路備援開關" aria-pressed="'+on+'"><i></i></button></div>'
     +(on?'<p class="muted" style="margin:6px 0 4px;line-height:1.7">備用順序：</p>'+rows:"")
     +'<div style="height:14px"></div>';
