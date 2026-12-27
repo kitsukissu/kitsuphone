@@ -2841,7 +2841,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.27-paris-css";
+var APP_BUILD = "2026.12.27-era-mode";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -7450,6 +7450,95 @@ devlab:{name:"自由開發", icon:"code", grad:"linear-gradient(145deg,#8b6bb8,#
 starpop:{name:"StarPop", icon:"sparkles", grad:"linear-gradient(145deg,#c9b8f5,#6a4a9e)"},
 devstatus:{name:"開發者狀態", icon:"activity", grad:"linear-gradient(145deg,#4a3a5e,#241a2e)"}
 };
+
+/* ---------- 時代模式：劇本時代決定 app 名稱與文案 ----------
+   功能不變，只換殼：哈利波特→貓頭鷹郵件/預言家日報，
+   古風→飛鴿傳書/邸報，民國→電報/申報，未來→全息通訊/星網。
+   script.era 手動選優先；auto 依標題/指令關鍵字辨識；無劇本=現代。 */
+var ERA_MODES={
+modern:{name:"現代",apps:{},words:{}},
+magic:{name:"魔法學院",apps:{messages:"貓頭鷹郵件",wechat:"貓頭鷹郵局",weibo:"預言家日報",phone:"壁爐通話",wallet:"古靈閣",weather:"天文塔天氣",calendar:"課程表",music:"魔法電台",homeapp:"公共休息室",checkphone:"活點地圖"},
+ words:{"朋友圈":"學院公告欄","熱搜":"日報頭條","私信":"貓頭鷹私信","發微博":"投稿日報","微博":"預言家日報","微信":"貓頭鷹郵局","通訊錄":"同學名冊","通訊":"貓頭鷹郵件","好友":"同學","群聊":"學院群信","轉帳":"貓頭鷹匯款","錢包":"古靈閣","在線":"在校"}},
+ancient:{name:"古風宮廷",apps:{messages:"書信",wechat:"飛鴿傳書",weibo:"宮中邸報",phone:"傳話",wallet:"銀兩錢袋",weather:"觀天象",calendar:"黃曆",music:"樂坊",homeapp:"府邸",checkphone:"探聽消息"},
+ words:{"朋友圈":"府中近況","熱搜":"京城熱議","私信":"密信","發微博":"發邸報","微博":"宮中邸報","微信":"飛鴿傳書","通訊錄":"名帖冊","通訊":"書信","好友":"故交","群聊":"同席傳書","轉帳":"銀票往來","錢包":"銀兩錢袋","在線":"在府"}},
+jianghu:{name:"江湖武俠",apps:{messages:"傳書",wechat:"飛鴿傳書",weibo:"江湖邸報",phone:"千里傳音",wallet:"盤纏錢袋",weather:"看天色",calendar:"江湖曆",music:"琴簫坊",homeapp:"客棧",checkphone:"打探消息"},
+ words:{"朋友圈":"江湖近況","熱搜":"江湖熱議","私信":"密函","發微博":"發邸報","微博":"江湖邸報","微信":"飛鴿傳書","通訊錄":"江湖名冊","通訊":"傳書","好友":"江湖故人","群聊":"同門傳書","轉帳":"銀票往來","錢包":"盤纏錢袋","在線":"在江湖"}},
+republic:{name:"民國",apps:{messages:"電報",wechat:"書信往來",weibo:"申報",phone:"搖把電話",wallet:"銀元錢包",weather:"氣象台",calendar:"月份牌",music:"留聲機",homeapp:"公館",checkphone:"查訪"},
+ words:{"朋友圈":"近況欄","熱搜":"報紙頭條","私信":"私函","發微博":"登報","微博":"申報","微信":"書信往來","通訊錄":"通訊錄","通訊":"電報","好友":"故交","群聊":"同窗書信","轉帳":"匯款","錢包":"銀元錢包","在線":"在線"}},
+future:{name:"未來星際",apps:{messages:"星際訊息",wechat:"全息通訊",weibo:"星網動態",phone:"全息通話",wallet:"信用點",weather:"星球氣象",calendar:"星曆",music:"星際電台",homeapp:"艦橋休息艙",checkphone:"全息探查"},
+ words:{"朋友圈":"星網近況","熱搜":"星網熱議","私信":"加密訊息","發微博":"發星網動態","微博":"星網動態","微信":"全息通訊","通訊錄":"聯絡名單","通訊":"星際訊息","好友":"聯絡人","群聊":"全息群組","轉帳":"信用點轉帳","錢包":"信用點","在線":"在線"}}
+};
+var ERA_KEYWORDS=[
+["magic",/哈利波特|霍格華茲|霍格沃茨|魔法學院|巫師|麻瓜|貓頭鷹|魁地奇|魔杖|分院/],
+["ancient",/古風|宮廷|后宮|皇帝|皇后|貴妃|太子|王爺|丞相|朝堂|深宮|嫡女|庶女/],
+["jianghu",/江湖|武俠|門派|掌門|劍客|俠客|武林|客棧|鏢局/],
+["republic",/民國|軍閥|少帥|旗袍|上海灘|租界|黃包車/],
+["future",/星際|太空|飛船|機甲|賽博|未來都市|外星|殖民星|人工智慧統治/]
+];
+function eraDetect(sc){
+ if(!sc) return "modern";
+ if(sc.era&&sc.era!=="auto"&&ERA_MODES[sc.era]) return sc.era;
+ var hay=((sc.title||"")+" "+(sc.description||"")+" "+(sc.prompt||"").slice(0,4000)+" "+(sc.idea||""));
+ for(var i=0;i<ERA_KEYWORDS.length;i++) if(ERA_KEYWORDS[i][1].test(hay)) return ERA_KEYWORDS[i][0];
+ return "modern";
+}
+function currentEra(){
+ try{
+  if(typeof S!=="undefined"&&S.progress&&S.progress.scriptKey&&typeof findScript==="function"){
+   var f=findScript(S.progress.scriptKey);
+   if(f) return eraDetect(f.script||f);
+  }
+ }catch(e){}
+ return "modern";
+}
+function eraAppName(id){
+ var e=ERA_MODES[currentEra()]||ERA_MODES.modern;
+ return (e.apps&&e.apps[id])||(APPS[id]?APPS[id].name:id);
+}
+function eraWord(s){
+ var e=ERA_MODES[currentEra()];
+ if(!e||!e.words||!s) return s;
+ var out=s, keys=Object.keys(e.words).sort(function(a,b){return b.length-a.length;});
+ keys.forEach(function(k){ out=out.split(k).join(e.words[k]); });
+ return out;
+}
+function eraPromptLine(){
+ var id=currentEra(); if(id==="modern") return "";
+ var e=ERA_MODES[id];
+ return "\n時代模式（"+e.name+"）：這支手機的社交渠道在劇情世界裡叫「"+eraAppName("wechat")+"」（群聊/朋友圈）、「"+eraAppName("messages")+"」（一對一訊息）、「"+eraAppName("weibo")+"」（公開動態/熱搜）。敘事與角色台詞裡不要出現現代的微信/微博/手機社交用語，改用符合時代的說法；標記格式（【訊息：】【微博：】等）照舊不變。";
+}
+/* 內頁 UI 文案跟時代走：只換按鈕/標題/分頁/placeholder，不動玩家與角色內容 */
+function eraApplyChrome(root){
+ var id=currentEra(); if(id==="modern"||!root||!root.querySelectorAll) return;
+ root.querySelectorAll(".app-head h2").forEach(function(el){
+  var p=el.closest(".app-panel"); if(p) el.textContent=eraAppName(p.id.replace("panel-",""));
+ });
+ root.querySelectorAll("button,.app-label,.wx-tab,.wb-tab,.wb-tabs button,.field-label,.creator-step,.small-btn").forEach(function(el){
+  if(el.children.length&&el.querySelector("input,textarea,select")) return;
+  el.childNodes.forEach(function(n){
+   if(n.nodeType===3&&n.nodeValue.trim()) n.nodeValue=eraWord(n.nodeValue);
+  });
+ });
+ root.querySelectorAll("[placeholder]").forEach(function(el){
+  el.setAttribute("placeholder",eraWord(el.getAttribute("placeholder")));
+ });
+}
+var _eraObs=null;
+function eraWatch(){
+ if(_eraObs||typeof MutationObserver==="undefined") return;
+ var busy=false;
+ _eraObs=new MutationObserver(function(){
+  if(busy||currentEra()==="modern") return;
+  busy=true;
+  try{ eraApplyChrome(document.getElementById("panels")); eraApplyChrome(document.getElementById("home")); }catch(e){}
+  setTimeout(function(){busy=false;},30);
+ });
+ ["panels","home"].forEach(function(i){
+  var el=document.getElementById(i);
+  if(el) _eraObs.observe(el,{childList:true,subtree:true});
+ });
+}
+
 var DOCK = DOCK_APP_IDS.slice();
 var currentApp=null, unlocked=false, homePage=0;
 var homeEdit=false, openFolderId=null;
@@ -7510,8 +7599,8 @@ var badgeN = id==="messages" ? msgUnreadTotal()
   : id==="weibo" ? wbUnreadTotal() : 0;
 var badge = badgeN>0? '<span class="badge">'+badgeN+'</span>': "";
 var uk=uiIconKey(id);
-return '<button type="button" class="app-icon" data-open-app="'+id+'"'+(attrs||"")+' aria-label="打開'+a.name+'">'
-+'<span class="tile" style="'+(uk?uiTileStyle():iconTileStyle(id))+'">'+(uk?uiTileInner(id):iconTileInner(id,29))+badge+'</span><span class="app-label">'+a.name+'</span></button>';
+return '<button type="button" class="app-icon" data-open-app="'+id+'"'+(attrs||"")+' aria-label="打開'+eraAppName(id)+'">'
++'<span class="tile" style="'+(uk?uiTileStyle():iconTileStyle(id))+'">'+(uk?uiTileInner(id):iconTileInner(id,29))+badge+'</span><span class="app-label">'+eraAppName(id)+'</span></button>';
 }
 function homeItemHTML(item, pageIdx, idx){
 var attrs=' data-home-item data-page-idx="'+pageIdx+'" data-item-idx="'+idx+'"';
@@ -7989,10 +8078,10 @@ function buildPanels(){
 if(typeof syncCustomAppRegistry==="function") syncCustomAppRegistry();
 var wrap=$("#panels");
 wrap.innerHTML = Object.keys(APPS).map(function(id){
-return '<section class="app-panel" id="panel-'+id+'" aria-label="'+APPS[id].name+'" inert aria-hidden="true">'
+return '<section class="app-panel" id="panel-'+id+'" aria-label="'+eraAppName(id)+'" inert aria-hidden="true">'
 +'<div class="app-head"><button type="button" class="back" data-close-app aria-label="返回桌面">'
 +'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>桌面</button>'
-+'<h2>'+APPS[id].name+'</h2><span data-head-slot></span></div>'
++'<h2>'+eraAppName(id)+'</h2><span data-head-slot></span></div>'
 +'<div class="app-body" data-body></div>'
 +'<div data-foot-slot></div></section>';
 }).join("");
@@ -8114,6 +8203,7 @@ prevPanel.setAttribute("inert",""); prevPanel.setAttribute("aria-hidden","true")
 }
 currentApp=id;
 if(RENDERERS[id]) RENDERERS[id]();
+try{ eraWatch(); eraApplyChrome(document.getElementById("panel-"+id)); }catch(e){}
 var panel=$("#panel-"+id);
 panel.classList.add("open");
 panel.removeAttribute("inert"); panel.removeAttribute("aria-hidden");
@@ -8490,7 +8580,7 @@ writeTitle:"", writeIdea:"", writeGenerated:"",
 jsonText:"", textTitle:"", textBody:"", formTitle:"", formDesc:"",
 characterSettings:[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}],
 charSearch:"", charOpen:{}, charChecked:{}, charParsedFor:"", charParseMsg:"", deletedCharacters:[],
-openingScene:"", openingTheme:"", openingDate:"", openingText:"", openingChoices:"", openingExpand:true};
+openingScene:"", openingTheme:"", openingDate:"", openingText:"", openingChoices:"", openingExpand:true, era:"auto"};
 var formScenes=null;
 function defaultFormScenes(){
 return [
@@ -8579,7 +8669,7 @@ createDraft.charParsedFor=""; createDraft.charParseMsg="";
 var _op=normalizeOpening(sc.opening)||{};
 createDraft.openingScene=_op.scene||""; createDraft.openingTheme=_op.theme||"";
 createDraft.openingDate=_op.date||"";
-createDraft.openingText=_op.text||""; createDraft.openingChoices=(_op.choices||[]).join("\n"); createDraft.openingExpand=_op.expand!==false; }
+createDraft.openingText=_op.text||""; createDraft.openingChoices=(_op.choices||[]).join("\n"); createDraft.openingExpand=_op.expand!==false; createDraft.era=sc.era||"auto"; }
 if(sc&&sc.kind==="prompt"){
 createMode=(sc.sourceType==="write")?"write":"paste";
 createDraft.pasteTitle=sc.title; createDraft.pastePrompt=sc.prompt||"";
@@ -8604,7 +8694,7 @@ createDraft.jsonText=JSON.stringify(copy,null,2);
 createMode=mode;
 createDraft.characterSettings=[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}];
 createDraft.charSearch=""; createDraft.charOpen={}; createDraft.charChecked={}; createDraft.charParsedFor=""; createDraft.charParseMsg=""; createDraft.deletedCharacters=[];
-createDraft.openingScene=""; createDraft.openingTheme=""; createDraft.openingDate=""; createDraft.openingText=""; createDraft.openingChoices=""; createDraft.openingExpand=true;
+createDraft.openingScene=""; createDraft.openingTheme=""; createDraft.openingDate=""; createDraft.openingText=""; createDraft.openingChoices=""; createDraft.openingExpand=true; createDraft.era="auto";
 }
 mainlineView="create";
 if(currentApp!=="mainline") openApp("mainline");
@@ -8635,6 +8725,7 @@ if($("#op-scene",body)){ createDraft.openingScene=val("#op-scene");
 createDraft.openingTheme=val("#op-theme"); createDraft.openingDate=val("#op-date");
 createDraft.openingText=val("#op-text");
 createDraft.openingChoices=val("#op-choices");
+createDraft.era=val("#op-era")||createDraft.era||"auto";
 var _opExpandEl=$("#op-expand",body);
 if(_opExpandEl) createDraft.openingExpand=_opExpandEl.value!=="verbatim";}
 var csSearchEl=$("#cs-search",body);
@@ -10316,7 +10407,7 @@ parts.push("【選項格式（最高優先）】敘事結束後另起一行用�
 parts.push("每回合 250-450 字。敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
 }
 parts.push(syncStateEnabled()?syncStateMarkerHelp():"");
-parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；角色在微博私信玩家（比較私下、不公開的話）寫【微博私信：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。");
+parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；角色在微博私信玩家（比較私下、不公開的話）寫【微博私信：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。"+eraPromptLine());
 return parts.join("\n\n");
 }
 function stripChoiceAttrNote(c){
@@ -11042,6 +11133,10 @@ return '<div class="creator-step" id="opening-settings"><i>4</i>預設開局劇�
 +'<input type="text" id="op-theme" placeholder="例：練習室鏡面" value="'+esc(createDraft.openingTheme)+'" aria-label="開局主題章節">'
 +'<div class="field-label">開局日期<span class="muted">故事從這天開始，行事曆／天氣／星期跟著走；第一幕文字裡寫了 {2026/4/8} 也會自動辨識</span></div>'
 +'<input type="date" id="op-date" value="'+esc(createDraft.openingDate||"")+'" aria-label="開局日期">'
++'<div class="field-label">時代模式<span class="muted">app 跟著時代改名：哈利波特→貓頭鷹郵件／預言家日報，古風→飛鴿傳書／邸報；自動會看標題和指令猜</span></div>'
++'<select id="op-era" aria-label="時代模式">'
++[["auto","自動辨識"],["modern","現代（微信／微博）"],["magic","魔法學院（貓頭鷹郵件／預言家日報）"],["ancient","古風宮廷（飛鴿傳書／宮中邸報）"],["jianghu","江湖武俠（飛鴿傳書／江湖邸報）"],["republic","民國（電報／申報）"],["future","未來星際（全息通訊／星網動態）"]].map(function(o){return '<option value="'+o[0]+'"'+((createDraft.era||"auto")===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join("")
++'</select>'
 +'<div class="field-label">開局方式</div>'
 +'<select id="op-expand" aria-label="開局方式"><option value="expand"'+(createDraft.openingExpand!==false?' selected':'')+'>接著寫下去（用主線 API，原文保留、AI 從結尾續寫）</option><option value="verbatim"'+(createDraft.openingExpand===false?' selected':'')+'>原文開局（照我寫的顯示，不呼叫 API）</option></select>'
 +'<div class="field-label">第一幕文字／開局設置<span class="muted">寫種子就好，AI 會擴寫；原文開局才逐字顯示</span></div>'
@@ -11598,6 +11693,7 @@ if(bp.characters.length)
 script.characterSettings=mergeParsedCharacters(
 script.characterSettings||[],bp.characters,script.deletedCharacters);
 }
+script.era=createDraft.era||"auto";
 script.opening=normalizeOpening({scene:createDraft.openingScene,
 theme:createDraft.openingTheme,date:createDraft.openingDate,text:createDraft.openingText,
 choices:createDraft.openingChoices,expand:createDraft.openingExpand!==false});
@@ -12539,6 +12635,7 @@ function localCardReply(card, userText){
 var HELP_KB=[
 {keys:["沒回覆","不回覆","沒反應","連不上api","api連不上","傳了沒下文"],a:"傳訊息後對方名字旁邊會先出現「輸入中」，那就是正在等 API 回覆；等太久或連不上時，對話裡會直接跳出一句提醒（答疑助手會先用本機回你，角色會說連不上 API），不會沒下文。常連不上的話，到底部 Dock「設定」最上面的「接自己的 API」按「測試連接」檢查位址、Key 和模型，聊天用的是「用途指派」裡「聊天社交使用」那一組。"},
 {keys:["開發者狀態","開發者面板","伺服器","實時狀態","即時狀態","診斷報告","事件日誌","報修","除錯","bug"],a:"開發者狀態在底部 Dock「設定」往下滑的「開發者」區，點「開啟開發者狀態」：像伺服器儀表板一樣即時顯示目前劇本、天氣、錢包、每個角色的好感度與查手機解鎖狀態、API 連線狀態，還有即時滾動的事件日誌（訊息、主動訊息、劇情推進、錢包變動、錯誤都會記下來）。出問題時按最上面的「複製診斷報告」，貼給開發者就能報修，報告不含你的 API Key 和聊天內容。"},
+{keys:["時代模式","哈利波特","貓頭鷹","古風微信","app改名","時代"],a:"時代模式在開一個新主線→預設開局劇情那一步選（編輯舊主線也在那裡改）：自動辨識會看標題和指令猜，哈利波特/霍格華茲→魔法學院，微信變貓頭鷹郵局、通訊變貓頭鷹郵件、微博變預言家日報；古風宮廷→飛鴿傳書/宮中邸報，江湖→飛鴿傳書/江湖邸報，民國→電報/申報，未來星際→全息通訊/星網動態。功能完全不變，只換名字和文案，敘事也會避開現代社交用語。玩哪條主線就跟哪條的時代走，回現代劇本自動變回微信微博。"},
 {keys:["群聊","群組","建群","拉群","發起群聊","邀請成員","退出群組","解散群組","群名","群頭像"],a:"微信群聊在「微信」裡：聊天列表右上角的 ＋（或通訊錄最上面的「發起群聊」）可以自己拉人建群，選至少 2 位好友、取個群名（不填就用成員名字）。同劇本裡互相認識的角色偶爾也會自己組群把你拉進去，會跳通知告訴你。成員名單是固定的：建群時是誰就是誰，不會有人被默默拉進來；要加人或移除，點進群聊右上角「⋯」的群組資訊裡操作，群裡會有系統提示。群名和群頭像也在那裡改，退出或解散群組也在那一頁最下面。在群裡點某人的頭像可以 @ 他，被 @ 的人會優先回你。"},
 {keys:["聊天背景","聊天室背景","微信背景","背景圖","一鍵更新全部","更新全部聊天室","跟隨全部","清除個別背景"],a:"聊天背景在聊天室裡換：打開「微信」任一聊天室（群聊也一樣）或「通訊」的對話，點上方「背景」按鈕（聯絡人詳情、群組資訊裡也有入口）。可以從相簿選圖（會自動壓縮存在本機），或選內建純色／漸層，也可以恢復預設。換的時候先選範圍：「只更新當前聊天室」只換這一個；「一鍵更新全部聊天室」會設為所有聊天室（含群聊）的預設背景。已經單獨設定背景的聊天室會保留自己的，不被全部更新蓋掉；想讓它跟隨全部，在那個聊天室的背景面板按「清除個別背景、跟隨全部」。通訊和微信是同一個聯絡人的話，背景會一起換。"},
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
