@@ -2535,7 +2535,28 @@ body[data-palette]:not([data-retro]):not([data-ui]) #lock .lock-date{color:#fff;
    （外觀保留半透明底+邊框+高光；桌面 widget/dock 玻璃保留） */
 .app-panel .card,.app-panel .choice-btn,.app-panel .mode-card,.app-panel .pack-card,.app-panel .font-option,.app-panel .palette-swatch,.app-panel .list-row,.app-panel .xhs-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style>
-<style id="scroll-fix2">.app-panel.open{transform:none!important}.app-body,.sp-scroll{touch-action:pan-y!important;overflow-y:auto!important;min-height:0!important;-webkit-overflow-scrolling:touch}</style></head>
+<style id="scroll-fix2">.app-panel.open{transform:none!important}.app-body,.sp-scroll{touch-action:pan-y!important;overflow-y:auto!important;min-height:0!important;-webkit-overflow-scrolling:touch}</style><style id="font-format-fix">
+/* 字體全局 2026-12-30：套用字體 --app-font 是唯一來源。
+   以前配色層 --kitsu-font（明體/巴黎明朝）和寫死的 Georgia 蓋掉它，
+   所以套了字體只有部分地方變。字體預覽範例 .fo-sample 和開屏字標
+   .boot-word 保留各自字體，開發日誌保留等寬。 */
+body{--kitsu-font:var(--app-font)!important;--lz-serif:var(--app-font)!important}
+body,button,input,select,textarea{font-family:var(--app-font)!important}
+#screen *:not(.fo-sample):not(.boot-word),
+#screen *:not(.fo-sample):not(.boot-word)::before,
+#screen *:not(.fo-sample):not(.boot-word)::after{font-family:var(--app-font)!important}
+#screen .boot-word{font-family:'Great Vibes',cursive!important}
+#screen .dev-log,#screen .dev-log *,#screen .devlab-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important}
+/* 格式跑掉 2026-12-30：長 chip 之前 border-radius:99px 多行變橢圓、
+   左邊字被切掉（主線角色名單）。改小圓角＋可換行＋不超寬。 */
+.chip{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.45;text-align:left;border-radius:16px;padding:6px 12px;vertical-align:middle}
+.chips{max-width:100%}
+.script-card,.script-card>*,.card,.row,.wb-pick-row{min-width:0;max-width:100%}
+select,input,textarea{max-width:100%;box-sizing:border-box}
+.btn,.small-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+img{max-width:100%}
+.xhs-polaroid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;letter-spacing:.02em;line-height:1.35}
+</style></head>
 <body data-theme="lilac">
 
 <div id="stage">
@@ -2955,7 +2976,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.30-scroll-fix2";
+var APP_BUILD = "2026.12.30-font-format";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
