@@ -2536,7 +2536,7 @@ body[data-palette]:not([data-retro]):not([data-ui]) #lock .lock-date{color:#fff;
    （外觀保留半透明底+邊框+高光；桌面 widget/dock 玻璃保留） */
 .app-panel .card,.app-panel .choice-btn,.app-panel .mode-card,.app-panel .pack-card,.app-panel .font-option,.app-panel .palette-swatch,.app-panel .list-row,.app-panel .xhs-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style>
-</head>
+<style id="scroll-fix2">.app-panel.open{transform:none!important}.app-body,.sp-scroll{touch-action:pan-y!important;overflow-y:auto!important;min-height:0!important;-webkit-overflow-scrolling:touch}</style></head>
 <body data-theme="lilac">
 
 <div id="stage">
@@ -2956,7 +2956,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.30-scroll-fix";
+var APP_BUILD = "2026.12.30-scroll-fix2";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -24676,6 +24676,42 @@ window.KitsuGenimg={postWithImage:postWithImage,cacheGet:cacheGet};
       dragged=false;
     }
   },true);
+})();
+</script>
+<script>
+/* 滑動保底 2026-12-30 fix2：iOS 真機原生捲動被攔時，手動接管縱向拖動。
+   只接 .app-body/.sp-scroll；輸入框、range、巢狀捲動區不碰。 */
+(function(){
+ var body=null,sx=0,sy=0,startTop=0,lastY=0,lastT=0,vel=0,active=false,mom=0;
+ function nested(el){while(el&&el!==body){if(el.scrollHeight>el.clientHeight+4&&getComputedStyle(el).overflowY!=='visible')return true;el=el.parentElement}return false}
+ document.addEventListener('touchstart',function(e){
+   cancelAnimationFrame(mom); body=null; active=false;
+   if(e.touches.length!==1)return;
+   var t=e.target;
+   if(t.closest('input,textarea,select,[data-no-drag-scroll]'))return;
+   body=t.closest('.app-body,.sp-scroll'); if(!body)return;
+   if(nested(t)) {body=null;return}
+   sx=e.touches[0].clientX; sy=lastY=e.touches[0].clientY; startTop=body.scrollTop; lastT=Date.now(); vel=0;
+ },{passive:true,capture:true});
+ document.addEventListener('touchmove',function(e){
+   if(!body||e.touches.length!==1)return;
+   var x=e.touches[0].clientX,y=e.touches[0].clientY,dx=x-sx,dy=y-sy;
+   if(!active){
+     if(Math.abs(dy)<6)return;
+     if(Math.abs(dx)>Math.abs(dy)){body=null;return}
+     active=true;
+   }
+   e.preventDefault();
+   var now=Date.now(),dt=Math.max(1,now-lastT);
+   vel=(lastY-y)/dt*16; lastY=y; lastT=now;
+   body.scrollTop=startTop-dy;
+ },{passive:false,capture:true});
+ document.addEventListener('touchend',function(){
+   if(!body||!active){body=null;return}
+   var b=body,v=vel; body=null; active=false;
+   if(Math.abs(v)<2)return;
+   (function step(){ if(Math.abs(v)<0.5)return; b.scrollTop+=v; v*=0.94; mom=requestAnimationFrame(step); })();
+ },{passive:true,capture:true});
 })();
 </script>
 </body>
