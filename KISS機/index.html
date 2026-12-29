@@ -2527,6 +2527,15 @@ body[data-palette]:not([data-retro]):not([data-ui]) #home .home-date,
 body[data-palette]:not([data-retro]):not([data-ui]) #lock .lock-time,
 body[data-palette]:not([data-retro]):not([data-ui]) #lock .lock-date{color:#fff;text-shadow:0 1px 8px rgba(40,25,35,.55),0 0 2px rgba(40,25,35,.45)}
 </style>
+<style id="scroll-fix-20261230">
+/* 滑動修復 2026-12-30：捲動容器必須能收縮才捲得動 */
+.app-body{min-height:0!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.app-body button,.app-body .card,.app-body label,.app-body .tab{touch-action:pan-y}
+.app-body input[type=range]{touch-action:pan-x}
+/* 所有 app 內頁卡片不再逐幀算液態玻璃模糊/飽和/亮度，捲動不頓卡
+   （外觀保留半透明底+邊框+高光；桌面 widget/dock 玻璃保留） */
+.app-panel .card,.app-panel .choice-btn,.app-panel .mode-card,.app-panel .pack-card,.app-panel .font-option,.app-panel .palette-swatch,.app-panel .list-row,.app-panel .xhs-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
 </head>
 <body data-theme="lilac">
 
@@ -2947,7 +2956,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.29-kiss-rename";
+var APP_BUILD = "2026.12.30-scroll-fix";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -20082,6 +20091,9 @@ function refreshIcons(msg){
 RENDERERS.themes=function(){
   if(themeTab==="ui") themeTab="wall"; /* 本機去掉 UI專欄 */
   var body=panelBody("themes"); panelFoot("themes").innerHTML="";
+  /* 重繪保捲動：同分頁重繪（誤觸/字體載入/套用）不跳回頂部 */
+  var __themeScroll=(body&&RENDERERS.themes._tab===themeTab)?body.scrollTop:0;
+  RENDERERS.themes._tab=themeTab;
   var cur=wallOf(wallTarget);
   var html='<div class="tabs">'
     +'<button type="button" class="tab'+(themeTab==="wall"?" on":"")+'" data-theme-tab="wall">鎖屏與桌布</button>'
@@ -20387,6 +20399,7 @@ RENDERERS.themes=function(){
     +'<button type="button" class="btn" id="char-name-save">儲存</button></div>'
     +'<p class="muted"></p>';
   body.innerHTML=html;
+  if(__themeScroll) body.scrollTop=__themeScroll;
 
   var d=new Date();
   ["mini-lock","mini-home"].forEach(function(prefix){
@@ -24644,6 +24657,25 @@ window.KitsuGenimg={postWithImage:postWithImage,cacheGet:cacheGet};
     for(var i=0;i<26;i++){var p=document.createElement("i");p.style.left=(Math.random()*100)+"%";p.style.top=(55+Math.random()*45)+"%";p.style.animationDelay=(Math.random()*9)+"s";g.appendChild(p);}
     home.appendChild(g);
   }
+})();
+</script>
+<script>
+/* 滑動誤觸防護 2026-12-30：按著按鈕滑動捲頁，放手不誤觸點擊 */
+(function(){
+  var sx=0,sy=0,dragged=false,upAt=0;
+  document.addEventListener("pointerdown",function(e){
+    sx=e.clientX; sy=e.clientY; dragged=false;
+  },{passive:true,capture:true});
+  document.addEventListener("pointermove",function(e){
+    if(Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12) dragged=true;
+  },{passive:true,capture:true});
+  document.addEventListener("pointerup",function(){ upAt=Date.now(); },{passive:true,capture:true});
+  document.addEventListener("click",function(e){
+    if(dragged&&Date.now()-upAt<400){
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      dragged=false;
+    }
+  },true);
 })();
 </script>
 </body>
