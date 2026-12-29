@@ -2580,6 +2580,20 @@ img{max-width:100%}
  color:var(--pal-ink,#43304f);background:color-mix(in srgb,var(--pal-base,#fff) 62%,transparent);
  border-color:color-mix(in srgb,var(--pal-accent,#b388e8) 40%,transparent)}
 #panel-weather .forecast-row,#panel-weather .realwx-result{border-bottom-color:color-mix(in srgb,var(--pal-accent,#b388e8) 30%,transparent)}
+/* 午夜巴黎選中按鈕對比 2026-12-30:--lz-choc=--pal-ink 在巴黎是奶油色,
+   選中 tab/主按鈕變奶油底+奶油字看不見。巴黎改深棕字;soft/ghost/small-btn
+   原本淺底+奶油字同樣看不見,改深底奶油字;toggle 開啟改金色軌道。 */
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .tab.on,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .btn:not(.soft):not(.ghost),
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .bubble-row.me .bubble,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .creator-step i,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .mode-card.on .mode-ic,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .create-entry .ce-ic,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .cal-day.today{color:#382B1E!important}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .btn.soft,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .btn.ghost,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .small-btn{background:rgba(56,43,30,.55)!important;color:#F1EDEA!important;border:1px solid rgba(198,172,149,.45)}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .toggle.on{background:#B9975B!important}
 </style></head>
 <body data-theme="lilac">
 
@@ -3000,7 +3014,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.30-font-format3";
+var APP_BUILD = "2026.12.30-paris-contrast";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
