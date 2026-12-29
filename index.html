@@ -2229,9 +2229,9 @@ body:not([data-retro]):not([data-ui]) .reroll-note{font-size:11.5px}
 #panel-starpop .app-body{padding:0!important;overflow:hidden;display:flex;flex-direction:column;min-height:0}
 .sp-full{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 16px 10px;font-size:12px;line-height:1.5;color:#f5eefc}
 .sp-top{display:flex;align-items:center;gap:11px;flex:0 0 auto}
-.sp-ava{position:relative;width:52px;height:52px;flex:0 0 52px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#c9b8f5,#6a4a9e);color:#fff;font-family:Georgia,serif;font-size:20px;border:1.5px solid rgba(232,213,168,.85);cursor:pointer}
-.sp-ava img{width:100%;height:100%;object-fit:cover;display:block}
-.sp-ava .sp-cam{position:absolute;right:0;bottom:0;width:18px;height:18px;border-radius:50%;background:#8b6bb8;color:#fff;display:grid;place-items:center;border:1.5px solid #241a3e}
+.sp-ava{position:relative;width:52px;height:52px;flex:0 0 52px;border-radius:50%;overflow:visible;display:grid;place-items:center;background:linear-gradient(145deg,#c9b8f5,#6a4a9e);color:#fff;font-family:Georgia,serif;font-size:20px;border:1.5px solid rgba(232,213,168,.85);cursor:pointer}
+.sp-ava img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.sp-ava .sp-cam{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;z-index:2;pointer-events:none;border-radius:50%;background:#8b6bb8;color:#fff;display:grid;place-items:center;border:1.5px solid #241a3e}
 .sp-ava input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .sp-title{flex:1;min-width:0}
 .sp-title b{font-family:Georgia,serif;letter-spacing:.12em;font-size:12px;color:#e8d5a8;font-weight:600}
@@ -2429,10 +2429,55 @@ body[data-palette="paris"] #panel-mainline .ml-bg-entry span{color:rgba(36,28,20
 body[data-palette="paris"] .palette-swatch{color:#F1EDEA}
 body[data-palette="paris"] .palette-swatch.on{border-color:#D9BCA1}
 
+/* 主題文字對比（2026-12-29 她：字太淺）：背景與裝飾色原樣，
+   只有小字/連結/圖標用深一階（巴黎亮一階）的文字色 */
+body[data-palette="lilacmist"]{--pal-text-muted:#635442;--pal-text-accent:#635442;--pal-icon:#635442}
+body[data-palette="garden"]{--pal-text-muted:#5F4A3E;--pal-text-accent:#654631;--pal-icon:#654631}
+body[data-palette="greypink"]{--pal-text-muted:#625E63;--pal-text-accent:#625E63;--pal-icon:#5F5F5F}
+body[data-palette="paris"]{--pal-text-muted:#D8C0A6;--pal-text-accent:#E2CDB2;--pal-icon:#D9BCA1}
+body[data-palette]:not([data-retro]):not([data-ui]){--lz-muted:var(--pal-text-muted);--lz-taupe:var(--pal-text-accent)}
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .muted,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .script-card p,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .cr-last,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .list-row .lr-sub,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .place-card p,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .think-body,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .dm-mode span,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .nb-sub,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .mini-entry p,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .mini-sound-row small,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .collect-btn span,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .npc-book-sub,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .cal-dow,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .mode-card .mode-desc,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .create-entry span,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .creator-step span,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-panel:not(#panel-weibo) .creator-sub,
+body[data-palette]:not([data-retro]):not([data-ui]) #panel-wechat .wx-cell-val,
+body[data-palette]:not([data-retro]):not([data-ui]) #panel-wechat .wx-me-sub,
+body[data-palette]:not([data-retro]):not([data-ui]) #panel-wechat .moment-meta,
+body[data-palette]:not([data-retro]):not([data-ui]) #panel-wechat .wx-group-sender,
+body[data-palette]:not([data-retro]):not([data-ui]) #home .xhs-polaroid small,
+body[data-palette]:not([data-retro]):not([data-ui]) #home .xhs-fan span span{color:var(--pal-text-muted)}
+body[data-palette]:not([data-retro]):not([data-ui]) .chip,
+body[data-palette]:not([data-retro]):not([data-ui]) #panel-mainline a,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-head .back,
+body[data-palette]:not([data-retro]):not([data-ui]) .app-tabbar button{color:var(--pal-text-accent)}
+body[data-palette]:not([data-retro]):not([data-ui]) .app-tabbar button.on{color:var(--pal-ink)}
+body[data-palette]:not([data-retro]):not([data-ui]) #home .app-icon .tile,
+body[data-palette]:not([data-retro]):not([data-ui]) #dock .app-icon .tile,
+body[data-palette]:not([data-retro]):not([data-ui]) #folder-grid .app-icon .tile,
+body[data-palette]:not([data-retro]):not([data-ui]) .folder-mini,
+body[data-palette]:not([data-retro]):not([data-ui]) #home .xhs-unread h4 span{color:var(--pal-icon)!important}
+body[data-palette="lilacmist"]:not([data-retro]):not([data-ui]) #home .btn{color:#3E3630}
+body[data-palette="garden"]:not([data-retro]):not([data-ui]) #home .btn,
+body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #home .btn{color:var(--pal-text-accent)}
+body[data-palette]:not([data-retro]):not([data-ui]) .bubble.typing{color:var(--pal-text-muted)}
+
 /* 自訂桌布要顯示、配色不影響已設桌布（她 2026-12-27）：
    桌面沒跳配色時 #home 透明，底下的自訂桌布才露得出來 */
-body[data-palette-bg-home="off"] #home{background:transparent!important}
-body[data-palette-bg-lock="off"] #lock{background:transparent!important}
+body[data-palette][data-palette-bg-home="off"]:not([data-retro]):not([data-ui]) #home{background:transparent!important}
+body[data-palette][data-palette-bg-lock="off"]:not([data-retro]):not([data-ui]) #lock{background:transparent!important}
 </style>
 </head>
 <body data-theme="lilac">
@@ -2854,7 +2899,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.29-fox-splash-fix";
+var APP_BUILD = "2026.12.29-bg-text-cam";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -10745,7 +10790,7 @@ RENDERERS.starpop=function(){
  +'<div class="sp-top">'
  +'<label class="sp-ava" title="點頭像換愛豆頭像" aria-label="換愛豆頭像">'
  +(ava?'<img src="'+ava+'" alt="愛豆頭像">':'✦')
- +'<span class="sp-cam">'+icon("camera",10)+'</span>'
+ +'<span class="sp-cam">'+icon("camera",11)+'</span>'
  +'<input type="file" accept="image/*" id="sp-avatar-file" aria-label="上傳愛豆新頭像"></label>'
  +'<div class="sp-title"><b>StarPop DM · artist mode</b><div>內建聯網搜索 · 自動開啟</div></div>'
  +'<label class="sp-change">換頭像<input type="file" accept="image/*" id="sp-avatar-file2" aria-label="上傳愛豆新頭像" style="display:none"></label>'
