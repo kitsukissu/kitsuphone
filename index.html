@@ -1421,9 +1421,11 @@ body[data-palette]:not([data-retro]):not([data-ui]) .app-tabbar{background:color
    beside index.html as splash-fox.mp4 (cached across opens); if it cannot
    load, the plain Kitsu wordmark underneath is the fallback. */
 #boot{background:linear-gradient(160deg,#d8d5da,#efe4e9 45%,#e8c4cf 75%,#cdb2be);color:#5f5258}
-.boot-fox{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;pointer-events:none}
+.boot-fox{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.boot-fox.on{opacity:1}
+.boot-fox-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;pointer-events:none}
 #boot .boot-simple{position:relative;z-index:0}
-#boot .boot-hint{z-index:2;color:#8a7480;text-shadow:0 1px 6px rgba(255,250,252,.65)}
+#boot .boot-hint{z-index:3;color:#8a7480;text-shadow:0 1px 6px rgba(255,250,252,.65)}
 .app-tabbar{display:grid;background:#f7f7f7;border-top:1px solid #ddd;padding:6px 4px calc(8px + var(--sab-eff))}
 .app-tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:#888;min-height:50px;justify-content:center;border-radius:12px;position:relative}
 .app-tabbar button.on{color:#07c160;font-weight:800}
@@ -2453,7 +2455,8 @@ body[data-palette-bg-lock="off"] #lock{background:transparent!important}
   <!-- boot / splash -->
   <div class="layer" id="boot" role="button" aria-label="開機中，點按跳過">
     <div class="boot-simple"><div class="boot-word">Kitsu</div></div>
-    <video class="boot-fox" id="boot-fox" src="splash-fox.mp4?v=20261229" poster="splash-fox-poster.jpg?v=20261229" autoplay muted playsinline preload="auto" aria-hidden="true"></video>
+    <img class="boot-fox-still" src="splash-fox-final.jpg?v=20261229" alt="" aria-hidden="true">
+    <video class="boot-fox" id="boot-fox" src="splash-fox.mp4?v=20261229" autoplay muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-hidden="true"></video>
     <p class="boot-hint">點按任意處跳過</p>
   </div>
 
@@ -2851,7 +2854,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.29-no-contact-row";
+var APP_BUILD = "2026.12.29-fox-splash-fix";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -8330,18 +8333,40 @@ try{ bootReduced=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motio
 var bootDelay=bootReduced?450:8300;
 var bootFox=document.getElementById("boot-fox");
 if(bootFox){
+  var bootFoxPlaying=false, bootFoxGaveUp=false;
+  /* iOS sometimes ignores the muted attribute alone; set the property
+     too or autoplay is refused as if the video had sound. */
+  try{ bootFox.muted=true; bootFox.defaultMuted=true; bootFox.volume=0; bootFox.setAttribute("muted",""); }catch(e){}
   bootFox.addEventListener("ended",function(){ if(!unlocked) showLock(); });
-  var bootFoxFail=function(){
+  bootFox.addEventListener("playing",function(){
+    bootFoxPlaying=true;
+    bootFox.classList.add("on");
+  });
+  /* Autoplay refused (Low Power Mode, data saver, load failure):
+     the video stays invisible so Safari's big play button never
+     shows; the still fox underneath holds briefly, then lock. */
+  var bootFoxGiveUp=function(){
+    if(bootFoxPlaying||bootFoxGaveUp||unlocked||bootLeaving) return;
+    bootFoxGaveUp=true;
     bootFox.style.display="none";
-    if(!unlocked && !bootLeaving) setTimeout(function(){ if(!unlocked) showLock(); },1600);
+    setTimeout(function(){ if(!unlocked) showLock(); },1100);
   };
-  bootFox.addEventListener("error",bootFoxFail,true);
-  if(bootReduced){ try{ bootFox.pause(); }catch(e){} }
-  else{
+  bootFox.addEventListener("error",bootFoxGiveUp,true);
+  var bootFoxTry=function(){
+    if(bootFoxPlaying||bootFoxGaveUp) return;
     try{
       var bootPlay=bootFox.play();
-      if(bootPlay&&bootPlay.catch) bootPlay.catch(function(){});
-    }catch(e){}
+      if(bootPlay&&bootPlay.catch) bootPlay.catch(function(){ bootFoxGiveUp(); });
+    }catch(e){ bootFoxGiveUp(); }
+  };
+  if(bootReduced){ bootFox.style.display="none"; try{ bootFox.pause(); }catch(e){} }
+  else{
+    bootFoxTry();
+    bootFox.addEventListener("canplay",function(){ if(bootFox.paused) bootFoxTry(); });
+    /* loaded but still paused = autoplay was blocked, do not wait */
+    setTimeout(function(){ if(!bootFoxPlaying&&bootFox.readyState>=2&&bootFox.paused) bootFoxGiveUp(); },1500);
+    /* still not playing on a slow connection: still fox, then lock */
+    setTimeout(function(){ if(!bootFoxPlaying) bootFoxGiveUp(); },3400);
   }
 }
 setTimeout(function(){ if(!unlocked &&!$("#boot").classList.contains("hidden")) showLock();}, bootDelay);
