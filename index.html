@@ -2594,6 +2594,33 @@ body[data-palette="paris"]:not([data-retro]):not([data-ui]) .btn.soft,
 body[data-palette="paris"]:not([data-retro]):not([data-ui]) .btn.ghost,
 body[data-palette="paris"]:not([data-retro]):not([data-ui]) .small-btn{background:rgba(56,43,30,.55)!important;color:#F1EDEA!important;border:1px solid rgba(198,172,149,.45)}
 body[data-palette="paris"]:not([data-retro]):not([data-ui]) .toggle.on{background:#B9975B!important}
+</style><style id="progress-btn-fix">
+/* 主線進度「繼續遊玩」格式跑掉 2026-12-30：
+   widget-one 被 widget-fit 壓成 132px 高，但進度面內容
+   (頂列+54px封面/兩行地點+按鈕列) 約 145px，overflow:hidden
+   把繼續遊玩按鈕下半截切掉。之前試玩只量橫向溢出、進度面
+   又是空狀態，所以沒揪到。修法：進度面整體收進 132px——
+   封面縮小、地點單行省略、間距收緊、按鈕列不被壓縮。 */
+#home .widget-one .progress-widget{gap:5px;justify-content:center;min-height:0}
+#home .widget-one .pw-top{font-size:11.5px;line-height:1.25;flex:0 0 auto}
+#home .widget-one #pw-round{padding:1px 9px;line-height:1.35;white-space:nowrap}
+#home .widget-one .pw-body{gap:11px;min-height:0;flex:0 1 auto}
+#home .widget-one .pw-cover{width:44px;height:44px;border-radius:14px}
+#home .widget-one .pw-cover svg{width:21px;height:21px}
+#home .widget-one .progress-widget .pw-title{font-size:17px;line-height:1.25}
+#home .widget-one .progress-widget .pw-meta{font-size:12.5px;line-height:1.35;margin-top:1px;
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .widget-one .pw-foot{flex:0 0 auto;min-height:26px}
+#home .widget-one .pw-go{padding:5px 12px;line-height:1.3;white-space:nowrap}
+#home .widget-one .pw-dots{min-width:0}
+/* 天氣/行事曆圖標跟主題 2026-12-30：原本寫死藍底/粉底，
+   套巴黎/灰粉主題還是藍粉兩塊。改吃配色變數，四套都跟。 */
+body[data-palette]:not([data-retro]):not([data-ui]) .weather-widget .ww-ic{
+  background:linear-gradient(145deg,var(--pal-mid),color-mix(in srgb,var(--pal-deep) 78%,var(--pal-ink)))!important;
+  color:var(--pal-base)!important}
+body[data-palette]:not([data-retro]):not([data-ui]) .weather-widget .ww-cal .ww-ic{
+  background:linear-gradient(145deg,var(--pal-accent),color-mix(in srgb,var(--pal-deep) 82%,var(--pal-ink)))!important;
+  color:var(--pal-base)!important}
 </style></head>
 <body data-theme="lilac">
 
@@ -3014,7 +3041,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.30-paris-contrast";
+var APP_BUILD = "2026.12.30-progress-btn";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
