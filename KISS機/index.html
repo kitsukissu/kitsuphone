@@ -2556,7 +2556,31 @@ body,button,input,select,textarea{font-family:var(--app-font)!important}
 select,input,textarea{max-width:100%;box-sizing:border-box}
 .btn,.small-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 img{max-width:100%}
+.xhs-strip{grid-template-columns:1fr 1fr!important}
+.xhs-card{width:100%;min-width:0;box-sizing:border-box}
 .xhs-polaroid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;letter-spacing:.02em;line-height:1.35}
+
+/* 天氣/行事曆字色跟主題 2026-12-30：原本 cal-day 等寫死深紫 #43304f，
+   巴黎深底上看不清。改讀配色變數，沒配色時退回原色。 */
+#panel-weather,#panel-calendar{color:var(--pal-ink,#43304f)}
+#panel-weather .cal-day,#panel-calendar .cal-day,
+#panel-weather .realwx-result,#panel-calendar .realwx-result{color:var(--pal-ink,#43304f)}
+#panel-calendar .cal-day{background:color-mix(in srgb,var(--pal-base,#fff) 58%,transparent);border-color:color-mix(in srgb,var(--pal-accent,#b388e8) 38%,transparent)}
+#panel-calendar .cal-day.today{border-color:var(--pal-accent,#b388e8)}
+#panel-calendar .cal-day.selected{background:var(--pal-ink,#43304f);color:var(--pal-base,#fff);border-color:transparent}
+#panel-calendar .cal-dots i{background:var(--pal-accent,#b388e8)}
+#panel-calendar .cal-day.selected .cal-dots i{background:var(--pal-base,#fff)}
+#panel-weather .cal-dow,#panel-calendar .cal-dow,
+#panel-weather .muted,#panel-calendar .muted{color:var(--pal-text-muted,#93839f)}
+#panel-weather .btn.soft,#panel-weather .btn.ghost,#panel-weather .small-btn,#panel-weather .chip,
+#panel-calendar .btn.soft,#panel-calendar .btn.ghost,#panel-calendar .small-btn,#panel-calendar .chip{
+ color:var(--pal-text-accent,#7a55ad);background:color-mix(in srgb,var(--pal-base,#efe4fb) 58%,transparent);
+ border:1px solid color-mix(in srgb,var(--pal-accent,#b388e8) 38%,transparent)}
+#panel-weather input,#panel-weather textarea,#panel-weather select,
+#panel-calendar input,#panel-calendar textarea,#panel-calendar select{
+ color:var(--pal-ink,#43304f);background:color-mix(in srgb,var(--pal-base,#fff) 62%,transparent);
+ border-color:color-mix(in srgb,var(--pal-accent,#b388e8) 40%,transparent)}
+#panel-weather .forecast-row,#panel-weather .realwx-result{border-bottom-color:color-mix(in srgb,var(--pal-accent,#b388e8) 30%,transparent)}
 </style></head>
 <body data-theme="lilac">
 
@@ -2977,7 +3001,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.30-font-format";
+var APP_BUILD = "2026.12.30-font-format3";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -3285,13 +3309,13 @@ function cleanChatBg(v){
    (messages/mainline/music/memory) stay ordinary desktop apps and
    get re-appended if an old layout somehow lost them. */
 var DOCK_APP_IDS=["worldbook","themes","saves","settings"];
-var DESKTOP_APP_IDS=["mainline","messages","wechat","weibo","phone","games","music","homeapp",
+var DESKTOP_APP_IDS=["mainline","messages","wechat","weibo","phone","music",
 "free","outing","checkphone","memory","weather","calendar","wallet","toolbox","devlab","starpop"];
 var HOME_PAGE_CAPS=[8,16];
 function defaultHomeLayout(){
   function items(ids){ return ids.map(function(id){ return {t:"app",id:id}; }); }
   return {pages:[
-    items(["mainline","messages","wechat","weibo","phone","games","music","homeapp"]),
+    items(["mainline","messages","wechat","weibo","phone","music"]),
     items(["free","outing","checkphone","memory","weather","calendar","wallet","toolbox","devlab","starpop"])
   ]};
 }
@@ -7607,11 +7631,9 @@ messages:{name:"通訊", icon:"message", grad:"linear-gradient(145deg,#7fd8a4,#3
 wechat:{name:"微信", icon:"wechat", grad:"linear-gradient(145deg,#3ed97e,#07c160)"},
 weibo:{name:"微博", icon:"weibo", grad:"linear-gradient(145deg,#ffb03d,#f2762a)"},
 phone:{name:"電話", icon:"phone", grad:"linear-gradient(145deg,#8fd0f5,#4a90d9)"},
-games:{name:"遊戲大廳", icon:"game", grad:"linear-gradient(145deg,#ffb37f,#f2764a)"},
 outing:{name:"外出", icon:"compass", grad:"linear-gradient(145deg,#8fe3d4,#2ea8a0)"},
 checkphone:{name:"查手機", icon:"search", grad:"linear-gradient(145deg,#c9b8f5,#8b6bb8)"},
 music:{name:"聽歌", icon:"music", grad:"linear-gradient(145deg,#f58fb1,#d94a7a)"},
-homeapp:{name:"家園", icon:"home", grad:"linear-gradient(145deg,#ffd98f,#f0a84a)"},
 free:{name:"自由文遊", icon:"sparkles", grad:"linear-gradient(145deg,#a8c8f5,#6a7fd7)"},
 memory:{name:"故事寶盒", icon:"memory", grad:"linear-gradient(145deg,#f5b8d9,#b85aa8)"},
 toolbox:{name:"工具箱", icon:"wrench", grad:"linear-gradient(145deg,#b8d9a8,#6aa84f)"},
@@ -8728,9 +8750,8 @@ $$("[data-icon]").forEach(function(el){ el.innerHTML=icon(el.getAttribute("data-
 <script>
 "use strict";
 /* ---------- script actions -> other apps ---------- */
-var APP_ALIASES = {"通訊":"messages","訊息":"messages","電話":"phone","音樂":"music","聽歌":"music","家園":"homeapp",
-"主線":"mainline","工具箱":"toolbox","世界書":"worldbook","角色卡":"toolbox","設定":"settings","記憶":"memory","故事寶盒":"memory","記憶宮殿":"memory","外出":"outing",
-"遊戲大廳":"games","查手機":"checkphone","主題工坊":"themes","存檔":"saves","自由文遊":"free",
+var APP_ALIASES = {"通訊":"messages","訊息":"messages","電話":"phone","音樂":"music","聽歌":"music","主線":"mainline","工具箱":"toolbox","世界書":"worldbook","角色卡":"toolbox","設定":"settings","記憶":"memory","故事寶盒":"memory","記憶宮殿":"memory","外出":"outing",
+"查手機":"checkphone","主題工坊":"themes","存檔":"saves","自由文遊":"free",
 "微信":"wechat","朋友圈":"wechat","微博":"weibo","熱搜":"weibo","天氣":"weather","行事曆":"calendar","日曆":"calendar","錢包":"wallet"};
 function runActions(actions, context){
 var ctx=context||{};
@@ -12909,11 +12930,11 @@ var HELP_KB=[
 {keys:["打字音效","打字聲音","鍵盤聲","按鍵音","打字機聲","Apple鍵盤","蘋果鍵盤","iPhone鍵盤","經典鍵盤","機械鍵盤聲"],a:"打字音效在底部 Dock「設定」的「一般」區，預設關閉；打開後聊天（通訊、微信、群聊）、主線自由輸入、答疑助手打字時會有輕柔按鍵聲，刪除鍵比較低沉。開關下面可以選風格：踩雪（預設，就是那種踩雪 ASMR 鍵盤聲）、Apple 鍵盤（iPhone 那種短促清脆的咔嗒聲）、經典鍵盤（清脆的經典機械鍵盤聲）、柔和、機械鍵盤、打字機，點了會先試聽，風格下面還有音量滑桿可以自己調大小（跟氛圍音樂音量分開）。它跟氛圍音樂、消息提示音是分開的開關，互不影響。"},
 {keys:["spotify","client id","clientid","連接spotify","登入spotify","串流","premium","redirect uri"],a:"Spotify 在底部 Dock「設定」往下滑的「Spotify」區連接，聽歌在桌面第一頁「聽歌」最上面。第一次要自己建一個 app：去 Spotify 開發者後台（developer.spotify.com/dashboard）登入、Create app，Redirect URI 填設定裡顯示的那一串（一字不差，就是 https://kitsukissu.github.io/kitsuphone/ ），API 勾選 Web Playback SDK 與 Web API；再把那個 app 的 Client ID 貼回設定，按「儲存 Client ID」再按「連接 Spotify」登入授權，跳回來就連好了。連好後在「聽歌」搜尋歌名或歌手、點歌就能在手機裡播，還能暫停、上一首、下一首；手機內播放需要 Spotify Premium，免費帳號可以搜尋、點「Spotify 開啟」用 App 聽。播 Spotify 時氛圍音樂會自動暫停，不會疊聲。登入過期會自動續期；想斷開在設定「Spotify」區按「中斷連接」。Client ID 每個人填自己的，只存在自己手機本機，備份不含登入狀態，換手機重新連一次就好。若登入被擋，回後台那個 app 的 User Management 把自己的 Spotify email 加進去。"},
 {keys:["聽歌","音樂","歌曲"],a:"聽歌在桌面第一頁「聽歌」。最上面是 Spotify：連接好之後（在「設定」的「Spotify」區填自己的 Client ID 登入）可以搜尋、播放、暫停、切上一首下一首，手機內播放需要 Premium；還沒連接時那裡會有引導按鈕。下面是本機合成曲歌單，點了就能播，離線也行；再往下滑是「氛圍音樂」區（五首背景音樂），開關和音量也在那裡，設定裡也有同一區。播 Spotify 時氛圍音樂會自動暫停。"},
-{keys:["家園"],a:"家園在桌面第一頁「家園」：可以餵小熊吃布丁、澆花、關燈看星星、一起休息，親密度和精力會跟著變。"},
+{keys:["家園"],a:"家園已經刪掉了，桌面上沒有這個 app 了。"},
 {keys:["外出","郵票"],a:"外出在桌面第二頁「外出」：點一個地點出去走走，心情會變好，去過的地方會收集成郵票。"},
-{keys:["遊戲","抽籤","扭蛋"],a:"小遊戲在桌面第一頁「遊戲大廳」：上面有玩泥的「史萊姆」和「脆皮捏捏」，下面還有抽籤、扭蛋、猜數字。"},
-{keys:["史萊姆","玩泥","史萊姆泥","戳史萊姆"],a:"史萊姆在桌面第一頁「遊戲大廳」最上面左邊，是玩泥療癒小遊戲：粉紅格紋桌布上有一坨透明史萊姆，點一點是戳、按住往外拉會拉長變形、來回揉會軟Q晃動，放開就果凍般回彈，還有吱吱、噗嘰的 ASMR 聲。累積互動次數會解鎖櫻花粉、蘇打藍、奶油、葡萄亮片、星空亮片等不同顏色與質地，在下面「史萊姆圖鑑」切換。聲音是獨立的「遊戲聲音」開關（預設開，史萊姆頁面和設定 → 一般「遊戲音效」都能開關），不受「消息提示音」影響；聽不到先確認 iPhone 靜音鍵已關閉、音量有調高，進度都存在這台手機裡。"},
-{keys:["脆皮捏捏","捏捏","捏捏樂"],a:"脆皮捏捏在桌面第一頁「遊戲大廳」最上面右邊：按住捏捏玩具會壓扁變形，放開彈回來，還有喀滋喀滋的脆響和掉下來的脆皮屑。一直捏會讓脆皮完整度下降，降到零會「爆脆」然後長出新的脆皮；累積捏的次數會解鎖抹茶、巧克力、芋泥、蜂蜜、藍莓等不同款式，在下面「捏捏圖鑑」切換。脆響是獨立的「遊戲聲音」開關（預設開，捏捏頁面和設定 → 一般「遊戲音效」都能開關），不受「消息提示音」影響；聽不到先確認 iPhone 靜音鍵已關閉、音量有調高。"},
+{keys:["遊戲","抽籤","扭蛋"],a:"遊戲大廳已經刪掉了，桌面上沒有這個 app 了。"},
+{keys:["史萊姆","玩泥","史萊姆泥","戳史萊姆"],a:"遊戲大廳已經刪掉了，史萊姆也一起不在了。"},
+{keys:["脆皮捏捏","捏捏","捏捏樂"],a:"遊戲大廳已經刪掉了，脆皮捏捏也一起不在了。"},
 {keys:["電話","打電話","撥號"],a:"電話在桌面第一頁「電話」：上面「快速撥號」點角色名字就能打給他，或用下面的撥號盤輸入號碼。"},
 {keys:["下載","單檔","離線"],a:"下載單檔版在「設定」的「下載與備份」區，點「下載單檔版到手機」會存一個 HTML 檔，之後用瀏覽器打開就能離線玩（不要停在檔案預覽畫面）。"},
 {keys:["清除資料","刪除全部","重置","清空"],a:"清除全部資料在「設定」最下面的「危險區」：按「清除全部資料」再確認一次，進度、訊息（含聊天圖片與自訂表情包）、聊天背景、自訂字體、世界書、角色卡和 API 設定都會回到剛開機的樣子。清之前建議先去「存檔」匯出備份。"},
@@ -12933,7 +12954,7 @@ var HELP_KB=[
 {keys:["重roll","重 roll","重新生成","不滿意","換一段"],a:"重 roll 在「自由文遊」和指令劇本的最新一段敘事下方，按「↻ 重 roll 這一段」就會用同一個行動重新生成一段取代它，只有最新一段可以，不限次數。被換掉那段造成的好感、錢包收支、記憶、熱搜、新聯絡人、行事曆和天氣變化都會先回滾，所以不能刷數值；接了自己的 API 時，每次重 roll 會重新呼叫一次 API（用你自己的額度），本機敘事則不花額度。"},
 {keys:["桌寵","貓咪桌寵","小助手","@dm","dm指示","導演指示","導演","紙條"],a:"點輸入框旁邊的「小助手」，或遊玩畫面角落的貓咪桌寵，會翻開「導演筆記本」：想交代敘事者的事寫成便利貼貼上去，例如誰該多露面、哪一幕慢慢演。選「貼著不撕」的每一幕都照著演，選「下一幕撕掉」的演完就回收；貼好的都在筆記本裡看得到，不想留的隨手撕掉。演過的戲不重演，筆記只管接下來的場次。桌寵可以拖動換位置，不想要可以在「設定」的「一般」區關掉「主線桌寵」。固定節點劇本也可以自己打字：選項下方有輸入框，送出後 AI 會順著目前節點劇情續寫並給新選項（需要接主線敘事 API，沒接會提示去設定，也可以先點劇本選項玩）；劇本原本的選項會留著，隨時能回到寫好的劇情線。筆記在節點劇本會於下一次自由輸入續寫時生效。"},
 {keys:["主動訊息","主動發消息","主動傳訊息","角色主動","後台運行","主動找我","補送"],a:"角色主動訊息在底部 Dock「設定」的「角色主動訊息」區，可以選關閉、低或一般（預設一般）。已經認識、交換過聯絡方式的劇本角色才會主動傳訊息給你（陌生/好感低不會亂傳）：劇情推進後、隔一段時間沒理他、好感度跨過門檻、約定將近或天氣大變時都可能收到，進通訊與微信並跳通知，有微信群組時也可能在群裡說話，偶爾也會改用微博私信找你（同一套頻率上限），有頻率上限不會洗版，只限當下劇本的角色。小手機關閉期間不會真的運行，但下次打開時可能會補送一則像是離開期間傳來的訊息。"},
-{keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、遊戲大廳、聽歌、家園。第二頁：自由文遊、外出、查手機、故事寶盒、天氣、行事曆、錢包、工具箱。手機底部 Dock 固定是世界書、主題工坊、存檔、設定，這四個不會重複出現在桌面。長按桌面圖標可以整理桌面：拖曳調整順序、疊到另一個 app 上建資料夾、拖到螢幕邊緣翻頁。找不到的直接問我名字也行。"}
+{keys:["桌面第二頁","翻頁","其他app","還有什麼app","功能列表"],a:"桌面有兩頁，左右滑或點下面圓點翻頁。第一頁：主線、通訊、微信、微博、電話、聽歌。第二頁：自由文遊、外出、查手機、故事寶盒、天氣、行事曆、錢包、工具箱。手機底部 Dock 固定是世界書、主題工坊、存檔、設定，這四個不會重複出現在桌面。長按桌面圖標可以整理桌面：拖曳調整順序、疊到另一個 app 上建資料夾、拖到螢幕邊緣翻頁。找不到的直接問我名字也行。"}
 ];
 function helpAnswerFor(text){
   var t=String(text||"").toLowerCase().replace(/\s+/g,"");
