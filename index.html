@@ -1420,11 +1420,16 @@ body[data-palette]:not([data-retro]):not([data-ui]) .app-tabbar{background:color
    ribcage breathing, ear bounce near the end. No slogan. The video sits
    beside index.html as splash-fox.mp4 (cached across opens); if it cannot
    load, the plain Kitsu wordmark underneath is the fallback. */
-#boot{background:linear-gradient(160deg,#d8d5da,#efe4e9 45%,#e8c4cf 75%,#cdb2be);color:#5f5258}
-.boot-fox{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s ease}
+#boot{background:linear-gradient(160deg,#d8d5da,#efe4e9 45%,#e8c4cf 75%,#cdb2be);color:#5f5258;
+  transition:opacity .95s ease,visibility .95s}
+#boot.leaving,#boot.hidden{transform:none}
+body:not(.splash-done) #screen{background:linear-gradient(160deg,#d8d5da,#efe4e9 45%,#e8c4cf 75%,#cdb2be)}
+.boot-fox{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:2;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
 .boot-fox.on{opacity:1}
-.boot-fox-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;pointer-events:none}
-#boot .boot-simple{position:relative;z-index:0}
+.boot-fox-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
+#boot.fox-fallback .boot-fox-still{opacity:1}
+#boot .boot-simple{position:relative;z-index:0;animation-delay:2.4s}
+@media(prefers-reduced-motion:reduce){#boot{transition:opacity .05s,visibility .05s}.boot-fox,.boot-fox-still{transition:none}}
 #boot .boot-hint{z-index:3;color:#8a7480;text-shadow:0 1px 6px rgba(255,250,252,.65)}
 .app-tabbar{display:grid;background:#f7f7f7;border-top:1px solid #ddd;padding:6px 4px calc(8px + var(--sab-eff))}
 .app-tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:#888;min-height:50px;justify-content:center;border-radius:12px;position:relative}
@@ -2871,7 +2876,7 @@ body[data-palette][data-palette-bg-lock="off"]:not([data-retro]):not([data-ui]) 
     /* two clean stages, like the real flow: the splash leaves first,
        and only once it is gone does the lock screen come in */
     if(boot) boot.className += " leaving";
-    var exitMs=460;
+    var exitMs=980;
     try{ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) exitMs=50; }catch(e){}
     setTimeout(function(){
       if(window.__wenyouReady) return;
@@ -2899,7 +2904,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.29-bg-text-cam";
+var APP_BUILD = "2026.12.29-fox-fade-hold";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -8375,14 +8380,14 @@ $("#boot").addEventListener("click", function(){ showLock(); });
    wordmark for a short splash instead of trapping anyone. */
 var bootReduced=false;
 try{ bootReduced=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){}
-var bootDelay=bootReduced?450:8300;
+var bootDelay=bootReduced?450:11200;
 var bootFox=document.getElementById("boot-fox");
 if(bootFox){
   var bootFoxPlaying=false, bootFoxGaveUp=false;
   /* iOS sometimes ignores the muted attribute alone; set the property
      too or autoplay is refused as if the video had sound. */
   try{ bootFox.muted=true; bootFox.defaultMuted=true; bootFox.volume=0; bootFox.setAttribute("muted",""); }catch(e){}
-  bootFox.addEventListener("ended",function(){ if(!unlocked) showLock(); });
+  bootFox.addEventListener("ended",function(){ setTimeout(function(){ if(!unlocked) showLock(); },2400); });
   bootFox.addEventListener("playing",function(){
     bootFoxPlaying=true;
     bootFox.classList.add("on");
@@ -8394,7 +8399,9 @@ if(bootFox){
     if(bootFoxPlaying||bootFoxGaveUp||unlocked||bootLeaving) return;
     bootFoxGaveUp=true;
     bootFox.style.display="none";
-    setTimeout(function(){ if(!unlocked) showLock(); },1100);
+    var bootEl=document.getElementById("boot");
+    if(bootEl) bootEl.classList.add("fox-fallback");
+    setTimeout(function(){ if(!unlocked) showLock(); },2600);
   };
   bootFox.addEventListener("error",bootFoxGiveUp,true);
   var bootFoxTry=function(){
