@@ -2851,7 +2851,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.29-fox-splash";
+var APP_BUILD = "2026.12.29-no-contact-row";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -11124,10 +11124,6 @@ return '<option value="'+r+'"'+(cur===r?" selected":"")+'>'+r+'</option>';
 +'<textarea class="cs-desc" rows="3" placeholder="其他設定：身分、說話方式、禁忌、背景……" aria-label="其他角色設定">'+esc(c.description||"")+'</textarea></div>';
 }
 function charCardHTML(c,i,many,open,listLen){
-var _ct=(c.name||"").trim()?contactByName(c.name.trim()):null;
-var unlockRow=(_ct&&!contactKnown(_ct))
-?'<div class="row" style="margin-bottom:9px;flex-wrap:wrap"><span class="muted">還沒交換聯絡方式，不在通訊錄裡</span>'
-+'<button type="button" class="small-btn" data-char-unlock="'+esc(_ct.id)+'">劇情裡已交換聯絡方式</button></div>':"";
 var summary=esc(c.name||"（還沒填名字）")+"（"+esc(c.role||"常駐NPC")+"）"
 +(c.personality?' <span class="muted">'+esc(c.personality.slice(0,36))+'</span>':"");
 var top='<div class="row" style="justify-content:space-between;margin-bottom:9px;flex-wrap:wrap">'
@@ -11136,8 +11132,7 @@ var top='<div class="row" style="justify-content:space-between;margin-bottom:9px
 +'<span class="row">'
 +(many?'<button type="button" class="small-btn" data-char-toggle="'+i+'">'+(open?"摺疊":"展開編輯")+'</button>':"")
 +(listLen>1?'<button type="button" class="small-btn danger" data-char-del="'+i+'">刪掉</button>':"")
-+'</span></div>'
-+unlockRow;
++'</span></div>';
 return '<div class="scene-editor char-setting-editor" data-char-index="'+i+'">'+top
 +(open?charFieldsHTML(c):"")+'</div>';
 }
@@ -11347,11 +11342,6 @@ var t=card.querySelector("[data-char-toggle]");
 if(t) t.addEventListener("click",function(){ toggleCharCard(card); });
 var d=card.querySelector("[data-char-del]");
 if(d) d.addEventListener("click",function(){ deleteCharCard(card); });
-var u=card.querySelector("[data-char-unlock]");
-if(u) u.addEventListener("click",function(){
-var c=contactById(u.getAttribute("data-char-unlock"));
-if(c){ markContactExchanged(c); toast("已解鎖和"+c.name+"的聯絡方式，他進通訊錄了"); u.parentNode.remove(); }
-});
 var box=card.querySelector("[data-char-check]");
 if(box) box.addEventListener("change",function(){
 createDraft.charChecked[box.getAttribute("data-char-check")]=box.checked; });
