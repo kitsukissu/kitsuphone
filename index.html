@@ -1421,13 +1421,18 @@ body[data-palette]:not([data-retro]):not([data-ui]) .app-tabbar{background:color
    beside index.html as splash-fox.mp4 (cached across opens); if it cannot
    load, the plain Kitsu wordmark underneath is the fallback. */
 #boot{background:linear-gradient(160deg,#d8d5da,#efe4e9 45%,#e8c4cf 75%,#cdb2be);color:#5f5258;
-  transition:opacity .95s ease,visibility .95s}
+  transition:opacity 1.15s ease,visibility 1.15s}
+#boot::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(160deg,#c9c0cb,#e3cbd6 45%,#d9aebe 75%,#bfa0b2);
+  animation:bootVeil 1.7s ease .12s both}
+@keyframes bootVeil{from{opacity:1}to{opacity:0}}
 #boot.leaving,#boot.hidden{transform:none}
 body:not(.splash-done) #screen{background:linear-gradient(160deg,#d8d5da,#efe4e9 45%,#e8c4cf 75%,#cdb2be)}
-.boot-fox{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:2;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
-.boot-fox.on{opacity:1}
-.boot-fox-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
-#boot.fox-fallback .boot-fox-still{opacity:1}
+.boot-fox{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:2;pointer-events:none;opacity:0;visibility:hidden;transform:scale(1.02);transition:opacity 1.6s ease,transform 1.6s ease,visibility 0s}
+.boot-fox.on{opacity:1;visibility:visible;transform:scale(1)}
+.boot-fox-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;pointer-events:none;opacity:0;transform:scale(1.02);transition:opacity 1.6s ease,transform 1.6s ease}
+#boot.fox-fallback .boot-fox-still{opacity:1;transform:scale(1);animation:bootFoxBreath 3.6s ease-in-out 1.6s infinite alternate}
+@keyframes bootFoxBreath{from{transform:scale(1)}to{transform:scale(1.015) translateY(-3px)}}
 #boot .boot-simple{position:relative;z-index:0;animation-delay:2.4s}
 @media(prefers-reduced-motion:reduce){#boot{transition:opacity .05s,visibility .05s}.boot-fox,.boot-fox-still{transition:none}}
 #boot .boot-hint{z-index:3;color:#8a7480;text-shadow:0 1px 6px rgba(255,250,252,.65)}
@@ -1607,20 +1612,20 @@ select.wb-select:focus{border-color:#b388e8}
    boot screen. CSS alone now dismisses boot, reveals the lock screen and
    explains how to open the file for real. The main script adds body.ready
    as soon as boot/unlock handlers are wired, cancelling all of this. */
-#boot{animation:bootAutoHide .45s ease 2.2s forwards}
+#boot{animation:bootAutoHide .45s ease 12s forwards}
 @keyframes bootAutoHide{to{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-30px) scale(1.015)}}
 /* the lock stage starts only once the splash exit has finished
    (2.2s + .45s), rising in with its wallpaper and the status bar */
-#lock{animation:lockAutoShow .45s ease 2.65s forwards}
+#lock{animation:lockAutoShow .45s ease 12.45s forwards}
 @keyframes lockAutoShow{from{opacity:0;visibility:visible;transform:translateY(24px)}to{opacity:1;visibility:visible;pointer-events:auto;transform:none}}
-#wall-lock{animation:wallLockAutoShow .45s ease 2.65s forwards}
+#wall-lock{animation:wallLockAutoShow .45s ease 12.45s forwards}
 @keyframes wallLockAutoShow{to{opacity:1;visibility:visible}}
-#statusbar{animation:statusAutoShow .45s ease 2.65s forwards}
+#statusbar{animation:statusAutoShow .45s ease 12.45s forwards}
 @keyframes statusAutoShow{to{opacity:1}}
 #preview-help{position:absolute;left:18px;right:18px;top:50%;transform:translateY(-50%);z-index:80;
   background:rgba(255,251,255,.97);border:1px solid #eadff5;border-radius:24px;padding:20px 20px 14px;
   box-shadow:0 18px 44px rgba(50,25,85,.35);color:#43304f;opacity:0;visibility:hidden;pointer-events:none;
-  animation:previewHelpIn .4s ease 3.2s forwards}
+  animation:previewHelpIn .4s ease 13s forwards}
 #preview-help.show{opacity:1;visibility:visible;pointer-events:auto}
 @keyframes previewHelpIn{to{opacity:1;visibility:visible;pointer-events:auto}}
 #preview-help h2{font-size:17px;margin:0 0 10px}
@@ -2479,10 +2484,47 @@ body[data-palette="garden"]:not([data-retro]):not([data-ui]) #home .btn,
 body[data-palette="greypink"]:not([data-retro]):not([data-ui]) #home .btn{color:var(--pal-text-accent)}
 body[data-palette]:not([data-retro]):not([data-ui]) .bubble.typing{color:var(--pal-text-muted)}
 
+/* 淺色紙面（建立劇本白紙卡等）不管什麼配色都深字 */
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet,
+body[data-palette]:not([data-retro]):not([data-ui]) .scene-editor,
+body[data-palette]:not([data-retro]):not([data-ui]) .mode-card,
+body[data-palette]:not([data-retro]):not([data-ui]) .create-entry,
+body[data-palette]:not([data-retro]):not([data-ui]) .npc-book,
+body[data-palette]:not([data-retro]):not([data-ui]) .font-preview-card{color:#43304f}
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet .muted,
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet .creator-sub,
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet .creator-step span,
+body[data-palette]:not([data-retro]):not([data-ui]) .mode-card .mode-desc,
+body[data-palette]:not([data-retro]):not([data-ui]) .create-entry span{color:#7d6890}
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet .card{background:#fffafc;color:#43304f}
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet input,
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet textarea,
+body[data-palette]:not([data-retro]):not([data-ui]) .scene-editor textarea{background:#fffafc;color:#43304f;border-color:#efd7e8}
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet input::placeholder,
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet textarea::placeholder{color:#b39ac0}
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet .btn.soft,
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet .btn.ghost,
+body[data-palette]:not([data-retro]):not([data-ui]) .creator-sheet .small-btn{background:#fff;color:#6d45a8;border:1px solid #e2d2f2}
+/* 巴黎卡片壓深：奶油字在深玻璃上才看得清 */
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .card,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .choice-btn,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .mode-card,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #home .widget{
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.10)),rgba(36,28,20,.62);color:#F1EDEA}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .creator-sheet .card,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .mode-card{background:#fffafc;color:#43304f}
+
 /* 自訂桌布要顯示、配色不影響已設桌布（她 2026-12-27）：
    桌面沒跳配色時 #home 透明，底下的自訂桌布才露得出來 */
-body[data-palette][data-palette-bg-home="off"]:not([data-retro]):not([data-ui]) #home{background:transparent!important}
-body[data-palette][data-palette-bg-lock="off"]:not([data-retro]):not([data-ui]) #lock{background:transparent!important}
+body[data-palette]:not([data-retro]):not([data-ui]) #home{background:transparent!important}
+body[data-palette]:not([data-retro]):not([data-ui]) #lock{background:transparent!important}
+/* 桌面/鎖屏文字壓在她自己的壁紙上：白字＋深影，任何壁紙都看得清 */
+body[data-palette]:not([data-retro]):not([data-ui]) #home .app-label,
+body[data-palette]:not([data-retro]):not([data-ui]) #home .greet,
+body[data-palette]:not([data-retro]):not([data-ui]) #home .home-clock,
+body[data-palette]:not([data-retro]):not([data-ui]) #home .home-date,
+body[data-palette]:not([data-retro]):not([data-ui]) #lock .lock-time,
+body[data-palette]:not([data-retro]):not([data-ui]) #lock .lock-date{color:#fff;text-shadow:0 1px 8px rgba(40,25,35,.55),0 0 2px rgba(40,25,35,.45)}
 </style>
 </head>
 <body data-theme="lilac">
@@ -2876,7 +2918,7 @@ body[data-palette][data-palette-bg-lock="off"]:not([data-retro]):not([data-ui]) 
     /* two clean stages, like the real flow: the splash leaves first,
        and only once it is gone does the lock screen come in */
     if(boot) boot.className += " leaving";
-    var exitMs=980;
+    var exitMs=1150;
     try{ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) exitMs=50; }catch(e){}
     setTimeout(function(){
       if(window.__wenyouReady) return;
@@ -2887,7 +2929,7 @@ body[data-palette][data-palette-bg-lock="off"]:not([data-retro]):not([data-ui]) 
       if(help) help.className += " show";
     }, exitMs);
   }
-  setTimeout(fallback, 3800);
+  setTimeout(fallback, 12000);
   var bootEl=document.getElementById("boot");
   if(bootEl) bootEl.addEventListener("click", fallback);
 })();
@@ -2904,7 +2946,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.29-fox-fade-hold";
+var APP_BUILD = "2026.12.29-fox-bg-text-contacts";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -5478,7 +5520,16 @@ name=String(name==null?"":name).trim().slice(0,40);
 if(!name || NON_CONTACT_NAMES[name]) return null;
 if(name==="慕斯"||name==="答疑助手") return contactById("muse");
 var existing=contactByName(name);
-if(existing) return existing;
+if(existing){
+  if(fromScript){
+    var ex=(S.extraContacts||[]).filter(function(x){return x.id===existing.id;})[0];
+    if(ex){
+      if(!Array.isArray(ex.fromScripts)) ex.fromScripts=ex.fromScript?[ex.fromScript]:[];
+      if(ex.fromScripts.indexOf(fromScript)<0){ ex.fromScripts.push(fromScript); save(); }
+    }
+  }
+  return existing;
+}
 var hash=0;
 for(var i=0;i<name.length;i++) hash=(hash*31+name.charCodeAt(i))>>>0;
 var c={ id:"c"+hash.toString(36)+Date.now().toString(36),
@@ -6369,7 +6420,38 @@ function contactRelationInfo(c){
 function contactKnown(c){ return contactRelationInfo(c).known; }
 /* 還不認識的人不進通訊錄：未交換聯絡方式的角色隱藏在
    通訊/微信列表外（資料與好感保留），劇情認識/交換後才出現。 */
-function visibleContacts(){ return allContacts().filter(contactKnown); }
+function currentScriptNames(){
+  var names={}, p=S.progress;
+  if(!p) return names;
+  var found=(typeof findScript==="function")?findScript(p.scriptKey):null;
+  var sc=found&&found.script;
+  if(sc){
+    (sc.characters||[]).forEach(function(n){ names[n]=1; });
+    (sc.targets||[]).forEach(function(n){ names[n]=1; });
+    (sc.characterSettings||[]).forEach(function(c){ if(c&&c.name&&c.role!=="主角") names[c.name]=1; });
+    if(sc.nodes) Object.keys(sc.nodes).forEach(function(k){ var sp=sc.nodes[k]&&sc.nodes[k].speaker; if(sp) names[sp]=1; });
+    var del=sc.deletedCharacters||[];
+    (Array.isArray(del)?del:Object.keys(del)).forEach(function(n){ delete names[n]; });
+  }
+  return names;
+}
+function contactInCurrentScript(c){
+  if(isAssistantContact(c)) return true;
+  var p=S.progress;
+  if(!p) return false;
+  if(c.fromScript&&c.fromScript===p.title) return true;
+  if(Array.isArray(c.fromScripts)&&c.fromScripts.indexOf(p.title)>=0) return true;
+  return !!currentScriptNames()[c.name];
+}
+function visibleContacts(){ return allContacts().filter(function(c){ return contactKnown(c)&&contactInCurrentScript(c); }); }
+function visibleGroups(){
+  return wxGroups().filter(function(g){
+    if(!S.progress) return false;
+    if(g.scriptTitle) return g.scriptTitle===S.progress.title;
+    var ms=groupMembers(g);
+    return ms.length>0&&ms.every(contactInCurrentScript);
+  });
+}
 function contactLockChipHTML(c){ return contactRelationInfo(c).known?"":'<span class="aff-chip locked">未交換聯絡方式</span>'; }
 function markContactExchanged(c){
   if(!c||isAssistantContact(c)) return;
@@ -8342,7 +8424,7 @@ var bootVid=document.getElementById("boot-fox");
 if(bootVid){ try{ bootVid.pause(); }catch(e){} }
 syncBackdrop();
 boot.setAttribute("aria-hidden","true");
-var exitMs=460;
+var exitMs=1150;
 try{ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) exitMs=50; }catch(e){}
 setTimeout(function(){
 boot.classList.add("hidden");
@@ -8371,7 +8453,7 @@ syncBackdrop();
    if 氛圍音樂 was left on, it starts as the home screen appears */
 if(typeof bgmOnUnlock==="function") bgmOnUnlock();
 }
-$("#boot").addEventListener("click", function(){ showLock(); });
+$("#boot").addEventListener("pointerdown", function(){ showLock(); });
 /* fox splash plays in full (about eight seconds: letters flow around
    the sleeping fox, breathing, ear bounce), then leaves and hands over
    to the lock screen; tapping anywhere skips to that handover (the
@@ -8401,7 +8483,7 @@ if(bootFox){
     bootFox.style.display="none";
     var bootEl=document.getElementById("boot");
     if(bootEl) bootEl.classList.add("fox-fallback");
-    setTimeout(function(){ if(!unlocked) showLock(); },2600);
+    setTimeout(function(){ if(!unlocked) showLock(); },4600);
   };
   bootFox.addEventListener("error",bootFoxGiveUp,true);
   var bootFoxTry=function(){
@@ -12495,11 +12577,8 @@ function paintPaletteBg(){
   /* 配色不影響已設桌布：自訂照片/漸層的那面原樣保留 */
   [["home","#wall-home",S.wallHome],["lock","#wall-lock",S.wallLock]].forEach(function(cfg){
     var el=$(cfg[1]); if(!el) return;
-    var custom=typeof hasCustomWall==="function"&&hasCustomWall(cfg[2]);
-    var showPalette=!custom&&paletteBgFlag(cfg[0]);
-    document.body.setAttribute("data-palette-bg-"+cfg[0],showPalette?"on":"off");
-    if(showPalette){ el.style.backgroundImage=t.css; el.classList.remove("has-photo"); }
-    else if(typeof applyWall==="function") applyWall(el,cfg[2]);
+    document.body.setAttribute("data-palette-bg-"+cfg[0],"off");
+    if(typeof applyWall==="function") applyWall(el,cfg[2]);
   });
   var mlBody=panelBody("mainline");
   if(mlBody && !S.mainlineBg){ mlBody.classList.remove("mainline-bg-on"); mlBody.style.backgroundImage=""; mlBody.style.background="transparent"; }
@@ -12508,7 +12587,7 @@ function paintPaletteBg(){
 function setPaletteTheme(id){
   S.paletteTheme=paletteThemeId(id);
   /* 最新選擇優先：舊主線照片/UI/復古覆蓋層退場，配色背景才跳得出來 */
-  S.mainlineBg=null; S.uiTheme=""; S.retroTheme=""; S.paletteBgOn=true; S.paletteBgHome=true; S.paletteBgLock=true;
+  S.mainlineBg=null; S.uiTheme=""; S.retroTheme=""; S.paletteBgOn=false; S.paletteBgHome=false; S.paletteBgLock=false;
   var saved=save();
   applyPaletteTheme();
   if(S.paletteTheme==="paris"&&typeof ensureLatinWebfonts==="function") ensureLatinWebfonts();
@@ -14276,7 +14355,7 @@ RENDERERS.wechat=function(){
       +'<button type="button" class="wx-cell" data-wx-group-create>'
       +'<span class="wx-cell-ic" style="background:linear-gradient(145deg,#7fd8a4,#07c160)">'+icon("user",18)+'</span>發起群聊'
       +'<span class="wx-cell-val"><span class="wx-arrow">›</span></span></button>'
-      +wxGroups().map(groupRowHTML).join("")
+      +visibleGroups().map(groupRowHTML).join("")
       +'</div>'
       +''
       +'<div class="wx-list">'+visibleContacts().map(function(c){
@@ -14324,7 +14403,7 @@ RENDERERS.wechat=function(){
     }).filter(function(c){
       return !wxSearch||c.name.indexOf(wxSearch)>=0;
     });
-    var groupChats=wxGroups().slice().sort(function(a,b){
+    var groupChats=visibleGroups().slice().sort(function(a,b){
       return (b.lastAt||0)-(a.lastAt||0);
     }).filter(function(g){
       return !wxSearch||groupDisplayName(g).indexOf(wxSearch)>=0
