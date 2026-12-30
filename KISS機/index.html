@@ -3150,7 +3150,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.31-whitepeach-default";
+var APP_BUILD = "2026.12.31-voice-call";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -3285,6 +3285,7 @@ function defaultState(){
     apiProfiles:null, activeApiId:null, apiYueqiDefaulted:false,
     apiUse:{story:null, chat:null},
     apiFallback:{enabled:true, order:[]},
+    voiceApi:{base:"",key:"",model:"",voice:""},
     progress:null, imported:[],
     messages:{}, unread:{}, unreadWx:{},
     homeStats:{ affection:30, energy:70, night:false },
@@ -13086,6 +13087,7 @@ var HELP_KB=[
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
 {keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成 app 了，在手機底部 Dock「世界書」：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
+{keys:["通話","語音通話","打電話給角色","語音模型","tts","聲音模型"],a:"通話在微信或通訊打開某人的聊天室，右上角按「通話」（要先交換聯絡方式）。通話中可以打字或按麥克風說話，角色回覆用「聊天社交使用」的聊天模型生成、花聊天額度；想換聲音去設定「語音通話模型」接自己的語音 API（地址、Key、模型、音色），合成另花語音額度，Key 只存本機不進備份。沒接語音模型就用手機系統語音唸，不花錢。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在底部 Dock「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
 {keys:["多路備援","備用api","備用模型","模型死了","模型掛了","429","限流","請求太頻繁","自動切換","切備用"],a:"有「多路備援」：在底部 Dock「設定」最上面「接自己的 API」的「用途指派」下面。主線和聊天各自先用指派的那組；那組失敗時（逾時、5xx、連線失敗、模型掛了），會依你排的備用順序自動切到其他已填完整的配置，用 ↑↓ 調順序，沒填完整的會自動跳過。遇到暫時性 429 限流會等 3 秒、8 秒自動重試 2 次（中轉站有給 Retry-After 就照它等），還不行才切備用；如果是額度／餘額不足，會直接告訴你、不會一直重試；串流已經開始後中斷也不會重播整回合；切換成功會跳小提示告訴你用了哪組，全部都失敗才會顯示錯誤並列出試過哪些。失敗的回合不會落劇情狀態或扣錢包，不用怕重複。預設開，想關掉在同一區把開關切掉就好。"},
 {keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在底部 Dock「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事、節點劇本的自由打字續寫和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、微博私信回覆、查手機內容和角色主動訊息（朋友圈與微博貼文互動是本機生成，不花 API）。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
@@ -13364,6 +13366,7 @@ RENDERERS.messages=function(){
     body.innerHTML='<div class="row msg-head" style="margin-bottom:8px;flex-wrap:wrap"><button type="button" class="small-btn" data-msg-back>‹ 所有對話</button>'
       +'<b style="font-size:16px">'+esc(c.name)+'</b>'+(contactKnown(c)?'<span class="online-tag">在線</span>':'')+affectionChipHTML(c)+romanceChipHTML(c)+contactLockChipHTML(c)
       +'<button type="button" class="small-btn" data-chat-bg style="margin-left:auto">背景</button>'
+      +(contactKnown(c)?'<button type="button" class="small-btn" data-call-contact="'+c.id+'" data-call-channel="msg">'+icon("phone",15)+' 通話</button>':"")
       +'<button type="button" class="small-btn" data-msg-detail="'+c.id+'">詳情</button></div>'
       +(contactKnown(c)?"":'<p class="muted chat-empty-note">還沒交換聯絡方式，他不會主動傳訊息給你。劇情裡認識、交換聯絡方式後就會解鎖；如果劇情已經交換了，點下面按鈕確認。</p><p><button type="button" class="small-btn" data-mark-exchanged>劇情裡已交換聯絡方式</button></p>')
       +(msgs.length?msgs.map(function(m){
@@ -14037,7 +14040,9 @@ RENDERERS.wechat=function(){
     var msgs=channelMsgs(c.id,"wx");
     body.innerHTML='<div class="wx-head"><button type="button" class="wx-head-act" data-wx-back>‹ 微信</button>'
       +'<b>'+esc(c.name)+'</b>'+affectionChipHTML(c)+contactLockChipHTML(c)
-      +'<span class="row" style="gap:2px"><button type="button" class="wx-head-act" data-chat-bg>背景</button>'
+      +'<span class="row" style="gap:2px">'
+      +(contactKnown(c)?'<button type="button" class="wx-head-act" data-call-contact="'+c.id+'" data-call-channel="wx">通話</button>':"")
+      +'<button type="button" class="wx-head-act" data-chat-bg>背景</button>'
       +'<button type="button" class="wx-head-act" data-wx-detail="'+c.id+'">詳情</button></span></div>'
       +'<div class="wx-chat-room">'
       +(contactKnown(c)?"":'<p class="muted chat-empty-note" style="padding-top:14px">還沒交換聯絡方式，他不會主動傳訊息給你。劇情裡認識後解鎖；如果劇情已經交換了，點下面按鈕確認。</p><p><button type="button" class="small-btn" data-wx-mark-exchanged>劇情裡已交換聯絡方式</button></p>')
@@ -23008,6 +23013,7 @@ RENDERERS.saves=function(){
   $("#backup-export",body).addEventListener("click", function(){
     var copy=JSON.parse(JSON.stringify(S));
     (copy.apiProfiles||[]).forEach(function(pr){ pr.key=""; });
+    if(copy.voiceApi) copy.voiceApi.key="";
     if(copy.spotify){
       copy.spotify.accessToken=""; copy.spotify.refreshToken="";
       copy.spotify.expiresAt=0;
@@ -23542,6 +23548,19 @@ RENDERERS.settings=function(){
       :"（尚未填完整，聊天先用本機回覆）")
     +'。正在編輯的是「'+esc(cur.name||"未命名")+'」這組。</p></div>'
 
+    +'<div class="sec-title">語音通話模型</div>'
+    +'<div class="card"><p class="muted" style="margin-top:0;line-height:1.75">微信和通訊聊天頁右上角有「通話」。通話中角色的回覆用上面「聊天社交使用」的聊天模型生成，花聊天額度；這裡接了語音模型（OpenAI 相容 /audio/speech）就用它合成聲音，另花語音模型的額度，兩邊都是你自己的錢。沒接就用手機系統語音唸，不花錢。Key 只存在這台手機，不進備份。</p>'
+    +'<label class="muted" for="voice-base">語音 API 位址（Base URL）</label>'
+    +'<input type="text" id="voice-base" placeholder="https://api.example.com/v1" value="'+esc((S.voiceApi&&S.voiceApi.base)||"")+'" autocomplete="off" style="margin:6px 0 12px">'
+    +'<label class="muted" for="voice-key">語音 API Key</label>'
+    +'<input type="password" id="voice-key" placeholder="貼上語音模型的 Key" value="'+esc((S.voiceApi&&S.voiceApi.key)||"")+'" autocomplete="off" style="margin:6px 0 12px;width:100%;border:1.5px solid #e2d2f2;border-radius:14px;padding:12px 14px;font-size:15px;background:#fff;color:#3d2c46;outline:none">'
+    +'<label class="muted" for="voice-model">語音模型名稱</label>'
+    +'<input type="text" id="voice-model" placeholder="例如 tts-1" value="'+esc((S.voiceApi&&S.voiceApi.model)||"")+'" autocomplete="off" style="margin:6px 0 12px">'
+    +'<label class="muted" for="voice-voice">音色（voice）</label>'
+    +'<input type="text" id="voice-voice" placeholder="例如 alloy / nova，留空用 alloy" value="'+esc((S.voiceApi&&S.voiceApi.voice)||"")+'" autocomplete="off" style="margin:6px 0 12px">'
+    +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="voice-save">儲存語音設定</button>'
+    +'<button type="button" class="btn soft" id="voice-test">試聽一句</button></div>'
+    +'<p class="muted" style="margin-bottom:0">試聽接了語音模型會花一次語音額度；沒接就用系統語音。通話中可以打字，也可以按麥克風說話（手機支援語音辨識時）。</p></div>'
     +'<div class="sec-title">查手機</div>'
     +thresholdControlHTML()
     +proactiveSettingsHTML()
@@ -25040,6 +25059,209 @@ window.KitsuGenimg={postWithImage:postWithImage,cacheGet:cacheGet};
    if(Math.abs(v)<2)return;
    (function step(){ if(Math.abs(v)<0.5)return; b.scrollTop+=v; v*=0.94; mom=requestAnimationFrame(step); })();
  },{passive:true,capture:true});
+})();
+</script>
+
+<style>
+#call-overlay{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;
+ padding:calc(env(safe-area-inset-top,0px) + 48px) 22px calc(env(safe-area-inset-bottom,0px) + 22px);
+ background:linear-gradient(170deg,#3a2b3d,#5b3a4a 55%,#8a5a68);color:#fdf6ee;text-align:center}
+#call-overlay .call-avatar{width:118px;height:118px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ font-size:46px;font-weight:700;color:#fff;overflow:hidden;border:3px solid rgba(255,255,255,.55);
+ box-shadow:0 14px 40px rgba(0,0,0,.35);flex:0 0 auto}
+#call-overlay .call-avatar img{width:100%;height:100%;object-fit:cover}
+#call-overlay .call-name{font-size:26px;font-weight:700;margin-top:16px}
+#call-overlay .call-status{opacity:.85;margin-top:5px;font-size:15px;min-height:21px}
+#call-overlay .call-lines{flex:1;width:100%;max-width:420px;overflow-y:auto;margin:16px 0;padding:4px 2px;
+ display:flex;flex-direction:column;gap:8px;text-align:left}
+#call-overlay .call-line{max-width:84%;padding:9px 13px;border-radius:17px;line-height:1.55;font-size:15px;
+ background:rgba(255,255,255,.16);align-self:flex-start;word-break:break-word}
+#call-overlay .call-line.me{align-self:flex-end;background:rgba(255,214,224,.9);color:#4a2432}
+#call-overlay .call-inputbar{display:flex;gap:8px;width:100%;max-width:420px}
+#call-overlay .call-inputbar input{flex:1;min-width:0;border:0;border-radius:999px;padding:13px 17px;font-size:16px;outline:none}
+#call-overlay .call-btn{border:0;border-radius:999px;padding:13px 18px;font-size:15px;font-weight:700;cursor:pointer}
+#call-overlay .call-actions{display:flex;gap:26px;margin-top:18px;align-items:center}
+#call-overlay .call-round{width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;font-size:13px;font-weight:700;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;background:rgba(255,255,255,.2)}
+#call-overlay .call-round.on{background:#f3d9a4;color:#5b3a1e}
+#call-overlay .call-hang{width:72px;height:72px;background:#e5484d;color:#fff}
+#call-overlay .call-cost{opacity:.7;font-size:12px;margin-top:14px;line-height:1.6;max-width:420px}
+</style>
+<script>
+/* 語音通話 2026-12-31：微信/通訊聊天頁通話按鈕 -> 全屏通話介面。
+   回覆走 replyToContact（聊天模型，花聊天額度）；聲音優先自接語音模型
+   /audio/speech（另花語音額度），沒接/失敗用系統 TTS。Key 只存本機。 */
+(function(){
+function voiceCfg(){
+  if(!S.voiceApi||typeof S.voiceApi!=="object") S.voiceApi={base:"",key:"",model:"",voice:""};
+  return S.voiceApi;
+}
+function voiceReady(){ var v=voiceCfg(); return !!(v.base&&v.key&&v.model); }
+var call=null;
+function fmt(sec){ var m=Math.floor(sec/60),s2=sec%60;
+  return (m<10?"0":"")+m+":"+(s2<10?"0":"")+s2; }
+function stopSpeak(){
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  if(call&&call.audio){ try{ call.audio.pause(); }catch(e){} call.audio=null; }
+}
+function systemSpeak(text){
+  if(!window.speechSynthesis){ return; }
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=(S.uiLang==="zh-Hans")?"zh-CN":"zh-TW"; u.rate=1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function speak(text){
+  if(!call||call.muted||!text) return;
+  stopSpeak();
+  if(!voiceReady()){ systemSpeak(text); return; }
+  var v=voiceCfg(), mine=call;
+  fetch(String(v.base).replace(/\/+$/,"")+"/audio/speech",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+v.key},
+    body:JSON.stringify({model:v.model,voice:v.voice||"alloy",input:text})
+  }).then(function(res){
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    return res.blob();
+  }).then(function(blob){
+    if(call!==mine||mine.muted) return;
+    var url=URL.createObjectURL(blob);
+    mine.audio=new Audio(url);
+    mine.audio.onended=function(){ URL.revokeObjectURL(url); };
+    return mine.audio.play();
+  }).catch(function(err){
+    if(call!==mine) return;
+    toast("語音模型合成失敗（"+((err&&err.message)||"網路錯誤")+"），改用系統語音");
+    systemSpeak(text);
+  });
+}
+function addLine(text,me){
+  if(!call) return;
+  var box=call.el.querySelector(".call-lines");
+  var d=document.createElement("div");
+  d.className="call-line"+(me?" me":""); d.textContent=text;
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
+function setStatus(t){ if(call) call.el.querySelector(".call-status").textContent=t; }
+function sendCallText(v){
+  if(!call||call.busy) return;
+  v=String(v||"").trim(); if(!v) return;
+  var c=call.contact, ch=call.channel, mine=call;
+  call.busy=true; setStatus("對方正在說話…");
+  addLine(v,true);
+  pushMessage(c.id,"me",v,null,{channel:ch});
+  if(typeof bumpAffection==="function") bumpAffection(c,1);
+  replyToContact(c,v,function(){},{
+    channel:ch,
+    history:channelMsgs(c.id,ch),
+    contextLine:"現在你們正在語音通話中，你的回覆會被唸出來：像打電話一樣自然口語、1-3 句、不要旁白、不要動作描寫、不要表情符號堆疊。",
+    deliver:function(text){
+      pushMessage(c.id,"them",text,null,{channel:ch});
+      if(call!==mine) return;
+      mine.busy=false; setStatus(fmt(mine.sec));
+      addLine(text,false); speak(text);
+    }
+  });
+}
+function endCall(){
+  if(!call) return;
+  var sec=call.sec, ch=call.channel;
+  stopSpeak();
+  if(call.rec){ try{ call.rec.stop(); }catch(e){} }
+  clearInterval(call.timer);
+  call.el.remove(); call=null;
+  toast("通話結束 · "+fmt(sec));
+  try{
+    if(currentApp==="wechat") RENDERERS.wechat();
+    else if(currentApp==="messages") RENDERERS.messages();
+  }catch(e){}
+}
+function openCall(id,channel){
+  var c=contactById(id); if(!c||call) return;
+  var el=document.createElement("div"); el.id="call-overlay";
+  el.innerHTML='<div class="call-avatar" style="background:'+esc(c.color||"#c98aa6")+'">'
+    +contactAvatarHTML(c,118)+'</div>'
+    +'<div class="call-name">'+esc(c.name)+'</div>'
+    +'<div class="call-status">連接中…</div>'
+    +'<div class="call-lines"></div>'
+    +'<div class="call-inputbar"><input type="text" maxlength="2000" placeholder="打字跟'+esc(c.name)+'說" aria-label="通話輸入">'
+    +'<button type="button" class="call-btn" data-call-send>說</button></div>'
+    +'<div class="call-actions">'
+    +'<button type="button" class="call-round" data-call-mic aria-label="語音輸入">麥克風</button>'
+    +'<button type="button" class="call-round call-hang" data-call-hang aria-label="掛斷">掛斷</button>'
+    +'<button type="button" class="call-round" data-call-mute aria-label="靜音">靜音</button>'
+    +'</div>'
+    +'<div class="call-cost">回覆花聊天模型額度'+(voiceReady()?"，聲音花你接的語音模型額度":"，聲音是系統語音不花錢（設定可接語音模型換聲音）")+'</div>';
+  document.body.appendChild(el);
+  call={contact:c,channel:channel==="wx"?"wx":"msg",el:el,sec:0,busy:false,muted:false,audio:null,rec:null,timer:null};
+  setTimeout(function(){ if(call&&call.el===el) setStatus("00:00"); },900);
+  call.timer=setInterval(function(){
+    if(!call||call.el!==el) return;
+    call.sec++;
+    if(!call.busy) setStatus(fmt(call.sec));
+  },1000);
+  var input=el.querySelector("input");
+  function go(){ var v=input.value; input.value=""; sendCallText(v); }
+  el.querySelector("[data-call-send]").addEventListener("click",go);
+  input.addEventListener("keydown",function(e){ if(e.key==="Enter") go(); });
+  el.querySelector("[data-call-hang]").addEventListener("click",endCall);
+  var muteBtn=el.querySelector("[data-call-mute]");
+  muteBtn.addEventListener("click",function(){
+    call.muted=!call.muted;
+    muteBtn.classList.toggle("on",call.muted);
+    muteBtn.textContent=call.muted?"已靜音":"靜音";
+    if(call.muted) stopSpeak();
+  });
+  var micBtn=el.querySelector("[data-call-mic]");
+  micBtn.addEventListener("click",function(){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){ toast("這台手機的瀏覽器不支援語音辨識，先打字吧"); return; }
+    if(call.rec){ try{ call.rec.stop(); }catch(e){} return; }
+    try{
+      var rec=new SR();
+      rec.lang=(S.uiLang==="zh-Hans")?"zh-CN":"zh-TW";
+      rec.interimResults=true;
+      call.rec=rec; micBtn.classList.add("on"); micBtn.textContent="聆聽中";
+      rec.onresult=function(ev){
+        var t="";
+        for(var i=0;i<ev.results.length;i++) t+=ev.results[i][0].transcript;
+        input.value=t;
+        if(ev.results[ev.results.length-1].isFinal){ input.value=""; sendCallText(t); }
+      };
+      rec.onerror=function(){ toast("語音辨識沒成功，再試一次或打字"); };
+      rec.onend=function(){
+        if(call&&call.rec===rec) call.rec=null;
+        micBtn.classList.remove("on"); micBtn.textContent="麥克風";
+      };
+      rec.start();
+    }catch(e){ toast("語音辨識啟動失敗，先打字吧"); }
+  });
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-call-contact]"):null;
+  if(b){ openCall(b.getAttribute("data-call-contact"),b.getAttribute("data-call-channel")); return; }
+  if(e.target.id==="voice-save"){
+    var v=voiceCfg();
+    v.base=(document.getElementById("voice-base").value||"").trim();
+    v.key=(document.getElementById("voice-key").value||"").trim();
+    v.model=(document.getElementById("voice-model").value||"").trim();
+    v.voice=(document.getElementById("voice-voice").value||"").trim();
+    save();
+    toast(voiceReady()?"語音設定已儲存到本機，通話會用這個聲音（花語音額度）"
+      :"已儲存，但還沒填完整（地址、Key、模型都要有），通話先用系統語音");
+    return;
+  }
+  if(e.target.id==="voice-test"){
+    var wasCall=call;
+    if(!wasCall) call={muted:false,audio:null};
+    speak("你好，我是通話裡的聲音，聽得到嗎？");
+    if(!wasCall) setTimeout(function(){ if(call&&!call.el) call=null; },60000);
+    return;
+  }
+});
+window.__kissOpenCall=openCall;
 })();
 </script>
 </body>
