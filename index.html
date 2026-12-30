@@ -2621,6 +2621,33 @@ body[data-palette]:not([data-retro]):not([data-ui]) .weather-widget .ww-ic{
 body[data-palette]:not([data-retro]):not([data-ui]) .weather-widget .ww-cal .ww-ic{
   background:linear-gradient(145deg,var(--pal-accent),color-mix(in srgb,var(--pal-deep) 82%,var(--pal-ink)))!important;
   color:var(--pal-base)!important}
+</style><style id="paris-white-text-fix">
+/* 午夜巴黎白底面文字 2026-12-30：巴黎 ink 是奶油色，但微博白底、電話白鍵、
+   外出白卡、微信白列、通訊奶油泡泡、淺色配色色票底色是固定的淺色，
+   奶油字疊上去幾乎看不見。這些固定淺底面在巴黎下改深字，底色不動。 */
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-weibo .app-head h2{color:#111!important}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-weibo .app-head button{color:#333!important}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-weibo .muted{color:#666!important}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-weibo input,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-weibo textarea{color:#111!important}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-weibo input::placeholder,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) #panel-weibo textarea::placeholder{color:#999!important;opacity:1}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .dial-key,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .place-card,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .choice-btn,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .num-btn,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .dm-list-item,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .bubble{color:#382B1E!important}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .place-card p{color:#6B5A4A!important}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .wx-head .muted,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .wx-row .muted,
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .wx-row .cr-last{color:#777!important}
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .palette-swatch[data-palette-theme="lilacmist"],
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .palette-swatch[data-palette-theme="garden"],
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .palette-swatch[data-palette-theme="greypink"],
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .palette-swatch[data-mlbg-palette="lilacmist"],
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .palette-swatch[data-mlbg-palette="garden"],
+body[data-palette="paris"]:not([data-retro]):not([data-ui]) .palette-swatch[data-mlbg-palette="greypink"]{color:#382B1E!important}
 </style></head>
 <body data-theme="lilac">
 
@@ -3041,7 +3068,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.30-progress-btn";
+var APP_BUILD = "2026.12.30-paris-white-text";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
