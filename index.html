@@ -2649,25 +2649,6 @@ body[data-palette="paris"]:not([data-retro]):not([data-ui]) .palette-swatch[data
 body[data-palette="paris"]:not([data-retro]):not([data-ui]) .palette-swatch[data-mlbg-palette="garden"],
 body[data-palette="paris"]:not([data-retro]):not([data-ui]) .palette-swatch[data-mlbg-palette="greypink"]{color:#382B1E!important}
 </style>
-<style id="strawberry-plain-theme">
-/* 草莓主題 2026-12-30：粉綠奶油・無素材純配色（她配色 #EC7C88/#F1A6A7/#EFC3BF/#EFD8C9/#FBF7EB/#E9E483/#8AA26B，
-   漸層綠淺：左上淡黃綠光暈、綠只輕輕透出；深粉小面積、文字深粉棕、奶油玻璃卡雙細線。
-   無素材圖片、不標原；配色不覆蓋自設桌布。 */
-body[data-palette="strawberry"]{--pal-base:#FBF7EB;--pal-mid:#EFC3BF;--pal-deep:#EC7C88;--pal-ink:#5B3538;--pal-accent:#F1A6A7;--pal-muted:#9A6B6B;
- --pal-text-muted:#7D5550;--pal-text-accent:#A84A5A;--pal-icon:#B44A5C;
- --pal-bg:radial-gradient(115% 48% at -8% -6%,rgba(233,228,131,.16),transparent 55%),radial-gradient(100% 50% at 108% 14%,rgba(196,214,178,.20),transparent 58%),linear-gradient(172deg,#FBF7EB 0%,#F8E7DC 36%,#F3D3CF 70%,#EFC3BF 100%)}
-body[data-palette="strawberry"]:not([data-retro]):not([data-ui]) .card,
-body[data-palette="strawberry"]:not([data-retro]):not([data-ui]) .choice-btn,
-body[data-palette="strawberry"]:not([data-retro]):not([data-ui]) .mode-card{background:rgba(251,247,235,.80);border:1px solid rgba(241,166,167,.60);border-radius:20px;box-shadow:0 10px 26px rgba(180,90,100,.10),inset 0 0 0 3px rgba(251,247,235,.85),inset 0 0 0 4px rgba(241,166,167,.38)}
-body[data-palette="strawberry"]:not([data-retro]):not([data-ui]) .choice-btn{border-left:2px solid #EC7C88}
-body[data-palette="strawberry"]:not([data-retro]):not([data-ui]) .app-head{background:rgba(251,247,235,.88);border-bottom:1px solid rgba(241,166,167,.5)}
-body[data-palette="strawberry"]:not([data-retro]):not([data-ui]) #home .cw-go,
-body[data-palette="strawberry"]:not([data-retro]):not([data-ui]) #home .pw-go{background:linear-gradient(135deg,#E47384,#D95F72);color:#FFF9F2}
-body[data-palette="strawberry"] .palette-swatch.on{border-color:#EC7C88}
-.palette-swatch[data-palette-theme="paris"],.palette-swatch[data-mlbg-palette="paris"]{color:#F1EDEA}
-body[data-palette="paris"]:not([data-retro]):not([data-ui]) .palette-swatch[data-palette-theme="strawberry"],
-body[data-palette="paris"]:not([data-retro]):not([data-ui]) .palette-swatch[data-mlbg-palette="strawberry"]{color:#382B1E!important}
-</style>
 
 <style id="white-peach-theme">
 /* 白桃主題 2026-12-30：她配色 #EC7C88/#F1A6A7/#EFC3BF/#EFD8C9/#FBF7EB/#E9E483/#8AA26B，
@@ -3131,7 +3112,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.30-white-peach-return";
+var APP_BUILD = "2026.12.30-white-peach-only";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -3841,7 +3822,7 @@ updated:(typeof v.updated==="number"&&isFinite(v.updated))?v.updated:0};
     if(bg) S.chatBg.per[key]=bg;
   });
   /* 主線閱讀頁背景: same shape as a chat background */
-  S.paletteTheme=(S.paletteTheme==="garden"||S.paletteTheme==="greypink"||S.paletteTheme==="paris"||S.paletteTheme==="strawberry"||S.paletteTheme==="whitepeach")?S.paletteTheme:"lilacmist";
+  S.paletteTheme=(S.paletteTheme==="garden"||S.paletteTheme==="greypink"||S.paletteTheme==="paris"||S.paletteTheme==="whitepeach")?S.paletteTheme:"lilacmist";
   S.mainlineBg=cleanChatBg(S.mainlineBg);
   if(S.mainlineBg&&S.mainlineBg.type==="none") S.mainlineBg=null;
   /* world weather override (today only) + calendar events */
@@ -12743,9 +12724,8 @@ var PALETTE_THEMES=[
   {id:"garden",name:"花園",sub:"鼠尾草・粉陶玻璃",css:"linear-gradient(150deg,#9EA98D,#C7A19B 55%,#EEE8DA)"},
   {id:"greypink",name:"灰粉",sub:"霧粉・灰玻璃",css:"linear-gradient(150deg,#EFE4E9,#E8C4CF 55%,#A2A1A4)"},
   {id:"paris",name:"午夜巴黎",sub:"深棕・奶金液態玻璃",css:"linear-gradient(150deg,#382B1E,#5A4632 55%,#241C14)"},
-  {id:"strawberry",name:"草莓",sub:"粉綠奶油・無素材",css:"linear-gradient(150deg,#F4F0D8,#FBF7EB 30%,#EFC3BF 68%,#F1A6A7)"},
   {id:"whitepeach",name:"白桃",sub:"桃花・蕾絲奶油玻璃",css:"linear-gradient(150deg,#FBF7EB,#EFC3BF 55%,#F1A6A7)"}];
-function paletteThemeId(id){ return (id==="garden"||id==="greypink"||id==="paris"||id==="strawberry"||id==="whitepeach")?id:"lilacmist"; }
+function paletteThemeId(id){ return (id==="garden"||id==="greypink"||id==="paris"||id==="whitepeach")?id:"lilacmist"; }
 function paletteBgFlag(which){
   var v=(which==="lock")?S.paletteBgLock:S.paletteBgHome;
   return (typeof v==="boolean")?v:!!S.paletteBgOn;
@@ -13033,11 +13013,11 @@ var HELP_KB=[
 {keys:["新建劇本","自己寫劇本","創作劇本","寫劇本","開一個新主線","開一本新故事","貼上整段玩法","從一個念頭開始","搬進節點劇本","用筆記寫場景","一格一格慢慢拼"],a:"開新主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」（工具箱最上面也有同一個入口），有五條路：貼上整段玩法、從一個念頭開始（讓 AI 把念頭養大）、搬進節點劇本（JSON）、用筆記寫場景、一格一格慢慢拼。"},
 {keys:["導入劇本","匯入劇本","劇本json","指令劇本","文遊指令"],a:"帶來自己的主線點「主線」列表最上面的「開一個新主線，帶來自己的也行」：有整段玩法文字就選「貼上整段玩法」整份放進來；節點式 JSON 選「搬進節點劇本」貼上或選檔案。工具箱最下面「導入新劇本」也能貼 JSON 或文字檔。"},
 {keys:["熱搜"],a:"熱搜在「微博」底部第二個「熱搜」分頁（首頁推薦流已經不放熱搜榜了，直接看帖子）。榜單會跟著正在玩的劇本劇情變，點話題看相關微博。微信「發現」裡的「看一看 · 微博熱搜」也能跳過去。"},
-{keys:["落花流水","雨主題","線條圖標","雨絲","漣漪","ui專欄","粉銀","粉銀coquette","coquette","藍感","藍感數碼","貼紙主題","雲朵貼紙","蕾絲貼紙","雪花貼紙","皇冠圖標","白熊圖標","櫻桃圖標","資料夾貼紙","換回原本主題","原本主題"],a:"整支換色在底部 Dock「主題工坊」上方「配色主題」：藍藻奶巧（預設）、花園、灰粉、午夜巴黎、草莓、白桃，點色票就整支內頁一起換（微博維持白底），主線「換背景」裡也能選。原本的 UI專欄一鍵主題已經拿掉了；你自己設的鎖屏、桌布、圖標和字體都不受配色影響。"},
-{keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題已經跟 UI專欄一起拿掉了，現在整支換色用「主題工坊」上方「配色主題」（藍藻奶巧／花園／灰粉／午夜巴黎／草莓／白桃）。如果之前換的鎖屏、桌布、圖標和字體不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。"},
+{keys:["落花流水","雨主題","線條圖標","雨絲","漣漪","ui專欄","粉銀","粉銀coquette","coquette","藍感","藍感數碼","貼紙主題","雲朵貼紙","蕾絲貼紙","雪花貼紙","皇冠圖標","白熊圖標","櫻桃圖標","資料夾貼紙","換回原本主題","原本主題"],a:"整支換色在底部 Dock「主題工坊」上方「配色主題」：藍藻奶巧（預設）、花園、灰粉、午夜巴黎、白桃，點色票就整支內頁一起換（微博維持白底），主線「換背景」裡也能選。原本的 UI專欄一鍵主題已經拿掉了；你自己設的鎖屏、桌布、圖標和字體都不受配色影響。"},
+{keys:["古早電腦","像素風","像素主題","老視窗","終端機","粉紅古早","粉紅主題","粉色主題","y2k","復古主題","改顏色","主題顏色"],a:"古早電腦像素主題已經跟 UI專欄一起拿掉了，現在整支換色用「主題工坊」上方「配色主題」（藍藻奶巧／花園／灰粉／午夜巴黎／白桃）。如果之前換的鎖屏、桌布、圖標和字體不見了，到「鎖屏與桌布」重新設定一次就好，之後套用任何主題都不會再消失。"},
 {keys:["圖標","圖示","icon"],a:"換圖標在底部 Dock「主題工坊」→上方「App 圖標」分頁：可以套圖標風格包、換圖標形狀，或在「逐個修改」點某個 App，上傳圖片、換圖案或換顏色。"},
 {keys:["資料夾","整理桌面","桌面太亂","長按","拖曳","移動app","排列app","桌面整理"],a:"整理桌面：長按任一桌面圖標進入整理模式（圖標會晃），按住拖曳就能調整順序；把一個 app 疊到另一個 app 上放開，就會建一個資料夾，之後拖到資料夾上放開可以加進去。拖曳時把圖標移到螢幕左／右邊緣停一下會翻頁，可以跨頁移動。點資料夾打開，點上面的名稱可以改名；整理模式下打開資料夾，把 app 拖出資料夾就能移回桌面（只剩一個 app 時資料夾會自動解散）。整理完點上方「完成」，或點桌面空白處。排版和資料夾都存在這台手機裡，也會包含在整機備份裡。底部 Dock（世界書、主題工坊、存檔、設定）是固定的，不能移動，也不會重複出現在桌面或資料夾裡。"},
-{keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"整支換色在「主題工坊」上方「配色主題」點色票（藍藻奶巧／花園／灰粉／午夜巴黎／草莓／白桃）；只換壁紙在底部 Dock「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
+{keys:["桌布","壁紙","鎖屏","主題","換背景圖"],a:"整支換色在「主題工坊」上方「配色主題」點色票（藍藻奶巧／花園／灰粉／午夜巴黎／白桃）；只換壁紙在底部 Dock「主題工坊」→「鎖屏與桌布」分頁：先點上面的預覽選要改鎖屏還是桌布（或打開「同時套用到鎖屏＋桌布」），再選預設壁紙、自訂漸層，或在「用自己的照片」選相簿照片。"},
 {keys:["字體","字型","font","ttf","woff","數字字體","英文字體","英文與數字"],a:"換字體在底部 Dock「主題工坊」→上方「字體」分頁，分兩區、各自獨立設定：上面「中文與系統字體」管中文，下面「英文與數字字體」只換英文和數字（時鐘、日期、溫度、金額、英文標籤），中文維持上面的選擇。英文與數字有圓潤、襯線、花體、手寫、像素、等寬等內建風格，預設是「跟隨中文／系統字體」。兩區都可以上傳自己的 ttf / otf / woff / woff2 字體檔，選了會先整支手機即時預覽，按各自的套用按鈕才保存；上傳的英文／數字字體就算裡面有中文，也不會蓋掉中文字體。字體檔存在手機本機的大容量空間（上限 50 MB），重開還在，也會包含在備份裡。"},
 {keys:["備份","匯出備份","導入備份","換手機"],a:"備份在底部 Dock「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆、各劇本錢包和桌面排版與資料夾都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在底部 Dock「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
