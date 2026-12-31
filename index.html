@@ -3190,7 +3190,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.01-starpop-widget";
+var APP_BUILD = "2027.01.01-fox-shape";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -10472,7 +10472,7 @@ return null;
 }
 function clampPetPosition(left,top){
 var screen=$("#screen"), w=screen?screen.clientWidth:390, h=screen?screen.clientHeight:800;
-return {left:clamp(left,6,Math.max(6,w-140)),
+return {left:clamp(left,6,Math.max(6,w-166)),
   top:clamp(top,104,Math.max(104,h-220))};
 }
 function setPetPosition(left,top){
@@ -10488,7 +10488,7 @@ var screen=$("#screen");
 if(!screen||petDrag) return;
 var w=screen.clientWidth, h=screen.clientHeight;
 if(S.petPos) setPetPosition(S.petPos.x*w,S.petPos.y*h);
-else setPetPosition(w-140,h-220);
+else setPetPosition(w-166,h-220);
 }
 function hidePetBubble(){
 var el=$("#story-pet");
@@ -26175,11 +26175,11 @@ body[data-palette="paris"] #panel-mainline .app-head,body[data-palette="paris"] 
 @keyframes spPop{0%{opacity:0;transform:translateY(10px) scale(.96)}100%{opacity:1;transform:none}}
 .sp-pop{animation:spPop .35s ease both}
 /* 桌寵狐狸放大清晰 */
-#story-pet{width:132px!important;height:100px!important}
-.pet-fox{width:132px!important;height:100px!important;background-size:cover!important;background-position:center 42%!important;
- filter:contrast(1.09) saturate(1.12) drop-shadow(0 6px 10px rgba(120,80,95,.28))!important;border-radius:50%}
-#story-pet .pet-bubble{right:118px}
-#story-pet.bubble-right .pet-bubble{left:118px;right:auto}
+#story-pet{width:160px!important;height:80px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.pet-fox{width:160px!important;height:80px!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:transparent!important;
+ filter:contrast(1.09) saturate(1.12) drop-shadow(0 6px 10px rgba(120,80,95,.28))!important;border-radius:0!important;overflow:visible!important}
+#story-pet .pet-bubble{right:146px}
+#story-pet.bubble-right .pet-bubble{left:146px;right:auto}
 /* 被戳醒：抬頭、抖耳（整體快速小抖）、睜眼，之後睡回去 */
 .pet-fox{position:relative}
 .pet-fox::after{content:"";position:absolute;left:46%;top:53%;width:7px;height:7px;border-radius:50%;
