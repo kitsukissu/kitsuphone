@@ -2735,6 +2735,30 @@ body[data-palette="whitepeach"] #panel-phone .phone-row{border-bottom-color:rgba
 body[data-palette="whitepeach"] #panel-phone .phone-group{color:#A84A5A;opacity:.85}
 .wp-credit{font-size:11px;color:var(--pal-text-muted,#7D5550);margin-top:8px;letter-spacing:.06em}
 </style>
+<style id="scroll-smooth-20261231">
+.app-body,.sp-scroll,.dm-sheet,#folder-sheet,.dev-log,.wx-sticker-grid,
+#genimg-sheet,#call-overlay .call-lines,.creator-sheet textarea{
+-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.app-body::-webkit-scrollbar,.sp-scroll::-webkit-scrollbar{display:none}
+.app-body{transform:translateZ(0)}
+html body[data-palette] .app-panel .app-head,html body[data-palette] .app-panel .app-foot,html body .app-panel .app-head,html body .app-panel .app-foot,
+body .app-panel .chat-inputbar,body .app-panel .app-tabbar,
+body .app-panel .ml-toolbar,body .app-body.chat-bg-on .wx-head,
+body .app-body.chat-bg-on .msg-head,
+html body[data-palette] #panel-mainline .card,html body[data-palette] #panel-mainline .choice-btn,
+html body[data-palette] #panel-mainline .chip,html body[data-palette] #panel-mainline .small-btn,
+html body #panel-mainline .card,html body #panel-mainline .choice-btn,
+html body #panel-mainline .app-head,html body #panel-mainline .app-foot{
+backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body[data-palette] #panel-mainline .app-head,html body[data-palette] #panel-mainline .app-foot,
+html body #panel-mainline .app-head,html body #panel-mainline .app-foot{
+background:linear-gradient(180deg,color-mix(in srgb,var(--pal-base,#fff) 88%,transparent),color-mix(in srgb,var(--pal-base,#fff) 74%,transparent))!important}
+body .app-panel .card,body .app-panel .choice-btn,body .app-panel .place-card,
+body .app-panel .list-row,body .app-panel .xhs-card{
+box-shadow:0 1px 4px rgba(120,85,170,.05)!important}
+.app-panel .list-row,.app-panel .script-card{
+content-visibility:auto;contain-intrinsic-size:auto 72px}
+</style>
 </head>
 <body data-theme="lilac">
 
@@ -2961,7 +2985,7 @@ body[data-palette="whitepeach"] #panel-phone .phone-group{color:#A84A5A;opacity:
       if(t===document||t===document.documentElement||t===document.body
          ||(t&&t.id&&/^(stage|phone|screen|panels|home|lock)$/.test(t.id)))
         resetViewportShift();
-    },true);
+    },{capture:true,passive:true});
     document.addEventListener("focusout",function(){
       setTimeout(function(){ updateKbInset(); if(!editableFocused()) resetViewportShift(); },60);
       setTimeout(function(){ updateKbInset(); if(!editableFocused()) resetViewportShift(); },350);
@@ -3048,7 +3072,7 @@ body[data-palette="whitepeach"] #panel-phone .phone-group{color:#A84A5A;opacity:
         if(!editableFocused()&&window.visualViewport.offsetTop>0)
           resetViewportShift();
         else updateKbInset();
-      });
+      },{passive:true});
     }
     window.addEventListener("resize",fitViewport);
     window.addEventListener("orientationchange",function(){ setTimeout(fitViewport,60); });
@@ -3155,7 +3179,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.31-voice-models";
+var APP_BUILD = "2026.12.31-opening-save";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -9305,7 +9329,7 @@ text:fv(".f-text"), ending:el.getAttribute("data-ending")==="1", choices:choices
 });
 if(scenes.length) formScenes=scenes;
 }
-function saveImportedScript(script, startNow){
+function saveImportedScript(script, startNow, keepProgress){
 var idx;
 if(editingIndex!==null&&S.imported[editingIndex]){
 idx=editingIndex;
@@ -9333,8 +9357,9 @@ purgeDeletedContacts(script.deletedCharacters);
 script.characterSettings.forEach(function(c){ if(c.role!=="主角") ensureContact(c.name, script.title); });
 save();
 rememberEvent("imported:"+idx, script.title, "把自己的故事《"+script.title+"》收進了寶盒", "", script.variables||{});
-toast("已收進寶盒《"+script.title+"》");
-if(startNow) startScript("imported:"+idx);
+if(!keepProgress) toast("已收進寶盒《"+script.title+"》");
+if(keepProgress){ /* 已開局編輯保存：留在原進度，不重開 */ }
+else if(startNow) startScript("imported:"+idx);
 else{ mainlineView="list"; RENDERERS.mainline();}
 refreshProgressWidget();
 return "imported:"+idx;
@@ -11831,8 +11856,11 @@ return head+rows
 +'<button type="button" class="btn soft block" id="cs-add">＋ 再加一個角色</button></div>';
 }
 function openingSettingsHTML(){
+var startedP=(typeof editingStartedProgress==="function")?editingStartedProgress():null;
 return '<div class="creator-step" id="opening-settings"><i>4</i>預設開局劇情<span>可空著，空著就照指令開場</span></div>'
-+'<div class="creator-sheet"><p class="creator-sheet-note">想好第一幕從哪開始就填這裡。第一幕文字是開局設置（種子）：預設交給 AI 擴寫成完整第一幕；選「原文開局」才照你寫的原文顯示。只填場景／主題章節，也會交代 API（或本機敘事）從那裡寫開場。之後在主線列表按「編輯」還能改。</p>'
++'<div class="creator-sheet">'
++(startedP?'<p class="creator-sheet-note">這條已經開局（第 '+(startedP.round||1)+' 回合），開場框空著完全沒關係，按收好只會存你的改動，不會重開、不會洗掉進度。</p>':"")
++'<p class="creator-sheet-note">想好第一幕從哪開始就填這裡。第一幕文字是開局設置（種子）：預設交給 AI 擴寫成完整第一幕；選「原文開局」才照你寫的原文顯示。只填場景／主題章節，也會交代 API（或本機敘事）從那裡寫開場。之後在主線列表按「編輯」還能改。</p>'
 +'<div class="field-label">開場場景<span class="muted">例：初舞台後台化妝間</span></div>'
 +'<input type="text" id="op-scene" placeholder="例：初舞台後台化妝間" value="'+esc(createDraft.openingScene)+'" aria-label="開場場景">'
 +'<div class="field-label">開局主題章節<span class="muted">例：練習室鏡面／淘汰夜告別</span></div>'
@@ -12245,8 +12273,7 @@ function showGenerated(){ setTimeout(function(){ var g=document.querySelector("#
 if(aiBtn) aiBtn.addEventListener("click", function(){
 collectDraft(body);
 if(!createDraft.writeIdea.trim()){
-createMsg={ok:false,text:"先寫下你腦中的畫面，再按「讓 AI 把念頭養大」。"};
-RENDERERS.mainline(); return;
+creatorFail("先寫下你腦中的畫面，再按「讓 AI 把念頭養大」。"); return;
 }
 if(!apiConfigured("story")){
 createDraft.writeGenerated=localExpandIdea(createDraft.writeTitle, createDraft.writeIdea, createDraft.orientation);
@@ -12376,7 +12403,30 @@ RENDERERS.mainline();
 });
 });
 }
+function creatorFail(text){
+createMsg={ok:false,text:text};
+try{ toast(text.split("\n")[0].slice(0,90)); }catch(e){}
+RENDERERS.mainline();
+setTimeout(function(){
+var el=document.querySelector("#panel-mainline .err-box");
+if(el&&typeof scrollPanelTo==="function") scrollPanelTo(el,true);
+},60);
+}
+function editingStartedProgress(){
+if(editingIndex===null||!S.progress) return null;
+if(S.progress.scriptKey!=="imported:"+editingIndex) return null;
+var log=Array.isArray(S.progress.log)?S.progress.log:[];
+if((S.progress.round||1)>1||log.length) return S.progress;
+return null;
+}
 function saveCreator(startNow){
+try{ saveCreatorInner(startNow); }
+catch(err){
+creatorFail("存不進去："+((err&&err.message)||"出了點問題")
++"。你填的內容還在這一頁，沒有不見；先按「先收進寶盒」再試，或截圖給我看。");
+}
+}
+function saveCreatorInner(startNow){
 var script=null;
 /* ios26 存檔：任何建立方式貼進來都先偵測，走存檔匯入而非劇本格式檢查 */
 var ios26Texts=[createDraft.jsonText,createDraft.pastePrompt,createDraft.writeGenerated,createDraft.textBody];
@@ -12397,15 +12447,13 @@ return;
 }
 if(createMode==="paste"){
 if(!createDraft.pasteTitle.trim()||!createDraft.pastePrompt.trim()){
-createMsg={ok:false,text:"這條主線的名字和整段玩法都要有，放好再收進寶盒。"};
-RENDERERS.mainline(); return;
+creatorFail("這條主線的名字和整段玩法都要有，放好再收進寶盒。"); return;
 }
 script={title:createDraft.pasteTitle.trim(), description:"", icon:"sparkles", kind:"prompt",
 prompt:createDraft.pastePrompt, orientation:createDraft.orientation, variables:{}, sourceType:"paste"};
 }else if(createMode==="write"){
 if(!createDraft.writeTitle.trim()||!createDraft.writeIdea.trim()){
-createMsg={ok:false,text:"名字和你腦中的畫面都要寫一點。"};
-RENDERERS.mainline(); return;
+creatorFail("名字和你腦中的畫面都要寫一點。"); return;
 }
 var generated=createDraft.writeGenerated.trim()
 || localExpandIdea(createDraft.writeTitle, createDraft.writeIdea, createDraft.orientation);
@@ -12414,30 +12462,25 @@ icon:"sparkles", kind:"prompt", prompt:generated, idea:createDraft.writeIdea,
 orientation:createDraft.orientation, variables:{}, sourceType:"write"};
 }else if(createMode==="json"){
 if(!createDraft.jsonText.trim()){
-createMsg={ok:false,text:"JSON 先放進框框，或選檔案搬進來。"};
-RENDERERS.mainline(); return;
+creatorFail("JSON 先放進框框，或選檔案搬進來。"); return;
 }
 var rj=parseScript(createDraft.jsonText);
 if(rj.errors.length){
-createMsg={ok:false,text:"這份 JSON 搬不進來：\n· "+rj.errors.join("\n· ")};
-RENDERERS.mainline(); return;
+creatorFail("這份 JSON 搬不進來：\n· "+rj.errors.join("\n· ")); return;
 }
 script=rj.script; script.sourceType="json";
 }else if(createMode==="text"){
 if(!createDraft.textTitle.trim()||!createDraft.textBody.trim()){
-createMsg={ok:false,text:"名字和場景筆記都要有，可以先按「填一份範例進來」照著改。"};
-RENDERERS.mainline(); return;
+creatorFail("名字和場景筆記都要有，可以先按「填一份範例進來」照著改。"); return;
 }
 var rt=parseTextScript(createDraft.textTitle.trim(), createDraft.textBody);
 if(rt.errors.length){
-createMsg={ok:false,text:"筆記轉不成故事：\n· "+rt.errors.join("\n· ")};
-RENDERERS.mainline(); return;
+creatorFail("筆記轉不成故事：\n· "+rt.errors.join("\n· ")); return;
 }
 script=rt.script; script.sourceType="text"; script.sourceText=createDraft.textBody;
 }else{
 if(!createDraft.formTitle.trim()){
-createMsg={ok:false,text:"先給這條主線取個名字。"};
-RENDERERS.mainline(); return;
+creatorFail("先給這條主線取個名字。"); return;
 }
 var nodes={}, variables={};
 formScenes.forEach(function(sc){
@@ -12456,8 +12499,7 @@ var rf=parseScript(JSON.stringify({ title:createDraft.formTitle.trim(),
 description:createDraft.formDesc.trim(), icon:"book", variables:variables,
 start:(formScenes[0]&&formScenes[0].name.trim())||"", nodes:nodes}));
 if(rf.errors.length){
-createMsg={ok:false,text:"收不進寶盒：\n· "+rf.errors.join("\n· ")};
-RENDERERS.mainline(); return;
+creatorFail("收不進寶盒：\n· "+rf.errors.join("\n· ")); return;
 }
 script=rf.script; script.sourceType="form";
 script.formData={title:createDraft.formTitle, desc:createDraft.formDesc,
@@ -12490,6 +12532,20 @@ return !draftSettings.some(function(c){return c.name===n;});});
 script.characterSettings=filterDeletedCharacters(normalizeCharacterSettings(
 draftSettings.concat(script.characterSettings||[]),
 script.characters, script.targets),script.deletedCharacters);
+var startedProgress=editingStartedProgress();
+if(startedProgress){
+var roundBefore=startedProgress.round||1;
+var savedKey=saveImportedScript(script,false,true);
+if(!save()){
+creatorFail("改動沒存進手機：儲存空間可能不足。先去「存檔」匯出備份，再刪掉用不到的世界書或快照，然後回來再按一次收好。");
+return;
+}
+try{ walletSetup=null; }catch(e){}
+mainlineView="play"; RENDERERS.mainline();
+toast("已存好，進度保留在第 "+roundBefore+" 回合，開場框空著沒關係");
+refreshProgressWidget();
+return;
+}
 saveImportedScript(script, startNow);
 }
 
@@ -13439,7 +13495,7 @@ var HELP_KB=[
 {keys:["備份","匯出備份","導入備份","換手機"],a:"備份在底部 Dock「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆、各劇本錢包和桌面排版與資料夾都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在底部 Dock「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
 {keys:["查手機","好感度","好感","解鎖手機","門檻"],a:"查手機在桌面第二頁「查手機」：裡面只列攻略對象的手機，外加我（答疑助手，無門檻全開）。攻略對象好感度達到你設的門檻（查手機頁面或「設定」裡的「查手機解鎖門檻」可以調，預設 60）就能看他的手機；達到門檻一半時，好感數字會從「？？？」變成可見。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
-{keys:["npc設定","修改npc","角色詳情","人物頁","改設定"],a:"改 NPC 設定有兩個入口：通訊或微信點開和他的聊天，點上方「詳情」，中間「故事寶盒裡的他」那張卡可以改名字、身分（主角／攻略對象／常駐／背景）、性別、年齡、性格、和你的關係、簡介、外貌和其他設定，存好下一回合敘事就照新設定演；主線列表按「角色設定」也能改同一份。角色列表上方有「匯入角色卡」：貼文字（姓名／性格／外貌／關係等欄位自動拆，多人用 --- 分隔）、貼 JSON（酒館角色卡、角色陣列、中文鍵都行）或選 JSON／txt 檔案，匯入後進編輯列表可以再改。"},
+{keys:["npc設定","修改npc","角色詳情","人物頁","改設定"],a:"改 NPC 設定有兩個入口：通訊或微信點開和他的聊天，點上方「詳情」，中間「故事寶盒裡的他」那張卡可以改名字、身分（主角／攻略對象／常駐／背景）、性別、年齡、性格、和你的關係、簡介、外貌和其他設定，存好下一回合敘事就照新設定演；主線列表按「角色設定」也能改同一份。導入的存檔已經開局的話，編輯頁開場框空著沒關係，按收好只存改動、保留回合進度，不會重開；存失敗會跳提示說原因。角色列表上方有「匯入角色卡」：貼文字（姓名／性格／外貌／關係等欄位自動拆，多人用 --- 分隔）、貼 JSON（酒館角色卡、角色陣列、中文鍵都行）或選 JSON／txt 檔案，匯入後進編輯列表可以再改。"},
 {keys:["攻略對象","標記攻略","取消攻略"],a:"攻略對象有兩種：劇本有標記的會自動進「查手機」列表；你也可以自己標——去「通訊」或「微信」點開和他的聊天，點聊天上方「詳情」，按「標記為攻略對象」他就會出現在查手機列表，按「取消攻略對象標記」就移出。"},
 {keys:["npc頭像","角色頭像","換頭像","恢復預設頭像"],a:"換 NPC 頭像有兩個地方：在「查手機」列表直接點那個角色的頭像，或去「通訊」／「微信」點開和他的聊天，點聊天上方「詳情」再點頭像（或「換頭像」），從相簿選圖就行。換完通訊、微信、查手機會一起換；想換回來按「恢復預設頭像」。"},
 {keys:["朋友圈"],a:"朋友圈在「微信」→底部「發現」→「朋友圈」：上面可以發新動態，下面的動態可以按讚和評論。換封面背景也在那一頁最上方。"},
