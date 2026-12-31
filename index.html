@@ -3155,7 +3155,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.31-elevenlabs";
+var APP_BUILD = "2026.12.31-voice-models";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -5271,6 +5271,111 @@ var seen={}, dedup=[];
 out.forEach(function(c){ if(seen[c.name])return; seen[c.name]=1; dedup.push(c);});
 return {characters:dedup, lines:lines};
 }
+
+/* 匯入角色卡解析：JSON（酒館卡/陣列/中文鍵）或文字（欄位標籤自動拆、多人用 --- 分隔、
+   編號人設段走批量拆）。回傳 normalize 過的角色陣列，拆不到回 []。 */
+function importedCardToSetting(obj){
+if(!isRecord(obj)) return null;
+var tavern=parseCharacterCardData(obj);
+var d=isRecord(obj.data)&&(obj.data.name||obj.data.char_name)?obj.data:obj;
+function pick(keys){ for(var i=0;i<keys.length;i++){ var v=d[keys[i]];
+if(v!=null&&String(v).trim()) return String(v).trim(); } return ""; }
+var name=pick(["name","char_name","姓名","名字","名稱","名称","角色名","角色"]);
+if(!name&&tavern) name=tavern.name;
+if(!name) return null;
+var descParts=[];
+var desc=pick(["description","desc","setting","settings","persona","profile","設定","设定","角色設定","角色设定","背景","人設","人设","詳細設定","详细设定"]);
+if(desc) descParts.push(desc);
+if(tavern){
+if(tavern.scenario) descParts.push("場景："+tavern.scenario);
+if(tavern.firstMes) descParts.push("開場白："+tavern.firstMes);
+if(tavern.mesExample) descParts.push("對話範例："+tavern.mesExample);
+if(tavern.systemPrompt) descParts.push("系統提示："+tavern.systemPrompt);
+if(tavern.creatorNotes) descParts.push("創作者備註："+tavern.creatorNotes);
+}
+var role=pick(["role","type","kind","角色類型","角色类型","類型","类型","身分","身份","定位"]);
+var out=normalizeCharacterSettings([{
+name:name, role:role||"常駐NPC",
+gender:pick(["gender","sex","性別","性别"]),
+age:pick(["age","年齡","年龄"]),
+personality:pick(["personality","性格","個性","个性","性格特點","性格特点"]),
+appearance:pick(["appearance","外貌","外觀","外观","長相","长相"]),
+relationship:pick(["relationship","relation","關係","关系","和你的關係","和你的关系","與你的關係"]),
+intro:pick(["intro","introduction","bio","簡介","简介","介紹","介绍","一句話介紹"]),
+description:descParts.join("\n\n").slice(0,4000),
+target:d.target, romance:d.romance, "攻略":d["攻略"], "攻略對象":d["攻略對象"], tags:d.tags
+}],[],[]);
+return out.length?out[0]:null;
+}
+function parseImportedCharacterText(raw){
+var text=String(raw||"").trim();
+if(!text) return [];
+var bulk=parseCharactersFromText(text);
+var chunks=text.split(/\n\s*(?:-{3,}|={3,}|\*{3,})\s*\n/).map(function(x){return x.trim();}).filter(Boolean);
+var out=[];
+chunks.forEach(function(chunk){
+var lines=chunk.split("\n");
+var c={name:"",role:"常駐NPC",gender:"",age:"",personality:"",appearance:"",
+relationship:"",intro:"",description:""};
+var descLines=[], curField=null;
+function setField(f,v){ if(f==="description") descLines.push(v); else c[f]=(c[f]?c[f]+"\n":"")+v; }
+lines.forEach(function(line){
+var t=line.trim();
+if(!t){ if(curField==="description") descLines.push(""); return; }
+var head=t.match(/^(?:【|\[)([^\]】]{1,30})(?:】|\])\s*(.*)$/);
+if(head&&!c.name){ c.name=head[1].trim(); if(head[2]) descLines.push(head[2]); curField="description"; return; }
+var m=t.match(/^([^:：]{1,10})[:：]\s*(.*)$/);
+if(m){
+var k=m[1].replace(/[\s#*\-•·]/g,""), v=m[2].trim();
+var map={"姓名":"name","名字":"name","名稱":"name","名称":"name","角色名":"name","name":"name",
+"性別":"gender","性别":"gender","gender":"gender","年齡":"age","年龄":"age","age":"age",
+"性格":"personality","個性":"personality","个性":"personality","personality":"personality",
+"外貌":"appearance","外觀":"appearance","外观":"appearance","長相":"appearance","appearance":"appearance",
+"關係":"relationship","关系":"relationship","和你的關係":"relationship","relationship":"relationship",
+"簡介":"intro","简介":"intro","介紹":"intro","介绍":"intro","intro":"intro",
+"角色類型":"role","角色类型":"role","類型":"role","类型":"role","身分":"role","身份":"role","定位":"role","role":"role",
+"設定":"description","设定":"description","角色設定":"description","背景":"description","人設":"description","人设":"description","描述":"description","description":"description","其他設定":"description"};
+if(map[k]){ curField=map[k]; if(v) setField(curField,v); return; }
+}
+if(curField) setField(curField,t); else descLines.push(t);
+});
+if(!c.name){
+var first=lines.map(function(x){return x.trim();}).filter(Boolean)[0]||"";
+var fm=first.match(/^(?:\d{1,3}\s*[.、．]\s*)?([^\s·•・:：，,]{2,12})(?:\s*[·•・]\s*(.+))?$/);
+if(fm&&lines.length>1){ c.name=fm[1]; if(fm[2]&&!c.personality) c.personality=fm[2];
+descLines=descLines.filter(function(x){return x!==first;}); }
+}
+c.description=descLines.join("\n").replace(/\n{3,}/g,"\n\n").trim().slice(0,4000);
+if(c.name) out.push(c);
+});
+var norm=normalizeCharacterSettings(out,[],[]);
+if(bulk.characters.length>norm.length) return normalizeCharacterSettings(bulk.characters,[],[]);
+return norm;
+}
+function parseImportedCharacterCards(raw){
+var text=String(raw||"").trim();
+if(!text) return [];
+var data=null;
+try{ data=JSON.parse(text); }catch(e){}
+if(data!=null){
+var list=null;
+if(Array.isArray(data)) list=data;
+else if(isRecord(data)){
+[ data.characters, data.characterSettings, data.character_settings,
+  data["角色設定"], data["角色"], data.cast, data.cards ].forEach(function(x){
+if(!list&&Array.isArray(x)) list=x; });
+if(!list) list=[data];
+}
+var out=[];
+(list||[]).forEach(function(item){
+if(typeof item==="string"){ parseImportedCharacterText(item).forEach(function(c){out.push(c);}); return; }
+var c=importedCardToSetting(item); if(c) out.push(c);
+});
+if(out.length) return normalizeCharacterSettings(out,[],[]);
+}
+return parseImportedCharacterText(text);
+}
+
 function stripParsedCharacterBlocks(raw, parsed){
 if(!parsed||parsed.characters.length<5) return "";
 var drop={};
@@ -5397,7 +5502,7 @@ var text="\n"+full.map(fullLine).join("\n");
 if(brief.length)
 text+="\n\n"
 +brief.map(briefLine).join("\n");
-text+="\n請依照以上角色設定演繹，不要擅自更改姓名、身分、性格與關係；主角由玩家決定行動，不要替玩家做決定。";
+text+="\n請依照以上角色設定演繹，不要擅自更改姓名、身分、性格與關係；主角由玩家決定行動，不要替玩家做決定。還沒在劇情裡正式認識的角色不要提前出場、不要提前交換聯絡方式，劇情走到認識時再自然介紹出場。";
 lastCharInjectStats={full:full.length, brief:brief.length, chars:text.length};
 return text;
 }
@@ -5745,6 +5850,10 @@ return ["嗯？","你剛說的那個，我還在想。","等下，我先忙完�
 }
 function ensureContact(name, fromScript){
 name=String(name==null?"":name).trim().slice(0,40);
+try{
+var _pf=S.progress, _ff=_pf&&typeof findScript==="function"?findScript(_pf.scriptKey):null;
+if(_ff&&deletedCharacterSet(_ff.script.deletedCharacters)[name]) return null;
+}catch(e){}
 if(!name || NON_CONTACT_NAMES[name] || isPlaceholderName(name)) return null;
 if(name==="慕斯"||name==="答疑助手") return contactById("muse");
 var existing=contactByName(name);
@@ -6673,7 +6782,16 @@ function contactInCurrentScript(c){
   if(Array.isArray(c.fromScripts)&&c.fromScripts.indexOf(p.title)>=0) return true;
   return !!currentScriptNames()[c.name];
 }
-function visibleContacts(){ return allContacts().filter(function(c){ return !isPlaceholderContact(c)&&contactKnown(c)&&contactInCurrentScript(c); }); }
+function visibleContacts(){ return allContacts().filter(function(c){
+if(!isPlaceholderContact(c)&&contactKnown(c)&&contactInCurrentScript(c)){
+var p=S.progress;
+if(p&&Array.isArray(p.metCharacters)&&!isAssistantContact(c)&&!c.cardId){
+var found=typeof findScript==="function"?findScript(p.scriptKey):null;
+if(found&&scriptCastNames(found.script).indexOf(c.name)>=0&&p.metCharacters.indexOf(c.name)<0) return false;
+}
+return true;
+}
+return false; }); }
 function visibleGroups(){
   return wxGroups().filter(function(g){
     if(!S.progress) return false;
@@ -9021,7 +9139,7 @@ var createDraft={ pasteTitle:"", pastePrompt:"", orientation:"",
 writeTitle:"", writeIdea:"", writeGenerated:"",
 jsonText:"", textTitle:"", textBody:"", formTitle:"", formDesc:"",
 characterSettings:[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}],
-charSearch:"", charOpen:{}, charChecked:{}, charParsedFor:"", charParseMsg:"", deletedCharacters:[],
+charSearch:"", charOpen:{}, charChecked:{}, charParsedFor:"", charParseMsg:"", deletedCharacters:[], charImportOpen:false, charImportText:"",
 openingScene:"", openingTheme:"", openingDate:"", openingText:"", openingChoices:"", openingExpand:true, era:"auto"};
 var formScenes=null;
 function defaultFormScenes(){
@@ -9135,7 +9253,7 @@ createDraft.jsonText=JSON.stringify(copy,null,2);
 }else if(mode){
 createMode=mode;
 createDraft.characterSettings=[{name:"",role:"主角",description:""},{name:"",role:"攻略對象",description:""}];
-createDraft.charSearch=""; createDraft.charOpen={}; createDraft.charChecked={}; createDraft.charParsedFor=""; createDraft.charParseMsg=""; createDraft.deletedCharacters=[];
+createDraft.charSearch=""; createDraft.charOpen={}; createDraft.charChecked={}; createDraft.charParsedFor=""; createDraft.charParseMsg=""; createDraft.deletedCharacters=[]; createDraft.charImportOpen=false; createDraft.charImportText="";
 createDraft.openingScene=""; createDraft.openingTheme=""; createDraft.openingDate=""; createDraft.openingText=""; createDraft.openingChoices=""; createDraft.openingExpand=true; createDraft.era="auto";
 }
 mainlineView="create";
@@ -9430,7 +9548,7 @@ body.scrollTop=st;
    中途斷線但已有正文就用已收到的，不整回合重燒額度。 */
 function thinkFieldOf(o){
 if(!o||typeof o!=="object") return "";
-var keys=["reasoning_content","reasoning","thinking","reasoning_details","reasoning_text","thoughts","thought","think","chain_of_thought","cot","analysis"];
+var keys=["reasoning_content","reasoningContent","thinking_content","think_content","reasoning","thinking","reasoning_details","reasoning_text","reasoning_summary","internal_reasoning","hidden_reasoning","thoughts","thought","think","chain_of_thought","chainOfThought","cot","analysis"];
 for(var k=0;k<keys.length;k++){ var v=thinkTextOf(o[keys[k]]); if(v) return v;}
 return "";
 }
@@ -9441,24 +9559,41 @@ function emit(){
 var split=extractThink(contentRaw, thinkRaw);
 if(onThink) onThink(split.think, split.text);
 }
-function handleLine(line){
-line=String(line||"").replace(/\r$/,"").trim();
-if(!line) return;
-var data=line;
-if(line.indexOf("data:")===0){ sawSSE=true; data=line.slice(5).trim();}
-else if(line.charAt(0)!=="{") return;
-if(!data||data==="[DONE]") return;
-var obj; try{ obj=JSON.parse(data);}catch(e){ return;}
+var pendingData="";
+function appendThink(rt){
+if(!rt) return;
+if(thinkRaw&&rt.indexOf(thinkRaw)===0&&rt.length>thinkRaw.length){ thinkRaw=rt; return; }
+if(thinkRaw&&thinkRaw.slice(-rt.length)===rt) return;
+thinkRaw+=rt;
+}
+function handleObj(obj){
 var ch=obj&&obj.choices&&obj.choices[0];
 var delta=ch&&(ch.delta||ch.message);
+if(!delta&&obj&&obj.delta&&typeof obj.delta==="object") delta=obj.delta;
 if(!firstAt&&(delta||obj)) firstAt=Date.now();
 var rt=thinkFieldOf(delta)||thinkFieldOf(ch)||thinkFieldOf(obj);
-if(rt) thinkRaw+=rt;
+if(!rt&&obj&&typeof obj.delta==="string"&&/reason|think/i.test(String(obj.type||""))) rt=obj.delta;
+if(!rt&&delta&&typeof delta.thinking==="string") rt=delta.thinking;
+appendThink(rt);
 if(delta){
 if(typeof delta.content==="string") contentRaw+=delta.content;
-else if(Array.isArray(delta.content)){ var sp=extractThink(delta.content,""); contentRaw+=sp.text; if(sp.think) thinkRaw+=sp.think;}
+else if(Array.isArray(delta.content)){ var sp=extractThink(delta.content,""); contentRaw+=sp.text; appendThink(sp.think);}
+if(typeof delta.text==="string"&&/text_delta|output_text/.test(String(obj.type||""))) contentRaw+=delta.text;
 }
+if(obj&&typeof obj.delta==="string"&&/output_text/.test(String(obj.type||""))) contentRaw+=obj.delta;
+if(ch&&typeof ch.text==="string"&&!delta) contentRaw+=ch.text;
 emit();
+}
+function handleLine(line){
+line=String(line||"").replace(/\r$/,"").trim();
+if(!line){ pendingData=""; return; }
+var data=line;
+if(line.indexOf("data:")===0){ sawSSE=true; data=line.slice(5).trim();}
+else if(line.charAt(0)!=="{"&&!pendingData) return;
+if(!data||data==="[DONE]"){ pendingData=""; return; }
+var obj; try{ obj=JSON.parse(pendingData+data); pendingData=""; }
+catch(e){ pendingData+=data; if(pendingData.length>200000) pendingData=""; return; }
+handleObj(obj);
 }
 function pump(){ return reader.read().then(function(r){
 if(r.done){
@@ -9585,7 +9720,13 @@ return res.json();
 }).then(function(data){
 if(data&&data.__done!==undefined) return data.__done;
 var msg=data && data.choices && data.choices[0] && data.choices[0].message;
-var split=extractThink(msg&&msg.content, thinkFieldOf(msg)||thinkFieldOf(data&&data.choices&&data.choices[0])||thinkFieldOf(data));
+var _outThink="";
+if(data&&Array.isArray(data.output)) data.output.forEach(function(it){
+if(it&&/reason|think/i.test(String(it.type||""))) _outThink+=thinkTextOf(it.summary||it.content||it.text||"");
+});
+var _msgContent=msg?msg.content:(data&&data.choices&&data.choices[0]?data.choices[0].text:undefined);
+if(_msgContent===undefined&&data&&typeof data.output_text==="string") _msgContent=data.output_text;
+var split=extractThink(_msgContent, thinkFieldOf(msg)||thinkFieldOf(data&&data.choices&&data.choices[0])||thinkFieldOf(data)||_outThink);
 if(!split.text){
 var emptyErr=new Error("API 回應裡沒有內容");
 emptyErr.empty=true; if(data&&data.__stream) emptyErr.streamStarted=true;
@@ -9672,23 +9813,108 @@ askConfirm("重新開始主線？",
 "確定重新開始",go);
 }else go();
 }
-/* 重開時把這個劇本角色的好感/交換狀態/舊訊息清乾淨，
-   陌生人重新不進通訊錄；其他劇本還活著的同名角色不動。 */
+/* 開場能拆到的角色：開局文字/場景/第一幕裡出現的角色＋主角。
+   上一局後來才認識的人（如三公才認識的）不在開場，重開不提前
+   塞進角色列表/通訊/微信；這局劇情真的認識時才建檔案。
+   注意區別：重開清掉的上一局角色不是黑名單（不進
+   deletedCharacters），之後劇情走到可重新建卡；用戶主動刪除的
+   角色在 deletedCharacters，永不復活，規則不變。 */
+function scriptCastNames(sc){
+var deleted=deletedCharacterSet(sc&&sc.deletedCharacters);
+var names=[];
+normalizeCharacterSettings(sc&&sc.characterSettings,sc&&sc.characters,sc&&sc.targets)
+.forEach(function(c){ if(c.name&&!deleted[c.name]&&names.indexOf(c.name)<0) names.push(c.name); });
+((sc&&sc.characters)||[]).concat((sc&&sc.targets)||[]).forEach(function(n){
+n=String(n||"").trim(); if(n&&!deleted[n]&&names.indexOf(n)<0) names.push(n); });
+return names;
+}
+function openingCastNames(sc){
+var deleted=deletedCharacterSet(sc&&sc.deletedCharacters);
+var settings=normalizeCharacterSettings(sc&&sc.characterSettings,sc&&sc.characters,sc&&sc.targets);
+var hero={}; settings.forEach(function(c){ if(c.role==="主角") hero[c.name]=true; });
+var op=normalizeOpening(sc&&sc.opening)||{};
+var first=(sc&&sc.nodes&&sc.nodes[sc.start])||{};
+var text=[op.text||"",op.scene||"",op.theme||"",first.text||"",first.place||"",first.speaker||""].join("\n");
+var out=[];
+scriptCastNames(sc).forEach(function(n){
+if(deleted[n]) return;
+if(hero[n]||(n.length>=2&&text.indexOf(n)>=0)) out.push(n);
+});
+if(first.speaker&&!deleted[first.speaker]&&out.indexOf(first.speaker)<0) out.push(first.speaker);
+return out;
+}
+function meetCharacter(name, sc){
+name=String(name==null?"":name).trim().slice(0,40);
+if(!name) return null;
+var p=S.progress;
+var found=p&&typeof findScript==="function"?findScript(p.scriptKey):null;
+var curSc=sc||(found&&found.script);
+if(curSc&&deletedCharacterSet(curSc.deletedCharacters)[name]) return null;
+var c=ensureContact(name, curSc?curSc.title:"");
+if(!c) return null;
+if(p&&Array.isArray(p.metCharacters)&&p.metCharacters.indexOf(name)<0) p.metCharacters.push(name);
+if(curSc){
+var setting=normalizeCharacterSettings(curSc.characterSettings,curSc.characters,curSc.targets)
+.filter(function(x){return x.name===name;})[0];
+if(setting){
+if(!S.npcProfiles||typeof S.npcProfiles!=="object") S.npcProfiles={};
+if(!S.npcProfiles[name]) S.npcProfiles[name]=setting;
+}
+}
+if(!isAssistantContact(c)&&affectionOf(c)<16) S.affection[c.id]=16;
+save(); refreshBadges();
+return c;
+}
+function meetCastInText(text, sc){
+var t=String(text||""); if(!t||!sc) return;
+scriptCastNames(sc).forEach(function(n){
+if(n.length<2||t.indexOf(n)<0) return;
+var idx=t.indexOf(n);
+var around=t.slice(Math.max(0,idx-14),idx+n.length+14);
+if(/認識|初次見面|第一次見|見到|遇見|碰見|打招呼|自我介紹|交換.*聯絡|加.*微信|在場/.test(around))
+meetCharacter(n, sc);
+});
+}
+/* 重開：開場角色重置好感/交換/舊訊息；非開場的上一局角色
+   直接清掉聯絡人檔案（不進黑名單），其他劇本還活著的同名不動。 */
 function resetScriptContacts(sc, key){
 var deleted=deletedCharacterSet(sc.deletedCharacters);
+var opening={}; openingCastNames(sc).forEach(function(n){ opening[n]=true; });
 var elsewhere={};
 allScripts().forEach(function(it){
 if(it.key===key) return;
-(it.script.characters||[]).forEach(function(n){ elsewhere[n]=true; });
+scriptCastNames(it.script).forEach(function(n){
+(elsewhere[n]=elsewhere[n]||[]).push(it.script.title); });
 });
-(sc.characters||[]).forEach(function(name){
-if(deleted[name]||elsewhere[name]) return;
+scriptCastNames(sc).forEach(function(name){
+if(deleted[name]) return;
 var c=contactByName(name); if(!c||isAssistantContact(c)||c.cardId) return;
-if(S.affection) S.affection[c.id]=8;
+if(opening[name]){
+if(S.affection) S.affection[c.id]=16;
 var ex=(S.extraContacts||[]).filter(function(x){return x.id===c.id;})[0];
 if(ex) ex.contactExchanged=false;
 if(S.messages) delete S.messages[c.id];
 if(S.unread) delete S.unread[c.id];
+if(S.unreadWx) delete S.unreadWx[c.id];
+return;
+}
+var _ex0=(S.extraContacts||[]).filter(function(x){return x.id===c.id;})[0];
+var _froms=_ex0?([].concat(_ex0.fromScripts||[],_ex0.fromScript||[])):[];
+if((elsewhere[name]||[]).some(function(t){return t!==sc.title&&_froms.indexOf(t)>=0;})) return;
+S.extraContacts=(S.extraContacts||[]).filter(function(x){return x.id!==c.id;});
+if(S.messages) delete S.messages[c.id];
+if(S.unread) delete S.unread[c.id];
+if(S.unreadWx) delete S.unreadWx[c.id];
+if(S.affection) delete S.affection[c.id];
+if(S.phoneCache) delete S.phoneCache[c.id];
+if(S.romanceMarks) delete S.romanceMarks[c.id];
+if(S.npcProfiles) delete S.npcProfiles[name];
+if(S.wechat&&Array.isArray(S.wechat.groups)){
+S.wechat.groups.forEach(function(g){
+if(Array.isArray(g.memberIds)) g.memberIds=g.memberIds.filter(function(id){return id!==c.id;});
+});
+S.wechat.groups=S.wechat.groups.filter(function(g){return (g.memberIds||[]).length>0;});
+}
 });
 }
 /* 預設開局的選項：她填的優先；沒填就從第一幕文字裡認 ABCD；
@@ -9753,17 +9979,20 @@ function startScript(key, opts){
 var found=findScript(key); if(!found) return;
 var sc=found.script;
 if(!opts||!opts.walletConfirmed){ beginWalletSetup(key); return; }
-if(opts.restart) resetScriptContacts(sc,key);
+resetScriptContacts(sc,key);
 nodeTurnSeq++; nodeBusy=false; nodeNotice=""; nodeDraft="";
 purgeDeletedContacts(sc.deletedCharacters);
-(sc.characters||[]).forEach(function(name){
-if(!deletedCharacterSet(sc.deletedCharacters)[name]) ensureContact(name, sc.title);});
+var _openingCast=openingCastNames(sc);
+_openingCast.forEach(function(name){
+var _oc=ensureContact(name, sc.title);
+if(_oc&&!isAssistantContact(_oc)&&affectionOf(_oc)<16) S.affection[_oc.id]=16;
+});
 var setup=opts.walletSetup||inferStartingWallet(sc);
 setup.hash=setup.hash||walletSetupHash(sc);
 createWallet(key,sc.title,setup,"起始金額");
 walletViewKey=key;
 if(sc.weather) setWeather(sc.weather,"script");
-if(sc.kind==="prompt"){ startPromptScript(key, sc); return;}
+if(sc.kind==="prompt"){ startPromptScript(key, sc, _openingCast); return;}
 var vars={}; Object.keys(sc.variables||{}).forEach(function(k){ vars[k]=sc.variables[k];});
 if(setup.moneyVar) vars[setup.moneyVar]=S.wallets[key].balance;
 var first=sc.nodes[sc.start]||{};
@@ -9775,7 +10004,7 @@ if(_opening.scene) first.place=_opening.scene;
 }
 resetStoryState(key,sc.title);
 applyOpeningDate(key,sc);
-S.progress={scriptKey:key, title:sc.title, node:sc.start, vars:vars, round:1,
+S.progress={scriptKey:key, title:sc.title, node:sc.start, vars:vars, round:1, metCharacters:_openingCast.slice(),
 place:first.place||"", ended:!!first.ending,
 log:[{text:first.text||"", choice:""}]};
 save();
@@ -10555,8 +10784,15 @@ if(!v) return;
 if(f==="場景"||f==="地點") ssSet(st,"scene",v.slice(0,160),true);
 else if(f==="時間"||f==="劇情時間") ssSet(st,"time",v.slice(0,80),true);
 else if(f==="在場"||f==="在場人物"){
-if(!st.manual.present)
+if(!st.manual.present){
 st.present=v.split(/[、,，\/]/).map(function(x){return x.trim().slice(0,40);}).filter(Boolean).slice(0,12);
+try{
+var _pf2=S.progress,_ff2=_pf2&&typeof findScript==="function"?findScript(_pf2.scriptKey):null;
+if(_ff2&&_pf2.scriptKey===key) st.present.forEach(function(n){
+if(scriptCastNames(_ff2.script).indexOf(n)>=0) meetCharacter(n,_ff2.script);
+});
+}catch(e){}
+}
 }
 else if(f==="關係"){
 v.split(/[；;]/).forEach(function(r){
@@ -10598,6 +10834,7 @@ st.round=S.progress.round||st.round;
 }
 if(key==="free"&&S.free) st.round=S.free.turn||st.round;
 var scan=String(action||"")+" "+String(text||"");
+if(sc&&S.progress&&S.progress.scriptKey===key) meetCastInText(scan, sc);
 if(!st.manual.present&&typeof allContacts==="function"){
 var mentioned=allContacts().filter(function(c){
 return c.name&&c.name.length>=2&&scan.indexOf(c.name)>=0
@@ -10689,10 +10926,10 @@ if(typeof updateStoryClock==="function")
 grab(/【狀態[:：]\s*([^】]+)】/g, function(body){
 if(typeof applySyncStateMarker==="function") applySyncStateMarker(key,body);
 });
-grab(/【新角色[:：]\s*([^】]+)】/g, function(name){ ensureContact(name, sc.title); });
+grab(/【新角色[:：]\s*([^】]+)】/g, function(name){ meetCharacter(name, sc); });
 grab(/【熱搜[:：]\s*([^】]+)】/g, function(topic){ pushHotTopic(topic,"熱",""); });
 grab(/【訊息[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
-var c=ensureContact(name, sc.title);
+var c=meetCharacter(name, sc);
 if(c){ markContactExchanged(c); pushMessage(c.id,"them",body); bumpAffection(c,1); banner(c.name, body, "messages"); }
 });
 grab(/【群聊[:：]\s*([^|】]+)\|([^|】]+)(?:\|([^】]*))?】/g, function(name, members, body){
@@ -10700,11 +10937,11 @@ var names=members.split(/[、,，\/]/).map(function(x){ return x.trim(); }).filt
 if(typeof npcCreateGroup==="function") npcCreateGroup(name, names, body, sc.title);
 });
 grab(/【朋友圈[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
-var c=ensureContact(name, sc.title);
+var c=meetCharacter(name, sc);
 if(c){ postMoment(c.name, body); bumpAffection(c,1); }
 });
 grab(/【微博私信[:：]\s*([^|】]+)\|([^】]+)】/g, function(name, body){
-var c=ensureContact(name, sc.title);
+var c=meetCharacter(name, sc);
 if(c){ markContactExchanged(c); pushWbDm(c.id,"them",body); bumpAffection(c,1);
 if(currentApp!=="weibo"){ weiboView="dm"; wbDmId=c.id; }
 banner(c.name+" 私信你", body, "weibo"); }
@@ -10924,10 +11161,10 @@ ssSet(st,"time",ssClockText(key),true);
 if(o.scene) ssSet(st,"scene",o.scene,true);
 save();
 }
-function startPromptScript(key, sc){
+function startPromptScript(key, sc, openingCast){
 resetStoryState(key,sc.title);
 applyOpeningDate(key,sc);
-S.progress={scriptKey:key, title:sc.title, kind:"prompt", node:"", vars:{}, round:1,
+S.progress={scriptKey:key, title:sc.title, kind:"prompt", node:"", vars:{}, round:1, metCharacters:(openingCast||openingCastNames(sc)).slice(),
 place:(normalizeOpening(sc.opening)||{}).scene||"", ended:false, log:[], choices:[]};
 promptNotice=""; promptReroll=null; takeDmNotes(key);
 save();
@@ -10941,6 +11178,9 @@ var snapshot=takeRerollSnapshot();
 var dmNotes=takeDmNotes(key);
 function applyOpening(r){
 if(r.local&&typeof scanStoryClockText==="function") scanStoryClockText(r.text,key);
+scriptCastNames(sc).forEach(function(n){
+if(n.length>=2&&String(r.text||"").indexOf(n)>=0) meetCharacter(n, sc);
+});
 S.progress.log.push(storyLogEntry(r));
 S.progress.choices=r.choices;
 syncStateAfterTurn(key,"",r.text,sc);
@@ -11392,7 +11632,7 @@ return '<div class="card script-card">'
 ? '<span class="chip" style="margin-top:7px">錢包 '+esc(formatMoney(S.wallets[it.key].balance,S.wallets[it.key].currency))+'</span>'
 : '')
 +((sc.characterSettings&&sc.characterSettings.length)||(sc.characters&&sc.characters.length)
-? '<span class="chip" style="margin-top:7px">角色：'+esc((function(){ var l=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets); var head=l.filter(function(c){return c.role==="主角"||c.role==="攻略對象"||c.role==="常駐NPC";}).slice(0,6).map(function(c){return c.name+"（"+c.role+"）";}).join("、"); return (head||l.slice(0,3).map(function(c){return c.name;}).join("、"))+(l.length>6?" 等共 "+l.length+" 位":""); })())+'</span>'
+? '<span class="chip" style="margin-top:7px">角色：'+esc((function(){ var l=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets); if(isCurrent&&S.progress&&Array.isArray(S.progress.metCharacters)) l=l.filter(function(c){return c.role==="主角"||S.progress.metCharacters.indexOf(c.name)>=0;}); var head=l.filter(function(c){return c.role==="主角"||c.role==="攻略對象"||c.role==="常駐NPC";}).slice(0,6).map(function(c){return c.name+"（"+c.role+"）";}).join("、"); return (head||l.slice(0,3).map(function(c){return c.name;}).join("、"))+(l.length>6?" 等共 "+l.length+" 位":""); })())+'</span>'
 : (!it.builtin?'<span class="chip" style="margin-top:7px">角色未填</span>':""))
 +'<span class="row" style="margin-top:11px;flex-wrap:wrap">'
 +(isCurrent
@@ -11535,7 +11775,7 @@ var summary=esc(c.name||"（還沒填名字）")+"（"+esc(c.role||"常駐NPC")+
 +(c.personality?' <span class="muted">'+esc(c.personality.slice(0,36))+'</span>':"");
 var top='<div class="row" style="justify-content:space-between;margin-bottom:9px;flex-wrap:wrap">'
 +'<label class="row" style="gap:7px"><input type="checkbox" data-char-check="'+i+'" '
-+(createDraft.charChecked[i]?"checked":"")+' aria-label="勾選角色"><b>'+summary+'</b></label>'
++(createDraft.charChecked[i]?"checked":"")+' aria-label="勾選角色"><b class="cs-summary">'+summary+'</b></label>'
 +'<span class="row">'
 +(many?'<button type="button" class="small-btn" data-char-toggle="'+i+'">'+(open?"摺疊":"展開編輯")+'</button>':"")
 +(listLen>1?'<button type="button" class="small-btn danger" data-char-del="'+i+'">刪掉</button>':"")
@@ -11557,7 +11797,16 @@ var head='<div class="creator-step" id="character-settings"><i>3</i>創建角色
 +'<div class="creator-sheet"><p class="creator-sheet-note">人很多不用手填：貼上整段玩法後按「從上面文字拆角色」，編號人設段和 NPC 槽位會自動拆進來（本地解析，不耗 API）。每回合只完整注入主角、攻略對象、常駐與在場／被提到的人，其他人只列名字＋一句定位，省 token。背景NPC 不會塞進通訊錄。</p>'
 +'<div class="row" style="flex-wrap:wrap;margin-bottom:10px">'
 +'<button type="button" class="btn soft" id="cs-bulk-parse">從上面文字拆角色（不耗 API）</button>'
-+'<button type="button" class="btn ghost" id="cs-ai-parse" '+(createBusy?"disabled":"")+'>AI 幫忙拆（耗額度）</button></div>'
++'<button type="button" class="btn ghost" id="cs-ai-parse" '+(createBusy?"disabled":"")+'>AI 幫忙拆（耗額度）</button>'
++'<button type="button" class="btn soft" id="cs-import-toggle">匯入角色卡</button></div>'
++(createDraft.charImportOpen
+?'<div class="card" style="margin:0 0 11px"><p class="muted" style="margin:0 0 9px;line-height:1.8">貼上角色卡文字（姓名／性格／外貌／關係等欄位會自動拆，多人用 --- 分隔）、貼 JSON（酒館角色卡、角色陣列、中文鍵都可以），或選 JSON／txt 檔案。匯入後進下面的編輯列表，可以再改。</p>'
++'<textarea id="cs-import-text" rows="7" placeholder="例：&#10;姓名：水无嗳&#10;年齡：36&#10;性格：溫柔但有邊界感&#10;和你的關係：青梅竹馬師姐&#10;設定：……" aria-label="匯入角色卡內容">'+esc(createDraft.charImportText||"")+'</textarea>'
++'<div class="row" style="flex-wrap:wrap;margin-top:10px">'
++'<button type="button" class="btn" id="cs-import-run">匯入到角色列表</button>'
++'<label class="btn soft" style="cursor:pointer">選檔案（JSON／txt）<input type="file" id="cs-import-file" accept=".json,.txt,application/json,text/plain" style="display:none"></label>'
++'</div></div>'
+:"")
 +(createDraft.charParseMsg?'<div class="ok-box" style="margin:0 0 11px">'+esc(createDraft.charParseMsg)+'</div>':"")
 +((createDraft.deletedCharacters||[]).length
 ?'<p class="muted" style="margin:0 0 10px">已刪掉並記住：'
@@ -11744,7 +11993,34 @@ RENDERERS.mainline();
    .app-body 的捲動位置，事後 scrollTop 還原常被鍵盤
    收起的 visualViewport 變化蓋掉，畫面彈回頂部。
    只動該張卡的 DOM，捲動位置天然不變。 */
+function syncCharCardTitle(card){
+var i=Number(card.getAttribute("data-char-index"));
+var c=(createDraft.characterSettings||[])[i]||{};
+var nameEl=card.querySelector(".cs-name"), roleEl=card.querySelector(".cs-role"),
+perEl=card.querySelector(".cs-personality");
+var name=nameEl?nameEl.value:(c.name||"");
+var role=roleEl?roleEl.value:(c.role||"常駐NPC");
+var per=perEl?perEl.value:(c.personality||"");
+if(createDraft.characterSettings&&createDraft.characterSettings[i]){
+createDraft.characterSettings[i].name=name;
+createDraft.characterSettings[i].role=role||"常駐NPC";
+createDraft.characterSettings[i].personality=per;
+}
+var title=card.querySelector(".cs-summary");
+if(title) title.innerHTML=esc(String(name||"").trim()||"（還沒填名字）")
++"（"+esc(role||"常駐NPC")+"）"
++(per?' <span class="muted">'+esc(String(per).slice(0,36))+'</span>':"");
+}
 function bindCharCard(card){
+if(!card.dataset.csBound){
+card.dataset.csBound="1";
+card.addEventListener("input",function(e){
+if(e.target.closest&&e.target.closest(".cs-name,.cs-role,.cs-personality")) syncCharCardTitle(card);
+});
+card.addEventListener("change",function(e){
+if(e.target.closest&&e.target.closest(".cs-name,.cs-role,.cs-personality")) syncCharCardTitle(card);
+});
+}
 var t=card.querySelector("[data-char-toggle]");
 if(t) t.addEventListener("click",function(){ toggleCharCard(card); });
 var d=card.querySelector("[data-char-del]");
@@ -11768,6 +12044,7 @@ fields.remove();
 }
 var btn=card.querySelector("[data-char-toggle]");
 if(btn) btn.textContent=open?"摺疊":"展開編輯";
+syncCharCardTitle(card);
 }
 function reindexCharCards(){
 $$(".char-setting-editor",body).forEach(function(card,idx){
@@ -11869,6 +12146,59 @@ createBusy=false;
 createDraft.charParseMsg="AI 拆角色失敗（"+(err&&err.message?err.message:"網路錯誤")+"），列表沒動。";
 if(currentApp==="mainline") rerenderChars();
 });
+});
+
+var csImportToggle=$("#cs-import-toggle",body);
+if(csImportToggle) csImportToggle.addEventListener("click", function(){
+collectDraft(body);
+var ta=$("#cs-import-text",body);
+if(ta) createDraft.charImportText=ta.value;
+createDraft.charImportOpen=!createDraft.charImportOpen;
+rerenderChars();
+});
+function runCharImport(raw, sourceLabel){
+collectDraft(body);
+var parsed=parseImportedCharacterCards(raw);
+if(!parsed.length){
+createDraft.charImportOpen=true; createDraft.charImportText=String(raw||"");
+createDraft.charParseMsg="匯入失敗：拆不到角色。文字版至少要有「姓名：」一行，或貼酒館角色卡 JSON／角色陣列 JSON。列表沒動。";
+rerenderChars(); return;
+}
+var names=parsed.map(function(c){return c.name;});
+var revived=names.filter(function(n){return deletedCharacterSet(createDraft.deletedCharacters)[n];});
+if(revived.length){
+createDraft.deletedCharacters=normalizeDeletedCharacters(createDraft.deletedCharacters)
+.filter(function(n){return revived.indexOf(n)<0;});
+}
+var before=createDraft.characterSettings.filter(function(c){return (c.name||"").trim();}).length;
+createDraft.characterSettings=mergeParsedCharacters(
+createDraft.characterSettings.filter(function(c){return (c.name||"").trim();}), parsed, []);
+var after=createDraft.characterSettings.length;
+createDraft.charOpen={};
+createDraft.characterSettings.forEach(function(c,i){
+if(names.indexOf(c.name)>=0) createDraft.charOpen[i]=true; });
+createDraft.charImportText=""; createDraft.charImportOpen=false;
+createDraft.charParseMsg="已匯入 "+parsed.length+" 位角色（"+names.join("、")+"）"
++(after-before<parsed.length?"，同名的已併進原卡補空欄":"")
++(revived.length?"；其中 "+revived.join("、")+" 是你之前刪過的，這次是你主動匯入，已恢復":"")
++"。都在下面列表裡，可以直接改，記得保存劇本。";
+rerenderChars();
+}
+var csImportRun=$("#cs-import-run",body);
+if(csImportRun) csImportRun.addEventListener("click", function(){
+var ta=$("#cs-import-text",body);
+runCharImport(ta?ta.value:"", "paste");
+});
+var csImportFile=$("#cs-import-file",body);
+if(csImportFile) csImportFile.addEventListener("change", function(){
+var f=csImportFile.files&&csImportFile.files[0];
+if(!f) return;
+var reader=new FileReader();
+reader.onload=function(){ runCharImport(String(reader.result||""), "file"); };
+reader.onerror=function(){
+createDraft.charParseMsg="檔案讀不到，換一個 JSON／txt 檔案試試，或直接把內容貼進來。";
+rerenderChars(); };
+reader.readAsText(f);
 });
 var csSearch=$("#cs-search",body);
 if(csSearch) csSearch.addEventListener("change", function(){
@@ -13092,7 +13422,7 @@ var HELP_KB=[
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
 {keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成 app 了，在手機底部 Dock「世界書」：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
-{keys:["通話","語音通話","打電話給角色","語音模型","tts","聲音模型"],a:"通話在通訊列表每一行右邊按電話圓鈕直接打，或打開聊天室右上角按「通話」（要先交換聯絡方式）；通訊列表右邊訊息圓鈕是進聊天。微信聊天室右上角也有「通話」。通話中可以打字或按麥克風說話，角色回覆用「聊天社交使用」的聊天模型生成、花聊天額度；想換聲音去設定「語音通話模型」接自己的語音 API：OpenAI 相容填地址、Key、模型、音色；ElevenLabs 切到 ElevenLabs 分頁填 Key 和音色 ID（可按獲取音色列表選），地址預設 https://api.elevenlabs.io。合成另花語音額度，Key 只存本機不進備份。沒接語音模型就用手機系統語音唸，不花錢。"},
+{keys:["通話","語音通話","打電話給角色","語音模型","tts","聲音模型"],a:"通話在通訊列表每一行右邊按電話圓鈕直接打，或打開聊天室右上角按「通話」（要先交換聯絡方式）；通訊列表右邊訊息圓鈕是進聊天。微信聊天室右上角也有「通話」。通話中可以打字或按麥克風說話，角色回覆用「聊天社交使用」的聊天模型生成、花聊天額度；想換聲音去設定「語音通話模型」接自己的語音 API：OpenAI 相容填地址、Key 後按「拉取模型」選語音模型（也可手動填），再填音色；ElevenLabs 切到 ElevenLabs 分頁填 Key 和音色 ID（可按獲取音色列表選），地址預設 https://api.elevenlabs.io。合成另花語音額度，Key 只存本機不進備份。沒接語音模型就用手機系統語音唸，不花錢。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在底部 Dock「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
 {keys:["多路備援","備用api","備用模型","模型死了","模型掛了","429","限流","請求太頻繁","自動切換","切備用"],a:"有「多路備援」：在底部 Dock「設定」最上面「接自己的 API」的「用途指派」下面。主線和聊天各自先用指派的那組；那組失敗時（逾時、5xx、連線失敗、模型掛了），會依你排的備用順序自動切到其他已填完整的配置，用 ↑↓ 調順序，沒填完整的會自動跳過。遇到暫時性 429 限流會等 3 秒、8 秒自動重試 2 次（中轉站有給 Retry-After 就照它等），還不行才切備用；如果是額度／餘額不足，會直接告訴你、不會一直重試；串流已經開始後中斷也不會重播整回合；切換成功會跳小提示告訴你用了哪組，全部都失敗才會顯示錯誤並列出試過哪些。失敗的回合不會落劇情狀態或扣錢包，不用怕重複。預設開，想關掉在同一區把開關切掉就好。"},
 {keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在底部 Dock「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事、節點劇本的自由打字續寫和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、微博私信回覆、查手機內容和角色主動訊息（朋友圈與微博貼文互動是本機生成，不花 API）。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
@@ -13109,7 +13439,7 @@ var HELP_KB=[
 {keys:["備份","匯出備份","導入備份","換手機"],a:"備份在底部 Dock「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆、各劇本錢包和桌面排版與資料夾都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在底部 Dock「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
 {keys:["查手機","好感度","好感","解鎖手機","門檻"],a:"查手機在桌面第二頁「查手機」：裡面只列攻略對象的手機，外加我（答疑助手，無門檻全開）。攻略對象好感度達到你設的門檻（查手機頁面或「設定」裡的「查手機解鎖門檻」可以調，預設 60）就能看他的手機；達到門檻一半時，好感數字會從「？？？」變成可見。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
-{keys:["npc設定","修改npc","角色詳情","人物頁","改設定"],a:"改 NPC 設定有兩個入口：通訊或微信點開和他的聊天，點上方「詳情」，中間「故事寶盒裡的他」那張卡可以改名字、身分（主角／攻略對象／常駐／背景）、性別、年齡、性格、和你的關係、簡介、外貌和其他設定，存好下一回合敘事就照新設定演；主線列表按「角色設定」也能改同一份。"},
+{keys:["npc設定","修改npc","角色詳情","人物頁","改設定"],a:"改 NPC 設定有兩個入口：通訊或微信點開和他的聊天，點上方「詳情」，中間「故事寶盒裡的他」那張卡可以改名字、身分（主角／攻略對象／常駐／背景）、性別、年齡、性格、和你的關係、簡介、外貌和其他設定，存好下一回合敘事就照新設定演；主線列表按「角色設定」也能改同一份。角色列表上方有「匯入角色卡」：貼文字（姓名／性格／外貌／關係等欄位自動拆，多人用 --- 分隔）、貼 JSON（酒館角色卡、角色陣列、中文鍵都行）或選 JSON／txt 檔案，匯入後進編輯列表可以再改。"},
 {keys:["攻略對象","標記攻略","取消攻略"],a:"攻略對象有兩種：劇本有標記的會自動進「查手機」列表；你也可以自己標——去「通訊」或「微信」點開和他的聊天，點聊天上方「詳情」，按「標記為攻略對象」他就會出現在查手機列表，按「取消攻略對象標記」就移出。"},
 {keys:["npc頭像","角色頭像","換頭像","恢復預設頭像"],a:"換 NPC 頭像有兩個地方：在「查手機」列表直接點那個角色的頭像，或去「通訊」／「微信」點開和他的聊天，點聊天上方「詳情」再點頭像（或「換頭像」），從相簿選圖就行。換完通訊、微信、查手機會一起換；想換回來按「恢復預設頭像」。"},
 {keys:["朋友圈"],a:"朋友圈在「微信」→底部「發現」→「朋友圈」：上面可以發新動態，下面的動態可以按讚和評論。換封面背景也在那一頁最上方。"},
@@ -23580,7 +23910,9 @@ RENDERERS.settings=function(){
         +'<label class="muted" for="voice-key">語音 API Key</label>'
         +'<input type="password" id="voice-key" placeholder="貼上語音模型的 Key" value="'+esc((S.voiceApi&&S.voiceApi.key)||"")+'" autocomplete="off" style="margin:6px 0 12px;width:100%;border:1.5px solid #e2d2f2;border-radius:14px;padding:12px 14px;font-size:15px;background:#fff;color:#3d2c46;outline:none">'
         +'<label class="muted" for="voice-model">語音模型名稱</label>'
-        +'<input type="text" id="voice-model" placeholder="例如 tts-1" value="'+esc((S.voiceApi&&S.voiceApi.model)||"")+'" autocomplete="off" style="margin:6px 0 12px">'
+        +'<input type="text" id="voice-model" placeholder="例如 tts-1，或按下面拉取模型選" value="'+esc((S.voiceApi&&S.voiceApi.model)||"")+'" autocomplete="off" style="margin:6px 0 12px">'
+        +'<div class="row" style="flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn soft" id="voice-models">拉取模型</button></div>'
+        +'<div id="voice-model-list"></div>'
         +'<label class="muted" for="voice-voice">音色（voice）</label>'
         +'<input type="text" id="voice-voice" placeholder="例如 alloy / nova，留空用 alloy" value="'+esc((S.voiceApi&&S.voiceApi.voice)||"")+'" autocomplete="off" style="margin:6px 0 12px">')
     +'<div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="voice-save">儲存語音設定</button>'
@@ -24582,8 +24914,8 @@ function excluded(node){
   var el=node.nodeType===1?node:node.parentElement;
   return !el || (el.closest && el.closest(EXCLUDE));
 }
-function convertTextNode(node){
-  if(!node||node.nodeType!==3||excluded(node)) return;
+function convertTextNode(node,force){
+  if(!node||node.nodeType!==3||(!force&&excluded(node))) return;
   var v=node.nodeValue;
   if(!v||!/[\u4e00-\u9fff]/.test(v)) return;
   if(lastConv.get(node)===v) return; /* our own write */
@@ -24612,14 +24944,30 @@ function convertAttrs(el){
 }
 function convertNode(root){
   if(lang()!=="zh-Hans"||!root) return;
-  if(root.nodeType===3){ convertTextNode(root); return; }
+  if(root.nodeType===3){
+    var pe=root.parentElement;
+    var force=!!(pe&&pe.closest&&pe.closest("select option,.cs-summary"));
+    convertTextNode(root,force); return;
+  }
   if(root.nodeType!==1) return;
+  if(root.querySelectorAll){
+    /* select 的 option 標籤是介面文字，跟語言切換（value 不動，
+       角色類型存的還是繁體值）；角色卡標題同理 */
+    root.querySelectorAll("select option,.cs-summary").forEach(function(el){
+      var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),nn;
+      while((nn=w.nextNode())) convertTextNode(nn,true);
+    });
+    if(root.matches&&root.matches("select option,.cs-summary")){
+      var w2=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n2;
+      while((n2=w2.nextNode())) convertTextNode(n2,true);
+    }
+  }
   if(excluded(root)&&root!==document.body) return;
   convertAttrs(root);
   var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
   var nodes=[],n;
   while((n=walker.nextNode())) nodes.push(n);
-  nodes.forEach(convertTextNode);
+  nodes.forEach(function(x){ convertTextNode(x); });
   if(root.querySelectorAll){
     root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(convertAttrs);
   }
@@ -25336,6 +25684,52 @@ document.addEventListener("click",function(e){
     var vi=document.getElementById("voice-voice");
     if(vi) vi.value=vp.getAttribute("data-voice-pick")||"";
     toast("音色 ID 已填好，按儲存語音設定生效");
+    return;
+  }
+  if(e.target.id==="voice-models"){
+    var vm=voiceCfg();
+    var mb=document.getElementById("voice-base"), mk=document.getElementById("voice-key");
+    if(mb) vm.base=(mb.value||"").trim();
+    if(mk) vm.key=(mk.value||"").trim();
+    var mlist=document.getElementById("voice-model-list");
+    if(!vm.base){ toast("先填語音 API 位址（例如 https://yueqiai.top/v1），再拉取模型"); return; }
+    if(!/^https?:\/\//i.test(vm.base)){ toast("地址要填完整網址，例如 https://yueqiai.top/v1，不是只填名字"); return; }
+    if(!vm.key){ toast("先填語音 API Key，再拉取模型"); return; }
+    if(mlist) mlist.innerHTML='<p class="muted">正在拉取模型…</p>';
+    var murl=String(vm.base).replace(/\/+$/,"");
+    if(/\/audio\/speech$/i.test(murl)) murl=murl.replace(/\/audio\/speech$/i,"");
+    if(!/\/models$/i.test(murl)) murl=murl+"/models";
+    fetch(murl,{headers:{"Authorization":"Bearer "+vm.key}})
+    .then(function(res){
+      if(!res.ok) throw new Error(res.status===401||res.status===403
+        ?"Key 不對或沒權限，檢查語音 API Key"
+        :res.status===404?"地址不對，檢查 Base URL（通常要帶 /v1）":"HTTP "+res.status);
+      return res.json(); })
+    .then(function(data){
+      var arr=(data&&(data.data||data.models))||(Array.isArray(data)?data:[]);
+      var ids=arr.map(function(m){return typeof m==="string"?m:(m&&(m.id||m.name))||"";})
+        .filter(function(x){return !!x;});
+      if(!mlist) return;
+      if(!ids.length){ mlist.innerHTML='<p class="muted">這個地址沒回模型列表，手動填模型名稱也可以。</p>'; return; }
+      var isVoice=function(x){return /tts|voice|audio|speech/i.test(x);};
+      var voiceIds=ids.filter(isVoice), otherIds=ids.filter(function(x){return !isVoice(x);});
+      var btn=function(id){return '<button type="button" class="btn soft" data-model-pick="'+esc(id)
+        +'" style="margin:0 8px 8px 0;word-break:break-all">'+esc(id)+'</button>';};
+      mlist.innerHTML='<div style="max-height:320px;overflow-y:auto;margin-bottom:12px">'
+        +(voiceIds.length?'<p class="muted" style="margin:0 0 8px">語音相關模型（點一個填好，記得按儲存）：</p>'+voiceIds.map(btn).join(""):"")
+        +(otherIds.length?'<p class="muted" style="margin:8px 0">其他模型：</p>'+otherIds.map(btn).join(""):"")
+        +'</div>';
+    }).catch(function(err){
+      if(mlist) mlist.innerHTML='<p class="muted">拉取失敗：'+esc((err&&err.message)||"網路錯誤")
+        +'。也可以手動填模型名稱。</p>';
+    });
+    return;
+  }
+  var mp=e.target.closest?e.target.closest("[data-model-pick]"):null;
+  if(mp){
+    var mi=document.getElementById("voice-model");
+    if(mi) mi.value=mp.getAttribute("data-model-pick")||"";
+    toast("模型已填好，按儲存語音設定生效");
     return;
   }
   if(e.target.id==="voice-save"){
