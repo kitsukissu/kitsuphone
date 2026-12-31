@@ -3179,7 +3179,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.31-opening-save";
+var APP_BUILD = "2026.12.31-worldbook-constant";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -3799,10 +3799,17 @@ updated:(typeof v.updated==="number"&&isFinite(v.updated))?v.updated:0};
   else S.petPos={x:clamp(S.petPos.x,0,1),y:clamp(S.petPos.y,0,1)};
   if(!Array.isArray(S.imported)) S.imported=[];
   if(!Array.isArray(S.worldBooks)) S.worldBooks=[];
+  var wbRepairBooks=0, wbRepairEntries=0;
   S.worldBooks=S.worldBooks.filter(function(b){
     return b&&typeof b==="object"&&typeof b.id==="string"&&/^[A-Za-z0-9_-]+$/.test(b.id)&&cleanStr(b.name,80).trim();
   }).slice(0,50).map(function(b){
     var entries=Array.isArray(b.entries)?b.entries:[];
+    var repairedHere=entries.filter(function(e){
+      return e&&typeof e==="object"&&cleanStr(e.content,20000).trim()&&!e.constant
+        &&!(Array.isArray(e.keys)&&e.keys.some(function(k){
+          return typeof k==="string"&&k.trim(); }));
+    }).length;
+    if(repairedHere){ wbRepairBooks++; wbRepairEntries+=repairedHere; }
     return { id:b.id, name:cleanStr(b.name,80).trim(), description:cleanStr(b.description,1000),
       scope:b.scope==="all"?"all":"story",
       /* ON/OFF 開關鍵：舊存檔沒這欄 → ON，行為不變；OFF 只停注入，掛載與設定保留 */
@@ -3817,7 +3824,10 @@ updated:(typeof v.updated==="number"&&isFinite(v.updated))?v.updated:0};
               .map(function(k){ return k.trim().slice(0,80); }).slice(0,20):[],
             selective:!!e.selective,
             content:cleanStr(e.content,20000),
-            constant:!!e.constant, enabled:e.enabled!==false,
+            /* 舊書修復：沒關鍵字又非常駐＝永遠不注入，自動改常駐 */
+            constant:!!e.constant||!(Array.isArray(e.keys)
+              &&e.keys.some(function(k){ return typeof k==="string"&&k.trim(); })),
+            enabled:e.enabled!==false,
             /* 插入位置：舊存檔沒有這欄 → 角色設定後（現行注入位置），行為不變 */
             position:["before_char","after_char","before_example","after_example",
               "before_memory","after_memory","depth"].indexOf(e.position)>=0
@@ -3831,6 +3841,12 @@ updated:(typeof v.updated==="number"&&isFinite(v.updated))?v.updated:0};
      劇本綁了舊的無書標記）在這裡清掉，改掛現有的書；一本都沒有時才空著 */
   if(typeof S.globalWorldBookId!=="string"||!S.worldBooks.some(function(b){ return b.id===S.globalWorldBookId; }))
     S.globalWorldBookId=S.worldBooks.length?S.worldBooks[S.worldBooks.length-1].id:"";
+  /* 舊書自動修復提示：只在這次載入真的修了才留話，
+     世界書頁顯示＋第一次打開世界書時 toast；存檔寫回後下次不再修 */
+  if(wbRepairEntries>0){
+    S.wbRepairNote="已自動修復 "+wbRepairBooks+" 本世界書：共 "+wbRepairEntries
+      +" 條條目沒設關鍵字、以前永遠不會注入，現在都改成常駐生效了。其他本也一起修好了，不用一本一本改；不想常駐的條目，點編輯改關鍵字觸發再填關鍵字。";
+  }
   if(!S.scriptWorldBooks||typeof S.scriptWorldBooks!=="object"||Array.isArray(S.scriptWorldBooks)) S.scriptWorldBooks={};
   Object.keys(S.scriptWorldBooks).forEach(function(k){
     var v=S.scriptWorldBooks[k];
@@ -4274,7 +4290,8 @@ function normalizeWorldEntry(raw, idx){
     keys:keys, secondaryKeys:secondary,
     selective:!!raw.selective,
     content:content.slice(0,20000),
-    constant:raw.constant===true||raw.isConstant===true||raw.type==="constant",
+    /* 沒關鍵字的條目只能常駐：匯入時自動設常駐，不然永遠不注入 */
+    constant:raw.constant===true||raw.isConstant===true||raw.type==="constant"||!keys.length,
     enabled:raw.disable!==true&&raw.disabled!==true&&raw.enabled!==false,
     position:placed.position, depth:placed.depth,
     order:typeof raw.order==="number"?raw.order
@@ -4294,11 +4311,17 @@ function parseWorldBookData(data, fallbackName){
   else if(Array.isArray(root.entries)) rawEntries=root.entries;
   else if(Array.isArray(root.data)) rawEntries=root.data;
   if(!rawEntries) return null;
-  var entries=[];
-  rawEntries.forEach(function(e,i){ var n=normalizeWorldEntry(e,i); if(n) entries.push(n); });
+  var entries=[], autoConstant=0;
+  rawEntries.forEach(function(e,i){
+    var n=normalizeWorldEntry(e,i);
+    if(n){ entries.push(n);
+      if(n.constant&&!n.keys.length
+        &&!(e&&(e.constant===true||e.isConstant===true||e.type==="constant")))
+        autoConstant++; }
+  });
   if(!entries.length) return null;
   var name=cleanStr(root.name||root.title||"",80).trim()||cleanStr(fallbackName||"",80).trim()||"未命名世界書";
-  return { name:name, description:cleanStr(root.description||"",1000), entries:entries.slice(0,500) };
+  return { name:name, description:cleanStr(root.description||"",1000), entries:entries.slice(0,500), autoConstant:autoConstant };
 }
 function worldBookById(id){
   var found=null;
@@ -13476,7 +13499,7 @@ var HELP_KB=[
 {keys:["群聊","群組","建群","拉群","發起群聊","邀請成員","退出群組","解散群組","群名","群頭像"],a:"微信群聊在「微信」裡：聊天列表右上角的 ＋（或通訊錄最上面的「發起群聊」）可以自己拉人建群，選至少 2 位好友、取個群名（不填就用成員名字）。同劇本裡互相認識的角色偶爾也會自己組群把你拉進去，會跳通知告訴你。成員名單是固定的：建群時是誰就是誰，不會有人被默默拉進來；要加人或移除，點進群聊右上角「⋯」的群組資訊裡操作，群裡會有系統提示。群名和群頭像也在那裡改，退出或解散群組也在那一頁最下面。在群裡點某人的頭像可以 @ 他，被 @ 的人會優先回你。"},
 {keys:["聊天背景","聊天室背景","微信背景","背景圖","一鍵更新全部","更新全部聊天室","跟隨全部","清除個別背景"],a:"聊天背景在聊天室裡換：打開「微信」任一聊天室（群聊也一樣）或「通訊」的對話，點上方「背景」按鈕（聯絡人詳情、群組資訊裡也有入口）。可以從相簿選圖（會自動壓縮存在本機），或選內建純色／漸層，也可以恢復預設。換的時候先選範圍：「只更新當前聊天室」只換這一個；「一鍵更新全部聊天室」會設為所有聊天室（含群聊）的預設背景。已經單獨設定背景的聊天室會保留自己的，不被全部更新蓋掉；想讓它跟隨全部，在那個聊天室的背景面板按「清除個別背景、跟隨全部」。通訊和微信是同一個聯絡人的話，背景會一起換。"},
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
-{keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成 app 了，在手機底部 Dock「世界書」：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
+{keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成 app 了，在手機底部 Dock「世界書」：點進去就是世界書管理。匯入時沒設關鍵字的條目會自動改常駐生效（不然永遠不會注入），以前匯入的舊書打開也會自動修復並提示；列表會顯示每本常駐幾條，常駐 0 會警告只靠關鍵字觸發，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["通話","語音通話","打電話給角色","語音模型","tts","聲音模型"],a:"通話在通訊列表每一行右邊按電話圓鈕直接打，或打開聊天室右上角按「通話」（要先交換聯絡方式）；通訊列表右邊訊息圓鈕是進聊天。微信聊天室右上角也有「通話」。通話中可以打字或按麥克風說話，角色回覆用「聊天社交使用」的聊天模型生成、花聊天額度；想換聲音去設定「語音通話模型」接自己的語音 API：OpenAI 相容填地址、Key 後按「拉取模型」選語音模型（也可手動填），再填音色；ElevenLabs 切到 ElevenLabs 分頁填 Key 和音色 ID（可按獲取音色列表選），地址預設 https://api.elevenlabs.io。合成另花語音額度，Key 只存本機不進備份。沒接語音模型就用手機系統語音唸，不花錢。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在底部 Dock「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
@@ -21940,7 +21963,8 @@ function importWorldBookText(raw, filename){
       rerenderWorldBook();
       return;
     }
-    wbMsg={ok:true, text:"已導入世界書《"+r.book.name+"》（"+r.book.entries.length+" 條，插入位置／深度／順序照原設定帶入）"
+    wbMsg={ok:true, text:"已導入世界書《"+r.book.name+"》（"+r.book.entries.length+" 條，插入位置／深度／順序照原設定帶入"
+      +(parsed.autoConstant?"；其中 "+parsed.autoConstant+" 條沒設關鍵字，已自動改常駐生效，不然永遠不會注入":"")+"）"
       +(r.mounted?"，已自動掛為全域世界書。":"。可在下方設為全域，或在主線幫每個劇本各自綁定。")};
     toast("世界書《"+r.book.name+"》已導入");
     rerenderWorldBook();
@@ -21972,19 +21996,30 @@ function collectWbEntryDraft(body){
 }
 function worldBookManagerHTML(){
   var books=S.worldBooks||[];
+  var repairHTML=S.wbRepairNote
+    ?'<div class="card" style="border:1px solid #e8b4c8;background:#fff5f8">'
+      +'<b>世界書已自動修復</b><p class="muted" style="margin:6px 0 0;line-height:1.7">'
+      +esc(S.wbRepairNote)+'</p>'
+      +'<div class="row" style="margin-top:10px"><button type="button" class="small-btn" id="wb-repair-ok">知道了</button></div></div>'
+    :"";
   var listHTML=books.length?books.map(function(b){
     var isGlobal=!!globalWorldBook()&&globalWorldBook().id===b.id;
     var boundCount=Object.keys(S.scriptWorldBooks||{}).filter(function(k){
       return S.scriptWorldBooks[k]===b.id;
     }).length;
     var constCount=b.entries.filter(function(e){ return e.constant&&e.enabled!==false; }).length;
+    var constWarn=b.entries.length&&constCount===0
+      ?' <span class="chip" style="background:#ffe9ec;color:#a33">⚠ 常駐 0：只靠關鍵字命中才注入</span>'
+      :(constCount>12
+        ?' <span class="chip" style="background:#fff3d6;color:#8a5a00">常駐 '+constCount+' 條，每回合只注入順序前 12 條</span>'
+        :"");
     var powerOn=b.enabled!==false;
     var html='<div class="card"><div class="row" style="align-items:flex-start">'
       +'<span style="flex:1;min-width:0"><b style="font-size:16px">'+esc(b.name)+'</b>'
       +(isGlobal?' <span class="chip">全域掛載中</span>':"")
       +' <span class="chip">'+worldBookScopeLabel(b)+'</span>'
       +(powerOn?"":' <span class="chip">已關閉</span>')
-      +'<div class="muted">'+b.entries.length+' 條（常駐 '+constCount+'）'
+      +'<div class="muted">'+b.entries.length+' 條（常駐 '+constCount+'）'+constWarn
       +(boundCount?' · '+boundCount+' 個劇本綁定':"")
       +(powerOn?"":" · OFF 時不注入主線與聊天")+'</div></span>'
       +'<button type="button" class="toggle wb-power'+(powerOn?" on":"")+'" data-wb-power="'+b.id
@@ -22070,7 +22105,7 @@ function worldBookManagerHTML(){
     }
     return html+'</div>';
   }).join(""):'<p class="muted">還沒有世界書。</p>';
-  return '<div class="card"><div class="wb-pick-row" style="margin-bottom:6px">'
+  return repairHTML+'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px">'
     +'<span class="wb-pick-label">全域掛載</span>'+worldBookSelectHTML("global")+'</div>'
     +'<p class="muted" style="margin:0 0 12px">選一本全域掛載。</p>'
     +'<div class="row"><input type="text" id="wb-new-name" placeholder="新世界書名稱" aria-label="新世界書名稱" style="flex:1">'
@@ -22084,6 +22119,10 @@ function worldBookManagerHTML(){
 }
 function bindWorldBookManager(body){
   bindWorldBookSelects(body, function(){ rerenderWorldBook(); });
+  var repairOk=$("#wb-repair-ok",body);
+  if(repairOk) repairOk.addEventListener("click", function(){
+    delete S.wbRepairNote; save(); rerenderWorldBook();
+  });
   var newBtn=$("#wb-new-btn",body);
   if(newBtn) newBtn.addEventListener("click", function(){
     var name=$("#wb-new-name",body).value.trim()||"未命名世界書";
