@@ -2759,6 +2759,16 @@ box-shadow:0 1px 4px rgba(120,85,170,.05)!important}
 .app-panel .list-row,.app-panel .script-card{
 content-visibility:auto;contain-intrinsic-size:auto 72px}
 </style>
+<style id="scroll-touch-20270101">
+/* 跟手優化：原生捲動優先，編輯長列表減負 */
+.app-body,.sp-scroll{touch-action:pan-y!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:auto!important}
+.app-body *{touch-action:pan-y}
+.app-body input[type=range]{touch-action:pan-x}
+.app-body textarea,.app-body input,.app-body select{touch-action:pan-y}
+.scene-editor,.char-setting-editor{content-visibility:auto;contain-intrinsic-size:auto 320px;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.scene-editor textarea,.scene-editor input,.scene-editor select{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.app-panel .card,.app-panel .creator-step{content-visibility:auto;contain-intrinsic-size:auto 200px}
+</style>
 </head>
 <body data-theme="lilac">
 
@@ -3179,7 +3189,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.31-worldbook-constant";
+var APP_BUILD = "2027.01.01-scroll-touch";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -5223,6 +5233,9 @@ if(!name) return;
     var desc=isRecord(c)?String(c.description||c.desc||c.setting||c.settings||c.persona||c.profile||c["設定"]||c["角色設定"]||"").trim().slice(0,4000):"";
 var pers=isRecord(c)?String(c.personality||c["性格"]||"").trim().slice(0,1000):"";
 var appe=isRecord(c)?String(c.appearance||c["外貌"]||c["外觀"]||"").trim().slice(0,1000):"";
+var appeImg=isRecord(c)&&typeof c.appearanceImage==="string"
+&&/^data:image\/(jpeg|png|webp);base64,/.test(c.appearanceImage)
+&&c.appearanceImage.length<400000?c.appearanceImage:"";
 var rela=isRecord(c)?String(c.relationship||c.relation||c["關係"]||c["和你的關係"]||"").trim().slice(0,1000):"";
 var gender=isRecord(c)?String(c.gender||c.sex||c["性別"]||"").trim().slice(0,30):"";
 var age=isRecord(c)?String(c.age==null?"":c.age).trim().slice(0,30):"";
@@ -5233,6 +5246,7 @@ var ex=out[seen[name]];
 if(desc&&!ex.description) ex.description=desc;
 if(pers&&!ex.personality) ex.personality=pers;
 if(appe&&!ex.appearance) ex.appearance=appe;
+if(appeImg&&!ex.appearanceImage) ex.appearanceImage=appeImg;
 if(rela&&!ex.relationship) ex.relationship=rela;
 if(gender&&!ex.gender) ex.gender=gender;
 if(age&&!ex.age) ex.age=age;
@@ -5241,7 +5255,7 @@ if(isTarget) ex.role="攻略對象";
 return;
 }
 seen[name]=out.length;
-out.push({name:name, role:roleOf(c,isTarget), gender:gender, age:age, personality:pers, appearance:appe, relationship:rela, intro:intro, description:desc});
+out.push({name:name, role:roleOf(c,isTarget), gender:gender, age:age, personality:pers, appearance:appe, appearanceImage:appeImg||undefined, relationship:rela, intro:intro, description:desc});
 }
 if(Array.isArray(list)) list.forEach(function(c){ add(c, isRecord(c)&&characterEntryIsTarget(c));});
 (characters||[]).forEach(function(n){ add(n,(targets||[]).indexOf(n)>=0);});
@@ -5551,6 +5565,8 @@ text+="\n\n"
 +brief.map(briefLine).join("\n");
 text+="\n請依照以上角色設定演繹，不要擅自更改姓名、身分、性格與關係；主角由玩家決定行動，不要替玩家做決定。還沒在劇情裡正式認識的角色不要提前出場、不要提前交換聯絡方式，劇情走到認識時再自然介紹出場。";
 lastCharInjectStats={full:full.length, brief:brief.length, chars:text.length};
+window.__charAppearanceImages=full.filter(function(c){return c.appearanceImage;})
+.slice(0,8).map(function(c){return {name:c.name,url:c.appearanceImage};});
 return text;
 }
 function characterInjectChip(sc, scriptKey, scanText){
@@ -9325,7 +9341,7 @@ return {name:cv(".cs-name",old.name), role:cv(".cs-role",old.role)||"常駐NPC",
 gender:cv(".cs-gender",old.gender), age:cv(".cs-age",old.age),
 personality:cv(".cs-personality",old.personality), appearance:cv(".cs-appearance",old.appearance),
 relationship:cv(".cs-relationship",old.relationship), intro:cv(".cs-intro",old.intro),
-description:cv(".cs-desc",old.description)};
+description:cv(".cs-desc",old.description), appearanceImage:old.appearanceImage||undefined};
 });
 }
 if($("#op-scene",body)){ createDraft.openingScene=val("#op-scene");
@@ -9718,6 +9734,21 @@ return m;
 });
 if(!sendMsgs.length||sendMsgs[0].role!=="system")
 sendMsgs=[{role:"system",content:"先用 <think> 與 </think> 包住簡短思考過程，之後才寫正文。"}].concat(sendMsgs);
+}
+if(use==="story"&&window.__charAppearanceImages&&window.__charAppearanceImages.length){
+var imgs=window.__charAppearanceImages; window.__charAppearanceImages=null;
+if(level===0){
+sendMsgs=sendMsgs.slice();
+for(var mi=sendMsgs.length-1;mi>=0;mi--){
+if(sendMsgs[mi]&&sendMsgs[mi].role==="user"){
+var baseText=typeof sendMsgs[mi].content==="string"?sendMsgs[mi].content:"";
+var parts=[{type:"text",text:baseText+"\n\n（附上角色外貌圖片，依序是："+imgs.map(function(x){return x.name;}).join("、")+"。描寫外貌時照圖片，不要改髮型臉型穿搭特點。）"}];
+imgs.forEach(function(x){ parts.push({type:"image_url",image_url:{url:x.url}}); });
+sendMsgs[mi]={role:"user",content:parts};
+break;
+}
+}
+}
 }
 var payload={model:api.model, messages:sendMsgs, temperature:0.85};
 if(wantStream) payload.stream=true;
@@ -11814,7 +11845,10 @@ return '<option value="'+r+'"'+(cur===r?" selected":"")+'>'+r+'</option>';
 +'<input type="text" class="cs-age" placeholder="年齡（可空）" value="'+esc(c.age||"")+'" aria-label="年齡" style="flex:1"></div>'
 +'<input type="text" class="cs-personality" placeholder="性格／定位（例：嘴硬心軟、舞台ACE）" value="'+esc(c.personality||"")+'" aria-label="性格">'
 +'<textarea class="cs-intro" rows="2" placeholder="簡介：她是誰、正在經歷什麼（可空）" aria-label="簡介">'+esc(c.intro||"")+'</textarea>'
-+'<input type="text" class="cs-appearance" placeholder="外貌（例：長黑髮、總穿風衣）" value="'+esc(c.appearance||"")+'" aria-label="外貌">'
++'<div class="row"><input type="text" class="cs-appearance" placeholder="外貌（例：長黑髮、總穿風衣）" value="'+esc(c.appearance||"")+'" aria-label="外貌" style="flex:1">'
++'<label class="small-btn" style="cursor:pointer;flex:0 0 auto">上傳外貌圖<input type="file" class="cs-appearance-img" accept="image/*" style="display:none"></label></div>'
++(c.appearanceImage?'<div class="row" style="margin:2px 0 8px"><img class="cs-appearance-thumb" src="'+c.appearanceImage+'" alt="外貌圖" style="width:54px;height:54px;object-fit:cover;border-radius:12px"><button type="button" class="small-btn danger cs-appearance-remove">移除圖片</button></div>':"")
++'<p class="muted cs-appearance-note" style="margin:2px 0 8px">外貌可以打字，也可以上傳一張她的圖片嵌入角色卡。圖片壓縮後存本機（備份會包含，圖多備份會變大）；主線生成時會隨請求送給模型看，模型不支援圖片會自動改純文字。不另外生成文字、不耗額度。</p>'
 +'<input type="text" class="cs-relationship" placeholder="關係（例：主角的青梅竹馬／攻略對象）" value="'+esc(c.relationship||"")+'" aria-label="關係">'
 +'<textarea class="cs-desc" rows="3" placeholder="其他設定：身分、說話方式、禁忌、背景……" aria-label="其他角色設定">'+esc(c.description||"")+'</textarea></div>';
 }
@@ -12062,6 +12096,26 @@ if(title) title.innerHTML=esc(String(name||"").trim()||"（還沒填名字）")
 +"（"+esc(role||"常駐NPC")+"）"
 +(per?' <span class="muted">'+esc(String(per).slice(0,36))+'</span>':"");
 }
+
+/* 外貌圖壓縮：最長邊512、JPEG，存本機省體積 */
+function compressAppearanceImage(file){
+return new Promise(function(resolve,reject){
+var url=URL.createObjectURL(file), img=new Image();
+img.onload=function(){
+try{
+var max=512,w=img.naturalWidth,h=img.naturalHeight;
+var scale=Math.min(1,max/Math.max(w,h));
+var cv=document.createElement("canvas");
+cv.width=Math.max(1,Math.round(w*scale)); cv.height=Math.max(1,Math.round(h*scale));
+cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+URL.revokeObjectURL(url);
+resolve(cv.toDataURL("image/jpeg",0.72));
+}catch(e){reject(e);}
+};
+img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("圖片讀不到"));};
+img.src=url;
+});
+}
 function bindCharCard(card){
 if(!card.dataset.csBound){
 card.dataset.csBound="1";
@@ -12076,6 +12130,33 @@ var t=card.querySelector("[data-char-toggle]");
 if(t) t.addEventListener("click",function(){ toggleCharCard(card); });
 var d=card.querySelector("[data-char-del]");
 if(d) d.addEventListener("click",function(){ deleteCharCard(card); });
+var imgIn=card.querySelector(".cs-appearance-img");
+if(imgIn&&!imgIn.dataset.bound){ imgIn.dataset.bound="1";
+imgIn.addEventListener("change",function(){
+var f=imgIn.files&&imgIn.files[0]; if(!f) return;
+var idx=Number(card.getAttribute("data-char-index"));
+var note=card.querySelector(".cs-appearance-note");
+if(note) note.textContent="壓縮圖片中…";
+compressAppearanceImage(f).then(function(dataUrl){
+collectDraft(body);
+if(createDraft.characterSettings[idx]) createDraft.characterSettings[idx].appearanceImage=dataUrl;
+toast("外貌圖已嵌入");
+rerenderChars(idx);
+}).catch(function(err){
+if(note) note.textContent="失敗："+((err&&err.message)||"圖片讀不到")+"，換一張試試。";
+});
+imgIn.value="";
+});
+}
+var imgRm=card.querySelector(".cs-appearance-remove");
+if(imgRm&&!imgRm.dataset.bound){ imgRm.dataset.bound="1";
+imgRm.addEventListener("click",function(){
+var idx=Number(card.getAttribute("data-char-index"));
+collectDraft(body);
+if(createDraft.characterSettings[idx]) delete createDraft.characterSettings[idx].appearanceImage;
+rerenderChars(idx);
+});
+}
 var box=card.querySelector("[data-char-check]");
 if(box) box.addEventListener("change",function(){
 createDraft.charChecked[box.getAttribute("data-char-check")]=box.checked; });
@@ -25493,42 +25574,7 @@ window.KitsuGenimg={postWithImage:postWithImage,cacheGet:cacheGet};
   },true);
 })();
 </script>
-<script>
-/* 滑動保底 2026-12-30 fix2：iOS 真機原生捲動被攔時，手動接管縱向拖動。
-   只接 .app-body/.sp-scroll；輸入框、range、巢狀捲動區不碰。 */
-(function(){
- var body=null,sx=0,sy=0,startTop=0,lastY=0,lastT=0,vel=0,active=false,mom=0;
- function nested(el){while(el&&el!==body){if(el.scrollHeight>el.clientHeight+4&&getComputedStyle(el).overflowY!=='visible')return true;el=el.parentElement}return false}
- document.addEventListener('touchstart',function(e){
-   cancelAnimationFrame(mom); body=null; active=false;
-   if(e.touches.length!==1)return;
-   var t=e.target;
-   if(t.closest('input,textarea,select,[data-no-drag-scroll]'))return;
-   body=t.closest('.app-body,.sp-scroll'); if(!body)return;
-   if(nested(t)) {body=null;return}
-   sx=e.touches[0].clientX; sy=lastY=e.touches[0].clientY; startTop=body.scrollTop; lastT=Date.now(); vel=0;
- },{passive:true,capture:true});
- document.addEventListener('touchmove',function(e){
-   if(!body||e.touches.length!==1)return;
-   var x=e.touches[0].clientX,y=e.touches[0].clientY,dx=x-sx,dy=y-sy;
-   if(!active){
-     if(Math.abs(dy)<6)return;
-     if(Math.abs(dx)>Math.abs(dy)){body=null;return}
-     active=true;
-   }
-   e.preventDefault();
-   var now=Date.now(),dt=Math.max(1,now-lastT);
-   vel=(lastY-y)/dt*16; lastY=y; lastT=now;
-   body.scrollTop=startTop-dy;
- },{passive:false,capture:true});
- document.addEventListener('touchend',function(){
-   if(!body||!active){body=null;return}
-   var b=body,v=vel; body=null; active=false;
-   if(Math.abs(v)<2)return;
-   (function step(){ if(Math.abs(v)<0.5)return; b.scrollTop+=v; v*=0.94; mom=requestAnimationFrame(step); })();
- },{passive:true,capture:true});
-})();
-</script>
+<script>/* 2027-01-01：移除自製拖動捲動，改原生 pan-y 慣性捲動（跟手） */</script>
 
 <style>
 #call-overlay{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;
