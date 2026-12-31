@@ -2762,12 +2762,10 @@ content-visibility:auto;contain-intrinsic-size:auto 72px}
 <style id="scroll-touch-20270101">
 /* 跟手優化：原生捲動優先，編輯長列表減負 */
 .app-body,.sp-scroll{touch-action:pan-y!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:auto!important}
-.app-body *{touch-action:pan-y}
 .app-body input[type=range]{touch-action:pan-x}
 .app-body textarea,.app-body input,.app-body select{touch-action:pan-y}
-.scene-editor,.char-setting-editor{content-visibility:auto;contain-intrinsic-size:auto 320px;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.scene-editor,.char-setting-editor{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .scene-editor textarea,.scene-editor input,.scene-editor select{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.app-panel .card,.app-panel .creator-step{content-visibility:auto;contain-intrinsic-size:auto 200px}
 </style>
 </head>
 <body data-theme="lilac">
@@ -3189,7 +3187,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.01-scroll-touch";
+var APP_BUILD = "2027.01.01-scroll-fix-global";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -25574,7 +25572,7 @@ window.KitsuGenimg={postWithImage:postWithImage,cacheGet:cacheGet};
   },true);
 })();
 </script>
-<script>/* 2027-01-01：移除自製拖動捲動，改原生 pan-y 慣性捲動（跟手） */</script>
+
 
 <style>
 #call-overlay{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;
@@ -25899,6 +25897,60 @@ document.addEventListener("click",function(e){
   }
 });
 window.__kissOpenCall=openCall;
+})();
+</script>
+<script>
+/* 滑動保底 2027-01-01 全域修復：iOS 真機原生捲動被攔，手動接管縱向拖動。
+   上一版移除此段後全 app 滑不動，故恢復並改良靈敏度。 */
+(function(){
+ var scroller=null,sx=0,sy=0,startTop=0,lastY=0,lastT=0,vel=0,active=false,mom=0;
+ function findScroller(t){
+   var el=t;
+   while(el&&el!==document.body){
+     if(el.classList&&(el.classList.contains('app-body')||el.classList.contains('sp-scroll')))return el;
+     if(el.scrollHeight>el.clientHeight+4){
+       var oy=getComputedStyle(el).overflowY;
+       if(oy==='auto'||oy==='scroll')return el;
+     }
+     el=el.parentElement;
+   }
+   return null;
+ }
+ document.addEventListener('touchstart',function(e){
+   cancelAnimationFrame(mom); scroller=null; active=false; vel=0;
+   if(e.touches.length!==1)return;
+   var t=e.target;
+   if(t.closest&&t.closest('input[type=range],[data-no-drag-scroll]'))return;
+   if(t.closest&&t.closest('textarea,select')){
+     var ta=t.closest('textarea,select');
+     if(ta.scrollHeight>ta.clientHeight+4)return; /* 內文自己滑 */
+   }
+   scroller=findScroller(t); if(!scroller)return;
+   if(scroller.scrollHeight<=scroller.clientHeight+2){scroller=null;return;}
+   sx=e.touches[0].clientX; sy=lastY=e.touches[0].clientY;
+   startTop=scroller.scrollTop; lastT=performance.now();
+ },{passive:true,capture:true});
+ document.addEventListener('touchmove',function(e){
+   if(!scroller||e.touches.length!==1)return;
+   var x=e.touches[0].clientX,y=e.touches[0].clientY,dx=x-sx,dy=y-sy;
+   if(!active){
+     if(Math.abs(dy)<3)return;
+     if(Math.abs(dx)>Math.abs(dy)*1.4){scroller=null;return;}
+     active=true;
+   }
+   e.preventDefault();
+   var now=performance.now(),dt=Math.max(1,now-lastT);
+   vel=vel*0.6+((lastY-y)/dt*16)*0.4; lastY=y; lastT=now;
+   scroller.scrollTop=startTop-dy;
+ },{passive:false,capture:true});
+ function end(){
+   if(!scroller||!active){scroller=null;active=false;return;}
+   var b=scroller,v=vel; scroller=null; active=false;
+   if(Math.abs(v)<1.5)return;
+   (function step(){ if(Math.abs(v)<0.4)return; b.scrollTop+=v; v*=0.95; mom=requestAnimationFrame(step); })();
+ }
+ document.addEventListener('touchend',end,{passive:true,capture:true});
+ document.addEventListener('touchcancel',end,{passive:true,capture:true});
 })();
 </script>
 </body>
