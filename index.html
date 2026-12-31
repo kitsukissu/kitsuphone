@@ -2706,6 +2706,11 @@ body[data-palette="whitepeach"] #panel-mainline .app-body{background-image:var(-
 .phone-act{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.75);
  display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit}
 .phone-act.call{background:var(--pal-deep,#EC7C88);color:#FFF9F2}
+.msg-row-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.msg-row-acts{display:flex;gap:8px}
+.msg-row-act{width:44px;height:44px;min-width:44px;border-radius:50%;border:0;background:rgba(255,255,255,.78);box-shadow:0 1px 5px rgba(90,50,60,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit;padding:0}
+.msg-row-act.call{background:var(--pal-deep,#EC7C88);color:#FFF9F2}
+.msg-row-act:active{transform:scale(.94)}
 .phone-index{position:absolute;right:-2px;top:64px;display:flex;flex-direction:column;gap:1px}
 .phone-index button{border:0;background:transparent;font-size:10.5px;font-weight:700;opacity:.55;
  padding:1px 3px;cursor:pointer;color:inherit}
@@ -3150,7 +3155,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2026.12.31-voice-call";
+var APP_BUILD = "2026.12.31-msg-row-actions";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -13087,7 +13092,7 @@ var HELP_KB=[
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
 {keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成 app 了，在手機底部 Dock「世界書」：點進去就是世界書管理，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。只要有世界書就一定會掛一本：在那裡選「全域掛載」要掛哪本，想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，新增或導入一本就會自動掛上。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後（數字小的先、大的後）。主線和聊天社交都會照位置注入。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
-{keys:["通話","語音通話","打電話給角色","語音模型","tts","聲音模型"],a:"通話在微信或通訊打開某人的聊天室，右上角按「通話」（要先交換聯絡方式）。通話中可以打字或按麥克風說話，角色回覆用「聊天社交使用」的聊天模型生成、花聊天額度；想換聲音去設定「語音通話模型」接自己的語音 API（地址、Key、模型、音色），合成另花語音額度，Key 只存本機不進備份。沒接語音模型就用手機系統語音唸，不花錢。"},
+{keys:["通話","語音通話","打電話給角色","語音模型","tts","聲音模型"],a:"通話在通訊列表每一行右邊按電話圓鈕直接打，或打開聊天室右上角按「通話」（要先交換聯絡方式）；通訊列表右邊訊息圓鈕是進聊天。微信聊天室右上角也有「通話」。通話中可以打字或按麥克風說話，角色回覆用「聊天社交使用」的聊天模型生成、花聊天額度；想換聲音去設定「語音通話模型」接自己的語音 API（地址、Key、模型、音色），合成另花語音額度，Key 只存本機不進備份。沒接語音模型就用手機系統語音唸，不花錢。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在底部 Dock「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
 {keys:["多路備援","備用api","備用模型","模型死了","模型掛了","429","限流","請求太頻繁","自動切換","切備用"],a:"有「多路備援」：在底部 Dock「設定」最上面「接自己的 API」的「用途指派」下面。主線和聊天各自先用指派的那組；那組失敗時（逾時、5xx、連線失敗、模型掛了），會依你排的備用順序自動切到其他已填完整的配置，用 ↑↓ 調順序，沒填完整的會自動跳過。遇到暫時性 429 限流會等 3 秒、8 秒自動重試 2 次（中轉站有給 Retry-After 就照它等），還不行才切備用；如果是額度／餘額不足，會直接告訴你、不會一直重試；串流已經開始後中斷也不會重播整回合；切換成功會跳小提示告訴你用了哪組，全部都失敗才會顯示錯誤並列出試過哪些。失敗的回合不會落劇情狀態或扣錢包，不用怕重複。預設開，想關掉在同一區把開關切掉就好。"},
 {keys:["api分開","分開指派","用途指派","主線跟聊天","聊天跟主線","聊天用便宜","主線敘事使用","聊天社交使用","兩組api","不同模型"],a:"可以分開：在底部 Dock「設定」最上面「接自己的 API」裡有「用途指派」兩個下拉選單——「主線敘事使用」管自由文遊、整段玩法劇本的敘事、節點劇本的自由打字續寫和「讓 AI 把念頭養大」等故事生成，「聊天社交使用」管通訊與微信聊天、群聊、微博私信回覆、查手機內容和角色主動訊息（朋友圈與微博貼文互動是本機生成，不花 API）。先在下面分頁把每組配置的位址、Key、模型填好儲存，再回上面指派，例如主線用情感濃郁的模型、聊天用便宜快速的模型。兩邊選同一組就跟以前完全一樣；哪邊指派的配置沒填完整，哪邊就先用本機敘事或本機回覆，另一邊不受影響。"},
@@ -13420,7 +13425,12 @@ RENDERERS.messages=function(){
         +'<span class="cr-last">'+(draft
           ? '<span style="color:#c93a5e;font-weight:700">[草稿]</span> '+esc(draft)
           : esc(last?(last.from==="me"?"你：":"")+last.text:(contactKnown(c)?"點開開始聊天":"未交換聯絡方式，劇情裡認識後解鎖")))+'</span></button>'
-        +(last?'<span class="muted" style="flex:0 0 auto;font-size:12.5px">'+timeAgo(last.ts)+'</span>':"")
+        +'<span class="msg-row-side">'
+        +(last?'<span class="muted" style="font-size:11.5px;line-height:1">'+timeAgo(last.ts)+'</span>':"")
+        +'<span class="msg-row-acts">'
+        +(contactKnown(c)?'<button type="button" class="msg-row-act call" data-call-contact="'+c.id+'" data-call-channel="msg" aria-label="打電話給'+esc(c.name)+'">'+icon("phone",19)+'</button>':"")
+        +'<button type="button" class="msg-row-act" data-contact="'+c.id+'" aria-label="傳訊息給'+esc(c.name)+'">'+icon("message",19)+'</button>'
+        +'</span></span>'
         +'</div>';
     }).join("");
   $$("[data-contact]",body).forEach(function(btn){
