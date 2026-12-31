@@ -3190,7 +3190,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.01-fox-pet";
+var APP_BUILD = "2027.01.01-decor-fix";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -25992,17 +25992,106 @@ function clearSocialForNewRun(){
  setTimeout(clean,1500);
  // 自訂背景藏桌面星夜裝飾
  function deco(){
-  try{var custom=window.S&&(S.wallHome||S.wallLock);
-   document.body.classList.toggle("custom-wall",!!custom);}catch(e){}
+  try{var w=window.S&&S.wallHome;
+   var custom=!!(w&&(w.type==="photo"||w.type==="gradient"));
+   document.body.classList.toggle("custom-wall",custom);}catch(e){}
  }
+ window.__kissDeco=deco;
  document.addEventListener("DOMContentLoaded",function(){setTimeout(deco,800);});
- setInterval(deco,2000); setInterval(function(){try{var star=typeof wbPlayerFame==="function"&&wbPlayerFame();document.body.classList.toggle("no-starpop",!star);}catch(e){}},1500);
+ setInterval(deco,1200); deco();
+ function starPopVisible(){
+  try{
+   if(typeof wbPlayerFame==="function"&&wbPlayerFame()) return true;
+   var dms=(S.weibo&&S.weibo.dms)||{};
+   if(Object.keys(dms).some(function(k){return dms[k]&&dms[k].fan;})) return true;
+   if(S.starpop&&(S.starpop.messages||[]).length) return true;
+   var p=S.progress; if(!p) return false;
+   var texts=[p.title||""];
+   var found=typeof findScript==="function"?findScript(p.scriptKey):null;
+   if(found&&found.script){var sc=found.script;
+    texts.push(sc.title||"",sc.intro||"",sc.description||"",sc.playerRole||"",sc.identity||"",sc.role||"");
+    try{texts.push(JSON.stringify(sc.characters||sc.cast||"").slice(0,4000));}catch(e){}
+    try{texts.push(JSON.stringify(sc.opening||"").slice(0,2000));}catch(e){}}
+   (S.extraContacts||[]).forEach(function(c){if(c&&(c.fromScript===p.title||(c.fromScripts||[]).indexOf(p.title)>=0))texts.push(c.name||"",c.identity||"",c.role||"");});
+   var t=texts.join(" ");
+   return /浪姐|乘風|乘风|披荊斬棘|披荆斩棘|明星|偶像|歌手|演員|演员|藝人|艺人|公眾人物|公众人物|網紅|网红|愛豆|爱豆|idol|練習生|练习生|女團|女团|男團|男团|直播主|主播|博主|模特|舞者|歌姬|天后|天王|影后|影帝|頂流|顶流|出道|成團|成团|公演|舞台|演唱會|演唱会|粉絲|粉丝|應援|应援|DOKI48|SNH48|AKB48|選秀|选秀/i.test(t);
+  }catch(e){return true;}
+ }
+ window.__starPopVisible=starPopVisible;
+ function spVis(){try{document.body.classList.toggle("no-starpop",!starPopVisible());}catch(e){}}
+ setInterval(spVis,1200); spVis();
+ // 載入時按當前劇本過濾舊社交（不只新開時清）：舊群聊/朋友圈/微博帖/私信
+ function filterSocialOnLoad(){
+  try{
+   if(!window.S||!S.progress) return 0;
+   var title=S.progress.title||"";
+   var curIds={},curNames={};
+   var round=(S.progress&&S.progress.round)||1;
+   (S.extraContacts||[]).forEach(function(c){
+    if(!c) return;
+    var fromCur=c.fromScript===title||(c.fromScripts||[]).indexOf(title)>=0||c.assistant||c.name==="答疑助手";
+    if(fromCur)curNames[c.name]=1;
+    // 新局前兩回合：上一局同名劇本的舊聯絡人還在名單裡但沒交換過，
+    // 不能算當前群聊成員；回合往後走才放寬
+    if(fromCur&&(c.contactExchanged||c.assistant||c.name==="答疑助手"||round>2))curIds[c.id]=1;
+   });
+   var removed=0;
+   if(S.wechat&&Array.isArray(S.wechat.groups)){
+    var before=S.wechat.groups.length;
+    S.wechat.groups=S.wechat.groups.filter(function(g){
+     if(!g) return false;
+     if(g.scriptTitle&&title&&g.scriptTitle!==title) return false;
+     var members=g.memberIds||[];
+     // 成員裡至少一位是當前劇本聯絡人；全是上一局的人=舊群聊
+     return members.some(function(id){return curIds[id];});
+    });
+    removed+=before-S.wechat.groups.length;
+   }
+   if(S.wechat&&Array.isArray(S.wechat.moments)){
+    var b2=S.wechat.moments.length;
+    S.wechat.moments=S.wechat.moments.filter(function(m){
+     if(!m) return false;
+     if(/^seed-/.test(m.id||"")&&!curNames[m.name]) return false;
+     return true;});
+    removed+=b2-S.wechat.moments.length;
+   }
+   if(S.weibo&&Array.isArray(S.weibo.posts)){
+    var b3=S.weibo.posts.length;
+    S.weibo.posts=S.weibo.posts.filter(function(m){
+     if(!m) return false;
+     if(/^seed-/.test(m.id||"")&&!curNames[m.name]&&!curNames[m.author]) return false;
+     return true;});
+    removed+=b3-S.weibo.posts.length;
+   }
+   if(S.weibo&&S.weibo.dms){
+    Object.keys(S.weibo.dms).forEach(function(k){var t=S.weibo.dms[k];
+     if(t&&!t.fan&&t.name&&!curNames[t.name]&&t.name!=="答疑助手"){delete S.weibo.dms[k];removed++;}});
+   }
+   if(S.unreadWx)Object.keys(S.unreadWx).forEach(function(k){
+     if(!curIds[k]&&k!=="assistant")delete S.unreadWx[k];});
+   if(removed){try{save();}catch(e){}
+    try{refreshBadges();}catch(e){}}
+   return removed;
+  }catch(e){return 0;}
+ }
+ window.__filterSocialOnLoad=filterSocialOnLoad;
+ filterSocialOnLoad(); setInterval(filterSocialOnLoad,1200);
+ document.addEventListener("DOMContentLoaded",function(){setTimeout(filterSocialOnLoad,600);setTimeout(filterSocialOnLoad,2000);});
 })();
 </script>
 <style>
+/* 自訂背景：桌面星夜裝飾徹底隱藏（偽元素也要打到） */
+body.custom-wall #home::before{display:none!important;content:none!important;background:none!important}
+body.custom-wall #home .widget-one::after{display:none!important;content:none!important;background:none!important}
+body.custom-wall #home .xhs-photo{background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.25))!important;color:var(--pal-ink,#5B3538)!important;font-size:22px!important}
+body.custom-wall #home .xhs-photo::before{display:none!important;content:none!important;background:none!important}
+body.custom-wall #home::after{background:none!important;padding-bottom:0!important;opacity:.55}
 body.custom-wall .wp-garland,body.custom-wall .wp-bow,body.custom-wall .wp-basket,
 body.custom-wall .wp-lace,body.custom-wall .wp-longbow,body.custom-wall .wp-scattered,
 body.custom-wall .wp-branch,body.custom-wall .wp-banner{display:none!important}
+/* StarPop 隱藏時拍立得補滿整排，不留空位 */
+body.no-starpop .xhs-strip{grid-template-columns:1fr!important}
+body.no-starpop .xhs-strip .xhs-polaroid{grid-column:1/-1;width:100%}
 /* StarPop 跟主題 */
 #panel-starpop{background:var(--pal-bg)!important;color:var(--pal-ink)}
 #panel-starpop .app-head{background:transparent!important;color:var(--pal-ink);border-bottom:1px solid rgba(0,0,0,.06)}
