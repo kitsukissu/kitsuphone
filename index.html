@@ -3190,7 +3190,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.01-pw-title-round";
+var APP_BUILD = "2027.01.01-contact-card-import";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -13800,7 +13800,7 @@ var HELP_KB=[
 {keys:["備份","匯出備份","導入備份","換手機"],a:"備份在底部 Dock「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆、各劇本錢包和桌面排版與資料夾都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在底部 Dock「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
 {keys:["查手機","好感度","好感","解鎖手機","門檻"],a:"查手機在桌面第二頁「查手機」：裡面只列攻略對象的手機，外加我（答疑助手，無門檻全開）。攻略對象好感度達到你設的門檻（查手機頁面或「設定」裡的「查手機解鎖門檻」可以調，預設 60）就能看他的手機；達到門檻一半時，好感數字會從「？？？」變成可見。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
-{keys:["npc設定","修改npc","角色詳情","人物頁","改設定"],a:"改 NPC 設定有兩個入口：通訊或微信點開和他的聊天，點上方「詳情」，中間「故事寶盒裡的他」那張卡可以改名字、身分（主角／攻略對象／常駐／背景）、性別、年齡、性格、和你的關係、簡介、外貌和其他設定，存好下一回合敘事就照新設定演；主線列表按「角色設定」也能改同一份。導入的存檔已經開局的話，編輯頁開場框空著沒關係，按收好只存改動、保留回合進度，不會重開；存失敗會跳提示說原因。角色列表上方有「匯入角色卡」：貼文字（姓名／性格／外貌／關係等欄位自動拆，多人用 --- 分隔）、貼 JSON（酒館角色卡、角色陣列、中文鍵都行）或選 JSON／txt 檔案，匯入後進編輯列表可以再改。"},
+{keys:["npc設定","修改npc","角色詳情","人物頁","改設定"],a:"改 NPC 設定有兩個入口：通訊或微信點開和他的聊天，點上方「詳情」，中間「故事寶盒裡的他」那張卡可以改名字、身分（主角／攻略對象／常駐／背景）、性別、年齡、性格、和你的關係、簡介、外貌和其他設定，存好下一回合敘事就照新設定演；主線列表按「角色設定」也能改同一份。導入的存檔已經開局的話，編輯頁開場框空著沒關係，按收好只存改動、保留回合進度，不會重開；存失敗會跳提示說原因。角色列表上方有「匯入角色卡」：貼文字（姓名／性格／外貌／關係等欄位自動拆，多人用 --- 分隔）、貼 JSON（酒館角色卡、角色陣列、中文鍵都行）或選 JSON／txt 檔案，匯入後進編輯列表可以再改。已經開局不想退回編輯頁的話，去「通訊」列表或微信「通訊錄」按「＋ 加入角色卡」，一樣貼文字／JSON 或選檔案，匯入後直接進通訊錄與微信好友，主線下一回合就會認識他。"},
 {keys:["攻略對象","標記攻略","取消攻略"],a:"攻略對象有兩種：劇本有標記的會自動進「查手機」列表；你也可以自己標——去「通訊」或「微信」點開和他的聊天，點聊天上方「詳情」，按「標記為攻略對象」他就會出現在查手機列表，按「取消攻略對象標記」就移出。"},
 {keys:["npc頭像","角色頭像","換頭像","恢復預設頭像"],a:"換 NPC 頭像有兩個地方：在「查手機」列表直接點那個角色的頭像，或去「通訊」／「微信」點開和他的聊天，點聊天上方「詳情」再點頭像（或「換頭像」），從相簿選圖就行。換完通訊、微信、查手機會一起換；想換回來按「恢復預設頭像」。"},
 {keys:["朋友圈"],a:"朋友圈在「微信」→底部「發現」→「朋友圈」：上面可以發新動態，下面的動態可以按讚和評論。換封面背景也在那一頁最上方。"},
@@ -14029,6 +14029,118 @@ function replyToContact(c, userText, after, opts){
   }
 }
 
+
+/* ---------- 通訊錄直接加入角色卡（開局後不用退編輯頁） ----------
+   通訊列表與微信「通訊錄」共用同一塊：貼文字/JSON 或選 JSON/txt 檔案，
+   解析沿用編輯頁的 parseImportedCharacterCards。匯入即寫進當前劇本
+   characterSettings（主線下一回合注入）+ npcProfiles（內建劇本重開也留得住）
+   + 聯絡人（已交換聯絡方式、已認識，直接出現在通訊/微信可聊天）。
+   主動匯入之前刪過的人 = 恢復（同編輯頁規則）。不耗 API。 */
+var contactImportOpen=false, contactImportText="", contactImportMsg="";
+function contactImportHTML(){
+  var started=!!S.progress;
+  var html='<div class="row" style="margin:0 0 10px;flex-wrap:wrap">'
+    +'<button type="button" class="btn soft" data-contact-import-toggle>＋ 加入角色卡</button>'
+    +(started?'<span class="muted">加進《'+esc(S.progress.title||"當前劇本")+'》，不用退回編輯頁</span>'
+             :'<span class="muted">開局後可直接把角色卡加進通訊錄</span>')
+    +'</div>';
+  if(contactImportMsg) html+='<div class="ok-box" style="margin:0 0 10px">'+esc(contactImportMsg)+'</div>';
+  if(contactImportOpen){
+    html+='<div class="card" style="margin:0 0 11px">'
+      +'<p class="muted" style="margin:0 0 9px;line-height:1.8">貼上角色卡文字（姓名／性格／外貌／關係等欄位會自動拆，多人用 --- 分隔）、貼 JSON（酒館角色卡、角色陣列、中文鍵都可以），或選 JSON／txt 檔案。匯入後直接進通訊錄與微信好友，主線下一回合就會認識他，不耗 API。</p>'
+      +'<textarea data-contact-import-text rows="7" placeholder="例：&#10;姓名：水无嗳&#10;年齡：36&#10;性格：溫柔但有邊界感&#10;和你的關係：青梅竹馬師姐&#10;設定：……" aria-label="加入角色卡內容">'+esc(contactImportText)+'</textarea>'
+      +'<div class="row" style="flex-wrap:wrap;margin-top:10px">'
+      +'<button type="button" class="btn" data-contact-import-run>匯入到通訊錄</button>'
+      +'<label class="btn soft" style="cursor:pointer">選檔案（JSON／txt）<input type="file" data-contact-import-file accept=".json,.txt,application/json,text/plain" style="display:none"></label>'
+      +'</div></div>';
+  }
+  return html;
+}
+function runContactCharImport(raw, rerender){
+  var parsed=parseImportedCharacterCards(raw);
+  if(!parsed.length){
+    contactImportOpen=true; contactImportText=String(raw||"");
+    contactImportMsg="匯入失敗：拆不到角色。文字版至少要有「姓名：」一行，或貼酒館角色卡 JSON／角色陣列 JSON。通訊錄沒動。";
+    rerender(); return;
+  }
+  if(!S.progress){
+    contactImportOpen=true; contactImportText=String(raw||"");
+    contactImportMsg="先開一局劇本再加角色卡喔，這樣他才知道自己在哪個故事裡。內容先幫你留著，開局後回通訊錄按匯入就行。";
+    rerender(); return;
+  }
+  var p=S.progress;
+  var found=(typeof findScript==="function")?findScript(p.scriptKey):null;
+  var sc=found&&found.script;
+  var names=parsed.map(function(c){return c.name;});
+  var revived=[];
+  if(sc){
+    var delSet=deletedCharacterSet(sc.deletedCharacters);
+    revived=names.filter(function(n){return delSet[n];});
+    if(revived.length) sc.deletedCharacters=normalizeDeletedCharacters(sc.deletedCharacters)
+      .filter(function(n){return revived.indexOf(n)<0;});
+    var merged=mergeParsedCharacters(
+      normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets), parsed, []);
+    sc.characterSettings=filterDeletedCharacters(merged, sc.deletedCharacters);
+    sc.characters=sc.characterSettings.map(function(x){return x.name;});
+    sc.targets=sc.characterSettings.filter(function(x){return x.role==="攻略對象";})
+      .map(function(x){return x.name;});
+    if(!S.npcProfiles||typeof S.npcProfiles!=="object") S.npcProfiles={};
+    sc.characterSettings.forEach(function(x){
+      if(names.indexOf(x.name)>=0) S.npcProfiles[x.name]=x;
+    });
+  }
+  if(!Array.isArray(p.metCharacters)) p.metCharacters=[];
+  var added=[], skipped=[];
+  parsed.forEach(function(pc){
+    var c=ensureContact(pc.name, p.title);
+    if(!c){ skipped.push(pc.name); return; }
+    var ex=(S.extraContacts||[]).filter(function(x){return x.id===c.id;})[0];
+    if(ex){
+      ex.contactExchanged=true;
+      if(!Array.isArray(ex.fromScripts)) ex.fromScripts=ex.fromScript?[ex.fromScript]:[];
+      if(ex.fromScripts.indexOf(p.title)<0) ex.fromScripts.push(p.title);
+      if(!ex.fromScript) ex.fromScript=p.title;
+    }
+    if(p.metCharacters.indexOf(pc.name)<0) p.metCharacters.push(pc.name);
+    if(affectionOf(c)<16) S.affection[c.id]=16;
+    if(pc.role==="攻略對象"&&typeof setRomanceMark==="function") setRomanceMark(c,true);
+    added.push(pc.name);
+  });
+  save(); refreshBadges();
+  contactImportOpen=false; contactImportText="";
+  contactImportMsg="已加入 "+added.length+" 位角色（"+added.join("、")+"）到通訊錄與微信好友，主線下一回合就會認識他。"
+    +(revived.length?"其中 "+revived.join("、")+" 是你之前刪過的，這次是你主動匯入，已恢復。":"")
+    +(skipped.length?"（"+skipped.join("、")+" 是佔位名，沒進通訊錄，設定已存進劇本。）":"");
+  toast("角色卡已加入通訊錄");
+  rerender();
+}
+function bindContactImport(body, rerender){
+  var tog=$("[data-contact-import-toggle]",body);
+  if(tog) tog.addEventListener("click", function(){
+    var ta=$("[data-contact-import-text]",body);
+    if(ta) contactImportText=ta.value;
+    contactImportOpen=!contactImportOpen; contactImportMsg="";
+    rerender();
+  });
+  var run=$("[data-contact-import-run]",body);
+  if(run) run.addEventListener("click", function(){
+    var ta=$("[data-contact-import-text]",body);
+    runContactCharImport(ta?ta.value:"", rerender);
+  });
+  var file=$("[data-contact-import-file]",body);
+  if(file) file.addEventListener("change", function(){
+    var f=file.files&&file.files[0]; if(!f) return;
+    var reader=new FileReader();
+    reader.onload=function(){ runContactCharImport(String(reader.result||""), rerender); };
+    reader.onerror=function(){
+      contactImportOpen=true;
+      contactImportMsg="檔案讀不到，換一個 JSON／txt 檔案試試，或直接把內容貼進來。";
+      rerender();
+    };
+    reader.readAsText(f);
+  });
+}
+
 RENDERERS.messages=function(){
   var body=panelBody("messages"), foot=panelFoot("messages");
   seedMessages();
@@ -14099,7 +14211,7 @@ RENDERERS.messages=function(){
     return;
   }
   foot.innerHTML="";
-  body.innerHTML=''
+  body.innerHTML=contactImportHTML()
     +visibleContacts().slice().sort(function(a,b){
       var ma=channelMsgs(a.id,"msg"), mb=channelMsgs(b.id,"msg");
       var ta=ma.length?ma[ma.length-1].ts:0, tb=mb.length?mb[mb.length-1].ts:0;
@@ -14131,6 +14243,7 @@ RENDERERS.messages=function(){
       RENDERERS.messages();
     });
   });
+  bindContactImport(body, function(){ RENDERERS.messages(); });
 };
 
 /* ---------- 微信 ---------- */
@@ -15301,6 +15414,7 @@ RENDERERS.wechat=function(){
 
   if(wechatView==="contacts"){
     body.innerHTML='<div class="wx-head"><b>通訊錄</b><span class="muted">'+visibleContacts().length+' 位好友</span></div>'
+      +contactImportHTML()
       +'<div class="wx-list" style="margin-top:12px">'
       +'<button type="button" class="wx-cell" data-wx-group-create>'
       +'<span class="wx-cell-ic" style="background:linear-gradient(145deg,#7fd8a4,#07c160)">'+icon("user",18)+'</span>發起群聊'
@@ -15398,6 +15512,7 @@ RENDERERS.wechat=function(){
   $$("[data-wx-contact]",body).forEach(function(btn){
     btn.addEventListener("click", function(){ openWxChat(btn.getAttribute("data-wx-contact")); });
   });
+  bindContactImport(body, function(){ RENDERERS.wechat(); });
   $$("[data-wx-group]",body).forEach(function(btn){
     btn.addEventListener("click", function(){ openWxGroup(btn.getAttribute("data-wx-group")); });
   });
