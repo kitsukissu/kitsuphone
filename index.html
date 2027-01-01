@@ -3190,7 +3190,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.01-pw-cover-theme";
+var APP_BUILD = "2027.01.01-fan-lively";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -7451,8 +7451,8 @@ return wbDmUnread()+wbNotifUnread("at")
    私信（應援、告白、日常）；非明星劇本只有少量路人。粉絲不進
    通訊錄，thread 就住在 S.weibo.dms（fan:true），跟著存檔與
    整機備份走。冷卻 + 未讀上限防洗版；忽略=隱藏不再提醒，
-   封鎖=之後不再來（解除封鎖才恢復）。回覆走聊天社交 API，
-   沒接或失敗就用本機粉絲口吻，永遠有回音。 */
+   封鎖=之後不再來（解除封鎖才恢復）。主動私信與回覆都本機
+   生成，不走 API、不花額度。 */
 function wbFansState(){
 if(!S.weibo||typeof S.weibo!=="object") S.weibo=defaultState().weibo;
 if(!S.weibo.fans||typeof S.weibo.fans!=="object") S.weibo.fans={lastAt:0};
@@ -7470,9 +7470,19 @@ if(found&&found.script){
 var sc=found.script;
 roleText=[sc.playerRole,sc.protagonistRole,sc.identity,sc.role,sc.protagonist,sc.player]
 .filter(function(x){ return typeof x==="string"; }).join(" ");
+/* 主角人物卡也算身分來源：浪姐這類劇本身分常寫在主角卡的
+   relationship/identity 欄（例：歌手/前女團偶像），只看標著
+   主角/玩家的那張，不看其他角色卡，避免配角是明星就誤判 */
+if(Array.isArray(sc.characterSettings)){
+sc.characterSettings.forEach(function(c){
+if(c&&/主角|玩家|protagonist|player/i.test(String(c.role||"")))
+roleText+=" "+[c.relationship,c.identity,c.occupation,c.job,c.intro]
+.filter(function(x){ return typeof x==="string"; }).join(" ");
+});
+}
 if(typeof scriptIdentityText==="function") identityText=scriptIdentityText(sc);
 }
-var star=/明星|偶像|歌手|演員|藝人|公眾人物|網紅|愛豆|idol|練習生|女團|男團|直播主|主播|博主|模特|舞者|歌姬|天后|天王|影后|影帝|頂流|小花旦/i;
+var star=/明星|偶像|歌手|演員|演员|藝人|艺人|公眾人物|公众人物|網紅|网红|愛豆|爱豆|idol|練習生|练习生|女團|女团|男團|男团|直播主|主播|博主|模特|舞者|歌姬|天后|天王|影后|影帝|頂流|顶流|小花旦|參賽姐姐|参赛姐姐|乘風|乘风/i;
 var staff=/經紀人|助理|工作人員|記者|造型師|化妝師|製作人|導演|編劇|司機|保鑣|粉絲|站姐|應援會|後援會|經紀公司|娛樂公司|唱片公司|公關|宣傳/;
 var selfStar=new RegExp("(你是|你扮演|扮演|主角是|玩家是|身分是|身份是|職業是|职业是|作為|作为)[^\\n。；;，,、]{0,14}("+star.source+")","i");
 var selfStaff=new RegExp("(你是|你扮演|扮演|主角是|玩家是|身分是|身份是|職業是|职业是|作為|作为)[^\\n。；;，,、]{0,14}("+staff.source+")");
@@ -7485,39 +7495,79 @@ if(selfStar.test(identityText)) return true;
 if(/你[^\n。；;]{0,16}(出道|成團)/.test(identityText)&&!staff.test(identityText)) return true;
 return false;
 }
-var WB_FAN_NAMES=["小月亮應援站","奶糖不加冰","星星收藏家","今天也喜歡你","雲朵軟糖","追光者小魚","桃子汽水","晚安電台聽眾","布丁媽媽粉","彩虹屁製造機","月亮郵遞員","心動信號站","草莓牛奶糖","夜空中最亮的星","應援棒在手","小耳朵聽歌中"];
-var WB_PASSER_NAMES=["路過的貓","巷口居民","夜貓子一隻","隨手滑到的路人","隔壁桌的客人"];
-function wbFanTexts(fame,ctx){
+var WB_FAN_NAMES=["小月亮應援站","奶糖不加冰","星星收藏家","今天也喜歡你","雲朵軟糖","追光者小魚","桃子汽水","晚安電台聽眾","布丁媽媽粉","彩虹屁製造機","月亮郵遞員","心動信號站","草莓牛奶糖","夜空中最亮的星","應援棒在手","小耳朵聽歌中","阿梨不吃梨","momo_追星日記","下班了嗎我還沒","宿舍三樓的燈","鹽汽水加冰","今天背單詞了嗎","耳機分你一半","小滿勝萬全","橘子洲頭看月亮","不熬夜的貓","數據組小透明","前排舉手","慢慢來比較快","檸檬水不加糖"];
+var WB_PASSER_NAMES=["路過的貓","巷口居民","夜貓子一隻","隨手滑到的路人","隔壁桌的客人","momo","阿哲","小魚乾","凌晨三點還沒睡","路人甲乙丙","山茶花開了","不吃香菜","公交車最後一排","hello我是小林"];
+/* 活人感引擎（本機生成，不走 API）：同一個帳號固定一種說話習慣，
+   訊息常是連發兩三句短的，帶著他自己的生活（上課/上班/宿舍/通勤），
+   會接你最新微博、所在地和當下時間；組合出來的句子夠多，
+   加上全域去重，不會一直重複同一句罐頭。 */
+function wbFanPersona(name){
+var h=0; name=String(name||""); for(var i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0;
+var lives=["剛下課，教室裡還在放你的歌","在地鐵上，耳機裡正好放到你","宿舍熄燈了，躲在被子裡刷手機","上班摸魚中，老闆剛走過去","剛洗完澡，頭髮還沒吹乾","在等外賣，餓得前胸貼後背","圖書館佔了個靠窗的位置","剛跑完步，坐在操場邊吹風","奶茶店排隊，前面還有六個人","剛交完報告，整個人都鬆下來了","在回家路上，晚風剛剛好","陪我媽買菜，她還問我看什麼笑成這樣"];
+return {h:h,life:lives[h%lives.length],
+style:h%5}; /* 0激動 1溫柔 2碎碎念 3克制 4夜貓子/日常 */
+}
+function wbFanBursts(fame,ctx,name){
+ctx=ctx||{};
 var me=wbMyName();
-/* 綁玩家自己最新一條微博的具體內容；沒有就回空陣列寧可少發，
-   不用「路過被你那條戳到」這種誰都能套的罐頭句 */
 var mine=(S.weibo.posts||[]).filter(function(m){ return m.mine&&m.text; });
 var last=mine.length?String(mine[mine.length-1].text).replace(/\s+/g," ").slice(0,26):"";
 var place=(S.progress&&S.progress.place)||"";
+var hour=new Date().getHours();
+var greet=hour<6?"還沒睡嗎":hour<11?"早安":hour<14?"午安":hour<18?"下午好":hour<23?"晚上好":"這麼晚了";
+var per=wbFanPersona(name), life=per.life;
+var bursts=[];
 if(!fame){
 if(!last) return [];
-return [
-"你剛發的「"+last+"」我刷到了，寫得真好，忍不住來留一句。",
-"不好意思打擾，你那條「"+last+"」我看了好幾遍，越看越有感覺。",
-"路過刷到「"+last+"」，先關注了，之後想看你繼續寫。",
-place?"看到你提到"+place+"，我也常去那一帶，下次說不定能偶遇。":"你那條「"+last+"」的氛圍我好喜歡，是當下隨手記的嗎？"];
+bursts=[
+["不好意思打擾一下","你剛發的「"+last+"」我刷到了，忍不住停下來看完","寫得真好"],
+["路過被「"+last+"」戳到了","先關注了","之後想看你繼續寫"],
+["你那條「"+last+"」我看了兩遍","越看越有感覺","是當下隨手記的嗎？"],
+[life,"刷到你那條「"+last+"」","突然就安靜下來了，謝謝"],
+[greet+"，冒昧私信","「"+last+"」那句我截圖存了","不回也沒關係，就是想說一聲"]];
+if(place) bursts.push(["看到你提到"+place,"我也常去那一帶","下次說不定能偶遇，哈哈"]);
+return bursts;
 }
-var pool=[
-me+"！！今天的舞台我看了三遍了，應援棒都揮到沒電了！",
-"姐姐/哥哥早安！今天也要記得吃飯，我們都在台下陪你。",
-"從你還在小場地唱的時候就追了，現在票越來越難搶，痛並快樂著。",
-"剛剛的表演太絕了，我在台下哭到妝都花了，真的好驕傲。",
-"你那首我單曲循環到室友都會唱了，謝謝你寫它。",
-"新造型好好看！！造型師加雞腿，你本人更是神顏。",
-"今天行程好滿，要注意休息呀，我們不急著等新作品的。",
-"抽到簽售名額了！！到時候我要親口跟你說謝謝。",
-"你的每一條微博我都有轉發，數據組今天也衝了！",
-"晚安，夢裡也要開演唱會喔，我們夢裡見。"];
-if(ctx&&ctx.posted) pool=last?[
-"啊啊啊你發微博了！！「"+last+"」第一時間衝來私信，前排！",
-"剛看到你的新微博「"+last+"」，存了存了，粉絲群都在轉發。",
-"你終於營業了！！那條「"+last+"」我反覆看了好幾遍。"]:[];
-return pool;
+if(ctx.posted){
+if(!last) return [];
+bursts=[
+["啊啊啊你發微博了！！","「"+last+"」","我第一時間衝來，前排！！"],
+["剛看到你的新微博","「"+last+"」這句我反覆看了好幾遍","存了存了"],
+[life,"一打開就看到你發的「"+last+"」","今天運氣也太好了吧"],
+["你終於營業了！！","那條「"+last+"」粉絲群已經在轉了","我先來私信報到"],
+["「"+last+"」","就這幾個字，我盯著看了半天","你怎麼這麼會寫啊"],
+[greet+"！看到你發微博我整個人都醒了","「"+last+"」已存","今天也要好好吃飯喔"]];
+return bursts;
+}
+bursts=[
+[me+"！！",life,"突然好想你，就來私信了"],
+[greet+"！","今天有沒有好好吃飯？","我們都在，不用急著營業"],
+["從你還在小場地唱的時候就追了","現在票越來越難搶","痛並快樂著，哈哈"],
+[life,"耳機裡剛好是你的聲音","這種巧合我能開心一整天"],
+["今天行程是不是很滿","要注意休息呀","我們不急著等新作品的"],
+["抽到簽售名額了！！","到時候我要親口跟你說謝謝","現在先在這裡練習一下：謝謝你"],
+["你的每一條微博我都有轉發","數據組今天也衝了","我就是來彙報一下（敬禮）"],
+["晚安","夢裡也要開演唱會喔","我們夢裡見"],
+["剛跟室友安利你","她聽完說：難怪你這麼喜歡","我當場就驕傲了"],
+["沒什麼事，就是來看看你","你忙你的","我留句話就走"],
+["今天有點累","但想到你還在努力","我好像又能撐一下了"],
+["新造型好好看！！","造型師加雞腿","你本人更是神顏（小聲）"],
+["你那首我單曲循環到室友都會唱了","她現在洗澡都在哼","謝謝你寫它"],
+["如果今天不順利","就把這條私信當抱抱","不順利也會過去的"],
+[greet,"我這邊"+life,"你那邊呢？有沒有好一點"],
+["啊啊啊剛才又重看了一遍你的舞台","應援棒都揮到沒電了","你怎麼這麼穩啊"],
+["悄悄說","我把你的照片設成鎖屏了","每次解鎖都先笑一下"],
+["今天也要記得喝水","嗓子要護好","我們還想聽你唱很久很久"],
+["路過粉絲群看到有人誇你","我截圖了","但我不發給你，你自己猜誇了什麼，嘿嘿"],
+["我媽剛問我為什麼對著手機笑","我說在看我喜歡的人","她說那你多看看"]];
+if(place) bursts.push(["聽說你在"+place,"那邊天氣怎麼樣？","出門記得帶傘，別淋濕了"]);
+if(last) bursts.push(["你上次發的「"+last+"」我還存著","沒事就翻出來看","越看越喜歡"]);
+if(hour>=23||hour<5) bursts.push(["這麼晚我還沒睡","你也還沒睡嗎","早點休息，我們明天見"]);
+if(hour>=6&&hour<11) bursts.push(["早安！我第一個來報到","今天也要順順利利的","早餐記得吃，別空腹"]);
+return bursts;
+}
+function wbFanTexts(fame,ctx){
+return wbFanBursts(fame,ctx,"").map(function(b){ return b.join(" "); });
 }
 function wbFanUnread(){
 var n=0, dms=wbDms();
@@ -7556,74 +7606,90 @@ dms[id]={name:name,unread:0,lastAt:0,fan:true,blocked:false,ignored:false,messag
 var sentBefore={};
 Object.keys(dms).forEach(function(k){ (dms[k].messages||[]).forEach(function(m){
 if(m.from!=="me") sentBefore[String(m.text||"")]=1; }); });
-var freshTexts=wbFanTexts(fame,ctx).filter(function(t){ return !sentBefore[t]; });
-if(!freshTexts.length) return false; /* 全發過了，寧可少發 */
-var text=pick(freshTexts);
+var threadName=(dms[id]&&dms[id].name)||"";
+var freshBursts=wbFanBursts(fame,ctx,threadName).filter(function(b){
+return b.some(function(t){ return !sentBefore[t]; }); });
+if(!freshBursts.length) return false; /* 全發過了，寧可少發 */
+var burst=pick(freshBursts).filter(function(t){ return !sentBefore[t]; }).slice();
+if(!burst.length) return false;
+/* 偶爾多一句收尾/表情，像真人想到什麼補什麼 */
+if(Math.random()<0.22) burst.push(pick(["好啦我先去忙了","不打擾你了，拜拜","就這樣，晚點再來","（溜了溜了）"]));
+else if(Math.random()<0.18) burst[burst.length-1]=burst[burst.length-1]+" "+pick(["🥺","💜","✨","🍑","🌙"]);
 var delay=ctx.view?1200:4000+Math.random()*6000;
+burst.forEach(function(text,idx){
 setTimeout(function(){
 var t=wbDms()[id];
 if(!t||t.blocked||t.ignored) return;
 pushWbDm(id,"them",text);
-if(currentApp!=="weibo"&&typeof banner==="function")
-banner(t.name+(t.fan?" 私信你":""),text,"weibo");
+if(idx===burst.length-1&&currentApp!=="weibo"&&typeof banner==="function")
+banner(t.name+(t.fan?" 私信你":""),burst[0],"weibo");
 else if(currentApp==="weibo"&&typeof weiboView!=="undefined"
 &&weiboView!=="compose"&&weiboView!=="dm"&&RENDERERS.weibo) RENDERERS.weibo();
-},delay);
+},delay+idx*(900+Math.random()*900));
+});
 return true;
 }catch(e){ return false; }
 }
-function wbFanLocalReply(fanId,userText){
-var said=String(userText||"").replace(/\s+/g," ").slice(0,20);
-var pool=[
-"啊啊啊你回我了！！我可以截圖裱起來嗎，太開心了！",
-"被翻牌了！！今晚睡不著了，謝謝你願意回我。",
-"啊啊被回了！！我先去跟群裡炫耀，晚點再回來哭。",
-"真的嗎真的嗎，我把這句話讀了十遍，心跳好快。",
-"你也要注意休息喔，我們粉絲會乖乖等你的，不催你。",
-"這是我今年最開心的一天了，我要去跟粉絲群炫耀！"];
-if(said) pool.unshift("你說「"+said+"」——我截圖存好了，這句我要記很久！");
+function wbFanLocalReplyBurst(fanId,userText){
+var said=String(userText||"").replace(/\s+/g," ").trim();
+var clause=said.replace(/[。！？!?…]+$/,"").split(/[，,、；;]/).filter(function(x){return x.trim().length>=2;})[0]||said;
+clause=clause.trim().slice(0,16);
+var fame=wbPlayerFame();
 var t=fanId?wbDms()[fanId]:null;
+var per=wbFanPersona(t?t.name:"");
+var topics=[
+[/吃|飯|饭|餐|餓|饿|好吃|喝|奶茶|咖啡|蛋糕|麵|面/,[["有好好吃飯就好","我剛還在擔心你又隨便墊兩口"],["吃飽了嗎？","下次把好吃的也拍給我們看嘛"],["聽到你吃飯我放心了","胃要顧好喔"]]],
+[/練習|练习|排練|排练|舞台|公演|演出|錄製|录制|彩排/,[["排練辛苦了","練完記得拉伸，別帶著痠痛回家"],["舞台上的你真的很亮","我們都在台下等你"]]],
+[/累|辛苦|睏|困|睡|熬夜|休息/,[["累了就靠一會兒","我們不催你"],["今天已經做得很好了","閉眼休息一下吧，我陪你收尾"]]],
+[/開心|开心|心情好|高興|高兴|快樂|快乐|幸福/,[["你開心我就跟著開心","今天的快樂分我一點"],["嘿嘿","隔著螢幕都感覺到你在笑"]]],
+[/想你|想你們|想你们|好久不見|好久不见/,[["我也想你","每天都來這裡等你一句話"],["被想念的感覺真好","我記在小本本上了"]]],
+[/雨|天氣|天气|冷|熱|热|雪|風|风/,[["出門記得帶傘","別淋濕了"],["天氣變來變去","你多穿一件我才放心"]]],
+[/痛|病|不舒服|感冒|發燒|发烧/,[["不舒服就先停下來","身體比什麼都重要"],["有沒有吃藥？","不要硬撐著回我們，快去躺著"]]],
+[/謝謝|谢谢|感謝|感谢|愛你|爱你|喜歡你|喜欢你/,[["不用謝","能陪著你就是我們最開心的事"],["這句話我收好了","今天都不會難過了"]]],
+[/照片|自拍|圖|图|拍了|造型|髮型|发型/,[["照片呢照片呢","我已經準備好存圖了"],["你隨便拍都好看","別藏著啦"]]],
+[/[?？]|嗎|么|呢$/,[["嗯嗯，我在聽","你慢慢說"],["這個嘛……","我覺得你心裡其實有答案了，我站你這邊"],["哈哈被你問住了","但我先說，我永遠偏心你"]]]
+];
+var pool=null;
+for(var i=0;i<topics.length;i++){ if(topics[i][0].test(said)){ pool=topics[i][1]; break; } }
+if(!pool){
+pool=fame?[
+["啊啊啊你回我了！！","我可以截圖裱起來嗎","太開心了"],
+["被翻牌了！！","今晚睡不著了","謝謝你願意回我"],
+["真的嗎真的嗎","我把這句話讀了十遍","心跳好快"],
+["你說「"+clause+"」","我截圖存好了","這句我要記很久"],
+["嗯嗯，我懂","「"+clause+"」這種感覺我也有過","你不是一個人"],
+[per.life,"剛好看到你回我","今天的快樂達標了"],
+["哈哈哈哈","你怎麼這麼可愛","我先去跟群裡炫耀，晚點回來哭"],
+["收到收到","你忙你的","我就在這裡陪你一會兒"],
+["「"+clause+"」——","好，我記下了","下次見面我還要提這句"]]:[
+["謝謝你回我","沒想到真的會回","有點開心"],
+["嗯嗯，「"+clause+"」","我懂那種感覺"],
+["哈哈，收到","那我先關注著","之後慢慢看你寫"],
+[per.life,"看到你回覆還愣了一下","謝謝你願意理路人"]];
+}
 if(t){ var used={}; (t.messages||[]).forEach(function(m){ if(m.from!=="me") used[m.text]=1; });
-var fresh=pool.filter(function(x){ return !used[x]; });
+var fresh=pool.filter(function(b){ return b.some(function(x){ return !used[x]; }); });
 if(fresh.length) pool=fresh; }
 return pick(pool);
 }
+function wbFanLocalReply(fanId,userText){
+return wbFanLocalReplyBurst(fanId,userText).join(" ");
+}
 function wbFanReply(fanId,userText){
+/* 粉絲/路人回覆一律本機生成，不走 API、不花額度 */
 var t=wbDmThread(fanId);
 var name=t.name||"粉絲";
-var delivered=false;
 if(typeof showChatTyping==="function") showChatTyping("wb-dm:"+fanId,name+" 輸入中");
-function deliver(text){
-if(delivered) return; delivered=true;
-if(typeof hideChatTyping==="function") hideChatTyping("wb-dm:"+fanId);
+var burst=wbFanLocalReplyBurst(fanId,userText);
+var base=900+Math.random()*1300;
+burst.forEach(function(text,idx){
+setTimeout(function(){
 var cur=wbDms()[fanId];
-if(cur&&cur.blocked) return;
-pushWbDm(fanId,"them",String(text||"").trim()||wbFanLocalReply(fanId,userText));
-}
-var watchdog=setTimeout(function(){ deliver(wbFanLocalReply(fanId,userText)); },50000);
-function local(){ clearTimeout(watchdog);
-setTimeout(function(){ deliver(wbFanLocalReply(fanId,userText)); },1100); }
-try{
-if(typeof apiConfigured==="function"&&apiConfigured("chat")
-&&typeof callChatAPI==="function"){
-var hist=t.messages.slice(-10).map(function(m){
-return {role:m.from==="me"?"user":"assistant",content:m.text}; });
-var fame=wbPlayerFame();
-var system="你正在扮演微博帳號「"+name+"」，是"+(fame?"一位熱情的粉絲，正在私信你喜歡的明星/公眾人物":"一位路過的微博用戶，正在私信對方")
-+"。用"+uiLangName()+"以第一人稱回覆，像真人傳私信：1-3 句、自然口語、"
-+(fame?"帶粉絲的興奮與應援感但不失禮、不越界":"友善隨意")
-+"，不要旁白、不要動作描寫括號、不要提到系統或 AI。只輸出訊息本身，不要加名字前綴或引號。"
-+(S.progress?"\n對方正在經歷的故事：《"+S.progress.title+"》。":"");
-callChatAPI([{role:"system",content:system}].concat(hist),
-{use:"chat",timeoutMs:90000}).then(function(content){
-clearTimeout(watchdog);
-var text=String(content||"").trim()
-.replace(new RegExp("^"+name+"[:：]\\s*"),"")
-.replace(/^[「『]|[」』]$/g,"").trim();
-if(text) deliver(text); else local();
-}).catch(local);
-}else local();
-}catch(e){ local(); }
+if(cur&&cur.blocked){ if(typeof hideChatTyping==="function") hideChatTyping("wb-dm:"+fanId); return; }
+pushWbDm(fanId,"them",text);
+if(idx===burst.length-1&&typeof hideChatTyping==="function") hideChatTyping("wb-dm:"+fanId);
+},base+idx*(800+Math.random()*800));
+});
 }
 function pushHotTopic(topic,tag,heat){
 topic=String(topic||"").trim().replace(/^#|#$/g,"").slice(0,80);
@@ -13741,8 +13807,8 @@ var HELP_KB=[
 {keys:["朋友圈"],a:"朋友圈在「微信」→底部「發現」→「朋友圈」：上面可以發新動態，下面的動態可以按讚和評論。換封面背景也在那一頁最上方。"},
 {keys:["微信頭像","微信大頭貼","微信名字","個人資訊","微信號","個性簽名"],a:"微信個人資料在「微信」→底部「我」→點最上面的個人資料列（或「個人資訊」）：大頭貼、名字、微信號、性別、地區、個性簽名都在那裡改，改完按「保存」。"},
 {keys:["發微博","微博"],a:"微博在桌面第一頁「微博」：底部中間的 ＋ 是發微博，首頁推薦流直接看大家的帖子（熱搜榜在底部「熱搜」分頁），底部「訊息」看 @我的／評論／讚和私信，底部「我」看自己發過的和轉發過的。每條帖子下面有轉發／評論／讚三欄和各自的數字。點帖子上的頭像或名字可以進他的主頁。"},
-{keys:["微博私信","私信","@我的","微博訊息","微博消息","私信在哪"],a:"微博私信在「微博」底部「訊息」分頁：上面三格是 @我的、評論、讚（誰 @ 你、評論你、讚你的微博，點進去看清單，看過紅點就消），下面是私信列表。劇本角色會自己來私信你，你也可以在「找人私信」點人、或在微博帖子點他的頭像進主頁按「私信」先開口。回覆私信和通訊一樣走聊天社交 API（會花聊天社交的額度），沒接 API 就用本機回覆、不花額度；粉絲主動來私信本身是本機生成的，不花額度；有未讀時「訊息」分頁和桌面微博圖標都會有紅點。玩明星／偶像／歌手／演員這類公眾人物身分時，粉絲帳號還會自己來私信應援告白（列表會標「粉絲」），可以回覆，也可以忽略（之後在訊息頁「已忽略」區點「找回」就回來）或封鎖，封鎖後就不再來；非明星劇本只有少量路人私信，不會洗版。"},
-{keys:["轉發","轉發微博","粉絲私信","粉絲","封鎖","忽略私信","路人私信"],a:"轉發：每條微博下面第一欄就是轉發和轉發數，點下去可以加一句轉發語（不填也行）再按「轉發」，就會轉到你自己的主頁（底部「我」看得到，原文會嵌在下面），原帖的轉發數也會加一；同一條只能轉一次，再點「已轉發」可以取消轉發。粉絲私信：玩明星／偶像／歌手／演員這類身分時，粉絲會主動私信你應援、告白，私信列表標「粉絲」，粉絲主動私信是本機生成的、不花 API 額度；點進去回覆走聊天社交 API（會花聊天額度，沒接就本機回覆、不花），上方有「忽略」（隱藏不再提醒，之後在訊息頁「已忽略」區點「找回」就回來）和「封鎖」（之後不再來，可解除）。非明星劇本只有少量路人私信，有冷卻和未讀上限，不會洗版。"},
+{keys:["微博私信","私信","@我的","微博訊息","微博消息","私信在哪"],a:"微博私信在「微博」底部「訊息」分頁：上面三格是 @我的、評論、讚（誰 @ 你、評論你、讚你的微博，點進去看清單，看過紅點就消），下面是私信列表。劇本角色會自己來私信你，你也可以在「找人私信」點人、或在微博帖子點他的頭像進主頁按「私信」先開口。劇本角色的私信回覆和通訊一樣走聊天社交 API（會花聊天社交的額度）；粉絲／路人私信和回覆都是本機生成的，不走 API、不花額度；有未讀時「訊息」分頁和桌面微博圖標都會有紅點。玩明星／偶像／歌手／演員這類公眾人物身分時，粉絲帳號還會自己來私信應援告白（列表會標「粉絲」），可以回覆，也可以忽略（之後在訊息頁「已忽略」區點「找回」就回來）或封鎖，封鎖後就不再來；非明星劇本只有少量路人私信，不會洗版。"},
+{keys:["轉發","轉發微博","粉絲私信","粉絲","封鎖","忽略私信","路人私信"],a:"轉發：每條微博下面第一欄就是轉發和轉發數，點下去可以加一句轉發語（不填也行）再按「轉發」，就會轉到你自己的主頁（底部「我」看得到，原文會嵌在下面），原帖的轉發數也會加一；同一條只能轉一次，再點「已轉發」可以取消轉發。粉絲私信：玩明星／偶像／歌手／演員這類身分時，粉絲會主動私信你應援、告白，私信列表標「粉絲」，粉絲主動私信是本機生成的、不花 API 額度；點進去回覆也是本機生成（不走 API、不花額度），上方有「忽略」（隱藏不再提醒，之後在訊息頁「已忽略」區點「找回」就回來）和「封鎖」（之後不再來，可解除）。非明星劇本只有少量路人私信，有冷卻和未讀上限，不會洗版。"},
 {keys:["聯想記憶","長期記憶","被想起","記憶浮上來","聊過的事","舊記憶","想起以前"],a:"聯想記憶是故事寶盒的長期記憶：主線敘事和聊天社交（通訊／微信的角色卡聊天、微信群聊、角色主動訊息）組 prompt 前，會依你當前輸入和最近對話裡的人名、地點、事件關鍵字，從故事寶盒挑出相關的舊記憶帶進上下文，聊過的事會自己浮上來；比對在手機本機做，不另外呼叫 API。哪條記憶被想起過、想起幾次、最近一次是什麼時候，在桌面第二頁「故事寶盒」最上面的「最近被想起」和每條記憶下面都看得到。開關在「設定」的「一般」區「聯想記憶」，預設開；關掉後主線改回整包帶入最近記憶，聊天就不帶舊記憶。"},
 {keys:["自由開發","導入app","自訂app","自己做的app","寫app","html app","開發app","匯入html","計數器範例","劇情手帳"],a:"自由開發在桌面第二頁：可以把你自己寫的（或 AI 幫你寫的）單檔 HTML app 放進小手機，出現在桌面、可拖進資料夾。做法：點「＋ 建立新 app」貼上 HTML 程式碼，或「匯入 .html 檔」，或先按「範例：計數器」「範例：劇情手帳」試玩。自訂 app 在沙盒裡執行，讀不到你的 API Key、存檔和 localStorage，只能透過 KitsuApp 讀目前劇情狀態（場景／時間／在場人物／關係／錢包，唯讀）、用它自己的儲存空間、跳小提示；想讓它呼叫 AI 生成文字，要在該 app 的編輯頁手動開 AI 權限（會花你的聊天 API 額度）。頁面下方有「給 AI 的開發說明」可以一鍵複製，丟給任何 AI 就能照規格寫 app。程式碼上限 256KB、最多 30 個 app，程式碼和 app 資料會跟著整機備份走；每個 app 都能編輯、匯出成 .html 或刪除。"},
 {keys:["npc很多","角色很多","批量匯入","拆角色","分層注入","背景npc","常駐npc"],a:"人很多的主線不用手填：開新主線貼上整段玩法後，在第 3 步「創建角色」按「從上面文字拆角色」，編號人設段（1. 姓名・定位）和 NPC 槽位會自動拆進列表，本地解析不耗 API；拆不到可以用 AI 幫忙拆（耗主線額度）。列表可搜尋、摺疊、勾選批量刪除。身分分主角／攻略對象／常駐NPC／背景NPC：每回合只完整注入主角、攻略對象、常駐和在場／被提到的人，其他只列名字＋一句定位，省 token；主線畫面上方會顯示本回合完整＋簡列人數和約字數。背景NPC 不會進通訊錄。"},
@@ -15489,7 +15555,7 @@ function wbMsgHTML(){
         +'</button>';
     }).join("")+'</div>'
     +'<div class="wb-sec">私信</div>'
-    +'<p class="muted" style="margin:0 0 8px">粉絲私信本機生成；回覆走聊天 API。</p>';
+    +'<p class="muted" style="margin:0 0 8px">粉絲／路人私信本機生成，回覆也不走 API、不花額度。</p>';
   if(threadIds.length){
     html+=threadIds.map(function(id){
       var t=dms[id], c=contactById(id);
