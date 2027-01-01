@@ -479,7 +479,7 @@ textarea{resize:vertical;line-height:1.6}
 .log-item b{color:#7a55ad}
 
 /* messages */
-.contact-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid #f0e6f9;min-height:64px}
+.contact-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:18px 4px 12px;border-bottom:1px solid #f0e6f9;min-height:64px}
 .contact-row .avatar{width:48px;height:48px;border-radius:16px;font-size:19px;font-weight:800;color:#8a5a2b}
 .contact-row .cr-main{flex:1;min-width:0}
 .contact-row .cr-name{font-weight:800;font-size:15.5px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
@@ -2709,8 +2709,9 @@ body[data-palette="whitepeach"] #panel-mainline .app-body{background-image:var(-
 .phone-act{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.75);
  display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit}
 .phone-act.call{background:var(--pal-deep,#EC7C88);color:#FFF9F2}
-.msg-row-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.msg-row-acts{display:flex;gap:8px}
+.msg-row-side{position:relative;flex:0 0 auto;display:flex;align-items:center}
+.msg-row-time{position:absolute;right:2px;bottom:calc(100% + 3px);font-size:11.5px;line-height:1;white-space:nowrap}
+.msg-row-acts{display:flex;gap:8px;align-items:center}
 .msg-row-act{width:44px;height:44px;min-width:44px;border-radius:50%;border:0;background:rgba(255,255,255,.78);box-shadow:0 1px 5px rgba(90,50,60,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit;padding:0}
 .msg-row-act.call{background:var(--pal-deep,#EC7C88);color:#FFF9F2}
 .msg-row-act:active{transform:scale(.94)}
@@ -3190,7 +3191,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.01-contact-card-import";
+var APP_BUILD = "2027.01.02-msg-row-align";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -14229,7 +14230,7 @@ RENDERERS.messages=function(){
           ? '<span style="color:#c93a5e;font-weight:700">[草稿]</span> '+esc(draft)
           : esc(last?(last.from==="me"?"你：":"")+last.text:(contactKnown(c)?"點開開始聊天":"未交換聯絡方式，劇情裡認識後解鎖")))+'</span></button>'
         +'<span class="msg-row-side">'
-        +(last?'<span class="muted" style="font-size:11.5px;line-height:1">'+timeAgo(last.ts)+'</span>':"")
+        +(last?'<span class="muted msg-row-time">'+timeAgo(last.ts)+'</span>':"")
         +'<span class="msg-row-acts">'
         +(contactKnown(c)?'<button type="button" class="msg-row-act call" data-call-contact="'+c.id+'" data-call-channel="msg" aria-label="打電話給'+esc(c.name)+'">'+icon("phone",19)+'</button>':"")
         +'<button type="button" class="msg-row-act" data-contact="'+c.id+'" aria-label="傳訊息給'+esc(c.name)+'">'+icon("message",19)+'</button>'
