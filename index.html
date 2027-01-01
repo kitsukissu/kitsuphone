@@ -201,7 +201,6 @@ body.has-device-status #lock{padding-top:max(calc(var(--sat) + 40px),100px)}
 #slide{position:relative;width:100%;max-width:340px;height:62px;border-radius:999px;background:rgba(50,30,75,.38);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);overflow:hidden;touch-action:none}
 #slide .slide-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:.14em;color:rgba(255,255,255,.92);pointer-events:none}
 #slide-knob{position:absolute;top:5px;left:5px;width:52px;height:52px;border-radius:50%;background:#fff;color:#8b6bb8;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(40,20,70,.35);touch-action:none;cursor:grab}
-#lock .tap-hint{margin-top:14px;font-size:11.5px;letter-spacing:.3em;text-indent:.3em;opacity:.85}
 
 /* home: fixed pages like a real phone — the whole page (clock,
    widgets and icons) swipes sideways as one sheet and snaps to a
@@ -1933,7 +1932,6 @@ body[data-ui] #lock .lock-notice{background:rgba(255,255,255,.78);color:var(--ui
 body[data-ui] #slide{background:rgba(255,255,255,.55);border:2px solid var(--ui-border)}
 body[data-ui] #slide .slide-label{color:var(--ui-ink)}
 body[data-ui] #slide-knob{background:var(--ui-accent);color:#fff;box-shadow:0 4px 14px var(--ui-shadow)}
-body[data-ui] #lock .tap-hint{color:var(--ui-ink)}
 body[data-ui] .app-head{background:color-mix(in srgb,var(--ui-panel) 92%,transparent);
   border-bottom:1.5px solid var(--ui-border)}
 body[data-ui="coquette"] .btn,body[data-ui="coquette"] .tab.on{
@@ -2054,7 +2052,6 @@ body[data-ui="rain"] #slide{background:rgba(255,255,255,.22);border:1px solid rg
 body[data-ui="rain"] #slide .slide-label{color:#fff;text-shadow:0 1px 5px rgba(10,24,36,.5)}
 body[data-ui="rain"] #slide-knob{background:linear-gradient(145deg,#a9c8dd,#7fa8c4);color:#fff;
   box-shadow:0 4px 14px rgba(10,24,36,.35)}
-body[data-ui="rain"] #lock .tap-hint{color:#fff;text-shadow:0 1px 5px rgba(10,24,36,.5)}
 body[data-ui="rain"] .btn,body[data-ui="rain"] .tab.on{
   background:linear-gradient(135deg,#93b8d2,#6d97b5);color:#fff}
 body[data-ui="rain"] .app-icon .tile .rain-ic,body[data-ui="rain"] .drag-ghost .tile .rain-ic{
@@ -2813,7 +2810,6 @@ content-visibility:auto;contain-intrinsic-size:auto 72px}
       <div class="slide-label">slide to unlock</div>
       <div id="slide-knob" data-icon="arrow"></div>
     </div>
-    <div class="tap-hint">TAP OR SLIDE TO UNLOCK</div>
   </div>
 
   <!-- home -->
@@ -3192,7 +3188,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.02-default-icon-theme";
+var APP_BUILD = "2027.01.02-slide-unlock-only";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -9005,12 +9001,8 @@ setTimeout(function(){ if(!unlocked &&!$("#boot").classList.contains("hidden")) 
 /* core interaction is wired: cancel the preview/no-JS CSS fallback */
 window.__wenyouReady=true;
 document.body.classList.add("ready");
-$("#lock-notice").addEventListener("click", function(){ unlock(); if(totalUnread()>0) openApp("messages");});
-/* tap anywhere on the lock screen to unlock, as the hint promises */
-$("#lock").addEventListener("click", function(e){
-  if(e.target && e.target.closest && e.target.closest("#lock-notice")) return;
-  unlock();
-});
+/* slide only: tapping the lock screen, the notice, the track or the
+   knob does not unlock; the knob must be dragged to the end. */
 (function(){
 var slide=$("#slide"), knob=$("#slide-knob"), dragging=false, startX=0, curX=0, moved=false;
 function maxX(){ return slide.clientWidth - knob.clientWidth - 10;}
@@ -9027,15 +9019,11 @@ if(curX>=maxX()-4){ dragging=false; unlock();}
 });
 function endDrag(){
 if(!dragging) return; dragging=false;
-if(!moved){ unlock(); return;}
 curX=0; knob.style.transition="transform.3s"; knob.style.transform="translateX(0)";
 setTimeout(function(){ knob.style.transition="";},320);
 }
 knob.addEventListener("pointerup", endDrag);
 knob.addEventListener("pointercancel", endDrag);
-slide.addEventListener("click", function(e){ if(e.target===slide||e.target.classList.contains("slide-label")) unlock();});
-/* tap on the knob itself (also covers webviews without pointer events) */
-knob.addEventListener("click", function(){ if(!moved) unlock();});
 })();
 /* home paging, like a real phone: drag sideways and the whole page
    follows your finger, then snaps to exactly one page on release.
