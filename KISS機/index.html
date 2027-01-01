@@ -3190,7 +3190,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.01-decor-hd";
+var APP_BUILD = "2027.01.01-pw-cover-theme";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -26327,6 +26327,16 @@ body[data-palette-bg-lock="on"]:not([data-palette="paris"]) #lock .lock-time,
 body[data-palette-bg-lock="on"]:not([data-palette="paris"]) #lock .lock-date{color:var(--pal-ink,#5B3538)!important;text-shadow:0 1px 6px rgba(255,255,255,.65)!important}
 /* 鏤空蝴蝶結：整隻在卡片內，卡片框線不穿過去 */
 body[data-palette="whitepeach"] #home .widget-one::after{top:8px!important;right:30px!important}
+</style>
+<style>/* 主線進度圖標跟隨主題：原本寫死紫色漸層，白桃下變粉桃；各主題用自己的 accent/deep */
+body[data-palette] #home .pw-cover{background:linear-gradient(150deg,color-mix(in srgb,var(--pal-accent) 52%,#fff),var(--pal-accent) 55%,var(--pal-deep))!important;box-shadow:0 8px 18px color-mix(in srgb,var(--pal-deep) 34%,transparent)!important;color:#FFF9F2!important}
+body[data-palette="paris"] #home .pw-cover{color:#382B1E!important}
+body[data-palette] #home .pw-cover::after{border-color:color-mix(in srgb,#fff 62%,transparent)!important}
+body[data-palette] #home .pw-dots i{background:color-mix(in srgb,var(--pal-deep) 26%,transparent)!important}
+body[data-palette] #home .pw-dots i.done{background:var(--pal-accent)!important}
+body[data-palette] #home .pw-dots i.on{background:var(--pal-deep)!important}
+body[data-palette] #home .pw-dots.empty i{background:transparent!important;border-color:color-mix(in srgb,var(--pal-deep) 42%,transparent)!important}
+body[data-palette] #home .progress-widget .pw-top,body[data-palette] #home .progress-widget .pw-title,body[data-palette] #home .progress-widget .pw-meta{color:var(--pal-ink)!important}
 </style>
 </body>
 </html>
