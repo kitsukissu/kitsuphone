@@ -2855,7 +2855,7 @@ content-visibility:auto;contain-intrinsic-size:auto 72px}
         </div>
         <button class="progress-widget stack-card" id="progress-widget" type="button" aria-hidden="true">
           <span class="pw-deco" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="pw-top"><span>主線進度</span><span id="pw-round">尚未開始</span></span>
+          <span class="pw-top"><span>主線進度</span></span>
           <span class="pw-body">
             <span class="pw-cover" data-icon="book" aria-hidden="true"></span>
             <span class="pw-text">
@@ -3190,7 +3190,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.01-start-text";
+var APP_BUILD = "2027.01.01-pw-title-round";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -8685,11 +8685,11 @@ $("#char-status").textContent = CHAR_STATUSES[S.charStatusIdx % CHAR_STATUSES.le
 if(hint) hint.textContent = "找不到功能在哪，問我就行";
 }
 }
+function pwRoundCN(n){n=Math.max(1,parseInt(n,10)||1);var d="零一二三四五六七八九",u=["","十","百","千"],s="",i=0;while(n>0){var x=n%10;if(x)s=(i===1&&x===1&&n<20?"":d[x])+u[i]+s;else if(s&&s[0]!=="零")s="零"+s;n=Math.floor(n/10);i++;if(i>3&&n>0){s=pwRoundCN(n)+"萬"+s;break;}}return s.replace(/零+$/,"")||"一";}
 function refreshProgressWidget(){
 var p=S.progress, dots=$("#pw-dots"), go=$("#pw-go");
 if(p){
-$("#pw-round").textContent = "第 "+p.round+" 回合";
-$("#pw-title").textContent = p.title;
+$("#pw-title").textContent = p.title+"·第"+pwRoundCN(p.round)+"回合";
 var vars=Object.keys(p.vars||{}).map(function(k){ return k+" "+p.vars[k];}).join(" · ");
 $("#pw-meta").textContent = ((p.place?p.place+" · ":"") + vars + (p.ended?" · 已到結局，點我重溫或換一本":"")) || "故事正在進行中，點我回到現場。";
 if(go) go.textContent = p.ended?"重溫結局 ›":"繼續遊玩 ›";
@@ -8702,7 +8702,6 @@ if(round>14) html+='<span class="pw-dots-more">…</span>';
 dots.className="pw-dots"; dots.innerHTML=html;
 }
 }else{
-$("#pw-round").textContent="尚未開始";
 $("#pw-title").textContent="尚未開始";
 $("#pw-meta").textContent="一日小店長 · 雨夜書店 · 星塵學院，還能導入你自己的劇本。";
 if(go) go.textContent="點擊開始 ›";
