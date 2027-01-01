@@ -3188,7 +3188,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.02-wb-bow";
+var APP_BUILD = "2027.01.02-bow-text-over";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -26583,13 +26583,15 @@ body[data-palette] #home .pw-dots i.on{background:var(--pal-deep)!important}
 body[data-palette] #home .pw-dots.empty i{background:transparent!important;border-color:color-mix(in srgb,var(--pal-deep) 42%,transparent)!important}
 body[data-palette] #home .progress-widget .pw-top,body[data-palette] #home .progress-widget .pw-title,body[data-palette] #home .progress-widget .pw-meta{color:var(--pal-ink)!important}
 </style>
-<style>/* 蝴蝶結不被字擋：縮小靠右上，文字區預留蝴蝶結寬度，線條完整露出 */
-body[data-palette="whitepeach"] #home .widget-one::after{width:54px!important;height:41px!important;right:34px!important;top:8px!important;z-index:6!important}
-body[data-palette="whitepeach"] #home .widget-one .widget-stack{padding-right:72px!important}
-body[data-palette="whitepeach"] .lock-notice{padding-right:66px!important}
-body[data-palette="whitepeach"] .lock-notice::after{z-index:2}
-body[data-palette="whitepeach"] #panel-phone .app-head{padding-right:96px!important}
-body[data-palette="whitepeach"] #panel-phone .app-head::after{z-index:2}
+<style>/* 蝴蝶結與字並存重疊：蝴蝶結原尺寸在底層，字疊在上面，線條只被字形本身擋住，不分開、不縮小、不預留文字寬度 */
+body[data-palette="whitepeach"] #home .widget-one::after{width:76px!important;height:57px!important;right:30px!important;top:8px!important;z-index:1!important}
+body[data-palette="whitepeach"] #home .widget-one .widget-stack{padding-right:14px!important;position:relative!important;z-index:2!important}
+body[data-palette="whitepeach"] .lock-notice{padding-right:16px!important}
+body[data-palette="whitepeach"] .lock-notice::after{z-index:1!important}
+body[data-palette="whitepeach"] .lock-notice>*{position:relative!important;z-index:2!important}
+body[data-palette="whitepeach"] #panel-phone .app-head{padding-right:14px!important}
+body[data-palette="whitepeach"] #panel-phone .app-head::after{z-index:1!important}
+body[data-palette="whitepeach"] #panel-phone .app-head>*{position:relative!important;z-index:2!important}
 </style>
 </body>
 </html>
