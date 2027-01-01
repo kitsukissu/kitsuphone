@@ -2859,13 +2859,13 @@ content-visibility:auto;contain-intrinsic-size:auto 72px}
           <span class="pw-body">
             <span class="pw-cover" data-icon="book" aria-hidden="true"></span>
             <span class="pw-text">
-              <span class="pw-title" id="pw-title">還沒開本</span>
+              <span class="pw-title" id="pw-title">尚未開始</span>
               <span class="pw-meta" id="pw-meta">一日小店長 · 雨夜書店 · 星塵學院，還能導入你自己的劇本。</span>
             </span>
           </span>
           <span class="pw-foot">
             <span class="pw-dots empty" id="pw-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-            <span class="pw-go" id="pw-go">挑劇本開始 ›</span>
+            <span class="pw-go" id="pw-go">點擊開始 ›</span>
           </span>
         </button>
         </div>
@@ -3190,7 +3190,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.01-fan-lively";
+var APP_BUILD = "2027.01.01-start-text";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -8703,9 +8703,9 @@ dots.className="pw-dots"; dots.innerHTML=html;
 }
 }else{
 $("#pw-round").textContent="尚未開始";
-$("#pw-title").textContent="還沒開本";
+$("#pw-title").textContent="尚未開始";
 $("#pw-meta").textContent="一日小店長 · 雨夜書店 · 星塵學院，還能導入你自己的劇本。";
-if(go) go.textContent="挑劇本開始 ›";
+if(go) go.textContent="點擊開始 ›";
 if(dots){ dots.className="pw-dots empty"; dots.innerHTML="<i></i><i></i><i></i><i></i><i></i>"; }
 }
 }
