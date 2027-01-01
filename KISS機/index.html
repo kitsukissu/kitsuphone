@@ -77,6 +77,7 @@ body[data-icon-shape="circle"] .app-icon .tile,body[data-icon-shape="circle"] .t
 body[data-icon-shape="square"] .app-icon .tile,body[data-icon-shape="square"] .tile-preview{border-radius:9px}
 .tile-preview{position:relative;width:60px;height:60px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 7px 16px rgba(70,40,110,.22),inset 0 1px 0 rgba(255,255,255,.5);flex:0 0 auto}
 .tab-ic .tile-img{width:27px;height:27px;border-radius:8px}
+body[data-palette]:not([data-ui]):not([data-retro]) .tile-preview{box-shadow:0 7px 16px color-mix(in srgb,var(--pal-deep) 20%,transparent),inset 0 1px 0 rgba(255,255,255,.6)}
 
 /* status bar */
 #statusbar{position:absolute;top:0;left:0;right:0;height:calc(46px + var(--sat));padding:calc(14px + var(--sat)) 26px 0;display:flex;justify-content:space-between;align-items:flex-start;color:#fff;font-size:14px;font-weight:700;z-index:55;pointer-events:none;text-shadow:0 1px 6px rgba(60,30,90,.35);opacity:0;transition:opacity .45s ease}
@@ -2312,15 +2313,15 @@ body[data-palette]:not([data-retro]):not([data-ui]) #panel-mainline .app-body:no
 #panel-mainline .ml-toolbar{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
 /* 桌面圖標跟主題一致：細線玻璃（工坊預覽那樣），不要舊圖標包紫色實心磚 */
-body[data-palette]:not([data-ui]):not([data-retro]) #home .app-icon .tile,
-body[data-palette]:not([data-ui]):not([data-retro]) #dock .app-icon .tile,
-body[data-palette]:not([data-ui]):not([data-retro]) #folder-grid .app-icon .tile{
+/* 默認圖標跟主題：iconTileStyle 內聯玻璃漸層（桌面/Dock/資料夾/工坊預覽一致）；自訂圖片/顏色/風格包不被蓋。資料夾磚仍主題玻璃。 */
+body[data-palette]:not([data-ui]):not([data-retro]) #home .app-icon .tile.folder-tile,
+body[data-palette]:not([data-ui]):not([data-retro]) #dock .app-icon .tile.folder-tile{
   background:linear-gradient(150deg,color-mix(in srgb,var(--pal-base) 58%,transparent),color-mix(in srgb,var(--pal-mid) 30%,transparent))!important;
   backdrop-filter:blur(12px) saturate(1.35);-webkit-backdrop-filter:blur(12px) saturate(1.35);
   border:1px solid color-mix(in srgb,var(--pal-accent) 48%,rgba(255,255,255,.65));
   color:var(--pal-deep)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -8px 16px color-mix(in srgb,var(--pal-mid) 22%,transparent),0 8px 20px rgba(60,44,40,.14)}
-body[data-palette]:not([data-ui]):not([data-retro]) #home .app-icon .tile svg{stroke-width:1.55}
+body[data-palette]:not([data-ui]):not([data-retro]) #home .app-icon .tile svg,body[data-palette]:not([data-ui]):not([data-retro]) .tile-preview svg{stroke-width:1.55}
 body[data-palette]:not([data-ui]):not([data-retro]) #home .app-icon,
 body[data-palette]:not([data-ui]):not([data-retro]) #dock .app-icon{color:var(--pal-ink);text-shadow:0 1px 8px color-mix(in srgb,var(--pal-base) 75%,transparent)}
 body[data-palette]:not([data-ui]):not([data-retro]) #dock{background:color-mix(in srgb,var(--pal-base) 34%,transparent);border-color:color-mix(in srgb,var(--pal-accent) 38%,rgba(255,255,255,.6))}
@@ -3191,7 +3192,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.02-msg-row-align";
+var APP_BUILD = "2027.01.02-default-icon-theme";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -8213,6 +8214,7 @@ var capp=(APPS[id]&&APPS[id].customAppId&&typeof customAppById==="function")?cus
 if(capp&&!cfg.grad&&!cfg.glyph) return capp.iconImg?"background:#efe4fb":"background:"+capp.color;
 if(cfg.grad){ var g=null; ICON_GRADS.forEach(function(x){ if(x.id===cfg.grad) g=x; }); if(g) return "background:"+g.css+(g.fg?";color:"+g.fg:""); }
 var pack=iconPack();
+if(pack.id==="candy"&&document.body&&document.body.dataset&&document.body.dataset.palette&&!document.body.dataset.ui&&!document.body.dataset.retro) return "background:linear-gradient(150deg,color-mix(in srgb,var(--pal-base) 62%,transparent),color-mix(in srgb,var(--pal-mid) 38%,transparent));color:var(--pal-icon,var(--pal-deep));border:1px solid color-mix(in srgb,var(--pal-accent) 52%,rgba(255,255,255,.65));box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -8px 16px color-mix(in srgb,var(--pal-mid) 24%,transparent),0 8px 20px color-mix(in srgb,var(--pal-deep) 16%,transparent);backdrop-filter:blur(12px) saturate(1.35);-webkit-backdrop-filter:blur(12px) saturate(1.35)";
 if(pack.id==="glass") return "background:rgba(160,130,210,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.55)";
 if(pack.palette){ var idx=Object.keys(APPS).indexOf(id); return "background:"+pack.palette[Math.max(0,idx)%pack.palette.length]+(pack.fg?";color:"+pack.fg:""); }
 return "background:"+APPS[id].grad;
@@ -21307,7 +21309,7 @@ RENDERERS.themes=function(){
         }).join("")+'</div>';
 
     var cfg=iconConfig(iconEditApp);
-    var status=cfg.img?"自訂圖片":(cfg.glyph||cfg.grad)?"自訂圖案／顏色":"跟隨風格包";
+    var status=cfg.img?"自訂圖片":(cfg.glyph||cfg.grad)?"自訂圖案／顏色":"默認跟隨主題";
     html+='<div class="card" style="margin-top:16px">'
       +'<div class="row">'+tilePreviewHTML(iconEditApp,30)
       +'<span style="flex:1;min-width:0"><b style="font-size:16px">'+esc(APPS[iconEditApp].name)+'</b>'
