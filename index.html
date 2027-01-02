@@ -3188,7 +3188,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.03-wb-dedup";
+var APP_BUILD = "2027.01.03-starpop-fans";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -11593,20 +11593,24 @@ RENDERERS.starpop=function(){
    return '<div class="sp-me"><span class="sp-bub">'+esc(m.text)+'</span>'+avaHTML("sp-mini")+'</div>';
  }
  var saved=S.starpop.thread.map(threadHTML).join("");
- b.innerHTML='<div class="sp-full">'
+ b.innerHTML='<div class="sp-full"><div class="sp-decor" aria-hidden="true"><i class="sp-d-garland"></i><i class="sp-d-scattered"></i><i class="sp-d-basket"></i><i class="sp-d-trio"></i><i class="sp-d-lace"></i></div>'
  +'<div class="sp-top">'
  +'<label class="sp-ava" title="點頭像換愛豆頭像" aria-label="換愛豆頭像">'
  +(ava?'<img src="'+ava+'" alt="愛豆頭像">':'✦')
  +'<span class="sp-cam">'+icon("camera",11)+'</span>'
  +'<input type="file" accept="image/*" id="sp-avatar-file" aria-label="上傳愛豆新頭像"></label>'
- +'<div class="sp-title"><b>星泡 StarPop · artist mode</b><div>粉絲本機回覆 · 不走 API · 不花額度</div></div>'
+ +'<div class="sp-title"><b>星泡 StarPop · artist mode</b></div>'
  +'<label class="sp-change">換頭像<input type="file" accept="image/*" id="sp-avatar-file2" aria-label="上傳愛豆新頭像" style="display:none"></label>'
  +(ava?'<button type="button" class="sp-remove" id="sp-avatar-remove">移除</button>':"")
  +'</div>'
+ +'<div class="sp-fanwall"><span class="sp-fw-avas"><i>桃</i><i>月</i><i>狐</i><i>糖</i><i>魚</i><i>汽</i></span><span class="sp-fw-text">粉絲們都在等你冒泡</span><span class="sp-fw-dot"></span></div>'
  +'<div class="sp-scroll" id="sp-scroll">'
- +(saved?'':'<div class="sp-empty">發一句話，粉絲會一個接一個跳出來回你。</div>')
+ +(saved?'':'<div class="sp-empty"><div class="sp-empty-art" aria-hidden="true"></div><b>還沒有泡泡</b><span>發一句話，粉絲會一個接一個跳出來回你。</span></div>')
  +'<div id="sp-log">'+saved+'</div>'
- +'</div></div>';
+ +'</div>'
+ +'<div class="sp-quick"><button type="button" data-sp-quick="今天排練結束了">今天排練結束了</button><button type="button" data-sp-quick="我吃飯了">我吃飯了</button><button type="button" data-sp-quick="有點累">有點累</button><button type="button" data-sp-quick="想你們了">想你們了</button></div>'
+ +'<div class="sp-credit">素材來源【星夜】</div>'
+ +'</div>';
  if(foot) foot.innerHTML='<div class="sp-foot"><input id="sp-input" placeholder="Write a bubble update..." aria-label="Write a bubble update"><button type="button" id="sp-send">送出</button></div>';
  var scroll=b.querySelector("#sp-scroll");
  function toBottom(){ if(scroll) scroll.scrollTop=scroll.scrollHeight; }
@@ -11614,40 +11618,59 @@ RENDERERS.starpop=function(){
  var inp=foot?foot.querySelector("#sp-input"):null, btn=foot?foot.querySelector("#sp-send"):null, log=b.querySelector("#sp-log");
  function localFanReplies(v){
    var fans=[["甜桃","桃"],["月亮郵差","月"],["小狐狸尾巴","狐"],["奶糖不加冰","糖"],["追光者小魚","魚"],["桃子汽水","汽"]];
+   /* 粉絲說話的樣子：短句、碎念、尖叫、表情、問東問西，每個人語氣不一樣；
+      絕不把偶像的話原句引回來（不要罐頭引用）。本機生成，不走 API。 */
    var topics=[
-    [/吃|飯|饭|餐|餓|饿|好吃|喝|奶茶|咖啡|蛋糕|麵|面|湯|汤/,["有好好吃飯就好，我剛還在擔心你又隨便墊兩口","吃飽了嗎？下次把好吃的也拍給我們看嘛","聽到你吃飯我放心了，胃要顧好喔","這頓聽起來就很治癒，吃完早點休息"]],
-    [/練習|练习|排練|排练|舞台|公演|演出|錄製|录制|彩排|跳舞|唱歌/,["排練辛苦了，剛才那段我還在腦子裡循環","舞台上的你真的很亮，今天也穩穩的","練完記得拉伸，別帶著痠痛回家","我們都在台下等你，不用一個人硬撐"]],
-    [/累|辛苦|睏|困|睡|熬夜|休息/,["累了就靠一會兒，我們不催你","今天已經做得很好了，閉眼休息一下吧","別熬太晚，我陪你把今天收尾","辛苦啦，回去泡個熱水澡再睡"]],
-    [/開心|开心|心情好|高興|高兴|快樂|快乐|幸福|好玩/,["你開心我就跟著開心，今天的快樂分我一點","看到你心情好，我一整天都亮了","這份開心要存起來，低落的時候翻出來看","嘿嘿，隔著螢幕都感覺到你在笑"]],
-    [/想你|想你們|想你们|思念|好久不見|好久不见/,["我也想你，每天都來這裡等你一句話","想我們就多來冒泡，我們一直都在","被想念的感覺真好，我記在小本本上了","不用想太久，我這不就跳出來了嗎"]],
-    [/雨|天氣|天气|冷|熱|热|雪|風|风/,["出門記得帶傘，別淋濕了","天氣變來變去，你多穿一件我才放心","這種天最適合窩著，你也別亂跑","注意保暖，嗓子跟手都要護好"]],
-    [/痛|病|不舒服|感冒|發燒|发烧|頭暈|头晕/,["不舒服就先停下來，身體比什麼都重要","有沒有吃藥？不舒服不要硬撐著回我們","我們等你好起來，你先好好躺著","聽到你不舒服我心都揪起來了，快去休息"]],
-    [/回家|到家|路上|出門|出门|機場|机场|車上|车上/,["路上小心，到家了再跟我們報平安","慢慢來不急，我們在這裡等你到家","出門在外照顧好自己，東西別落下","平安到達最重要，其他都往後排"]],
-    [/早安|早上好|晚安|夜深|凌晨/,["早安，今天也要順順利利的","晚安，做個好夢，明天見","這麼晚還沒睡呀，我陪你一小會兒","新的一天開始啦，我第一個來報到"]],
-    [/謝謝|谢谢|感謝|感谢|愛你|爱你|喜歡你|喜欢你/,["不用謝，能陪著你就是我們最開心的事","這句話我收好了，今天都不會難過了","我們才要謝謝你，一直這麼努力","愛是互相的，你也要好好愛自己"]],
-    [/照片|自拍|圖|图|拍了|新造型|髮型|发型|衣服/,["照片呢照片呢，我已經準備好存圖了","新造型肯定好看，快讓我們看看","你隨便拍都好看，別藏著啦","等圖等得我刷新好幾次了"]]
+    [/^(hi|hii+|hello|hey|嗨|哈囉|哈啰|你好|妳好|大家好)[\s!！。.~～]*$/i,
+     ["啊啊啊來了來了！！","嗨嗨嗨 我第一個","姐姐！！！","冒泡了冒泡了 快截圖","等你好久了嗚嗚","hi hi 今天也好想你","來了就別走 多聊兩句嘛","啊 是活的姐姐🥺"]],
+    [/吃|飯|饭|餐|餓|饿|好吃|喝|奶茶|咖啡|蛋糕|麵|面|湯|汤|宵夜|早餐|午餐|晚餐/,
+     ["吃了什麼吃了什麼 我也要同款","有乖乖吃飯就好 剛還擔心你","啊我也餓了 被你說餓了","拍照拍照 想看","多吃點 你太瘦了","奶茶幾分糖 我猜三分","吃飽才有力氣唱歌 記住沒","下次帶我們雲吃飯嘛"]],
+    [/練習|练习|排練|排练|舞台|公演|演出|錄製|录制|彩排|跳舞|唱歌|錄音|录音/,
+     ["辛苦了辛苦了 揉揉肩膀","剛那段我還在腦子裡循環 停不下來","舞台上的你真的會發光","練完記得拉伸 不然明天痠死","啊啊啊想看直拍","嗓子還好嗎 多喝溫水","你一站上台我就不行了","今天也穩穩的 放心了"]],
+    [/累|辛苦|睏|困|睡|熬夜|休息|沒力|没力/,
+     ["累了就躺 我們不吵你","抱抱 今天已經很棒了","快去睡 我幫你守著這裡","別熬了別熬了 眼睛都要睜不開了","心疼死了嗚嗚","休息也是工作的一部分 聽話","給你蓋被子 明天見","累成這樣還來冒泡 我哭了"]],
+    [/開心|开心|心情好|高興|高兴|快樂|快乐|幸福|好玩|哈哈/,
+     ["你開心我也開心！！","嘿嘿 隔著螢幕都感覺你在笑","這份快樂分我一點不過分吧","看到你心情好 我今天圓滿了","哈哈哈哈被你感染了","多笑笑 你笑起來最好看","存起來存起來 以後翻出來看","開心就多來玩嘛"]],
+    [/想你|想你們|想你们|思念|好久不見|好久不见/,
+     ["我也想你 想得不行","啊啊啊被想念了","每天都來這蹲你一句話","想我們就多冒泡 說好了","嗚嗚這句我截圖了","不用想太久 我這不就來了","想你想你想你 說三遍","心跳都快了 救命"]],
+    [/雨|天氣|天气|冷|熱|热|雪|風|风|颱風|台风/,
+     ["帶傘了嗎帶傘了嗎","多穿一件 求你了","這種天就該窩著別亂跑","手冷不冷 揣兜裡","嗓子護好 別吹風","我這邊也在下雨 一起聽雨聲","熱就多喝水 不許中暑","注意保暖 我們會查崗的"]],
+    [/痛|病|不舒服|感冒|發燒|发烧|頭暈|头晕|難受|难受/,
+     ["啊？？快躺下 不許硬撐","吃藥了沒 我盯著你","心揪起來了嗚嗚","身體第一 我們等你好","不舒服還來報平安 我更心疼了","多喝熱水 蓋好被子","去休息去休息 這裡有我們","好起來之前不許逞強 知道沒"]],
+    [/回家|到家|路上|出門|出门|機場|机场|車上|车上|下班|收工/,
+     ["路上小心 到家報平安","慢慢來 我們等你","東西都帶齊了嗎 檢查一下","收工快樂！！今天辛苦了","車上眯一會兒吧","平安到家最重要","啊 終於能回家了","到家先洗澡再躺 順序別錯"]],
+    [/早安|早上好|晚安|夜深|凌晨|起床/,
+     ["早安早安 今天也要順順的","晚安 做個有我的夢","這麼晚還沒睡 我陪你一小會兒","新的一天 我第一個報到","起床啦 懶蟲姐姐","睡前還能看到你 圓滿了","晚安晚安 明天見","早呀 吃早餐了沒"]],
+    [/謝謝|谢谢|感謝|感谢|愛你|爱你|喜歡你|喜欢你|辛苦你們|辛苦你们/,
+     ["不用謝不用謝 我們樂意","啊啊啊被愛了","這句收好了 今天不會難過了","我們才要謝謝你一直努力","愛是互相的 你也要愛自己","嗚嗚你怎麼這麼好","喜歡你喜歡你 每天都說","聽到這句什麼都值了"]],
+    [/照片|自拍|圖|图|拍了|新造型|髮型|发型|衣服|穿搭/,
+     ["圖呢圖呢圖呢","已經準備好存圖了 快","新造型肯定好看 先尖叫為敬","你隨便拍都好看 別藏了","刷新好幾次了 就等圖","啊啊啊想看想看","發了記得提醒我 我怕錯過","造型師加雞腿 先預定"]],
+    [/哭|難過|难过|委屈|崩潰|崩溃|煩|烦|壓力|压力|焦慮|焦虑/,
+     ["抱抱 不哭不哭","誰惹你了 我去罵他","委屈就說出來 我們聽著","沒事的 慢慢來","嗚嗚跟著你一起難受了","今天先不想那些了 好不好","你在我們這永遠是寶貝","哭完記得喝水 眼睛會腫"]]
    ];
+   var generic=["啊啊啊來了","姐姐看看我","在在在 一直都在","冒泡了！！快來看","等你等到花都謝了","今天的你也好好看 雖然沒看到","多說兩句嘛 別走","嗚嗚終於等到了","我先尖叫一下 啊——","來了就聊會兒天吧","你一出現我心情就好了","蹲到了蹲到了","嘿嘿 抓到你了","今天過得怎麼樣呀","想聽你多說一點","我們都在呢 放心"];
    var pool=null;
-   for(var i=0;i<topics.length;i++){ if(topics[i][0].test(v)){ pool=topics[i][1]; break; } }
-   var clause=v.replace(/[。！？!?…]+$/,"").split(/[，,、；;]/).filter(function(x){return x.trim().length>=2;})[0]||v;
-   clause=clause.trim().slice(0,14);
-   if(!pool) pool=["「"+clause+"」——這句我記下來了","你說的「"+clause+"」，我懂那種感覺","剛看到「"+clause+"」就忍不住跳出來了","「"+clause+"」收到，今天也陪著你","就喜歡你這樣跟我們說話，「"+clause+"」我截圖了","「"+clause+"」——嗯，我在聽，繼續說"];
-   pool=pool.concat(["「"+clause+"」——我第一時間就跳出來了","聽到「"+clause+"」我整個人都精神了"]);
+   for(var i=0;i<topics.length;i++){ if(topics[i][0].test(v)){ pool=topics[i][1].slice(); break; } }
+   if(!pool) pool=generic.slice();
+   /* 混一點通用粉絲反應進來，像群裡不同人接話，不全是同一個調調 */
+   pool=pool.concat(generic.slice(0,6));
    var seed=0; for(var j=0;j<v.length;j++) seed=(seed*31+v.charCodeAt(j))>>>0;
    seed+=S.starpop.thread.length*7+Date.now()%997;
    var recent={};
    S.starpop.thread.filter(function(m){return m.from==="fan";}).slice(-40).forEach(function(m){recent[m.text]=1;});
    var order=fans.map(function(f,i){return i;}).sort(function(a,b){return ((seed>>(a%5))+a*13)%17-((seed>>(b%5))+b*13)%17;});
-   var count=4+(seed%2); /* 4-5 位粉絲依序跳出 */
+   var count=4+(seed%2);
    var out=[],used={};
+   var tails=[""," 💜"," 🥺"," ✨"," 🍑"," 🌙"," ！！"," ～"];
    for(var k=0;k<count;k++){
      var f=fans[order[k%order.length]];
      var txt=null;
      for(var t=0;t<pool.length;t++){
-       var cand=pool[(seed+k*2+t)%pool.length];
+       var cand=pool[(seed+k*3+t)%pool.length];
        if(!recent[cand]&&!used[cand]){ txt=cand; break; }
      }
-     if(!txt) txt=pool[(seed+k)%pool.length]+" "+["💜","🥺","✨","🍑","🌙"][k%5];
+     if(!txt) txt=pool[(seed+k)%pool.length];
+     if(k%3===2&&!/[💜🥺✨🍑🌙]$/.test(txt)) txt=txt+tails[(seed+k)%tails.length];
      used[txt]=1;
      out.push({name:f[0],ini:f[1],text:txt});
    }
@@ -11678,6 +11701,7 @@ RENDERERS.starpop=function(){
    });
  }
  if(btn) btn.onclick=send;
+ $$("[data-sp-quick]",b).forEach(function(q){ q.onclick=function(){ if(inp){ inp.value=q.getAttribute("data-sp-quick"); send(); } }; });
  if(inp) inp.addEventListener("keydown",function(e){ if(e.key==="Enter") send(); });
  function bindAvatar(input){
    if(!input) return;
@@ -26712,6 +26736,41 @@ body[data-palette="whitepeach"] .lock-notice>*{position:relative!important;z-ind
 body[data-palette="whitepeach"] #panel-phone .app-head{padding-right:14px!important}
 body[data-palette="whitepeach"] #panel-phone .app-head::after{z-index:1!important}
 body[data-palette="whitepeach"] #panel-phone .app-head>*{position:relative!important;z-index:2!important}
+</style>
+
+<style>/* StarPop 填滿佈局＋星夜素材裝飾（2027.01.03）：底下不再空一截 */
+#panel-starpop .sp-full{position:relative;overflow:hidden}
+#panel-starpop .sp-top,#panel-starpop .sp-fanwall,#panel-starpop .sp-scroll,#panel-starpop .sp-quick,#panel-starpop .sp-credit{position:relative;z-index:2}
+#panel-starpop .sp-decor{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#panel-starpop .sp-decor i{position:absolute;display:block;background-repeat:no-repeat;background-position:center;background-size:contain}
+body[data-palette="whitepeach"] #panel-starpop .sp-d-garland{top:-14px;left:-10px;right:-10px;height:92px;background-image:var(--wp-garland);background-size:cover;opacity:.75}
+body[data-palette="whitepeach"] #panel-starpop .sp-d-scattered{top:118px;right:6px;width:118px;height:52px;background-image:var(--wp-scattered);opacity:.8}
+body[data-palette="whitepeach"] #panel-starpop .sp-d-basket{right:-40px;bottom:96px;width:180px;height:128px;background-image:var(--wp-basket);opacity:.32}
+body[data-palette="whitepeach"] #panel-starpop .sp-d-trio{left:-8px;bottom:120px;width:96px;height:80px;background-image:var(--wp-trio);opacity:.65}
+body[data-palette="whitepeach"] #panel-starpop .sp-d-lace{left:-6px;right:-6px;bottom:0;height:44px;background-image:var(--wp-lace);background-size:cover;opacity:.85}
+#panel-starpop .sp-fanwall{display:flex;align-items:center;gap:9px;margin-top:14px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid color-mix(in srgb,var(--pal-accent) 26%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#panel-starpop .sp-fw-avas{display:flex}
+#panel-starpop .sp-fw-avas i{width:28px;height:28px;margin-right:-8px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--pal-ink);background:color-mix(in srgb,var(--pal-accent) 30%,#fff);border:2px solid rgba(255,255,255,.9)}
+#panel-starpop .sp-fw-text{flex:1;min-width:0;font-size:12.5px;color:var(--pal-ink);margin-left:10px}
+#panel-starpop .sp-fw-dot{width:9px;height:9px;border-radius:50%;background:#57c785;box-shadow:0 0 0 4px rgba(87,199,133,.22);flex:0 0 auto}
+#panel-starpop .sp-scroll{margin-top:12px;border-radius:20px;background:rgba(255,255,255,.42);border:1px solid color-mix(in srgb,var(--pal-accent) 20%,transparent);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:8px 12px 14px}
+#panel-starpop .sp-empty{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding:34px 18px 26px;opacity:1}
+#panel-starpop .sp-empty b{font-size:15px;color:var(--pal-ink)}
+#panel-starpop .sp-empty span{font-size:12.5px;opacity:.72;line-height:1.6}
+#panel-starpop .sp-empty-art{width:190px;height:132px;background-repeat:no-repeat;background-position:center;background-size:contain}
+body[data-palette="whitepeach"] #panel-starpop .sp-empty-art{background-image:var(--wp-basket)}
+#panel-starpop .sp-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 2px 2px}
+#panel-starpop .sp-title b{color:var(--pal-deep);text-shadow:0 1px 8px rgba(255,255,255,.9)}
+#panel-starpop .sp-ava{background:linear-gradient(145deg,color-mix(in srgb,var(--pal-accent) 55%,#fff),var(--pal-accent));border-color:rgba(255,255,255,.9)}
+#panel-starpop .sp-me .sp-mini{background:linear-gradient(145deg,color-mix(in srgb,var(--pal-accent) 55%,#fff),var(--pal-accent))}
+body[data-palette="whitepeach"] #panel-starpop .sp-scroll{background-image:var(--wp-basket),var(--wp-scattered);background-repeat:no-repeat,no-repeat;background-position:right -34px bottom -18px,left 8px bottom 26px;background-size:200px auto,110px auto}
+#panel-starpop .sp-quick button{border:1px solid color-mix(in srgb,var(--pal-accent) 42%,transparent);background:rgba(255,255,255,.72);color:var(--pal-deep);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px}
+#panel-starpop .sp-credit{text-align:center;font-size:10.5px;opacity:.55;padding:8px 0 2px;color:var(--pal-ink)}
+#panel-starpop .sp-foot{background:color-mix(in srgb,var(--pal-bg) 88%,#fff);border-top:1px solid color-mix(in srgb,var(--pal-accent) 24%,transparent)}
+#panel-starpop .sp-foot input{background:rgba(255,255,255,.88);border-color:color-mix(in srgb,var(--pal-accent) 36%,transparent);color:var(--pal-ink)}
+#panel-starpop .sp-foot input::placeholder{color:color-mix(in srgb,var(--pal-ink) 48%,transparent)}
+#panel-starpop .sp-foot button{background:var(--pal-accent)}
+#panel-starpop .sp-fanmsg .sp-fava{background:color-mix(in srgb,var(--pal-accent) 32%,#fff)}
 </style>
 </body>
 </html>
