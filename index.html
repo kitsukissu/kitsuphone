@@ -3188,7 +3188,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.02-bow-text-over";
+var APP_BUILD = "2027.01.03-char-card-edit";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -5526,7 +5526,7 @@ try{
 var profs=(typeof S!=="undefined"&&S.npcProfiles)||{};
 Object.keys(profs).forEach(function(n){
 if(deletedCharacterSet(sc&&sc.deletedCharacters)[n]) return;
-if(list.some(function(c){return c.name===n;})) return;
+var _ex=list.filter(function(c){return c.name===n;})[0]; if(_ex){ var _pr=profs[n]; if(_pr&&_pr._edited){ var _n=normalizeCharacterSettings([_pr],[],[])[0]; if(_n){ ["role","gender","age","personality","appearance","relationship","intro","description"].forEach(function(k){ if(_n[k]) _ex[k]=_n[k]; }); if(_n.appearanceImage) _ex.appearanceImage=_n.appearanceImage; } } return; }
 var pr=profs[n];
 if(pr&&(scan.indexOf(n)>=0||pr.role==="攻略對象"||pr.role==="常駐NPC"))
 list.push(normalizeCharacterSettings([pr],[],[])[0]);
@@ -7098,7 +7098,7 @@ function saveNpcProfile(body,c,rerender){
   var name=v("name").slice(0,40);
   if(!name){ toast("名字不能空著喔"); return; }
   if(name!==c.name&&contactByName(name)){ toast("通訊錄裡已經有一個"+name+"了，換個名字再存"); return; }
-  var setting={name:name,role:v("role")||"常駐NPC",gender:v("gender").slice(0,30),
+  var setting={name:name,role:v("role")||"常駐NPC",_edited:true,gender:v("gender").slice(0,30),
     age:v("age").slice(0,30),personality:v("personality").slice(0,1000),
     relationship:v("relationship").slice(0,1000),intro:v("intro").slice(0,2000),
     appearance:v("appearance").slice(0,1000),description:v("description").slice(0,4000)};
@@ -12087,7 +12087,7 @@ var head='<div class="creator-step" id="character-settings"><i>3</i>創建角色
 +'<button type="button" class="btn soft" id="cs-import-toggle">匯入角色卡</button></div>'
 +(createDraft.charImportOpen
 ?'<div class="card" style="margin:0 0 11px"><p class="muted" style="margin:0 0 9px;line-height:1.8">貼上角色卡文字（姓名／性格／外貌／關係等欄位會自動拆，多人用 --- 分隔）、貼 JSON（酒館角色卡、角色陣列、中文鍵都可以），或選 JSON／txt 檔案。匯入後進下面的編輯列表，可以再改。</p>'
-+'<textarea id="cs-import-text" rows="7" placeholder="例：&#10;姓名：水无嗳&#10;年齡：36&#10;性格：溫柔但有邊界感&#10;和你的關係：青梅竹馬師姐&#10;設定：……" aria-label="匯入角色卡內容">'+esc(createDraft.charImportText||"")+'</textarea>'
++'<textarea id="cs-import-text" rows="7" placeholder="例：&#10;姓名：林阿青&#10;年齡：28&#10;性格：溫柔但有邊界感&#10;和你的關係：從小一起長大的朋友&#10;設定：……" aria-label="匯入角色卡內容">'+esc(createDraft.charImportText||"")+'</textarea>'
 +'<div class="row" style="flex-wrap:wrap;margin-top:10px">'
 +'<button type="button" class="btn" id="cs-import-run">匯入到角色列表</button>'
 +'<label class="btn soft" style="cursor:pointer">選檔案（JSON／txt）<input type="file" id="cs-import-file" accept=".json,.txt,application/json,text/plain" style="display:none"></label>'
@@ -13804,7 +13804,7 @@ var HELP_KB=[
 {keys:["備份","匯出備份","導入備份","換手機"],a:"備份在底部 Dock「存檔」最下面的「整機備份」：「匯出備份」會下載一個 JSON（進度、訊息、微信群聊、聊天背景、好感度、世界書、角色卡、天氣、行事曆、各劇本錢包和桌面排版與資料夾都在裡面，不含 API Key），換手機後在同一區「導入備份」選那個檔案就回來了。"},
 {keys:["存檔","讀檔","快照"],a:"存檔在底部 Dock「存檔」：主線進度本來就會自動保存；想另外留一份，在「目前進度」按「存成快照」，之後在「存檔快照」列表按「讀取」就能回到那一回合。"},
 {keys:["查手機","好感度","好感","解鎖手機","門檻"],a:"查手機在桌面第二頁「查手機」：裡面只列攻略對象的手機，外加我（答疑助手，無門檻全開）。攻略對象好感度達到你設的門檻（查手機頁面或「設定」裡的「查手機解鎖門檻」可以調，預設 60）就能看他的手機；達到門檻一半時，好感數字會從「？？？」變成可見。和角色聊天、在劇情裡互動都會慢慢增加好感度。"},
-{keys:["npc設定","修改npc","角色詳情","人物頁","改設定"],a:"改 NPC 設定有兩個入口：通訊或微信點開和他的聊天，點上方「詳情」，中間「故事寶盒裡的他」那張卡可以改名字、身分（主角／攻略對象／常駐／背景）、性別、年齡、性格、和你的關係、簡介、外貌和其他設定，存好下一回合敘事就照新設定演；主線列表按「角色設定」也能改同一份。導入的存檔已經開局的話，編輯頁開場框空著沒關係，按收好只存改動、保留回合進度，不會重開；存失敗會跳提示說原因。角色列表上方有「匯入角色卡」：貼文字（姓名／性格／外貌／關係等欄位自動拆，多人用 --- 分隔）、貼 JSON（酒館角色卡、角色陣列、中文鍵都行）或選 JSON／txt 檔案，匯入後進編輯列表可以再改。已經開局不想退回編輯頁的話，去「通訊」列表或微信「通訊錄」按「＋ 加入角色卡」，一樣貼文字／JSON 或選檔案，匯入後直接進通訊錄與微信好友，主線下一回合就會認識他。"},
+{keys:["npc設定","修改npc","角色詳情","人物頁","改設定"],a:"改 NPC 設定有兩個入口：通訊或微信點開和他的聊天，點上方「詳情」，中間「故事寶盒裡的他」那張卡可以改名字、身分（主角／攻略對象／常駐／背景）、性別、年齡、性格、和你的關係、簡介、外貌和其他設定，存好下一回合敘事就照新設定演；主線列表按「角色設定」也能改同一份。導入的存檔已經開局的話，編輯頁開場框空著沒關係，按收好只存改動、保留回合進度，不會重開；存失敗會跳提示說原因。角色列表上方有「匯入角色卡」：貼文字（姓名／性格／外貌／關係等欄位自動拆，多人用 --- 分隔）、貼 JSON（酒館角色卡、角色陣列、中文鍵都行）或選 JSON／txt 檔案，匯入後進編輯列表可以再改。已經開局不想退回編輯頁的話，去「通訊」列表或微信「通訊錄」按「✎ 修改角色卡」就能改主角（名字和性別鎖定，性格、外貌、關係等可改）和所有 NPC 的卡，存好下一回合生效；按「＋ 加入角色卡」，一樣貼文字／JSON 或選檔案，匯入後直接進通訊錄與微信好友，主線下一回合就會認識他。"},
 {keys:["攻略對象","標記攻略","取消攻略"],a:"攻略對象有兩種：劇本有標記的會自動進「查手機」列表；你也可以自己標——去「通訊」或「微信」點開和他的聊天，點聊天上方「詳情」，按「標記為攻略對象」他就會出現在查手機列表，按「取消攻略對象標記」就移出。"},
 {keys:["npc頭像","角色頭像","換頭像","恢復預設頭像"],a:"換 NPC 頭像有兩個地方：在「查手機」列表直接點那個角色的頭像，或去「通訊」／「微信」點開和他的聊天，點聊天上方「詳情」再點頭像（或「換頭像」），從相簿選圖就行。換完通訊、微信、查手機會一起換；想換回來按「恢復預設頭像」。"},
 {keys:["朋友圈"],a:"朋友圈在「微信」→底部「發現」→「朋友圈」：上面可以發新動態，下面的動態可以按讚和評論。換封面背景也在那一頁最上方。"},
@@ -14041,10 +14041,12 @@ function replyToContact(c, userText, after, opts){
    + 聯絡人（已交換聯絡方式、已認識，直接出現在通訊/微信可聊天）。
    主動匯入之前刪過的人 = 恢復（同編輯頁規則）。不耗 API。 */
 var contactImportOpen=false, contactImportText="", contactImportMsg="";
+var charEditOpen=false, charEditName="";
 function contactImportHTML(){
   var started=!!S.progress;
   var html='<div class="row" style="margin:0 0 10px;flex-wrap:wrap">'
     +'<button type="button" class="btn soft" data-contact-import-toggle>＋ 加入角色卡</button>'
+    +'<button type="button" class="btn soft" data-char-edit-toggle>✎ 修改角色卡</button>'
     +(started?'<span class="muted">加進《'+esc(S.progress.title||"當前劇本")+'》，不用退回編輯頁</span>'
              :'<span class="muted">開局後可直接把角色卡加進通訊錄</span>')
     +'</div>';
@@ -14052,13 +14054,116 @@ function contactImportHTML(){
   if(contactImportOpen){
     html+='<div class="card" style="margin:0 0 11px">'
       +'<p class="muted" style="margin:0 0 9px;line-height:1.8">貼上角色卡文字（姓名／性格／外貌／關係等欄位會自動拆，多人用 --- 分隔）、貼 JSON（酒館角色卡、角色陣列、中文鍵都可以），或選 JSON／txt 檔案。匯入後直接進通訊錄與微信好友，主線下一回合就會認識他，不耗 API。</p>'
-      +'<textarea data-contact-import-text rows="7" placeholder="例：&#10;姓名：水无嗳&#10;年齡：36&#10;性格：溫柔但有邊界感&#10;和你的關係：青梅竹馬師姐&#10;設定：……" aria-label="加入角色卡內容">'+esc(contactImportText)+'</textarea>'
+      +'<textarea data-contact-import-text rows="7" placeholder="例：&#10;姓名：林阿青&#10;年齡：28&#10;性格：溫柔但有邊界感&#10;和你的關係：從小一起長大的朋友&#10;設定：……" aria-label="加入角色卡內容">'+esc(contactImportText)+'</textarea>'
       +'<div class="row" style="flex-wrap:wrap;margin-top:10px">'
       +'<button type="button" class="btn" data-contact-import-run>匯入到通訊錄</button>'
       +'<label class="btn soft" style="cursor:pointer">選檔案（JSON／txt）<input type="file" data-contact-import-file accept=".json,.txt,application/json,text/plain" style="display:none"></label>'
       +'</div></div>';
   }
+  if(charEditOpen) html+=charEditPanelHTML();
   return html;
+}
+function currentScriptChars(){
+  if(!S.progress) return null;
+  var found=(typeof findScript==="function")?findScript(S.progress.scriptKey):null;
+  if(!found||!found.script) return null;
+  var sc=found.script;
+  var list=filterDeletedCharacters(normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets),sc.deletedCharacters);
+  /* npcProfiles 裡改過的版本蓋回來顯示（內建劇本靠這份存） */
+  var profs=S.npcProfiles||{};
+  list.forEach(function(c){ var pr=profs[c.name]; if(pr&&pr._edited){ var n=normalizeCharacterSettings([pr],[],[])[0]; if(n) ["role","gender","age","personality","appearance","relationship","intro","description"].forEach(function(k){ if(n[k]) c[k]=n[k]; }); } });
+  list.sort(function(a,b){ return (a.role==="主角"?0:1)-(b.role==="主角"?0:1); });
+  return {found:found,script:sc,list:list};
+}
+function charEditPanelHTML(){
+  var cur=currentScriptChars();
+  if(!cur) return '<div class="card" style="margin:0 0 11px"><p class="muted" style="margin:0;line-height:1.8">先開一局劇本，就能在這裡改主角和 NPC 的角色卡，不用退回編輯頁。</p></div>';
+  var list=cur.list;
+  var html='<div class="card" style="margin:0 0 11px"><p class="muted" style="margin:0 0 9px;line-height:1.8">改《'+esc(S.progress.title||"當前劇本")+'》的角色卡：主角的名字和性別鎖定不能改，性格、外貌、關係等都能改；其他 NPC 全欄位都能改。存好下一回合敘事就照新設定演，不耗 API。</p>';
+  if(!list.length) html+='<p class="muted" style="margin:0">這個劇本還沒有角色卡，先用「＋ 加入角色卡」加一位。</p>';
+  list.forEach(function(c){
+    var hero=c.role==="主角", open=charEditName===c.name;
+    html+='<div style="border-top:1px solid rgba(180,140,160,.25);padding:10px 0">'
+      +'<div class="row" style="flex-wrap:wrap"><b>'+esc(c.name)+'</b><span class="chip">'+esc(c.role)+'</span>'
+      +(hero?'<span class="muted">名字・性別鎖定</span>':"")
+      +'<button type="button" class="small-btn" data-char-edit-one="'+esc(c.name)+'" style="margin-left:auto">'+(open?"收起":"修改")+'</button></div>';
+    if(open){
+      function fld(label,inner){ return '<div><div class="field-label">'+label+'</div>'+inner+'</div>'; }
+      var roles=hero?["主角"]:["攻略對象","常駐NPC","背景NPC","其他"];
+      html+='<div data-char-edit-form="'+esc(c.name)+'"><div class="npc-grid">'
+        +fld("名字",'<input type="text" data-ce="name" maxlength="40" value="'+esc(c.name)+'" aria-label="角色名字"'+(hero?' readonly disabled title="主角名字鎖定"':"")+'>')
+        +fld("在故事裡的位置",'<select data-ce="role" aria-label="角色身分" style="width:100%;border:1.5px solid #e2d2f2;border-radius:14px;padding:12px 14px;font-size:15px;color:#3d2c46"'+(hero?" disabled":"")+'>'
+          +roles.map(function(r){return '<option value="'+r+'"'+(c.role===r?" selected":"")+'>'+r+'</option>';}).join("")+'</select>')
+        +fld("性別",'<input type="text" data-ce="gender" maxlength="30" placeholder="可空著" value="'+esc(c.gender||"")+'" aria-label="角色性別"'+(hero?' readonly disabled title="主角性別鎖定"':"")+'>')
+        +fld("年齡",'<input type="text" data-ce="age" maxlength="30" placeholder="例：34，或成年" value="'+esc(c.age||"")+'" aria-label="角色年齡">')
+        +'</div>'
+        +fld("性格",'<textarea data-ce="personality" rows="2" placeholder="她說話做事的樣子" aria-label="角色性格">'+esc(c.personality||"")+'</textarea>')
+        +fld("和你的關係",'<input type="text" data-ce="relationship" maxlength="200" placeholder="例：同組隊友，還不熟" value="'+esc(c.relationship||"")+'" aria-label="和你的關係">')
+        +fld("簡介",'<textarea data-ce="intro" rows="3" placeholder="她是誰、正在經歷什麼" aria-label="角色簡介">'+esc(c.intro||"")+'</textarea>')
+        +fld("外貌",'<textarea data-ce="appearance" rows="2" placeholder="一眼認得出她的樣子" aria-label="角色外貌">'+esc(c.appearance||"")+'</textarea>')
+        +fld("其他設定",'<textarea data-ce="description" rows="3" placeholder="禁忌、口頭禪、不能寫錯的事" aria-label="角色其他設定">'+esc(c.description||"")+'</textarea>')
+        +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" data-char-edit-save="'+esc(c.name)+'">存好這張卡</button>'
+        +'<span class="muted">存好會同步主線注入'+(hero?"":"與通訊錄")+'</span></div></div>';
+    }
+    html+='</div>';
+  });
+  return html+'</div>';
+}
+function saveCharEdit(body,oldName,rerender){
+  var cur=currentScriptChars(); if(!cur) return;
+  var form=null;
+  $$("[data-char-edit-form]",body).forEach(function(el){ if(el.getAttribute("data-char-edit-form")===oldName) form=el; });
+  if(!form) return;
+  function v(k){ var el=$('[data-ce="'+k+'"]',form); return el?el.value.trim():""; }
+  var old=cur.list.filter(function(c){return c.name===oldName;})[0];
+  if(!old) return;
+  var hero=old.role==="主角";
+  var name=hero?old.name:v("name").slice(0,40);
+  if(!name){ toast("名字不能空著喔"); return; }
+  if(name!==oldName&&cur.list.some(function(c){return c.name===name;})){ toast("這個劇本裡已經有一個"+name+"了"); return; }
+  if(name!==oldName&&contactByName(name)){ toast("通訊錄裡已經有一個"+name+"了，換個名字再存"); return; }
+  var setting={name:name,role:hero?"主角":(v("role")||"常駐NPC"),_edited:true,
+    gender:hero?(old.gender||""):v("gender").slice(0,30),
+    age:v("age").slice(0,30),personality:v("personality").slice(0,1000),
+    relationship:v("relationship").slice(0,1000),intro:v("intro").slice(0,2000),
+    appearance:v("appearance").slice(0,1000),description:v("description").slice(0,4000)};
+  if(old.appearanceImage) setting.appearanceImage=old.appearanceImage;
+  var sc=cur.script;
+  if(!cur.found.builtin){
+    var list=normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets);
+    var at=-1; list.forEach(function(x,i){ if(x.name===oldName) at=i; });
+    if(at>=0) list[at]=setting; else list.push(setting);
+    sc.deletedCharacters=normalizeDeletedCharacters(sc.deletedCharacters).filter(function(n){return n!==name;});
+    sc.characterSettings=filterDeletedCharacters(list,sc.deletedCharacters);
+    sc.characters=sc.characterSettings.map(function(x){return x.name;});
+    sc.targets=sc.characterSettings.filter(function(x){return x.role==="攻略對象";}).map(function(x){return x.name;});
+  }
+  if(!S.npcProfiles||typeof S.npcProfiles!=="object") S.npcProfiles={};
+  if(oldName!==name) delete S.npcProfiles[oldName];
+  S.npcProfiles[name]=setting;
+  if(name!==oldName){
+    var contact=contactByName(oldName);
+    if(contact){
+      (S.extraContacts||[]).forEach(function(x){ if(x.id===contact.id) x.name=name; });
+      (S.characterCards||[]).forEach(function(x){ if(x.id===contact.cardId) x.name=name; });
+      if(setting.role==="攻略對象") setRomanceMark(contact,true);
+      else if(S.romanceMarks) delete S.romanceMarks[contact.id];
+    }
+    if(S.progress&&Array.isArray(S.progress.metCharacters))
+      S.progress.metCharacters=S.progress.metCharacters.map(function(n){return n===oldName?name:n;});
+    try{ Object.keys(S.storyStates||{}).forEach(function(k){ var st=S.storyStates[k]; if(!st) return;
+      if(Array.isArray(st.present)) st.present=st.present.map(function(n){return n===oldName?name:n;});
+      if(st.relations&&st.relations[oldName]!==undefined){ st.relations[name]=st.relations[oldName]; delete st.relations[oldName]; }
+    }); }catch(e){}
+  }else if(!hero){
+    var c2=contactByName(name);
+    if(c2){ if(setting.role==="攻略對象") setRomanceMark(c2,true); else if(S.romanceMarks) delete S.romanceMarks[c2.id]; }
+  }
+  charEditName=name;
+  save(); refreshBadges();
+  contactImportMsg="已存好"+name+"的角色卡，下一回合敘事就照新設定演。";
+  toast("已存好"+name+"的角色卡");
+  rerender();
 }
 function runContactCharImport(raw, rerender){
   var parsed=parseImportedCharacterCards(raw);
@@ -14119,6 +14224,21 @@ function runContactCharImport(raw, rerender){
   rerender();
 }
 function bindContactImport(body, rerender){
+  var etog=$("[data-char-edit-toggle]",body);
+  if(etog) etog.addEventListener("click", function(){
+    charEditOpen=!charEditOpen; contactImportMsg="";
+    if(charEditOpen){ var cur=currentScriptChars(); if(cur&&cur.list.length&&!cur.list.some(function(c){return c.name===charEditName;})) charEditName=cur.list[0].name; }
+    rerender();
+  });
+  $$("[data-char-edit-one]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var n=btn.getAttribute("data-char-edit-one");
+      charEditName=(charEditName===n)?"":n; rerender();
+    });
+  });
+  $$("[data-char-edit-save]",body).forEach(function(btn){
+    btn.addEventListener("click", function(){ saveCharEdit(body,btn.getAttribute("data-char-edit-save"),rerender); });
+  });
   var tog=$("[data-contact-import-toggle]",body);
   if(tog) tog.addEventListener("click", function(){
     var ta=$("[data-contact-import-text]",body);
