@@ -3188,7 +3188,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.03-starpop-fans";
+var APP_BUILD = "2027.01.03-story-clock-display";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -3339,7 +3339,7 @@ function defaultState(){
     weather:null, calendarEvents:[],
     realWeather:{ place:{name:"基隆",region:"基隆市 · 台灣",lat:25.13089,lon:121.74094},
       widget:"story", last:null },
-    storyClock:{scriptKey:"",date:"",part:"",place:"",placeGeo:null},
+    storyClock:{scriptKey:"",date:"",part:"",time:"",setAt:0,place:"",placeGeo:null},
     weatherPush:{enabled:true,pushedKeys:[],lastPush:null},
     wallets:{}, activeWalletKey:"",
     dmNotes:{free:{once:[],always:[]},scripts:{}},
@@ -3987,6 +3987,10 @@ updated:(typeof v.updated==="number"&&isFinite(v.updated))?v.updated:0};
       ?rawClock.date:"",
     part:["morning","noon","afternoon","evening","night"].indexOf(rawClock.part)>=0
       ?rawClock.part:"",
+    time:(typeof rawClock.time==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(rawClock.time))
+      ?rawClock.time:"",
+    setAt:(typeof rawClock.setAt==="number"&&isFinite(rawClock.setAt)&&rawClock.setAt>0)
+      ?rawClock.setAt:0,
     place:cleanStr(rawClock.place,40).trim(),
     placeGeo:cleanGeoPlace(rawClock.placeGeo)
   };
@@ -5914,7 +5918,7 @@ if(!name) return true;
 if(/[\/／]/.test(name)) return true;
 if(/攻略对象|攻略對象|粉圈|关键人物|關鍵人物|同担|同擔|圈内|圈內|竞争者|競爭者|经纪人|經紀人|团队|團隊|占位|佔位|槽位/.test(name)) return true;
 var roles={"爸爸":1,"妈妈":1,"媽媽":1,"父亲":1,"父親":1,"母亲":1,"母親":1,
-"闺蜜":1,"閨蜜":1,"室友":1,"青梅竹马":1,"青梅竹馬":1,"对手":1,"對手":1,
+"闺蜜":1,"閨蜜":1,"室友":1,"青梅":1,"青梅竹马":1,"青梅竹馬":1,"对手":1,"對手":1,
 "姐姐":1,"哥哥":1,"弟弟":1,"妹妹":1,"搭子":1,"关键人物":1};
 return !!roles[name];
 }
@@ -6793,14 +6797,16 @@ function affectionOf(c){
 }
 function affectionVisible(c){ return isAssistantContact(c)||affectionOf(c)>=affectionShowAt(); }
 function phoneUnlocked(c){ return isAssistantContact(c)||affectionOf(c)>=phoneThreshold(); }
+/* NPC 不用數值：好感數字只給攻略對象（答疑助手也不顯示）。
+   內部親近程度仍用來判斷熟不熟/能不能主動訊息，但不露數字。 */
 function affectionLabel(c){
-  if(!isAssistantContact(c)&&!isRomanceTarget(c)) return String(affectionOf(c));
+  if(!isRomanceTarget(c)) return "";
   if(!affectionVisible(c)) return "？？？";
   return String(affectionOf(c));
 }
 function affectionChipHTML(c){
+  if(!isRomanceTarget(c)) return "";
   var v=affectionOf(c);
-  if(!isAssistantContact(c)&&!isRomanceTarget(c)) return '<span class="aff-chip">友情 '+v+'</span>';
   if(!affectionVisible(c)) return '<span class="aff-chip locked">好感 ？？？</span>';
   return '<span class="aff-chip'+(phoneUnlocked(c)?" open":"")+'">好感 '+v+'</span>';
 }
@@ -6893,7 +6899,7 @@ function relationStagePromptLine(c){
     :info.stage==="familiar"
     ?"你們已經熟悉：可以日常閒聊，但不要無故跳到曖昧或戀人語氣。"
     :"你們關係親近/曖昧：可以有拉扯感，但仍符合人設與劇情階段，不要跳級。";
-  return "關係階段："+info.label+"（好感 "+info.aff+"/100）。"+tone;
+  return "關係階段："+info.label+(isRomanceTarget(c)?"（好感 "+info.aff+"/100）":"")+"。"+tone;
 }
 function bumpAffection(c, amount){
   if(!c||isAssistantContact(c)||!amount) return affectionOf(c);
@@ -6905,7 +6911,7 @@ function bumpAffection(c, amount){
   var after=clamp(before+gain,0,100);
   S.affection[c.id]=after;
   save();
-  if(before<affectionShowAt()&&after>=affectionShowAt())
+  if(isRomanceTarget(c)&&before<affectionShowAt()&&after>=affectionShowAt())
     toast("和"+c.name+"的好感度達到 "+affectionShowAt()+"，現在看得到數字了");
   else if(isRomanceTarget(c)&&before<phoneThreshold()&&after>=phoneThreshold())
     toast("和"+c.name+"的好感度達到 "+phoneThreshold()+"，可以查看他的手機了！");
@@ -7060,7 +7066,7 @@ function npcProfileHTML(c){
   if(isAssistantContact(c)) return "";
   var found=npcSettingForContact(c), st=found.setting;
   var info=contactRelationInfo(c);
-  var affText=(!isAssistantContact(c)&&!isRomanceTarget(c))?("友情 "+info.aff+" / 100"):(affectionVisible(c)?("好感 "+info.aff+" / 100"):"好感 ？？？");
+  var affText=isRomanceTarget(c)?(affectionVisible(c)?("好感 "+info.aff+" / 100"):"好感 ？？？"):"";
   var roles=["主角","攻略對象","常駐NPC","背景NPC","其他"];
   function field(label,inner){
     return '<div><div class="field-label">'+label+'</div>'+inner+'</div>';
@@ -7071,7 +7077,7 @@ function npcProfileHTML(c){
     +'<span class="npc-book-sub" style="display:block">'
     +(found.script?("住在《"+esc(found.script.title)+"》這條主線裡。"):"還沒綁進某條主線，先收在寶盒裡。")
     +'改完存好，下一回合敘事就照新設定演。</span></span></div>'
-    +'<div class="npc-rel-strip"><span>'+esc(affText)+'</span>'
+    +'<div class="npc-rel-strip">'+(affText?'<span>'+esc(affText)+'</span>':"")
     +'<span>關係階段：'+esc(info.label)+'</span>'
     +(info.known?"":'<span>未交換聯絡方式</span>')+'</div>'
     +(info.known?"":'<p class="muted" style="margin:8px 0 0">劇情裡已交換的話，點這裡確認。</p>'
@@ -8889,9 +8895,40 @@ if(dot){ goHomePage(Number(dot.getAttribute("data-page")));}
 });
 
 /* ---------- clock ---------- */
+/* 時間顯示：還沒開本（或劇本還沒確定日期/時段）先用現實時間；
+   劇本一旦確定劇情日期、時段或時刻，鎖屏/桌面/狀態列就跟著
+   劇本走（時段換算早上9點/中午12點/下午3點/傍晚6點/晚上9點，
+   之後照現實流速往前走，敘事推進再校正）。 */
 var WEEK=["日","一","二","三","四","五","六"];
+function displayNow(){
+var real=new Date();
+try{
+var c=S&&S.storyClock, p=S&&S.progress;
+var active=p?c&&c.scriptKey===p.scriptKey
+  :(c&&c.scriptKey==="free"&&S.free&&S.free.turn>0);
+if(!c||!active||(!c.date&&!c.part&&!c.time)) return real;
+var base;
+if(c.date&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)){
+  var a=c.date.split("-");
+  base=new Date(Number(a[0]),Number(a[1])-1,Number(a[2]));
+  if(isNaN(base.getTime())) return real;
+}else base=new Date(real.getFullYear(),real.getMonth(),real.getDate());
+var hm=null;
+if(c.time&&/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time)) hm=c.time.split(":");
+else if(c.part) hm={morning:[9,0],noon:[12,0],afternoon:[15,0],
+  evening:[18,0],night:[21,0]}[c.part]||null;
+if(hm){
+  base.setHours(Number(hm[0]),Number(hm[1]),0,0);
+  if(!c.setAt){ c.setAt=real.getTime(); if(typeof save==="function") save(); }
+  var el=real.getTime()-Number(c.setAt);
+  if(el>0) base=new Date(base.getTime()+el);
+}else base.setHours(real.getHours(),real.getMinutes(),real.getSeconds(),0);
+return base;
+}catch(e){ return real; }
+}
 function tickClock(){
-var d=new Date(), t=nowTime();
+var d=displayNow();
+var t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 var dateStr=(d.getMonth()+1)+"月"+d.getDate()+"日 星期"+WEEK[d.getDay()];
 $("#sb-time").textContent=t;
 $("#lock-time").textContent=t;
@@ -10941,6 +10978,7 @@ if(!c||c.scriptKey!==key||(!c.date&&!c.part&&!c.place)) return "";
 var parts=[];
 if(c.date) parts.push(typeof storyDateLabel==="function"?storyDateLabel(c.date):c.date);
 if(c.part&&typeof STORY_PARTS!=="undefined") parts.push(STORY_PARTS[c.part]||"");
+if(c.time) parts.push(c.time);
 if(c.place) parts.push(c.place);
 return parts.filter(Boolean).join(" ");
 }
@@ -10969,8 +11007,8 @@ var rels=ssRelevantNames(key,sc,st).map(function(n){
 var c=typeof contactByName==="function"?contactByName(n):null;
 var bits=[];
 if(st.relations[n]) bits.push(st.relations[n]);
-if(c&&typeof affectionOf==="function"&&!(typeof isAssistantContact==="function"&&isAssistantContact(c)))
-bits.push("好感 "+affectionOf(c)+"/100"+((S.romanceMarks&&c&&S.romanceMarks[c.id])?"，攻略對象":""));
+if(c&&typeof affectionOf==="function"&&typeof isRomanceTarget==="function"&&isRomanceTarget(c))
+bits.push("好感 "+affectionOf(c)+"/100，攻略對象");
 return bits.length?n+"（"+bits.join("，")+"）":"";
 }).filter(Boolean);
 if(rels.length) lines.push("關係狀態："+rels.join("；"));
@@ -11145,7 +11183,7 @@ storyMarkerSeen=true;
 var dm=when.match(/(\d{4})\s*[-年]\s*(\d{1,2})\s*[-月]\s*(\d{1,2})/);
 var date=dm?dm[1]+"-"+pad2(Number(dm[2]))+"-"+pad2(Number(dm[3])):"";
 if(typeof updateStoryClock==="function")
-  updateStoryClock({date:date,part:parseStoryPart(when),place:(place||"").trim()},key,true);
+  updateStoryClock({date:date,part:parseStoryPart(when),time:(typeof parseStoryClockTime==="function"?parseStoryClockTime(when):""),place:(place||"").trim()},key,true);
 });
 grab(/【狀態[:：]\s*([^】]+)】/g, function(body){
 if(typeof applySyncStateMarker==="function") applySyncStateMarker(key,body);
@@ -11207,7 +11245,8 @@ return /自由行動|自由行动/.test(t)&&/(A\s*[\/、.．]|可選行動|可�
 function scriptStageLine(sc,scriptKey){
 var t=String((sc&&(sc.prompt||sc.promptCore))||"");
 if(!/感情階段|感情阶段|好感度階段|好感阶段|關係階段|关系阶段/.test(t)) return "";
-var names=(sc&&sc.targets&&sc.targets.length)?sc.targets:((sc&&sc.characters)||[]).slice(0,3);
+var names=(sc&&sc.targets&&sc.targets.length)?sc.targets:[];
+if(!names.length) return "";
 var bits=names.map(function(n){
 var c=(typeof contactByName==="function")?contactByName(n):null;
 var aff=c&&typeof affectionOf==="function"?affectionOf(c):0;
@@ -11330,7 +11369,7 @@ parts.push("【選項格式（最高優先）】敘事結束後另起一行用�
 parts.push("每回合 250-450 字。敘事結束後另起一行用「---」分隔，再給出 3 個玩家下一步可以做的行動選項，每行一個，以「▸」開頭，簡短具體。");
 }
 parts.push(syncStateEnabled()?syncStateMarkerHelp():"");
-parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；角色在微博私信玩家（比較私下、不公開的話）寫【微博私信：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。"+eraPromptLine());
+parts.push("如果劇情中出現值得記住的新角色，在敘事最後另起一行寫【新角色：名字】；如果發生足以登上微博熱搜的大事，另起一行寫【熱搜：話題】；角色想傳訊息給玩家時寫【訊息：名字|內容】；劇情明確讓幾個互相認識的角色組一個微信群把玩家拉進去時，另起一行寫【群聊：群名|成員1、成員2、成員3|開場白】（成員就寫劇情裡那幾個人，不要自己多加人，群組成員之後固定不變）；角色發朋友圈寫【朋友圈：名字|內容】；角色發微博寫【微博：名字|內容】；角色在微博私信玩家（比較私下、不公開的話）寫【微博私信：名字|內容】；劇情讓天氣改變時寫【天氣：雨】（晴/多雲/陰/雨/雷雨/雪/霧）；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上 09:30|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，知道確切時刻就加 HH:MM，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；實際收入或支出寫【錢包：+金額|來源】或【錢包：-金額|去向】。這些標記不要出現在敘事正文裡。"+eraPromptLine());
 return parts.join("\n\n");
 }
 function stripChoiceAttrNote(c){
@@ -11376,10 +11415,20 @@ return entry;
    全部對齊開局那天，之後敘事推進日期再跟著走。 */
 function applyOpeningDate(key, sc){
 var o=normalizeOpening(sc&&sc.opening);
-if(!o||!o.date||typeof updateStoryClock!=="function") return;
-var part=typeof parseStoryPart==="function"?parseStoryPart((o.text||"").slice(0,160)):"";
+if(typeof updateStoryClock!=="function") return;
+var part=o&&typeof parseStoryPart==="function"?parseStoryPart((o.text||"").slice(0,160)):"";
+var time=o&&typeof parseStoryClockTime==="function"?parseStoryClockTime((o.text||"").slice(0,240)):"";
+if(!o||(!o.date&&!part&&!time)){
+  var c0=storyClock();
+  c0.scriptKey=key; c0.date=""; c0.part=""; c0.time=""; c0.setAt=0;
+  c0.place=""; c0.placeGeo=null; save();
+  if(typeof tickClock==="function") tickClock();
+  return;
+}
 var place=typeof scanKnownCity==="function"?scanKnownCity((o.scene||"")+" "+(o.text||"").slice(0,200)):"";
-updateStoryClock({date:o.date,part:part,place:place},key,true);
+var c1=storyClock();
+c1.scriptKey=key; c1.date=""; c1.part=""; c1.time=""; c1.setAt=0;
+updateStoryClock({date:o.date||"",part:part,time:time,place:place},key,true);
 var st=ensureStoryState(key,sc.title);
 ssSet(st,"time",ssClockText(key),true);
 if(o.scene) ssSet(st,"scene",o.scene,true);
@@ -12979,7 +13028,7 @@ if(calCtxFree) system+="\n\n"+calCtxFree;
 system+="\n\n"+walletContextLine("free",null);
 if(dmHas(dmNotes)) system+="\n\n"+dmPromptLine(dmNotes);
 if(syncStateEnabled()) system+="\n"+syncStateMarkerHelp();
-system+="\n劇情讓天氣改變時，在敘事最後另起一行寫【天氣：雨】；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；劇情明確讓幾個互相認識的角色組微信群把玩家拉進去時寫【群聊：群名|成員1、成員2、成員3|開場白】，成員就寫那幾個人，不要多加。";
+system+="\n劇情讓天氣改變時，在敘事最後另起一行寫【天氣：雨】；劇情日期、時段或所在地點確定或改變時（例如新的一天早上、換到另一個城市），寫【劇情時間：2026-04-08 早上 09:30|長沙】（日期用 YYYY-MM-DD，時段用早上/中午/下午/傍晚/晚上，知道確切時刻就加 HH:MM，地點寫城市名，沒變就不用寫）；約好未來的事寫【行事曆：標題|日期|時間|備註】（日期可用 YYYY-MM-DD、明天、週六、+3）；劇情明確讓幾個互相認識的角色組微信群把玩家拉進去時寫【群聊：群名|成員1、成員2、成員3|開場白】，成員就寫那幾個人，不要多加。";
 var freeMemory=[wbSegFree.before_memory,digest,wbSegFree.after_memory]
 .filter(Boolean).join("\n\n");
 var user=(freeMemory?"\n"+freeMemory+"\n\n":"")
@@ -14092,7 +14141,8 @@ function currentScriptChars(){
   var found=(typeof findScript==="function")?findScript(S.progress.scriptKey):null;
   if(!found||!found.script) return null;
   var sc=found.script;
-  var list=filterDeletedCharacters(normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets),sc.deletedCharacters);
+  var list=filterDeletedCharacters(normalizeCharacterSettings(sc.characterSettings,sc.characters,sc.targets),sc.deletedCharacters)
+    .filter(function(c){ return c.role==="主角"||!isPlaceholderName(c.name); });
   /* npcProfiles 裡改過的版本蓋回來顯示（內建劇本靠這份存） */
   var profs=S.npcProfiles||{};
   list.forEach(function(c){ var pr=profs[c.name]; if(pr&&pr._edited){ var n=normalizeCharacterSettings([pr],[],[])[0]; if(n) ["role","gender","age","personality","appearance","relationship","intro","description"].forEach(function(k){ if(n[k]) c[k]=n[k]; }); } });
@@ -17265,7 +17315,8 @@ function contactSourceLabel(c){
 }
 function checkStatusText(c){
   var v=affectionOf(c);
-  if(isAssistantContact(c)) return "好感度 "+v+" · 手機全開";
+  if(isAssistantContact(c)) return "手機全開";
+  if(!isRomanceTarget(c)) return "不是攻略對象";
   if(v<affectionShowAt()) return "好感度 ？？？ · 手機鎖定";
   if(v<phoneThreshold()) return "好感度 "+v+" · 還差 "+(phoneThreshold()-v)+" 解鎖手機";
   return "好感度 "+v+" · 手機已解鎖";
@@ -18424,7 +18475,7 @@ var lastExplicitWeatherAt=0, storyWxSeq=0;
 var storyScanSeen={};
 function storyClock(){
 if(!S.storyClock||typeof S.storyClock!=="object")
-  S.storyClock={scriptKey:"",date:"",part:"",place:"",placeGeo:null};
+  S.storyClock={scriptKey:"",date:"",part:"",time:"",setAt:0,place:"",placeGeo:null};
 return S.storyClock;
 }
 function storyDateLabel(date){
@@ -18450,6 +18501,30 @@ if(m) return 10+map[m[1]];
 m=s.match(/^([二三四五六七八九])十([一二三四五六七八九])?$/);
 if(m) return map[m[1]]*10+(m[2]?map[m[2]]:0);
 return map[s]||0;
+}
+function parseStoryClockTime(t){
+t=String(t||"").slice(0,240);
+var m=t.match(/(凌晨|清晨|早上|上午|中午|下午|傍晚|晚上|夜裡|夜里)?\s*(\d{1,2})[:：](\d{2})/);
+if(m){
+  var h=Number(m[2]), mi=Number(m[3]);
+  if(mi>59) return "";
+  if(/下午|傍晚|晚上|夜/.test(m[1]||"")&&h<12) h+=12;
+  if(/中午/.test(m[1]||"")&&h<12) h+=12;
+  if(/凌晨/.test(m[1]||"")&&h===12) h=0;
+  if(h>23) return "";
+  return pad2(h)+":"+pad2(mi);
+}
+m=t.match(/(凌晨|清晨|早上|上午|中午|下午|傍晚|晚上|夜裡|夜里)?\s*([一二兩两三四五六七八九十\d]+)\s*[點点](?:鐘|钟)?\s*(半|([一二兩两三四五六七八九十\d]+)\s*分?)?/);
+if(!m) return "";
+if(!m[1]&&!m[3]&&/^[不也點点]/.test(t.slice(m.index+m[0].length))) return "";
+var hh=cnSmallNum(m[2]); if(!hh&&m[2]!=="0") return "";
+var mm=m[3]==="半"?30:(m[4]?cnSmallNum(m[4]):0);
+if(mm>59) return "";
+if(/下午|傍晚|晚上|夜/.test(m[1]||"")&&hh<12) hh+=12;
+if(/中午/.test(m[1]||"")&&hh<12) hh+=12;
+if(/凌晨/.test(m[1]||"")&&hh===12) hh=0;
+if(hh>23) return "";
+return pad2(hh)+":"+pad2(mm);
 }
 function scanKnownCity(t){
 var best="", bestIdx=1e9;
@@ -18491,28 +18566,39 @@ if(!date&&storyClock().date){
 }
 var part=parseStoryPart(head.slice(0,160));
 var place=scanKnownCity(head.slice(0,200));
-if(date||part||place)
-  updateStoryClock({date:date,part:part,place:place},scriptKey,false);
+var time=parseStoryClockTime(head.slice(0,240));
+if(date||part||place||time)
+  updateStoryClock({date:date,part:part,place:place,time:time},scriptKey,false);
 }
 function updateStoryClock(info,scriptKey,explicit){
 var clock=storyClock();
 var key=scriptKey||(S.progress?S.progress.scriptKey:"free");
 if(clock.scriptKey!==key){
-  clock.scriptKey=key; clock.date=""; clock.part="";
+  clock.scriptKey=key; clock.date=""; clock.part=""; clock.time=""; clock.setAt=0;
   clock.place=""; clock.placeGeo=null;
 }
-var dateChanged=false;
+var dateChanged=false, clockChanged=false;
 if(info.place&&(explicit||!clock.place
    ||(info.date&&info.date!==clock.date))){
   if(clock.place!==info.place){ clock.place=info.place; clock.placeGeo=null; }
 }
-if(info.part) clock.part=info.part;
+if(info.part&&info.part!==clock.part){
+  clock.part=info.part; clockChanged=true;
+  if(!info.time) clock.time="";
+}
 if(info.date&&parseDateStr(info.date)&&info.date!==clock.date){
   if(explicit||!clock.date||info.date>clock.date){
-    clock.date=info.date; dateChanged=true;
+    clock.date=info.date; dateChanged=true; clockChanged=true;
+    if(!info.time&&!info.part) clock.time="";
   }
 }
+if(info.time&&/^([01]\d|2[0-3]):[0-5]\d$/.test(info.time)
+   &&info.time!==clock.time){
+  clock.time=info.time; clockChanged=true;
+}
+if(clockChanged) clock.setAt=Date.now();
 save();
+if(typeof tickClock==="function") tickClock();
 if(dateChanged){
   /* 行事曆跟著劇情日期走：打開就停在故事那天 */
   try{ var _d=parseDateStr(clock.date);
@@ -24151,7 +24237,7 @@ RENDERERS.saves=function(){
         if(data.realWeather===undefined)
           S.realWeather=defaultState().realWeather;
         if(data.storyClock===undefined)
-          S.storyClock={scriptKey:"",date:"",part:"",place:"",placeGeo:null};
+          S.storyClock={scriptKey:"",date:"",part:"",time:"",setAt:0,place:"",placeGeo:null};
         if(data.weatherPush===undefined)
           S.weatherPush={enabled:true,pushedKeys:[],lastPush:null};
         if(data.calendarEvents===undefined) S.calendarEvents=[];
@@ -25873,7 +25959,7 @@ function promptLine(contact){
   var cs=charState(contact), mem=harvestMemories(contact);
   var info={label:"熟悉",stage:"familiar"}; try{ info=contactRelationInfo(contact); }catch(e){}
   var lines=[
-   "【活人感】你現在情緒是「"+moodOf(contact)+"」，精力約"+cs.energy+"/100，說話長短和熱情要跟著情緒走，不要每句都滿格熱情。",
+   "【活人感】你現在情緒是「"+moodOf(contact)+"」，說話長短和熱情要跟著情緒走，不要每句都滿格熱情。",
    "你剛才的生活："+offlineLife(contact)+"。可以自然帶到一句，不要像報告行程。",
    "你的口頭禪/語氣詞是「"+catchphraseOf(contact)+"」，偶爾自然出現就好，不要每句都加。",
    "像真人打字：多數時候短句、可以分兩則、偶爾打錯再補一句、偶爾只回「嗯」「好」；不要每則都完整段落加總結。",
