@@ -3188,7 +3188,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.03-story-clock-display";
+var APP_BUILD = "2027.01.03-decor-wbpriority";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -3824,7 +3824,7 @@ updated:(typeof v.updated==="number"&&isFinite(v.updated))?v.updated:0};
     if(repairedHere){ wbRepairBooks++; wbRepairEntries+=repairedHere; }
     return { id:b.id, name:cleanStr(b.name,80).trim(), description:cleanStr(b.description,1000),
       scope:b.scope==="all"?"all":"story",
-      orderDir:b.orderDir==="desc"?"desc":"asc",
+      orderDir:"asc", /* 舊版選過大→小的書：下面把優先級取負，注入先後不變 */
       /* ON/OFF 開關鍵：舊存檔沒這欄 → ON，行為不變；OFF 只停注入，掛載與設定保留 */
       enabled:b.enabled!==false,
       entries:entries.filter(function(e){ return e&&typeof e==="object"&&cleanStr(e.content,20000).trim(); })
@@ -3847,7 +3847,7 @@ updated:(typeof v.updated==="number"&&isFinite(v.updated))?v.updated:0};
               ?e.position:"after_char",
             depth:(typeof e.depth==="number"&&isFinite(e.depth))
               ?Math.max(0,Math.min(100,Math.round(e.depth))):4,
-            order:typeof e.order==="number"&&isFinite(e.order)?e.order:ei };
+            order:(typeof e.order==="number"&&isFinite(e.order)?e.order:ei)*(b.orderDir==="desc"?-1:1) };
         }) };
   });
   /* 全域可以不設（""＝取消全域，只掛各劇本綁定的書）；
@@ -4242,7 +4242,7 @@ function wbPositionChip(e){
   var pos=wbEntryPosition(e);
   return wbPositionMeta(pos).label
     +(pos==="depth"?" "+wbEntryDepth(e):"")
-    +" · 順序 "+(typeof e.order==="number"&&isFinite(e.order)?e.order:0);
+    +" · 優先級 "+(typeof e.order==="number"&&isFinite(e.order)?e.order:0);
 }
 /* SillyTavern world info position numbers:
    0 before char, 1 after char, 2/3 before/after Author's Note
@@ -4392,12 +4392,11 @@ function matchedWorldEntries(book, scanText){
       return e.secondaryKeys.some(function(k){ return keyMatches(k,text); });
     return true;
   });
-  /* 順序 within a position: asc 小先 (default) or desc 大先,
-     per book.orderDir; ties keep book order either way */
-  var dir=(book.orderDir==="desc")?-1:1;
+  /* 條目優先級：數字小的先注入（固定，不再有小→大／大→小選項）；
+     同優先級保持書裡原順序 */
   hits=hits.map(function(e,i){ return {e:e,i:i}; })
     .sort(function(a,b){
-      return dir*((a.e.order||0)-(b.e.order||0))||(a.i-b.i);
+      return ((a.e.order||0)-(b.e.order||0))||(a.i-b.i);
     }).map(function(x){ return x.e; });
   return hits.slice(0,12);
 }
@@ -4408,7 +4407,7 @@ function fillPlaceholders(text, charName){
     .replace(/\{\{user\}\}/gi, userName);
 }
 function worldBookOrderDirLabel(book){
-  return (book&&book.orderDir==="desc")?"順序大→小":"順序小→大";
+  return "優先級數字小的先注入";
 }
 function worldBookScopeLabel(book){
   return (book&&book.scope==="all")?"主線＋聊天社交":"只影響主線敘事";
@@ -13858,7 +13857,7 @@ var HELP_KB=[
 {keys:["群聊","群組","建群","拉群","發起群聊","邀請成員","退出群組","解散群組","群名","群頭像"],a:"微信群聊在「微信」裡：聊天列表右上角的 ＋（或通訊錄最上面的「發起群聊」）可以自己拉人建群，選至少 2 位好友、取個群名（不填就用成員名字）。同劇本裡互相認識的角色偶爾也會自己組群把你拉進去，會跳通知告訴你。成員名單是固定的：建群時是誰就是誰，不會有人被默默拉進來；要加人或移除，點進群聊右上角「⋯」的群組資訊裡操作，群裡會有系統提示。群名和群頭像也在那裡改，退出或解散群組也在那一頁最下面。在群裡點某人的頭像可以 @ 他，被 @ 的人會優先回你。"},
 {keys:["聊天背景","聊天室背景","微信背景","背景圖","一鍵更新全部","更新全部聊天室","跟隨全部","清除個別背景"],a:"聊天背景在聊天室裡換：打開「微信」任一聊天室（群聊也一樣）或「通訊」的對話，點上方「背景」按鈕（聯絡人詳情、群組資訊裡也有入口）。可以從相簿選圖（會自動壓縮存在本機），或選內建純色／漸層，也可以恢復預設。換的時候先選範圍：「只更新當前聊天室」只換這一個；「一鍵更新全部聊天室」會設為所有聊天室（含群聊）的預設背景。已經單獨設定背景的聊天室會保留自己的，不被全部更新蓋掉；想讓它跟隨全部，在那個聊天室的背景面板按「清除個別背景、跟隨全部」。通訊和微信是同一個聯絡人的話，背景會一起換。"},
 {keys:["朋友圈背景","朋友圈封面","換背景"],a:"在「微信」→底部「發現」→「朋友圈」，最上方封面右邊有「更換背景」，點了從相簿選圖就行；想拿掉的話，封面下面有「移除朋友圈背景」。"},
-{keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成 app 了，在手機底部 Dock「世界書」：點進去就是世界書管理。匯入時沒設關鍵字的條目會自動改常駐生效（不然永遠不會注入），以前匯入的舊書打開也會自動修復並提示；列表會顯示每本常駐幾條，常駐 0 會警告只靠關鍵字觸發，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。全域掛載的書每個劇本都吃；不小心設了全域，在「世界書」app 那本書按「取消全域，只掛當前劇本」就會改回只掛現在玩的劇本，其他劇本不再吃；全域選單也能選「不設全域」。想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，第一本新增或導入會自動掛上，之後取消了全域就不會再自動掛回去。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用「順序」數字排先後，編輯條目時按 −／＋（或 −10／＋10）增減；每本書還能選注入順序「小→大（小的先）」或「大→小（大的先）」，在世界書列表每本書的套用範圍下面。主線和聊天社交都會照位置注入。"},
+{keys:["世界書","世界書開關","世界書開關鍵","關閉世界書","世界書OFF","世界書ON","世界書範圍","套用範圍","掛載範圍","聊天吃世界書","世界書聊天","插入位置","世界書位置","角色設定前","角色設定後","示例對話前","示例對話後","記憶前","記憶後","聊天深度","深度插入","條目順序"],a:"世界書已經獨立成 app 了，在手機底部 Dock「世界書」：點進去就是世界書管理。匯入時沒設關鍵字的條目會自動改常駐生效（不然永遠不會注入），以前匯入的舊書打開也會自動修復並提示；列表會顯示每本常駐幾條，常駐 0 會警告只靠關鍵字觸發，可以新建、貼上 JSON 導入或選檔案導入（酒館 world info 格式，條目的插入位置、深度、順序會照原設定帶入）。全域掛載的書每個劇本都吃；不小心設了全域，在「世界書」app 那本書按「取消全域，只掛當前劇本」就會改回只掛現在玩的劇本，其他劇本不再吃；全域選單也能選「不設全域」。想每個劇本綁不同本，去「主線」列表，每個劇本卡片下面都有世界書選單，綁定的優先於全域。一本都還沒有時也能照常開玩，第一本新增或導入會自動掛上，之後取消了全域就不會再自動掛回去。每本世界書還有「套用範圍」可以選（在「世界書」app 的列表，每本書下面直接點）：預設「只影響主線敘事」，只有主線和自由文遊的 AI 敘事會帶入；改成「主線＋聊天社交」後，通訊／微信的角色卡聊天、微信群聊和角色主動訊息的 API 也會帶入目前掛載的那本（常駐條目永遠帶入，關鍵字條目在聊天內容提到關鍵字時帶入，跟主線同一套規則）。列表上每本書旁邊的標籤就是它目前的範圍。每本書右上角還有 ON/OFF 開關鍵：切到 OFF，掛載、套用範圍和條目都保留，但主線與聊天社交都不會注入這本（可以掛著但關掉）；切回 ON 就立刻恢復。每條條目還能選「插入位置」（編輯條目時選）：角色設定前放世界觀與基礎規則，角色設定後放角色補充與行為規則（最容易被讀到，預設就是這個），示例對話前／後放說話方式的範例引導，記憶前／後放怎麼理解舊記憶的規則，聊天深度直接插進聊天記錄（深度 0 是最新訊息處，數字越大越往前，越靠近最新訊息越容易被執行）；同一個位置有多條時，用每條的「優先級」數字排先後，數字小的先注入；在條目列表每條下面按優先級的 −／＋ 步進或直接改數字，編輯條目時也能按 −／＋（或 −10／＋10）增減。主線和聊天社交都會照位置注入。"},
 {keys:["角色卡"],a:"角色卡在桌面第二頁「工具箱」裡，往下滑到「角色卡」那一區：點「選角色卡檔案（JSON／PNG）」，或把 JSON 貼進框框按「導入貼上的角色卡」。導入後角色會直接出現在「通訊」和「微信」好友裡。"},
 {keys:["通話","語音通話","打電話給角色","語音模型","tts","聲音模型"],a:"通話在通訊列表每一行右邊按電話圓鈕直接打，或打開聊天室右上角按「通話」（要先交換聯絡方式）；通訊列表右邊訊息圓鈕是進聊天。微信聊天室右上角也有「通話」。通話中可以打字或按麥克風說話，角色回覆用「聊天社交使用」的聊天模型生成、花聊天額度；想換聲音去設定「語音通話模型」接自己的語音 API：OpenAI 相容填地址、Key 後按「拉取模型」選語音模型（也可手動填），再填音色；ElevenLabs 切到 ElevenLabs 分頁填 Key 和音色 ID（可按獲取音色列表選），地址預設 https://api.elevenlabs.io。合成另花語音額度，Key 只存本機不進備份。沒接語音模型就用手機系統語音唸，不花錢。"},
 {keys:["api","金鑰","key","中轉站","模型"],a:"API 在底部 Dock「設定」最上面的「接自己的 API」：預設就是 YueqiAI 那組（另外兩家也能切換），填好 API 位址和 Key，按模型名稱旁邊的「取得模型清單」就能從下拉選單選模型（拉不到也可以手打），再按「儲存這組設定」和「測試連接」確認。主線敘事和聊天社交還可以各指派一組不同的配置（同一區的「用途指派」兩個下拉選單），例如主線用情感濃郁的模型、聊天用便宜快速的模型。Key 只存在這台手機本機，備份匯出不會包含它。"},
@@ -22568,7 +22567,7 @@ function rerenderWorldBook(){
 function addWorldBook(parsed, autoMount){
   var book={ id:uid("wb"), name:parsed.name, description:parsed.description||"",
     scope:parsed.scope==="all"?"all":"story",
-    orderDir:parsed.orderDir==="desc"?"desc":"asc",
+    orderDir:"asc",
     enabled:parsed.enabled!==false,
     entries:parsed.entries };
   S.worldBooks.push(book);
@@ -22694,11 +22693,7 @@ function worldBookManagerHTML(){
       +'<button type="button" class="orient-btn'+(b.scope!=="all"?" on":"")+'" data-wb-scope="'+b.id+':story" aria-pressed="'+(b.scope!=="all")+'"><i></i>只影響主線敘事</button>'
       +'<button type="button" class="orient-btn'+(b.scope==="all"?" on":"")+'" data-wb-scope="'+b.id+':all" aria-pressed="'+(b.scope==="all")+'"><i></i>主線＋聊天社交</button>'
       +'</div>'
-      +'<div class="field-label">注入順序<span class="muted">同位置條目誰先注入</span></div>'
-      +'<div class="orient-row" role="group" aria-label="《'+esc(b.name)+'》的注入順序">'
-      +'<button type="button" class="orient-btn'+(b.orderDir!=="desc"?" on":"")+'" data-wb-orderdir="'+b.id+':asc" aria-pressed="'+(b.orderDir!=="desc")+'"><i></i>小→大（小的先）</button>'
-      +'<button type="button" class="orient-btn'+(b.orderDir==="desc"?" on":"")+'" data-wb-orderdir="'+b.id+':desc" aria-pressed="'+(b.orderDir==="desc")+'"><i></i>大→小（大的先）</button>'
-      +'</div>';
+      +'';
     if(wbEditingBookId===b.id){
       html+='<div style="margin-top:14px"><div class="field-label">世界書名稱</div>'
         +'<div class="row"><input type="text" id="wb-rename-'+b.id+'" value="'+esc(b.name)+'" aria-label="世界書名稱" style="flex:1">'
@@ -22714,7 +22709,12 @@ function worldBookManagerHTML(){
               +(e.enabled===false?' <span class="chip">已停用</span>':"")
               +'<div class="muted" style="margin-top:4px">'+esc(e.content.replace(/\s+/g," ").slice(0,90))
               +(e.content.length>90?"…":"")+'</div></span></div>'
-              +'<div class="row" style="margin-top:9px;flex-wrap:wrap">'
+              +'<div class="row" style="margin-top:9px;flex-wrap:wrap;align-items:center">'
+              +'<span class="wb-prio"><span class="wb-prio-label">優先級</span>'
+              +'<button type="button" class="wb-prio-btn" data-wb-prio-step="'+b.id+':'+e.id+':-1" aria-label="優先級減1">−</button>'
+              +'<input type="number" class="wb-prio-num" data-wb-prio-input="'+b.id+':'+e.id+'" step="1" value="'
+              +(typeof e.order==="number"&&isFinite(e.order)?e.order:0)+'" aria-label="條目優先級，數字小的先注入">'
+              +'<button type="button" class="wb-prio-btn" data-wb-prio-step="'+b.id+':'+e.id+':1" aria-label="優先級加1">＋</button></span>'
               +'<button type="button" class="small-btn" data-wb-entry-toggle="'+b.id+':'+e.id+'">'
               +(e.enabled===false?"啟用":"停用")+'</button>'
               +'<button type="button" class="small-btn" data-wb-entry-edit="'+b.id+':'+e.id+'">編輯</button>'
@@ -22751,16 +22751,15 @@ function worldBookManagerHTML(){
               +esc(wbEntryDraft.depth===undefined?4:wbEntryDraft.depth)
               +'" aria-label="聊天深度"></span>'
             :"")
-          +'<span style="flex:1;min-width:0"><div class="field-label">順序<span class="muted">'
-          +esc(worldBookOrderDirLabel(worldBookById(wbEntryDraft.bookId)))+'，按 −／＋ 增減</span></div>'
+          +'<span style="flex:1;min-width:0"><div class="field-label">優先級<span class="muted">數字小的先注入，按 −／＋ 增減</span></div>'
           +'<span class="row" style="gap:6px;flex-wrap:nowrap">'
-          +'<button type="button" class="small-btn" data-wb-order-step="-10" aria-label="順序減10">−10</button>'
-          +'<button type="button" class="small-btn" data-wb-order-step="-1" aria-label="順序減1">−</button>'
+          +'<button type="button" class="small-btn" data-wb-order-step="-10" aria-label="優先級減10">−10</button>'
+          +'<button type="button" class="small-btn" data-wb-order-step="-1" aria-label="優先級減1">−</button>'
           +'<input type="number" id="wb-e-order" step="1" value="'
           +esc(wbEntryDraft.order===undefined?0:wbEntryDraft.order)
-          +'" aria-label="順序" style="flex:1;min-width:0;text-align:center">'
-          +'<button type="button" class="small-btn" data-wb-order-step="1" aria-label="順序加1">＋</button>'
-          +'<button type="button" class="small-btn" data-wb-order-step="10" aria-label="順序加10">＋10</button>'
+          +'" aria-label="優先級" style="flex:1;min-width:0;text-align:center">'
+          +'<button type="button" class="small-btn" data-wb-order-step="1" aria-label="優先級加1">＋</button>'
+          +'<button type="button" class="small-btn" data-wb-order-step="10" aria-label="優先級加10">＋10</button>'
           +'</span></span></div>'
           +'<div class="field-label">條目內容</div>'
           +'<textarea id="wb-e-content" rows="5" placeholder="寫下這條設定，AI 敘事時會照著寫" aria-label="條目內容">'+esc(wbEntryDraft.content)+'</textarea>'
@@ -22856,16 +22855,32 @@ function bindWorldBookManager(body){
       rerenderWorldBook();
     });
   });
-  $$("[data-wb-orderdir]",body).forEach(function(btn){
+  /* 條目優先級步進：− 數字 ＋，直接改、即時存；數字小的先注入 */
+  function wbSetPriority(bookId, entryId, value){
+    var b=worldBookById(bookId); if(!b) return null;
+    var e=b.entries.filter(function(x){ return x.id===entryId; })[0];
+    if(!e) return null;
+    var v=parseInt(value,10); if(!isFinite(v)) v=0;
+    e.order=v; save(); return v;
+  }
+  $$("[data-wb-prio-step]",body).forEach(function(btn){
     btn.addEventListener("click", function(){
-      var parts=btn.getAttribute("data-wb-orderdir").split(":");
-      var b=worldBookById(parts[0]);
-      if(!b) return;
+      var parts=btn.getAttribute("data-wb-prio-step").split(":");
+      var b=worldBookById(parts[0]); if(!b) return;
+      var e=b.entries.filter(function(x){ return x.id===parts[1]; })[0];
+      if(!e) return;
+      var cur=(typeof e.order==="number"&&isFinite(e.order))?e.order:0;
       collectWbEntryDraft(body);
-      b.orderDir=(parts[1]==="desc")?"desc":"asc";
-      save();
-      toast("《"+b.name+"》注入順序："+worldBookOrderDirLabel(b)
-        +(b.orderDir==="desc"?"（大的先）":"（小的先）"));
+      wbSetPriority(parts[0],parts[1],cur+(parseInt(parts[2],10)||0));
+      rerenderWorldBook();
+    });
+  });
+  $$("[data-wb-prio-input]",body).forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var parts=inp.getAttribute("data-wb-prio-input").split(":");
+      collectWbEntryDraft(body);
+      var v=wbSetPriority(parts[0],parts[1],inp.value);
+      if(v!==null){ inp.value=v; toast("優先級 "+v+"（數字小的先注入）"); }
       rerenderWorldBook();
     });
   });
@@ -26857,6 +26872,48 @@ body[data-palette="whitepeach"] #panel-starpop .sp-scroll{background-image:var(-
 #panel-starpop .sp-foot input::placeholder{color:color-mix(in srgb,var(--pal-ink) 48%,transparent)}
 #panel-starpop .sp-foot button{background:var(--pal-accent)}
 #panel-starpop .sp-fanmsg .sp-fava{background:color-mix(in srgb,var(--pal-accent) 32%,#fff)}
+</style>
+<style>
+/* 重複素材修正 2027-01-03：PEACH 郵票原本有兩層疊在左邊
+   （通用 .app-panel::after 一張 + 主線 app-body 背景一張），
+   在主線列表左緣每張卡旁都露一截，看起來像每張卡重複貼同一張。
+   改法：郵票只留存檔頁一處；主線背景郵票拿掉；
+   其餘每頁左下角換不同星夜素材（兩頁素材輪著用），不再全頁同一張。
+   裝飾在內容底層、左下蕾絲上方，不壓字、不擋按鈕。 */
+body[data-palette="whitepeach"] #panel-mainline .app-body{background-image:none!important}
+body[data-palette="whitepeach"] .app-panel:not(#panel-weibo):not(#panel-starpop)::after{
+ right:auto!important;left:8px!important;top:auto!important;bottom:34px!important;
+ width:72px!important;height:56px!important;opacity:.42!important;z-index:0!important;
+ pointer-events:none!important;background-size:contain!important;background-position:left bottom!important;background-repeat:no-repeat!important}
+body[data-palette="whitepeach"] #panel-starpop::after{content:none!important;background-image:none!important}
+body[data-palette="whitepeach"] #panel-mainline::after{background-image:var(--wp-basket)!important}
+body[data-palette="whitepeach"] #panel-messages::after{background-image:var(--wp-peach)!important;width:48px!important;height:52px!important}
+body[data-palette="whitepeach"] #panel-wechat::after{background-image:var(--wp-trio)!important}
+body[data-palette="whitepeach"] #panel-phone::after{background-image:var(--wp-envelope)!important}
+body[data-palette="whitepeach"] #panel-settings::after{background-image:var(--wp-scattered)!important}
+body[data-palette="whitepeach"] #panel-saves::after{background-image:var(--wp-stamp)!important;width:56px!important;height:56px!important}
+body[data-palette="whitepeach"] #panel-worldbook::after{background-image:var(--wp-drink)!important;width:34px!important;height:62px!important}
+body[data-palette="whitepeach"] #panel-themes::after{background-image:var(--wp-banner)!important}
+body[data-palette="whitepeach"] #panel-memory::after{background-image:var(--wp-ticket)!important}
+body[data-palette="whitepeach"] #panel-calendar::after{background-image:var(--wp-plate)!important;width:56px!important;height:52px!important}
+body[data-palette="whitepeach"] #panel-weather::after{background-image:var(--wp-branch)!important;width:34px!important;height:62px!important}
+body[data-palette="whitepeach"] #panel-wallet::after{background-image:var(--wp-longbow)!important}
+body[data-palette="whitepeach"] #panel-outing::after{background-image:var(--wp-trio)!important}
+body[data-palette="whitepeach"] #panel-music::after{background-image:var(--wp-basket)!important}
+body[data-palette="whitepeach"] #panel-free::after{background-image:var(--wp-ticket)!important}
+body[data-palette="whitepeach"] #panel-toolbox::after{background-image:var(--wp-peach)!important;width:48px!important;height:52px!important}
+body[data-palette="whitepeach"] #panel-checkphone::after{background-image:var(--wp-scattered)!important}
+body[data-palette="whitepeach"] #panel-devlab::after{background-image:var(--wp-plate)!important;width:56px!important;height:52px!important}
+body[data-palette="whitepeach"] #panel-devstatus::after{background-image:var(--wp-envelope)!important}
+</style>
+<style>
+/* 條目優先級步進：− 數字 ＋ */
+.wb-prio{display:inline-flex;align-items:center;gap:5px;margin-right:4px;flex:0 0 auto}
+.wb-prio-label{font-size:12.5px;font-weight:700;opacity:.75;white-space:nowrap}
+.wb-prio-btn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(180,90,100,.4);
+ background:rgba(255,255,255,.8);font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.wb-prio-num{flex:0 0 58px;width:58px;height:30px;border-radius:999px;border:1px solid rgba(180,90,100,.4);
+ background:rgba(255,255,255,.9);text-align:center;font-size:14px;font-weight:700;padding:0 4px}
 </style>
 </body>
 </html>
