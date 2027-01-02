@@ -3188,7 +3188,7 @@ var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
    it cannot bloat localStorage, and it clears when the phone closes.
    Entries carry who/what/how-much, never chat text or API keys, so
    the diagnostic report is safe to paste to the developer. */
-var APP_BUILD = "2027.01.03-char-card-edit";
+var APP_BUILD = "2027.01.03-wb-dedup";
 var DEV_LOG_MAX = 300, DEV_LOG = [], devSaveFailAt = 0;
 /* last API call result per use: story / chat / models (profile admin) */
 var DEV_LAST_API = {story:null, chat:null, models:null};
@@ -11934,8 +11934,8 @@ return '<div class="card script-card">'
 +'<button type="button" class="btn danger" data-ml-del="'+it.index+'">刪除</button>'
 +'</span></details>'
 : "")
-+'<span class="wb-pick-row" style="margin:11px 0 0"><span class="wb-pick-label">世界書</span>'
-+worldBookSelectHTML("bind",it.key)+'</span>'
++((function(){ var bid=(S.scriptWorldBooks&&S.scriptWorldBooks[it.key])||""; var bb=bid?worldBookById(bid):null;
+return bb?'<span class="chip" style="margin-top:9px">世界書：《'+esc(bb.name)+'》（單獨綁定）</span>':""; })())
 +'</span></div>';
 }).join("");
 body.innerHTML='<p class="muted" style="margin-top:0">選一條主線開始。</p>'
@@ -22666,7 +22666,7 @@ function worldBookManagerHTML(){
   }).join(""):'<p class="muted">還沒有世界書。</p>';
   return repairHTML+'<div class="card"><div class="wb-pick-row" style="margin-bottom:6px">'
     +'<span class="wb-pick-label">全域掛載</span>'+worldBookSelectHTML("global")+'</div>'
-    +'<p class="muted" style="margin:0 0 12px">全域掛載的書每個劇本都吃；不想全域就選「不設全域」，或在全域那本按「取消全域，只掛當前劇本」，其他劇本在主線列表各自綁。</p>'
+    +'<p class="muted" style="margin:0 0 12px">全域掛載的書每個劇本都吃；不想全域就選「不設全域」，或在全域那本按「取消全域，只掛當前劇本」，其他劇本開玩後在主線頁上方各自綁。</p>'
     +'<div class="row"><input type="text" id="wb-new-name" placeholder="新世界書名稱" aria-label="新世界書名稱" style="flex:1">'
     +'<button type="button" class="btn soft" id="wb-new-btn">新建世界書</button></div>'
     +'<textarea id="wb-paste" rows="4" placeholder="把世界書 JSON 貼在這裡（酒館 world info 格式）……" aria-label="世界書 JSON" style="margin-top:12px"></textarea>'
@@ -22730,7 +22730,7 @@ function bindWorldBookManager(body){
       save();
       wbMsg={ok:true, text:key
         ?"已取消全域：《"+b.name+"》改成只掛當前劇本《"+currentScriptTitle()+"》，其他劇本不再吃這本（各自綁定的不受影響）。"
-        :"已取消全域：《"+b.name+"》現在不掛任何劇本；想掛哪個劇本，去主線列表在那個劇本下面選。"};
+        :"已取消全域：《"+b.name+"》現在不掛任何劇本；想掛哪個劇本，開玩後在主線頁上方選。"};
       toast(key?"已取消全域，只掛當前劇本":"已取消全域");
       rerenderWorldBook();
     });
@@ -23162,7 +23162,7 @@ function bindCharacterCardManager(body){
 RENDERERS.worldbook=function(){
   var body=panelBody("worldbook"); panelFoot("worldbook").innerHTML="";
   body.innerHTML='<p class="muted" style="margin-top:0">世界書是這支手機的世界觀設定：掛載哪一本、套用範圍到哪、導入與編輯條目都在這裡。'
-    +'每個劇本也可以在「主線」各自綁一本，綁定的優先於全域。</p>'
+    +'每個劇本開玩後也可以在主線頁上方各自綁一本，綁定的優先於全域；主線列表只顯示全域那一處。</p>'
     +(wbMsg?'<div class="'+(wbMsg.ok?"ok-box":"err-box")+'" style="white-space:pre-wrap;margin:0 0 13px">'+esc(wbMsg.text)+'</div>':"")
     +worldBookManagerHTML();
   bindWorldBookManager(body);
